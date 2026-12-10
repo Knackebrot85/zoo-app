@@ -176,6 +176,71 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
   header,main,.toast{display:none!important}
   #druck{display:block}
 }
+body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
+.pchip{display:inline-block;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:800;vertical-align:2px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.dlgbox{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);margin-bottom:calc(var(--safe-b,0px) + 8px)}
+@media(min-width:700px){.dlg{align-items:center}}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.prog div{height:100%;background:linear-gradient(90deg,#7cc26a,#3f8a2a);border-radius:6px}
+.prog.big{height:18px;border-radius:10px}
+.entd{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.et{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;user-select:none}
+.et .em{font-size:54px;line-height:1.1}.et img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.et b{font-size:17px}.et small{color:var(--muted);font-size:12px}
+.et .hk{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.et.ok{border-color:#3f8a2a;background:#eef8ea}.et.ok .hk{background:#3f8a2a;border-color:#3f8a2a}
+.et .x{display:none;position:absolute;top:8px;left:8px;border:0;background:#c2405a;color:#fff;border-radius:50%;width:30px;height:30px;font-weight:900}
+.entd.edit .x{display:block}
+.lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
+.lx{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.lx .em{font-size:40px}.lx .ok{position:absolute;top:6px;right:8px;color:#3f8a2a;font-weight:900}
+.lexkopf img,.lexkopf .em{width:100%;max-height:300px;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:grid;place-items:center;font-size:110px;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
+.steck{width:100%;border-collapse:collapse;margin:6px 0 12px}.steck td{padding:7px 4px;border-bottom:1px solid var(--line)}.steck td:first-child{width:38%}
+.wuss{background:#fff6dc;border-color:#f1dc9a}
+.qkopf{display:flex;justify-content:space-between;font-weight:900}
+.qgross{font-size:96px;text-align:center;margin:8px 0 0}.qfoto{width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin-top:8px}
+.qf{text-align:center;margin:10px 0}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qo{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font:inherit;font-size:18px;font-weight:800;color:inherit;padding:8px;cursor:pointer}
+.qo.gut{background:#dff3dc;border-color:#3f8a2a}.qo.falsch{background:#fbe0e0;border-color:#c2405a}
+.qgut{background:#eef8ea;border-color:#bfe0b4;margin-top:12px}.qfalsch{background:#fdf0f0;border-color:#efc5c5;margin-top:12px}
+.jr .jh{background:linear-gradient(135deg,#6f8fe0,#3a4fa3);color:#fff;border-radius:18px;padding:16px 18px}
+.jr .jh .k{font-weight:800;opacity:.85;letter-spacing:.08em;text-transform:uppercase;font-size:13px}.jr .jh h1{margin:4px 0 0;font-size:26px;color:#fff}
+.jks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.jk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column}
+.jk span{font-size:24px}.jk b{font-size:28px;line-height:1.1}.jk small{color:var(--muted);font-size:12px}
+.jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.jb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
+.jb i{font-style:normal;font-size:13px;color:var(--muted);font-weight:800}.jb b{font-size:17px}.jb span{color:var(--muted);font-size:13px}
+.jt{display:flex;flex-wrap:wrap;gap:6px}.jt span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-weight:700}
+.jf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.jf img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+/* Druckseiten (Entdecker-Pass, Album, Jahresrückblick) */
+.dp{font-size:10pt;color:#1d2b24;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dp+.dp{break-before:page}
+.dp h2{color:#1f5f4a}.dp .sub,.dp .muted{color:#5b6b62;font-size:8.5pt}
+.ep .eph{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;background:linear-gradient(135deg,#7cc26a,#3f8a2a);color:#fff;border-radius:14px;padding:5mm 6mm}
+.ep .eph .k{font-weight:900;font-size:11pt}.ep .eph h1{margin:1mm 0;font-size:22pt;color:#fff}
+.ep .nm{background:#fff;color:#1d2b24;border-radius:10px;padding:2mm 3mm;font-weight:800;min-width:55mm}.ep .nm span{display:inline-block;width:40mm;border-bottom:1.5px dotted #888;margin-left:2mm}
+.ep .anl{font-size:12pt;font-weight:800;margin:4mm 0}
+.epg{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.epc{border:2px solid #cfe0d4;border-radius:12px;padding:3mm;break-inside:avoid;text-align:center}
+.epc .em{font-size:44pt;line-height:1.15}.epc img{width:100%;height:30mm;object-fit:cover;border-radius:8px}
+.epn{display:flex;align-items:center;justify-content:center;gap:2.5mm;margin-top:2mm;font-size:13pt}
+.epn .bx{width:8mm;height:8mm;border:2.5px solid #3f8a2a;border-radius:2mm;display:grid;place-items:center;font-weight:900;color:#3f8a2a;flex:none}
+.epc .ef{font-size:7.5pt;color:#5b6b62;margin-top:1.5mm;line-height:1.25}
+.epf{margin-top:5mm;font-size:13pt;font-weight:900;text-align:center}.epf .ln{display:inline-block;width:14mm;border-bottom:2px solid #333}
+.al .alc{text-align:center;padding:30mm 0 12mm;break-after:page}.al .alc .em{font-size:70pt}.al .alc h1{font-size:30pt;color:#1f5f4a;margin:3mm 0}.al .alc p{font-size:13pt;color:#5b6b62}
+.alg{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.alk{border:1px solid #dfe8e2;border-radius:12px;overflow:hidden;break-inside:avoid;background:#fafbfa}
+.alk img,.alk .ph{width:100%;height:55mm;object-fit:cover;display:block}.alk .ph{display:grid;place-items:center;font-size:50pt;background:linear-gradient(160deg,#e3f0e6,#a9d0b0)}
+.alk .b{padding:2.5mm 3.5mm;font-size:9pt;line-height:1.4}.alk .b b{font-size:12pt}.alk .no{font-style:italic;margin-top:1mm}.alk .ff{margin-top:1.5mm;font-size:8pt;color:#5b6b62}
+.dp .foot{margin-top:5mm;font-size:7pt;color:#8a978f;display:flex;justify-content:space-between}
+.dp.jr .jh h1{font-size:24pt}.dp.jr .jks{gap:3mm}.dp.jr .jk{border-color:#dfe8e2}.dp.jr .jb{border-color:#dfe8e2}.dp.jr h3{color:#3a4fa3}
+.dp.jr .jf img{border-radius:8px}.dp.jr .jt span{border-color:#dfe8e2}
+.offen{display:inline-block;font-size:13px;font-weight:800;border-radius:9px;padding:1px 8px;margin-top:3px}
+.offen.ja{background:#e2f4e5;color:#1f6b35}.offen.nein{background:#fbe6e6;color:#a33131}
+.chip.aus{background:#fbe6e6;border-color:#e7b4b4;color:#a33131}
 .blatt{font-size:9pt;color:#1d2b24;background:#fff;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .blatt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .blatt+.blatt{break-before:page}
@@ -335,11 +400,14 @@ let besuche= LS.get('besuche',[]);   // Logbuch
 let wunsch = LS.get('wunsch',[]);    // Wunschliste (Park-IDs)
 let favs   = LS.get('favs',[]);      // Favoriten (Park-IDs)
 let sicht  = LS.get('sicht',[]);     // Tier-Sichtungen (Fotos im Tier-Album)
-let einst  = Object.assign({kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+let listen = LS.get('listen',[]);    // Entdecker-Listen (Wunsch-Tiere)
+let personen=LS.get('personen',[]);  // Personen der Familie (Kinder, Eltern)
+let person = LS.get('person','');    // gerade gewählte Person ('' = alle)
+let einst  = Object.assign({artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
 let pos    = LS.get('pos',null);
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
-const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht)};
+const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person)};
 
 // ---------- Fotos in IndexedDB (grosser Speicher im Browser) ----------
 const DB = (()=>{
@@ -604,6 +672,10 @@ const ICON = {
   log:I('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'),
   wunsch:I('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
   album:I('<circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/>'),
+  entd:I('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>'),
+  lex:I('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 10h6"/>'),
+  quiz:I('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1v.4M12 13.6v.1"/>'),
+  jahr:I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>'),
   rang:I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'),
   stat:I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   fav:I('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="#fff"/>'),
@@ -620,6 +692,10 @@ const KACHELN = [
   ['log','Logbuch','#b88a5a,#7d5530'],
   ['wunsch','Wunschliste','#ef7a8a,#c2405a'],
   ['album','Tier-Album','#9b7bd0,#6a4aa8'],
+  ['entd','Entdecker','#7cc26a,#3f8a2a'],
+  ['lex','Tierlexikon','#d9a05b,#a8692a'],
+  ['quiz','Tier-Quiz','#e86fb0,#b03c7e'],
+  ['jahr','Jahresrückblick','#6f8fe0,#3a4fa3'],
   ['rang','Rangliste','#e5934a,#b85f1d'],
   ['stat','Statistik','#3aa0a0,#1d6b74'],
   ['fav','Favoriten','#f5d24a,#e0a400'],
@@ -697,7 +773,8 @@ async function naehe(neuOrten){
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
   const g=einst.gebiet;
-  const l=alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art)));
+  const l=alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x));
+  const nOffen=l.filter(x=>offenJetzt(x.zeiten)?.offen).length;
   $('#view').innerHTML=`
     <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">📍 Hier</button></form>
     <div class="chips"><button class="chip ${g==='umkreis'?'on':''}" data-geb="umkreis">📍 Umkreis</button><button class="chip ${g==='laender'?'on':''}" data-geb="laender">🏳️ Länder</button><button class="chip ${g==='welt'?'on':''}" data-geb="welt">🌍 Weltweit</button></div>
@@ -705,8 +782,9 @@ function naeheAnzeigen(){
     ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
     ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien, sortiert nach Distanz. Laden dauert bis 2 Minuten.</p>':''}
     <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
-    ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
+    ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · 🟢 '+nOffen+' jetzt offen':''} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
     <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
   $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
@@ -718,6 +796,7 @@ function zeile(x){
   return `<div class="card" data-park="${esc(x.id)}"><div class="dot" style="background:${a.farbe}">${a.ic}</div>
     <div style="flex:1"><div class="t">${esc(x.name)} ${favs.includes(x.id)?'⭐':''}${wunsch.includes(x.id)?'💚':''}${besuche.some(v=>v.park===x.id)?' ✅':''}</div><div class="s">${esc(info)}</div>
     ${x.beschr?`<div class="s">${esc(x.beschr.slice(0,90))}${x.beschr.length>90?' …':''}</div>`:''}
+    ${offenTag(x)}
     <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★'+(b.googleAnz?' ('+(+b.googleAnz).toLocaleString('de-CH')+')':''):''}</div>
     <div class="s"><a href="${webLink(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${x.web?'Website':'Website suchen'}</a></div></div>
     ${x.km!=null?`<div class="d">${km(x.km)}</div>`:''}</div>`;
@@ -739,7 +818,7 @@ function tippSuche(inp){
     clearTimeout(tm);const q=inp.value.trim().toLowerCase();
     if(q.length<2){liste([]);return}
     const w=q.split(/\s+/);
-    const lokal=alle().filter(x=>w.every(t=>(x.name+' '+(x.ort||'')).toLowerCase().includes(t))).slice(0,5).map(x=>({...x,lokal:1}));
+    const lokal=alle().filter(x=>zeigbar(x)&&w.every(t=>(x.name+' '+(x.ort||'')).toLowerCase().includes(t))).slice(0,5).map(x=>({...x,lokal:1}));
     liste(lokal);
     if(q.length<3)return;
     // kurz warten, bis fertig getippt ist (schont den Suchdienst)
@@ -766,6 +845,7 @@ function suchSeite(){
   const q=LS.get('parksuche','');
   $('#view').innerHTML=`<form id="sf" class="row" style="margin-top:0"><div class="vw"><input id="sq" placeholder="Name, z. B. Zoo Basel oder Vogelpark" value="${esc(q)}" autocomplete="off"></div><button class="btn">🔎 Suchen</button></form>
     <p class="muted">Sucht in deinen gespeicherten Parks und weltweit in OpenStreetMap. Tipp: Ort dazuschreiben, z. B. «Tierpark Bern».</p>
+    <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     <div id="sres" class="list"></div>`;
   $('#sf').onsubmit=e=>{e.preventDefault();$('.vorschlag')?.remove();suchen($('#sq').value.trim())};
   tippSuche($('#sq'));
@@ -776,7 +856,7 @@ async function suchen(q){
   const box=$('#sres');if(!box)return;
   const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   // 1) eigene / bereits geladene Parks
-  const lokal=alle().filter(x=>w.every(t=>(x.name+' '+(x.ort||'')+' '+(x.adresse||'')).toLowerCase().includes(t)));
+  const lokal=alle().filter(x=>zeigbar(x)&&w.every(t=>(x.name+' '+(x.ort||'')+' '+(x.adresse||'')).toLowerCase().includes(t)));
   box.innerHTML=(lokal.length?lokal.map(zeile).join(''):'')+`<p class="muted" id="sl"><span class="spin"></span>Suche weltweit …</p>`;
   // 2) weltweit über Nominatim (Ortssuche von OpenStreetMap)
   const j=await holeJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=20&extratags=1&addressdetails=1&accept-language=de&q=${encodeURIComponent(q)}`,15000);
@@ -786,6 +866,7 @@ async function suchen(q){
     if(e.type==='zoo'||e.type==='aquarium')t.tourism=e.type;
     const tierig=t.tourism==='zoo'||t.tourism==='aquarium'||t.zoo||/zoo|tierpark|wildpark|vogel|aquari|streichel|bird|safari|wildlife/i.test(t.name);
     if(!tierig)continue;
+    if(einst.artAus.includes(artVon(t)))continue;   // ausgeblendete Parkart
     const id='osm-'+e.osm_type+'-'+e.osm_id;if(lokal.some(x=>x.id===id))continue;
     const a=e.address||{};
     neu.push({id,quelle:'osm',lat:+e.lat,lon:+e.lon,art:artVon(t),name:t.name,
@@ -811,7 +892,7 @@ async function zeigeKarte(){
   if(pos)L.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(karte).bindPopup('Du bist hier');
   if(pos&&!osm.length)await ladeOSM();
   if(!karte)return;
-  alle().forEach(x=>{
+  alle().filter(zeigbar).forEach(x=>{
     const a=ART[x.art]||ART.andere,g=gesamt(x.id);
     L.circleMarker([x.lat,x.lon],{radius:g!=null?11:8,color:g!=null?'#f2a900':'#fff',weight:g!=null?4:2,fillColor:a.farbe,fillOpacity:1}).addTo(karte)
      .bindPopup(`<b>${esc(x.name)}</b><br>${a.ic} ${a.name}${x.km!=null?' · '+km(x.km):''}${g!=null?'<br>Ich: '+de1(g)+' ★':''}<br><a href="#park-${encodeURIComponent(x.id)}">Details ansehen</a>`);
@@ -869,6 +950,43 @@ function zeitenDE(z){
   if(z.trim()==='24/7')return 'immer offen';
   return z.split(';').map(t=>t.trim().replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>T[m]).replace(/-/g,'–').replace(/,/g,', ')).join('\n');
 }
+// Ist der Park jetzt offen? (liest die Öffnungszeiten im OpenStreetMap-Format, z. B. «Mo-Fr 09:00-18:00; Sa,Su 10:00-17:00»)
+// Feiertage (PH) und Ferien kennt die App nicht genau, darum nur als Hinweis.
+function offenJetzt(z,jetzt=new Date()){
+  if(!z)return null;z=z.trim();
+  if(z==='24/7')return {offen:true,txt:'immer offen'};
+  const TG=['Su','Mo','Tu','We','Th','Fr','Sa'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const heuteT=jetzt.getDay(),mon=jetzt.getMonth();
+  const tagPasst=spec=>spec.split(',').some(t=>{t=t.trim();const m=t.match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/);if(!m)return false;
+    const a=TG.indexOf(m[1]),b=m[2]?TG.indexOf(m[2]):a;return a<=b?heuteT>=a&&heuteT<=b:heuteT>=a||heuteT<=b});
+  const monPasst=spec=>spec.split(',').some(t=>{const m=t.trim().match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s*\d+)?(?:-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s*\d+)?)?$/);if(!m)return false;
+    const a=MO.indexOf(m[1]),b=m[2]?MO.indexOf(m[2]):a;return a<=b?mon>=a&&mon<=b:mon>=a||mon<=b});
+  let zeiten=null,gefunden=false;
+  for(let regel of z.split(';')){
+    regel=regel.trim();if(!regel)continue;
+    // Monate vorne, z. B. «Apr-Oct Mo-Su 09:00-18:00»
+    const mm=regel.match(/^((?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s*\d+)?(?:-(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:\s*\d+)?)?,?)+)\s*:?\s*(.*)$/);
+    if(mm){if(!monPasst(mm[1]))continue;regel=mm[2].trim()}
+    if(/^PH\b/.test(regel))continue;
+    let tage=null,rest=regel;
+    const tm=regel.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)(?:,PH)?\s+(.*)$/);
+    if(tm){tage=tm[1].replace(/,$/,'');rest=tm[2]}
+    if(tage&&!tagPasst(tage))continue;
+    if(/^(off|closed)$/i.test(rest)){zeiten=[];gefunden=true;continue}
+    const iv=[...rest.matchAll(/(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)/g)].map(m=>[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]);
+    if(iv.length){zeiten=iv;gefunden=true}
+  }
+  if(!gefunden)return null;
+  const jetztMin=jetzt.getHours()*60+jetzt.getMinutes(),hm=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  for(const [a,b] of zeiten)if(jetztMin>=a&&jetztMin<b)return {offen:true,txt:'offen bis '+hm(b)};
+  const spaeter=zeiten.filter(([a])=>a>jetztMin).sort((p,q)=>p[0]-q[0])[0];
+  if(spaeter)return {offen:false,txt:'geschlossen, öffnet '+hm(spaeter[0])};
+  return {offen:false,txt:zeiten.length?'für heute geschlossen':'heute geschlossen'};
+}
+const offenTag=x=>{const o=offenJetzt(x.zeiten);return o?`<span class="offen ${o.offen?'ja':'nein'}">${o.offen?'🟢':'🔴'} ${o.txt}</span>`:''};
+// Parkarten, die in den Einstellungen ausgeblendet sind (eigene, bewertete und Favoriten bleiben sichtbar)
+const zeigbar=x=>!einst.artAus.includes(x.art)||!!bew[x.id]||favs.includes(x.id)||!!parks[x.id];
+const ausChips=()=>`<div class="chips scroll"><span class="muted" style="align-self:center;font-weight:800">Ausblenden:</span>${Object.entries(ART).map(([k,v])=>`<button class="chip ${einst.artAus.includes(k)?'on aus':''}" data-artaus="${k}">${einst.artAus.includes(k)?'🚫':v.ic} ${v.name}</button>`).join('')}</div>`;
 // kleine Hilfe: JSON holen mit Zeitlimit
 async function holeJSON(u,ms=12000){
   const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),ms);
@@ -1346,6 +1464,65 @@ function wunschliste(){
 // --- Tier-Sammelalbum ---
 const TIERIC={Säugetier:'🦁',Vogel:'🦉',Reptil:'🦎',Amphibie:'🐸',Fisch:'🐠',Insekt:'🦋'};
 const tkey=n=>String(n||'').trim().toLowerCase();
+// ============================================================
+//   Tierlexikon: eingebaute Grunddaten (gehen auch offline)
+//   n=Name, e=Symbol, g=Gruppe, k=Lebt in (Kontinente), h=Herkunft, nah=Nahrung, w=Wikipedia-Titel, fakt=Wusstest du?
+// ============================================================
+const TIERDATEN=[
+ {n:'Löwe',e:'🦁',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Löwe',fakt:'Sie sind die einzigen Katzen, die in Gruppen leben, den Rudeln. Ihr Brüllen hört man mehrere Kilometer weit.'},
+ {n:'Tiger',e:'🐯',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Tiger',fakt:'Er ist die grösste Katze der Welt. Jeder hat ein eigenes Streifenmuster, und er schwimmt gern.'},
+ {n:'Elefant',e:'🐘',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Pflanzen',w:'Afrikanischer Elefant',a:['afrikanischer elefant','asiatischer elefant'],fakt:'Er ist das grösste Landtier. Mit dem Rüssel kann er riechen, trinken, duschen und greifen.'},
+ {n:'Giraffe',e:'🦒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Giraffen',fakt:'Ihr Hals hat nur 7 Wirbel, genau wie bei uns. Sie sind einfach sehr lang. Die Zunge ist etwa 45 cm lang.'},
+ {n:'Zebra',e:'🦓',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Steppenzebra',fakt:'Die schwarz-weissen Streifen helfen wahrscheinlich gegen stechende Fliegen.'},
+ {n:'Flusspferd',e:'🦛',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Flusspferd',a:['nilpferd'],fakt:'Es verbringt den Tag im Wasser und geht nachts an Land, um Gras zu fressen.'},
+ {n:'Gorilla',e:'🦍',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Gorillas',fakt:'Er ist der grösste Menschenaffe und baut sich jeden Abend ein neues Schlafnest.'},
+ {n:'Schimpanse',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Gemeiner Schimpanse',fakt:'Er benutzt Werkzeuge, zum Beispiel Stöckchen, um Termiten aus dem Bau zu angeln.'},
+ {n:'Orang-Utan',e:'🦧',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Orang-Utans',fakt:'Sein Name bedeutet «Waldmensch». Er lebt fast nur oben in den Bäumen.'},
+ {n:'Eisbär',e:'🐻‍❄️',g:'Säugetier',k:['Arktis'],h:'Exotisch',nah:'Fleisch',w:'Eisbär',fakt:'Unter dem hellen Fell hat er schwarze Haut. Er ist ein sehr guter Schwimmer und jagt Robben.'},
+ {n:'Braunbär',e:'🐻',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Europa',nah:'Allesfresser',w:'Braunbär',fakt:'Im Herbst frisst er sich ein dickes Fettpolster an und hält dann Winterruhe in einer Höhle.'},
+ {n:'Wolf',e:'🐺',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Wolf',fakt:'Er lebt in Familien, den Rudeln. Seit 1995 gibt es wieder welche in der Schweiz.'},
+ {n:'Luchs',e:'🐈',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Fleisch',w:'Eurasischer Luchs',fakt:'Man erkennt ihn an den Haarpinseln auf den Ohren. In der Schweiz wurde er ab 1971 wieder angesiedelt.'},
+ {n:'Fuchs',e:'🦊',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Allesfresser',w:'Rotfuchs',a:['rotfuchs'],fakt:'Er hört Mäuse sogar unter dem Schnee und springt dann mit dem Kopf voran hinein.'},
+ {n:'Reh',e:'🦌',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Reh',fakt:'Die Jungen heissen Kitze. Ihre weissen Tupfen tarnen sie gut im Gras.'},
+ {n:'Rothirsch',e:'🦌',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Rothirsch',a:['hirsch'],fakt:'Nur die Männchen tragen ein Geweih. Es fällt jedes Jahr ab und wächst neu.'},
+ {n:'Steinbock',e:'🐐',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Alpensteinbock',a:['alpensteinbock'],fakt:'Er ist das Wappentier von Graubünden und klettert sicher an fast senkrechten Felsen.'},
+ {n:'Gämse',e:'🐐',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Gämse',a:['gemse'],fakt:'Ihre Hufe haben weiche Ballen und harte Ränder, darum rutscht sie auf Felsen kaum aus.'},
+ {n:'Murmeltier',e:'🐿️',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Alpenmurmeltier',a:['alpenmurmeltier'],fakt:'Es hält etwa ein halbes Jahr Winterschlaf. Bei Gefahr pfeift es laut.'},
+ {n:'Wildschwein',e:'🐗',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Wildschwein',fakt:'Es wälzt sich gern im Schlamm. Das kühlt und schützt vor lästigen Insekten.'},
+ {n:'Biber',e:'🦫',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Europäischer Biber',fakt:'Er fällt Bäume mit seinen Zähnen und baut Dämme. Seine Zähne sind orange.'},
+ {n:'Igel',e:'🦔',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Braunbrustigel',fakt:'Er hat etwa 6000 bis 8000 Stacheln und rollt sich bei Gefahr zu einer Kugel.'},
+ {n:'Eichhörnchen',e:'🐿️',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Eurasisches Eichhörnchen',fakt:'Im Herbst vergräbt es Nüsse als Vorrat. Viele findet es nicht wieder, so wachsen neue Bäume.'},
+ {n:'Wisent',e:'🦬',g:'Säugetier',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Wisent',fakt:'Er ist das schwerste Landtier Europas und war fast ausgestorben.'},
+ {n:'Känguru',e:'🦘',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Östliches Graues Riesenkänguru',fakt:'Das Junge wächst im Beutel der Mutter auf. Es hüpft mit den starken Hinterbeinen.'},
+ {n:'Koala',e:'🐨',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Koala',fakt:'Er frisst fast nur Eukalyptusblätter und schläft bis zu 20 Stunden am Tag.'},
+ {n:'Roter Panda',e:'🐾',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Kleiner Panda',a:['kleiner panda'],fakt:'Er frisst vor allem Bambus, obwohl er zu den Raubtieren gehört.'},
+ {n:'Kamel',e:'🐫',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Trampeltier',a:['trampeltier'],fakt:'In den Höckern ist Fett gespeichert, kein Wasser.'},
+ {n:'Alpaka',e:'🦙',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Alpaka',a:['lama'],fakt:'Wenn es sich ärgert, spuckt es. Meistens aber nur auf Artgenossen.'},
+ {n:'Erdmännchen',e:'🐾',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Insekten',w:'Erdmännchen',fakt:'Einige halten Wache auf den Hinterbeinen und warnen die Gruppe mit Rufen.'},
+ {n:'Waschbär',e:'🦝',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Waschbär',fakt:'Er tastet sein Futter im Wasser ab. Richtig waschen tut er es nicht.'},
+ {n:'Seehund',e:'🦭',g:'Säugetier',k:['Europa','Nordamerika'],h:'Europa',nah:'Fisch',w:'Seehund',fakt:'Er kann bis etwa 30 Minuten tauchen.'},
+ {n:'Uhu',e:'🦉',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Fleisch',w:'Uhu',fakt:'Er ist die grösste Eule Europas und kann den Kopf sehr weit nach hinten drehen.'},
+ {n:'Steinadler',e:'🦅',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Steinadler',a:['adler'],fakt:'Er sieht viel schärfer als ein Mensch und entdeckt ein Murmeltier aus grosser Höhe.'},
+ {n:'Weissstorch',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Fleisch',w:'Weißstorch',a:['storch','weißstorch'],fakt:'Im Herbst fliegt er nach Afrika oder Spanien und kommt im Frühling zurück zu seinem Nest.'},
+ {n:'Pinguin',e:'🐧',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Humboldt-Pinguin',a:['humboldtpinguin','humboldt-pinguin','humboldt pinguin'],fakt:'Er lebt nicht im Eis, sondern an den Küsten von Peru und Chile.'},
+ {n:'Flamingo',e:'🦩',g:'Vogel',k:['Afrika','Europa','Asien'],h:'Exotisch',nah:'Kleintiere',w:'Rosaflamingo',fakt:'Er ist rosa wegen der Farbstoffe in seiner Nahrung, kleinen Krebschen und Algen.'},
+ {n:'Ara',e:'🦜',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Hellroter Ara',a:['papagei'],fakt:'Er knackt harte Nüsse mit seinem kräftigen Schnabel und kann über 50 Jahre alt werden.'},
+ {n:'Strauss',e:'🐦',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Afrikanischer Strauß',a:['strauß','vogel strauss'],fakt:'Er ist der grösste Vogel, legt die grössten Eier und rennt bis 70 km/h schnell.'},
+ {n:'Pfau',e:'🦚',g:'Vogel',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Blauer Pfau',fakt:'Nur das Männchen hat die prächtigen Schmuckfedern und schlägt damit ein Rad.'},
+ {n:'Krokodil',e:'🐊',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Nilkrokodil',a:['nilkrokodil'],fakt:'Seine Zähne wachsen ein Leben lang immer wieder nach.'},
+ {n:'Riesenschildkröte',e:'🐢',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Aldabra-Riesenschildkröte',a:['schildkröte'],fakt:'Sie kann über 100 Jahre alt werden.'},
+ {n:'Chamäleon',e:'🦎',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Insekten',w:'Chamäleons',fakt:'Es bewegt seine Augen unabhängig voneinander und fängt Insekten mit der langen Klebezunge.'},
+ {n:'Königspython',e:'🐍',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Königspython',a:['python','schlange'],fakt:'Sie riecht mit der Zunge und rollt sich bei Gefahr zu einer Kugel zusammen.'},
+ {n:'Laubfrosch',e:'🐸',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Europäischer Laubfrosch',a:['frosch'],fakt:'Mit Haftscheiben an den Zehen klettert er sogar an glatten Blättern hoch.'},
+ {n:'Feuersalamander',e:'🦎',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Feuersalamander',a:['salamander'],fakt:'Seine schwarz-gelbe Farbe warnt Feinde: Er ist giftig.'},
+ {n:'Clownfisch',e:'🐠',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Allesfresser',w:'Orangeringel-Anemonenfisch',a:['anemonenfisch'],fakt:'Er lebt geschützt zwischen den giftigen Armen einer Seeanemone.'},
+ {n:'Tagpfauenauge',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Tagpfauenauge',a:['schmetterling'],fakt:'Die grossen Augenflecken auf den Flügeln erschrecken Vögel.'},
+ {n:'Honigbiene',e:'🐝',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Westliche Honigbiene',a:['biene'],fakt:'Mit einem Tanz zeigen sie einander, wo es Blüten mit Futter gibt.'}
+];
+const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
+const tierEmoji=(n,g)=>lexFinde(n)?.e||TIERIC[g]||'🐾';
+const NAHRUNG={Fleisch:'Fleisch (jagt andere Tiere)',Pflanzen:'Pflanzen',Allesfresser:'Allesfresser',Insekten:'Insekten und Würmer',Fisch:'Fisch',Kleintiere:'kleine Tiere'};
+
 // Alle Tiere sammeln: aus den Park-Bewertungen und aus den Sichtungen
 function tierSammlung(){
   const m={};
@@ -1363,11 +1540,11 @@ async function album(){
   const l=gf?alleT.filter(t=>t.gruppe===gf):alleT;
   const urls=await Promise.all(l.map(t=>fotoUrl(t.fotos[0])));
   const anzF=alleT.reduce((n,t)=>n+t.fotos.length,0);
-  $('#view').innerHTML=`<div class="row" style="margin-top:0"><button class="btn" data-go="sicht-neu">📷 Tierfoto hinzufügen</button></div>
+  $('#view').innerHTML=`<div class="row" style="margin-top:0"><button class="btn" data-go="sicht-neu">📷 Tierfoto hinzufügen</button><button class="btn alt" data-go="albumpdf">📄 Als PDF</button></div>
     <p class="muted">${alleT.length} Tierarten · ${anzF} Fotos · ${sicht.length} Sichtungen. Tippe auf ein Tier für alle Fotos und Sichtungen.</p>
     <div class="chips"><button class="chip ${gf?'':'on'}" data-af="">Alle</button>${Object.keys(TIERIC).map(g=>`<button class="chip ${gf===g?'on':''}" data-af="${g}">${TIERIC[g]} ${g}</button>`).join('')}</div>
     <input id="asu" placeholder="Tier suchen …" style="margin-bottom:12px">
-    ${l.length?`<div class="album">${l.map((t,i)=>`<div class="a" data-go="tier-${esc(encodeURIComponent(tkey(t.name)))}" data-n="${esc(tkey(t.name))}" style="cursor:pointer">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${TIERIC[t.gruppe]||'🐾'}</div>`}
+    ${l.length?`<div class="album">${l.map((t,i)=>`<div class="a" data-go="tier-${esc(encodeURIComponent(tkey(t.name)))}" data-n="${esc(tkey(t.name))}" style="cursor:pointer">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${tierEmoji(t.name,t.gruppe)}</div>`}
       <div class="b"><b>${esc(t.name)}</b><br><span class="muted">${[t.herkunft,t.parks.size?`${t.parks.size} Park${t.parks.size>1?'s':''}`:'',t.fotos.length?`📷 ${t.fotos.length}`:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`).join('')}</div>`
     :'<div class="status">Noch keine Tiere. Tippe auf «📷 Tierfoto hinzufügen» oder erfasse Tiere beim Bewerten eines Parks.</div>'}`;
   $$('[data-af]').forEach(c=>c.onclick=()=>{LS.set('albumfilt',c.dataset.af);album()});
@@ -1383,7 +1560,7 @@ async function tierSeite(k){
   const sl=[...t.sicht].sort((a,b)=>(b.datum+b.zeit).localeCompare(a.datum+a.zeit));
   $('#view').innerHTML=`<h2 style="margin-top:0">${TIERIC[t.gruppe]||'🐾'} ${esc(t.name)}</h2>
     <p class="muted">${esc([t.gruppe,t.herkunft].filter(Boolean).join(' · '))}</p>
-    <div class="row" style="margin-top:0"><button class="btn" id="tsn">📷 Neue Sichtung / Fotos</button></div>
+    <div class="row" style="margin-top:0"><button class="btn" id="tsn">📷 Neue Sichtung / Fotos</button><button class="btn alt" data-go="lex-${esc(encodeURIComponent(k))}">📖 Im Lexikon</button></div>
     <h3>Fotos (${t.fotos.length})</h3>
     ${t.fotos.length?`<div class="fotos">${urls.map((u,i)=>u?`<img src="${u}" alt="" data-fk="${t.fotos[i]}">`:'').join('')}</div>`:'<p class="muted">Noch keine Fotos.</p>'}
     <h3>Sichtungen (${sl.length})</h3>
@@ -1400,7 +1577,7 @@ async function sichtung(sid){
   let v=sicht.find(x=>x.id===sid);
   const neu=!v;
   if(neu){const j=new Date(),vt=LS.get('neutier',null);LS.set('neutier',null);
-    v={id:'s'+Date.now(),tier:vt?.name||'',herkunft:vt?.herkunft||'',gruppe:vt?.gruppe||'',park:'',ort:'',lat:null,lon:null,datum:heute(),
+    v={id:'s'+Date.now(),tier:vt?.name||'',herkunft:vt?.herkunft||'',gruppe:vt?.gruppe||'',park:vt?.park||'',ort:'',lat:null,lon:null,datum:heute(),
        zeit:String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0'),wetter:'',wetterAuto:true,notiz:'',fotos:[]}}
   seite('album',neu?'Tierfoto hinzufügen':'Sichtung');
   // Park-Auswahl: zuerst die nächsten Parks, dann alle gespeicherten
@@ -1478,6 +1655,416 @@ async function sichtung(sid){
   // Neu: nächsten Park vorschlagen, wenn einer ganz in der Nähe ist (aus dem letzten Standort)
   if(neu&&!v.park&&pos){const n=alle().find(y=>y.km!=null);if(n&&n.km<=2){v.park=n.id;v.lat=n.lat;v.lon=n.lon;await zeichne()}}
   if(!v.wetter)holen();
+}
+
+
+// ============================================================
+//   Hilfen: Dialogfenster und Drucken
+// ============================================================
+function dialog(html){
+  const o=document.createElement('div');o.className='dlg';o.innerHTML=`<div class="dlgbox">${html}</div>`;
+  o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o);return o;
+}
+async function druckeHTML(html){
+  $('#druck').innerHTML=html;
+  await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
+  window.print();
+}
+const parkName=id=>(finde(id)||parks[id])?.name||'';
+// Park-Auswahl (nächste Parks zuerst, dann gespeicherte)
+function parkOptionen(sel){
+  const l=alle(),ids=new Set(),o=[];
+  l.filter(x=>x.km!=null).slice(0,25).forEach(x=>{ids.add(x.id);o.push(x)});
+  Object.values(parks).forEach(x=>{if(!ids.has(x.id)){ids.add(x.id);o.push(x)}});
+  if(sel&&!ids.has(sel)){const x=finde(sel)||parks[sel];if(x)o.unshift(x)}
+  return o.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}${x.km!=null?' · '+(x.km<10?x.km.toFixed(1):Math.round(x.km))+' km':''}</option>`).join('');
+}
+// alle bekannten Tiernamen (Lexikon + Album)
+const alleTiernamen=()=>[...new Set([...TIERDATEN.map(t=>t.n),...Object.values(tierSammlung()).map(t=>t.name)])].sort((a,b)=>a.localeCompare(b,'de'));
+
+// ============================================================
+//   Tierlexikon
+// ============================================================
+function lexikon(){
+  seite('lex','Tierlexikon');
+  const samml=tierSammlung();
+  const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g}));
+  Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe})});
+  const gf=LS.get('lexfilt','');
+  const l=[...namen.values()].filter(t=>!gf||t.g===gf).sort((a,b)=>a.n.localeCompare(b.n,'de'));
+  const gesehen=k=>samml[k]||Object.values(samml).some(s=>lexFinde(s.name)===lexFinde(k));
+  $('#view').innerHTML=`<p class="muted">${namen.size} Tiere · ✓ = schon gesehen (im Tier-Album). Infos aus dem Lexikon und von Wikipedia.</p>
+    <div class="chips"><button class="chip ${gf?'':'on'}" data-lf="">Alle</button>${Object.keys(TIERIC).map(g=>`<button class="chip ${gf===g?'on':''}" data-lf="${g}">${TIERIC[g]} ${g}</button>`).join('')}</div>
+    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
+    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`).join('')}</div>`;
+  $$('[data-lf]').forEach(c=>c.onclick=()=>{LS.set('lexfilt',c.dataset.lf);lexikon()});
+  $('#lxs').oninput=e=>{const q=tkey(e.target.value);$$('.lexgrid .lx').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none')};
+  $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(q)location.hash='lex-'+encodeURIComponent(tkey(q))};
+}
+// Wikipedia-Kurztext holen (wird gespeichert, geht danach auch offline)
+async function wikiKurz(titel){
+  const c=LS.get('lexcache',{});if(c[titel])return c[titel];
+  const j=await holeJSON('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titel.replace(/ /g,'_')));
+  if(!j||!j.extract||j.type==='disambiguation')return null;
+  const d={text:j.extract,bild:j.thumbnail?.source||'',url:j.content_urls?.desktop?.page||''};
+  c[titel]=d;LS.set('lexcache',c);return d;
+}
+async function lexSeite(k){
+  const t=lexFinde(k),s=tierSammlung()[k]||Object.values(tierSammlung()).find(x=>lexFinde(x.name)&&lexFinde(x.name)===t);
+  const name=t?.n||s?.name||decodeURIComponent(k).replace(/^./,c=>c.toUpperCase());
+  seite('lex',name);
+  const foto=s?.fotos?.[0]?await fotoUrl(s.fotos[0]):null;
+  const zeile=(a,b)=>b?`<tr><td><b>${a}</b></td><td>${esc(b)}</td></tr>`:'';
+  $('#view').innerHTML=`
+    <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||TIERIC[s?.gruppe]||'🐾'}</div>`}</div>
+    <h2 style="margin:12px 0 4px">${t?.e||''} ${esc(name)}</h2>
+    <table class="steck">${zeile('Tiergruppe',t?.g||s?.gruppe)}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
+    ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
+    <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
+    ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos · in ${s.parks.size} Park${s.parks.size===1?'':'s'}<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:'<p class="muted">Noch nicht gesehen.</p>'}
+    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>`;
+  $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||s?.herkunft||'',gruppe:t?.g||s?.gruppe||''});location.hash='sicht-neu'};
+  $('#lxl').onclick=()=>aufListeDialog(name);
+  const w=await wikiKurz(t?.w||name);const box=$('#wiki');if(!box)return;
+  if(w){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(w.text)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
+    if(!foto&&w.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(w.bild)}" alt="">`}
+  else box.innerHTML='<span class="muted">Keine Infos von Wikipedia gefunden (kein Netz oder anderer Name).</span>';
+}
+// Tier auf eine Entdecker-Liste setzen
+function aufListeDialog(name){
+  if(!meineListen().length){const l=neueListe({name:'Meine Wunsch-Tiere',art:'dauer',person});l.tiere.push({n:name,ok:false});spar();toast('Liste «Meine Wunsch-Tiere» erstellt');return}
+  const d=dialog(`<h3 style="margin-top:0">«${esc(name)}» auf welche Liste?</h3>${meineListen().map(l=>`<button class="btn alt" style="width:100%;margin:4px 0" data-al="${l.id}">${listeIc(l)} ${esc(l.name)} ${pers(l.person)?'· '+pers(l.person).sym+' '+esc(pers(l.person).name):''}</button>`).join('')}
+    <button class="btn" style="width:100%;margin-top:8px" data-al="neu">➕ Neue Liste</button>`);
+  d.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{d.remove();
+    if(b.dataset.al==='neu'){LS.set('neuesTier',name);location.hash='liste-neu';return}
+    const l=listen.find(x=>x.id===b.dataset.al);if(!l.tiere.some(x=>tkey(x.n)===tkey(name)))l.tiere.push({n:name,ok:false});spar();toast('Auf «'+l.name+'» gesetzt')});
+}
+
+// ============================================================
+//   Entdecker: Wunsch-Tiere als Listen (dauernd, pro Park, pro Tag) zum Abhaken und Drucken
+// ============================================================
+// --- Personen: jedes Kind / jeder Erwachsene hat eigene Listen und eigenen Quiz-Rekord ---
+const PSYM=['🧒','👧','👦','👶','👩','👨','🧑','👵','👴','🦁','🐯','🦊','🐼','🦄','🐸','🐧'];
+const PFARBE=['#e8743b','#c2405a','#6a4aa8','#2f6fa8','#1f8a70','#b08a1e','#7d5530','#3f8a2a'];
+const pers=id=>personen.find(p=>p.id===id);
+const persChip=id=>{const p=pers(id);return p?`<span class="pchip" style="background:${p.farbe}">${p.sym} ${esc(p.name)}</span>`:''};
+// Leiste zum Wählen der Person; nachher() wird nach dem Wechsel aufgerufen
+function personenLeiste(nachher,ohneAlle){
+  const h=`<div class="chips scroll pleiste">${ohneAlle?'':`<button class="chip ${person?'':'on'}" data-pw="">👨‍👩‍👧 Alle</button>`}${personen.map(p=>`<button class="chip ${person===p.id?'on':''}" data-pw="${p.id}" style="${person===p.id?'background:'+p.farbe+';border-color:'+p.farbe:''}">${p.sym} ${esc(p.name)}</button>`).join('')}<button class="chip" data-pw="+">➕ Person</button>${personen.length?'<button class="chip" data-pw="*">⚙️</button>':''}</div>`;
+  setTimeout(()=>$$('[data-pw]').forEach(b=>b.onclick=()=>{const v=b.dataset.pw;
+    if(v==='+')return personDialog(null,nachher);if(v==='*')return personenVerwalten(nachher);
+    person=v;spar();nachher()}),0);
+  return h;
+}
+function personDialog(p,nachher){
+  const neu=!p;p=p||{id:'p'+Date.now(),name:'',sym:PSYM[personen.length%PSYM.length],farbe:PFARBE[personen.length%PFARBE.length]};
+  const d=dialog(`<h3 style="margin-top:0">${neu?'Neue Person':'Person ändern'}</h3>
+    <label>Name</label><input id="pn" value="${esc(p.name)}" placeholder="z. B. Lea">
+    <label>Symbol</label><div class="chips">${PSYM.map(x=>`<button class="chip ${x===p.sym?'on':''}" data-ps="${x}" style="font-size:22px">${x}</button>`).join('')}</div>
+    <label>Farbe</label><div class="chips">${PFARBE.map(x=>`<button class="chip ${x===p.farbe?'on':''}" data-pf2="${x}" style="background:${x};width:44px;height:44px;border:3px solid ${x===p.farbe?'#222':'#fff'}"></button>`).join('')}</div>
+    <div class="row"><button class="btn" id="pok">✓ Speichern</button><button class="btn alt" id="pab">Abbrechen</button></div>`);
+  d.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{p.sym=b.dataset.ps;d.querySelectorAll('[data-ps]').forEach(x=>x.classList.toggle('on',x===b))});
+  d.querySelectorAll('[data-pf2]').forEach(b=>b.onclick=()=>{p.farbe=b.dataset.pf2;d.querySelectorAll('[data-pf2]').forEach(x=>x.style.borderColor=x===b?'#222':'#fff')});
+  d.querySelector('#pab').onclick=()=>d.remove();
+  d.querySelector('#pok').onclick=()=>{const n=d.querySelector('#pn').value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}
+    p.name=n;if(neu)personen.push(p);person=p.id;spar();d.remove();nachher&&nachher()};
+}
+function personenVerwalten(nachher){
+  const d=dialog(`<h3 style="margin-top:0">Personen</h3>${personen.map(p=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:800">${p.sym} ${esc(p.name)}</span><button class="btn alt" data-pe="${p.id}">✏️</button><button class="btn alt" data-pd="${p.id}">🗑️</button></div>`).join('')}
+    <p class="muted">Löschen entfernt nur die Person. Ihre Listen bleiben unter «Alle» erhalten.</p><div class="row"><button class="btn" id="pvz">Fertig</button></div>`);
+  d.querySelector('#pvz').onclick=()=>{d.remove();nachher&&nachher()};
+  d.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{d.remove();personDialog(pers(b.dataset.pe),nachher)});
+  d.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher?';return}
+    personen=personen.filter(p=>p.id!==b.dataset.pd);listen.forEach(l=>{if(l.person===b.dataset.pd)l.person=''});if(person===b.dataset.pd)person='';spar();d.remove();personenVerwalten(nachher)});
+}
+// Liste kopieren (z. B. gleiche Liste für jedes Kind)
+function listeKopieren(l,pid){const k=JSON.parse(JSON.stringify(l));k.id='l'+Date.now()+Math.random().toString(36).slice(2,5);k.person=pid;
+  k.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am;delete t.sicht});listen.push(k);return k}
+const meineListen=()=>listen.filter(l=>!person||l.person===person);
+const listeIc=l=>l.art==='park'?'🏞️':l.art==='tag'?'📅':'⭐';
+const listeInfo=l=>[l.art==='dauer'?'Dauerliste':'',l.park&&parkName(l.park),l.datum&&datumCH(l.datum)].filter(Boolean).join(' · ');
+function neueListe(o){const l={id:'l'+Date.now(),name:'',art:'dauer',park:'',datum:'',tiere:[],...o};listen.push(l);return l}
+function entdecker(){
+  seite('entd','Entdecker');
+  const ml=meineListen();
+  $('#view').innerHTML=`${personenLeiste(entdecker)}
+    <p class="muted">${personen.length?'Wähle oben, wer entdeckt. Jede Person hat eigene Listen.':'Tipp: Mit «➕ Person» bekommt jedes Kind seine eigenen Listen.'} Im Park abhaken, fürs Album übernehmen oder ausdrucken.</p>
+    <div class="row" style="margin-top:0"><button class="btn" data-go="liste-neu">➕ Neue Liste${person&&pers(person)?' für '+esc(pers(person).name):''}</button></div>
+    ${ml.length?`<div class="list">${ml.map(l=>{const n=l.tiere.filter(t=>t.ok).length;return `<div class="card" data-go="liste-${l.id}"><div class="dot" style="background:#3f8a2a">${listeIc(l)}</div>
+      <div style="flex:1"><div class="t">${esc(l.name)} ${person?'':persChip(l.person)}</div><div class="s">${esc(listeInfo(l))}</div>
+      <div class="prog"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div><div class="s">${n} von ${l.tiere.length} entdeckt${n&&n===l.tiere.length?' 🎉':''}</div></div></div>`}).join('')}</div>`
+    :'<div class="status">Noch keine Liste. Tippe auf «➕ Neue Liste».</div>'}`;
+}
+function listeNeu(){
+  seite('entd','Neue Liste');
+  const vt=LS.get('neuesTier',null);LS.set('neuesTier',null);
+  const o={art:'park',park:'',datum:heute(),fuer:person?[person]:[]};
+  const zeichne=()=>{$('#view').innerHTML=`
+    <label>Art der Liste</label><div class="chips">${[['dauer','⭐ Dauerliste'],['park','🏞️ Für einen Park'],['tag','📅 Für einen Tag']].map(([k,t])=>`<button class="chip ${o.art===k?'on':''}" data-la="${k}">${t}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:-4px">${o.art==='dauer'?'Tiere, die ihr irgendwann einmal sehen wollt, egal wo.':o.art==='park'?'Tiere, die ihr in einem bestimmten Park sehen wollt.':'Für einen Ausflugstag, z. B. mit den Kindern.'}</p>
+    ${o.art!=='dauer'?`<label>Park</label><select id="lp"><option value="">– Park wählen –</option>${parkOptionen(o.park)}</select>`:''}
+    ${o.art==='tag'?`<label>Datum</label><input type="date" id="ld" value="${o.datum}">`:''}
+    <label>Name der Liste</label><input id="ln" placeholder="z. B. Zoo-Ausflug mit den Kindern" value="${esc(o.name||'')}">
+    ${personen.length?`<label>Für wen? (mehrere möglich: jede Person bekommt ihre eigene Liste)</label><div class="chips">${personen.map(p=>`<button class="chip ${o.fuer.includes(p.id)?'on':''}" data-lfu="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}
+    <div class="row"><button class="btn" id="lok">✓ Liste erstellen</button></div>`;
+    $$('[data-lfu]').forEach(c=>c.onclick=()=>{const v=c.dataset.lfu;o.fuer=o.fuer.includes(v)?o.fuer.filter(x=>x!==v):[...o.fuer,v];c.classList.toggle('on')});
+    $$('[data-la]').forEach(c=>c.onclick=()=>{o.name=$('#ln').value;o.art=c.dataset.la;zeichne()});
+    const lp=$('#lp');if(lp)lp.onchange=()=>{o.park=lp.value;if(!$('#ln').value)$('#ln').value=(o.art==='tag'?'Ausflug ':'')+parkName(o.park)};
+    const ld=$('#ld');if(ld)ld.onchange=()=>o.datum=ld.value;
+    $('#lok').onclick=()=>{
+      if(o.art!=='dauer'&&!o.park){toast('Bitte einen Park wählen.');return}
+      const name=$('#ln').value.trim()||(o.art==='dauer'?'Meine Wunsch-Tiere':parkName(o.park));
+      const l=neueListe({name,art:o.art,park:o.art==='dauer'?'':o.park,datum:o.art==='tag'?o.datum:'',person:o.fuer[0]||''});
+      if(vt)l.tiere.push({n:vt,ok:false});
+      // Tiere des Parks schon vorschlagen
+      if(l.park)(bew[l.park]?.tiere||[]).forEach(t=>{if(t.name&&!l.tiere.some(x=>tkey(x.n)===tkey(t.name)))l.tiere.push({n:t.name,ok:false})});
+      // für weitere Personen je eine eigene Kopie
+      o.fuer.slice(1).forEach(pid=>listeKopieren(l,pid));
+      if(o.fuer.length>1)toast(o.fuer.length+' Listen erstellt, je eine pro Person');
+      spar();location.hash='liste-'+l.id}};
+  zeichne();
+}
+async function liste(id){
+  const l=listen.find(x=>x.id===id);if(!l){location.hash='entd';return}
+  seite('entd',(pers(l.person)?pers(l.person).sym+' ':'')+l.name);
+  const samml=tierSammlung();
+  const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
+  const n=l.tiere.filter(t=>t.ok).length;
+  // Vorschläge: Tiere des Parks und aus dem Lexikon
+  const vor=[...new Set([...(l.park?(bew[l.park]?.tiere||[]).map(t=>t.name).filter(Boolean):[]),...TIERDATEN.map(t=>t.n)])].filter(v=>!l.tiere.some(t=>tkey(t.n)===tkey(v)));
+  $('#view').innerHTML=`<p class="muted" style="margin-top:0">${listeIc(l)} ${esc(listeInfo(l))}</p>
+    <div class="prog big"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div>
+    <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
+    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<span class="em">${tierEmoji(t.n)}</span>`}
+      <b>${esc(t.n)}</b>${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
+      <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
+    <h3>Tier hinzufügen</h3>
+    <form id="ef" class="row" style="margin-top:0"><input id="ei" list="eil" placeholder="Tierart, z. B. Pinguin" style="flex:3 1 180px"><button class="btn alt">➕</button></form>
+    <datalist id="eil">${alleTiernamen().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
+    <div class="chips scroll">${vor.slice(0,40).map(v=>`<button class="chip" data-ev="${esc(v)}">${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button></div>
+    <div class="row"><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
+    ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
+  $$('[data-lpe]').forEach(c=>c.onclick=()=>{l.person=c.dataset.lpe;spar();liste(id)});
+  $('#eko').onclick=()=>{if(!personen.length){personDialog(null,()=>liste(id));return}
+    const d=dialog(`<h3 style="margin-top:0">Kopie der Liste für …</h3><p class="muted">Jede Kopie startet ohne Haken.</p>${personen.filter(p=>p.id!==l.person).map(p=>`<button class="btn alt" style="width:100%;margin:4px 0" data-kp="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}
+      <button class="btn" style="width:100%;margin-top:8px" data-kp="*">Für alle anderen</button>`);
+    d.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const ids=b.dataset.kp==='*'?personen.filter(p=>p.id!==l.person).map(p=>p.id):[b.dataset.kp];
+      ids.forEach(pid=>listeKopieren(l,pid));spar();d.remove();toast(ids.length===1?'Kopie für '+pers(ids[0]).name+' erstellt':ids.length+' Kopien erstellt')})};
+  const add=name=>{name=name.trim();if(!name||l.tiere.some(t=>tkey(t.n)===tkey(name)))return;l.tiere.push({n:name,ok:false});spar();liste(id)};
+  $('#ef').onsubmit=e=>{e.preventDefault();add($('#ei').value)};
+  $$('[data-ev]').forEach(c=>c.onclick=()=>add(c.dataset.ev));
+  $$('[data-ex]').forEach(b=>b.onclick=e=>{e.stopPropagation();l.tiere.splice(+b.dataset.ex,1);spar();liste(id)});
+  $$('[data-et]').forEach(el=>el.onclick=()=>{const t=l.tiere[+el.dataset.et];t.ok?zuruecksetzenDialog(l,t):abhakenDialog(l,t)});
+  $('#ebe').onclick=()=>{$('.entd').classList.toggle('edit');
+    const nn=$('#ebe').dataset.on?null:1;$('#ebe').dataset.on=nn||'';$('#ebe').textContent=nn?'✓ Fertig':'✏️ Bearbeiten';
+    if(!nn){const t=$('#lnm');if(t){l.name=t.value.trim()||l.name;spar();liste(id)}}else $('.entd').insertAdjacentHTML('beforebegin',`<label>Name der Liste</label><input id="lnm" value="${esc(l.name)}">`)};
+  $('#ers').onclick=()=>{const b=$('#ers');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
+    l.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am});spar();liste(id)};
+  $('#edl').onclick=()=>{const b=$('#edl');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
+    listen=listen.filter(x=>x!==l);spar();location.hash='entd'};
+  $('#edr').onclick=()=>entdeckerDruck(l);
+}
+// Abhaken: wo und wann gesehen, auf Wunsch ins Tier-Album übernehmen
+function abhakenDialog(l,t){
+  const j=new Date();
+  const d=dialog(`<h3 style="margin-top:0">${tierEmoji(t.n)} ${esc(t.n)} entdeckt!</h3>
+    <label>Wo gesehen?</label><select id="dw"><option value="">– anderer Ort –</option>${parkOptionen(l.park||(alle().find(x=>x.km!=null&&x.km<=3)?.id)||'')}</select>
+    <label>Wann?</label><div class="grid2"><input type="date" id="dd" value="${l.datum&&l.datum<=heute()?l.datum:heute()}"><input type="time" id="dz" value="${String(j.getHours()).padStart(2,'0')}:${String(j.getMinutes()).padStart(2,'0')}"></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px"><input type="checkbox" id="da" checked style="width:24px;height:24px"> Ins Tier-Album übernehmen</label>
+    <div class="row"><button class="btn" id="dok">✓ Gesehen</button><button class="btn alt" id="dfo">📷 Mit Foto</button></div>
+    <div class="row" style="margin-top:0"><button class="btn alt" id="dab">Abbrechen</button></div>`);
+  const fertig=foto=>{
+    t.ok=true;t.wo=$('#dw').value;t.woName=t.wo?parkName(t.wo):'';t.am=$('#dd').value;
+    if($('#da').checked){const lt=lexFinde(t.n);
+      const v={id:'s'+Date.now(),tier:t.n,herkunft:lt?.h||'',gruppe:lt?.g||'',park:t.wo,ort:'',lat:null,lon:null,datum:t.am,zeit:$('#dz').value,wetter:'',wetterAuto:true,notiz:'Entdeckt (Liste «'+l.name+'»)',fotos:[]};
+      if(t.wo){merke(t.wo);const x=finde(t.wo)||parks[t.wo];v.lat=x?.lat;v.lon=x?.lon;const b=B(t.wo);
+        if(!b.tiere.some(y=>tkey(y.name)===tkey(t.n)))b.tiere.push({id:'t'+Date.now(),name:t.n,herkunft:v.herkunft,gruppe:v.gruppe,n:0,groesse:'',notiz:'',foto:null})}
+      sicht.push(v);t.sicht=v.id;spar();d.remove();
+      if(foto){location.hash='sicht-'+v.id;return}
+      if(v.lat!=null)wetterHolen(v,v.datum).then(w=>{if(w){v.wetter=w;spar()}});
+    }else{spar();d.remove();if(foto){LS.set('neutier',{name:t.n,park:t.wo});location.hash='sicht-neu';return}}
+    const alleOk=l.tiere.every(x=>x.ok);liste(l.id);
+    if(alleOk)fertigDialog(l);else toast('✓ '+t.n+' entdeckt');
+  };
+  d.querySelector('#dok').onclick=()=>fertig(false);
+  d.querySelector('#dfo').onclick=()=>fertig(true);
+  d.querySelector('#dab').onclick=()=>d.remove();
+}
+function zuruecksetzenDialog(l,t){
+  const d=dialog(`<h3 style="margin-top:0">${tierEmoji(t.n)} ${esc(t.n)}</h3><p>Gesehen${t.woName?' in <b>'+esc(t.woName)+'</b>':''}${t.am?' am '+datumCH(t.am):''}.</p>
+    <div class="row"><button class="btn alt" id="zl">So lassen</button><button class="btn" id="zr">↺ Zurücksetzen</button></div>
+    <p class="muted">Zurücksetzen nimmt nur den Haken weg. Der Eintrag im Tier-Album bleibt.</p>`);
+  d.querySelector('#zl').onclick=()=>d.remove();
+  d.querySelector('#zr').onclick=()=>{t.ok=false;delete t.wo;delete t.woName;delete t.am;spar();d.remove();liste(l.id)};
+}
+function fertigDialog(l){
+  const d=dialog(`<div style="text-align:center;font-size:60px">🎉</div><h3 style="text-align:center;margin:0">Alle ${l.tiere.length} Tiere entdeckt!</h3>
+    <p style="text-align:center">Super gemacht! Was soll mit der Liste passieren?</p>
+    <div class="row"><button class="btn alt" id="fl">So lassen</button><button class="btn" id="fr">↺ Zurücksetzen für den nächsten Besuch</button></div>`);
+  d.querySelector('#fl').onclick=()=>d.remove();
+  d.querySelector('#fr').onclick=()=>{l.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am});spar();d.remove();liste(l.id)};
+}
+// Entdecker-Pass für Kinder (A4): Tiere zum Abhaken, Parkplan wenn vorhanden
+async function entdeckerDruck(l){
+  const samml=tierSammlung();
+  const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
+  let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
+  if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
+  await druckeHTML(`<div class="dp ep">
+    <div class="eph"><div><div class="k">🔍 Entdecker-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>
+    <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
+    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<div class="em">${tierEmoji(t.n)}</div>`}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
+    <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
+    ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`);
+}
+
+// ============================================================
+//   Tier-Album als PDF (Erinnerungsheft)
+// ============================================================
+function albumPdf(){
+  seite('album','Album als PDF');
+  const jahre=[...new Set(sicht.map(v=>v.datum?.slice(0,4)).filter(Boolean))].sort().reverse();
+  const pk=[...new Set(sicht.map(v=>v.park).filter(Boolean).concat(Object.keys(bew).filter(id=>bew[id].tiere.length)))];
+  const o={jahr:'',park:'',titel:'Mein Tier-Album'};
+  $('#view').innerHTML=`<p>Ein Erinnerungsheft mit Foto, Name und wo ihr das Tier gesehen habt.</p>
+    <label>Titel</label><input id="at" value="${esc(o.titel)}">
+    <label>Zeitraum</label><div class="chips"><button class="chip on" data-aj="">Alle</button>${jahre.map(j=>`<button class="chip" data-aj="${j}">${j}</button>`).join('')}</div>
+    <label>Park</label><select id="ap"><option value="">Alle Parks</option>${pk.map(id=>`<option value="${esc(id)}">${esc(parkName(id))}</option>`).join('')}</select>
+    <div class="row"><button class="btn" id="ago">📄 PDF erstellen</button></div>
+    <p class="muted">iPhone: im Drucken-Fenster «Teilen» → «In Dateien sichern». PC: «Als PDF speichern».</p>`;
+  $$('[data-aj]').forEach(c=>c.onclick=()=>{o.jahr=c.dataset.aj;$$('[data-aj]').forEach(d=>d.classList.toggle('on',d===c))});
+  $('#ago').onclick=async()=>{
+    o.park=$('#ap').value;o.titel=$('#at').value.trim()||'Mein Tier-Album';
+    let l=Object.values(tierSammlung());
+    l=l.map(t=>{const sv=t.sicht.filter(v=>(!o.jahr||v.datum?.startsWith(o.jahr))&&(!o.park||v.park===o.park));
+      const inPark=!o.park||t.parks.has(o.park);return {...t,sv,zeigen:(o.jahr?sv.length>0:inPark)}}).filter(t=>t.zeigen).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+    if(!l.length){toast('Keine Tiere für diese Auswahl.');return}
+    const urls=await Promise.all(l.map(t=>fotoUrl((t.sv.find(v=>v.fotos.length)?.fotos[0])||t.fotos[0])));
+    const nf=l.filter((t,i)=>urls[i]).length;
+    await druckeHTML(`<div class="dp al">
+      <div class="alc"><div class="em">🐾</div><h1>${esc(o.titel)}</h1><p>${l.length} Tierarten${o.jahr?' · '+o.jahr:''}${o.park?' · '+esc(parkName(o.park)):''}</p></div>
+      <div class="alg">${l.map((t,i)=>{const sv=[...t.sv].sort((a,b)=>a.datum.localeCompare(b.datum));const erst=sv[0];const lt=lexFinde(t.name);
+        return `<div class="alk">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${tierEmoji(t.name,t.gruppe)}</div>`}<div class="b"><b>${esc(t.name)}</b> <span class="sub">${esc([t.gruppe,t.herkunft].filter(Boolean).join(' · '))}</span>
+        ${erst?`<div>Zuerst gesehen: ${datumCH(erst.datum).replace(/^\w+, /,'')}${erst.park?' · '+esc(parkName(erst.park)):erst.ort?' · '+esc(erst.ort):''}</div>`:t.parks.size?`<div>Gesehen in: ${[...t.parks].slice(0,3).map(p=>esc(parkName(p))).join(', ')}</div>`:''}
+        ${sv.length>1?`<div class="sub">${sv.length} Mal gesehen</div>`:''}${sv.find(v=>v.notiz)?`<div class="no">«${esc(sv.find(v=>v.notiz).notiz)}»</div>`:''}
+        ${lt?`<div class="ff">💡 ${esc(lt.fakt)}</div>`:''}</div></div>`}).join('')}</div>
+      <div class="foot"><span>Zoo &amp; Tierpark · ${new Date().toLocaleDateString('de-CH')}</span><span>${nf} Fotos</span></div></div>`);
+  };
+}
+
+// ============================================================
+//   Jahresrückblick
+// ============================================================
+function jahrDaten(y){
+  const bes=besuche.filter(v=>v.datum?.startsWith(y));
+  const sv=sicht.filter(v=>v.datum?.startsWith(y));
+  const parksJ=[...new Set(bes.map(v=>v.park))];
+  const zaehle=(a,f)=>a.reduce((m,v)=>{const k=f(v);if(k)m[k]=(m[k]||0)+1;return m},{});
+  const proPark=Object.entries(zaehle(bes,v=>v.park)).sort((a,b)=>b[1]-a[1]);
+  const besterPark=parksJ.map(id=>[id,gesamt(id)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1])[0];
+  const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const mon=Object.entries(zaehle(bes,v=>MON[+v.datum.slice(5,7)-1])).sort((a,b)=>b[1]-a[1])[0];
+  // neue Tierarten: zum ersten Mal in diesem Jahr gesehen
+  const erst={};sicht.forEach(v=>{const k=tkey(v.tier);if(!k||!v.datum)return;if(!erst[k]||v.datum<erst[k].datum)erst[k]=v});
+  const neuT=Object.values(erst).filter(v=>v.datum.startsWith(y)).map(v=>v.tier);
+  const tiereJ=new Set([...sv.map(v=>tkey(v.tier)),...parksJ.flatMap(id=>(bew[id]?.tiere||[]).map(t=>tkey(t.name)))].filter(Boolean));
+  const w=bes.map(v=>v.wetter||'').concat(sv.map(v=>v.wetter||''));
+  const wetter={sonnig:w.filter(x=>/sonnig/.test(x)).length,bewoelkt:w.filter(x=>/bewölkt|Nebel/.test(x)).length,regen:w.filter(x=>/Regen|Niesel|Schauer|Gewitter/.test(x)).length,schnee:w.filter(x=>/Schnee/.test(x)).length};
+  const fotos=[...bes.flatMap(v=>v.fotos||[]),...sv.flatMap(v=>v.fotos)].slice(0,9);
+  const anr=Object.entries(zaehle(bes,v=>v.anreise)).sort((a,b)=>b[1]-a[1])[0];
+  return {y,bes,sv,parksJ,proPark,besterPark,mon,neuT,tiereJ,wetter,fotos,anr};
+}
+async function jahrHTML(d,druck){
+  const urls=(await Promise.all(d.fotos.map(fotoUrl))).filter(Boolean);
+  const k=(z,t,e)=>`<div class="jk"><span>${e}</span><b>${z}</b><small>${t}</small></div>`;
+  return `<div class="${druck?'dp ':''}jr">
+    <div class="jh"><div class="k">Mein Jahr ${d.y}</div><h1>${d.bes.length?'Was für ein Tier-Jahr!':'Noch keine Besuche'}</h1></div>
+    <div class="jks">${k(d.bes.length,'Besuche','🎟️')}${k(d.parksJ.length,'verschiedene Parks','🏞️')}${k(d.tiereJ.size,'Tierarten gesehen','🐾')}${k(d.neuT.length,'neue Tierarten','✨')}${k(d.sv.length,'Sichtungen','👁️')}${k(d.fotos.length?urls.length:0,'Fotos','📷')}</div>
+    <div class="jg">
+      ${d.besterPark?`<div class="jb"><i>🏆 Bester Park</i><b>${esc(parkName(d.besterPark[0]))}</b><span>${de1(d.besterPark[1])} ★</span></div>`:''}
+      ${d.proPark[0]?`<div class="jb"><i>🔁 Am meisten besucht</i><b>${esc(parkName(d.proPark[0][0]))}</b><span>${d.proPark[0][1]} Mal</span></div>`:''}
+      ${d.mon?`<div class="jb"><i>📅 Lieblingsmonat</i><b>${d.mon[0]}</b><span>${d.mon[1]} Besuche</span></div>`:''}
+      ${d.anr?`<div class="jb"><i>🚗 Meist unterwegs mit</i><b>${esc(d.anr[0])}</b><span>${d.anr[1]} Mal</span></div>`:''}
+      <div class="jb"><i>🌤️ Wetter-Bilanz</i><b>☀️ ${d.wetter.sonnig} · ☁️ ${d.wetter.bewoelkt} · 🌧️ ${d.wetter.regen}${d.wetter.schnee?' · ❄️ '+d.wetter.schnee:''}</b><span>Tage</span></div>
+    </div>
+    ${d.neuT.length?`<h3>✨ Neu entdeckt</h3><div class="jt">${d.neuT.map(n=>`<span>${tierEmoji(n)} ${esc(n)}</span>`).join('')}</div>`:''}
+    ${d.parksJ.length?`<h3>🏞️ Unsere Parks</h3><div class="jt">${d.parksJ.map(id=>`<span>${esc(parkName(id))}</span>`).join('')}</div>`:''}
+    ${urls.length?`<h3>📷 Schönste Momente</h3><div class="jf">${urls.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}
+  </div>`;
+}
+async function jahresrueckblick(){
+  seite('jahr','Jahresrückblick');
+  const jahre=[...new Set([new Date().getFullYear()+'',...besuche.map(v=>v.datum?.slice(0,4)),...sicht.map(v=>v.datum?.slice(0,4))].filter(Boolean))].sort().reverse();
+  const y=LS.get('jahrwahl',jahre[0]);const jj=jahre.includes(y)?y:jahre[0];
+  const d=jahrDaten(jj);
+  $('#view').innerHTML=`<div class="chips">${jahre.map(j=>`<button class="chip ${j===jj?'on':''}" data-jw="${j}">${j}</button>`).join('')}</div>
+    ${await jahrHTML(d,false)}<div class="row"><button class="btn" id="jdr">🖨️ Als PDF / drucken</button></div>`;
+  $$('[data-jw]').forEach(c=>c.onclick=()=>{LS.set('jahrwahl',c.dataset.jw);jahresrueckblick()});
+  $('#jdr').onclick=async()=>druckeHTML(await jahrHTML(d,true));
+}
+
+// ============================================================
+//   Tier-Quiz
+// ============================================================
+const mische=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizFragen(stufe){
+  const T=TIERDATEN,F=[];
+  const art=t=>t.n;
+  const opts=(richtig,pool)=>mische([richtig,...mische(pool.filter(x=>x!==richtig)).slice(0,3)]);
+  const GR=Object.keys(TIERIC),KO=['Afrika','Asien','Europa','Nordamerika','Südamerika','Australien','Arktis'],NA=['Fleisch','Pflanzen','Insekten','Fisch','Allesfresser'];
+  mische(T).forEach(t=>{
+    // Welches Tier ist das? (Symbol)
+    if(t.e!=='🐾'&&t.e!=='🐦'&&!T.some(o=>o!==t&&o.e===t.e))F.push({typ:'kind',f:'Welches Tier ist das?',gross:t.e,o:opts(t.n,T.map(art)),r:t.n,info:t.fakt});
+    F.push({typ:'kind',f:`Zu welcher Tiergruppe gehört: ${t.n}?`,gross:t.e,o:opts(t.g,GR),r:t.g,info:t.fakt});
+    if(['Fleisch','Pflanzen','Insekten','Fisch'].includes(t.nah))F.push({typ:'kind',f:`Was frisst: ${t.n}?`,gross:t.e,o:opts(t.nah,NA.filter(x=>x!=='Allesfresser')),r:t.nah,info:t.fakt,zeige:NAHRUNG});
+    // schwerer
+    const falsche=KO.filter(k=>!t.k.includes(k));
+    if(t.k[0]!=='Meer')F.push({typ:'profi',f:`Wo lebt ${t.n} in freier Natur?`,gross:t.e,o:mische([t.k[0],...mische(falsche).slice(0,3)]),r:t.k[0],info:`${t.n} lebt in: ${t.k.join(', ')}.`});
+    F.push({typ:'profi',f:'Welches Tier ist gemeint?',text:t.fakt,o:opts(t.n,T.map(art)),r:t.n,info:t.fakt});
+  });
+  // Fotos aus dem eigenen Album
+  Object.values(tierSammlung()).filter(t=>t.fotos.length).forEach(t=>{const pool=alleTiernamen();if(pool.length>=4)F.push({typ:'beide',f:'Welches Tier ist auf eurem Foto?',foto:t.fotos[0],o:opts(t.name,pool),r:t.name,info:`Ihr habt es ${t.sicht.length?t.sicht.length+' Mal':''} gesehen${t.parks.size?' in '+[...t.parks].map(parkName).filter(Boolean).slice(0,2).join(', '):''}.`})});
+  const passt=F.filter(q=>q.typ==='beide'||(stufe==='kind'?q.typ==='kind':true));
+  return mische(passt).slice(0,10);
+}
+function quiz(){
+  seite('quiz','Tier-Quiz');
+  const hs=LS.get('quizhs',{})[person||'_']||{kind:0,profi:0};
+  const alleHs=LS.get('quizhs',{});
+  $('#view').innerHTML=`${personen.length?personenLeiste(quiz):''}<div style="text-align:center;font-size:70px;margin:6px 0">${pers(person)?.sym||'🦁'}❓</div>
+    <h2 style="text-align:center;margin-top:0">Wie gut kennst du die Tiere?</h2>
+    <p class="muted" style="text-align:center">10 Fragen. Mit Tieren aus dem Lexikon und Fotos aus eurem Album.</p>
+    <div class="row"><button class="btn" data-qs="kind" style="font-size:20px">🧒 Kinder</button><button class="btn sun" data-qs="profi" style="font-size:20px">🎓 Profis</button></div>
+    <p class="muted" style="text-align:center">${pers(person)?esc(pers(person).name)+': ':''}Rekord Kinder <b>${hs.kind||0}</b> / 10 · Profis <b>${hs.profi||0}</b> / 10</p>
+    ${personen.length>1?`<h3>🏆 Bestenliste</h3><div class="list">${personen.map(p=>({p,h:alleHs[p.id]||{}})).sort((a,b)=>((b.h.profi||0)+(b.h.kind||0))-((a.h.profi||0)+(a.h.kind||0))).map(({p,h})=>`<div class="card"><div class="dot" style="background:${p.farbe}">${p.sym}</div><div style="flex:1"><div class="t">${esc(p.name)}</div><div class="s">Kinder ${h.kind||0} · Profis ${h.profi||0}</div></div></div>`).join('')}</div>`:''}`;
+  $$('[data-qs]').forEach(b=>b.onclick=()=>quizRunde(b.dataset.qs));
+}
+async function quizRunde(stufe){
+  const fr=quizFragen(stufe);let i=0,p=0;
+  const zeig=async()=>{
+    if(i>=fr.length){const all=LS.get('quizhs',{});if(typeof all.kind==='number')delete all.kind,delete all.profi;const hs=all[person||'_']??={kind:0,profi:0};const rek=p>(hs[stufe]||0);if(rek){hs[stufe]=p;LS.set('quizhs',all)}
+      $('#view').innerHTML=`<div style="text-align:center;font-size:72px">${p>=9?'🏆':p>=7?'🌟':p>=4?'👍':'🐣'}</div>
+        <h2 style="text-align:center">${p} von ${fr.length} richtig!</h2>
+        <p style="text-align:center">${p>=9?'Tier-Profi!':p>=7?'Super gemacht!':p>=4?'Gut! Beim nächsten Zoo-Besuch wirst du noch besser.':'Weiter üben, das wird!'}${rek?'<br><b>🎉 Neuer Rekord!</b>':''}</p>
+        <div class="row"><button class="btn" id="qn">🔁 Nochmals</button><button class="btn alt" data-go="quiz">Zurück</button></div>`;
+      $('#qn').onclick=()=>quizRunde(stufe);return}
+    const q=fr[i];const foto=q.foto?await fotoUrl(q.foto):null;
+    const lab=x=>q.zeige?.[x]||x;
+    $('#view').innerHTML=`<div class="qkopf"><span>Frage ${i+1} / ${fr.length}</span><span>⭐ ${p}</span></div>
+      <div class="prog"><div style="width:${i/fr.length*100}%"></div></div>
+      ${foto?`<img src="${foto}" class="qfoto" alt="">`:q.gross?`<div class="qgross">${q.gross}</div>`:''}
+      <h2 class="qf">${esc(q.f)}</h2>${q.text?`<div class="box" style="font-size:18px">«${esc(q.text)}»</div>`:''}
+      <div class="qopts">${q.o.map(o=>`<button class="qo" data-qo="${esc(o)}">${q.f.startsWith('Welches Tier')&&!q.gross?tierEmoji(o)+' ':''}${esc(lab(o))}</button>`).join('')}</div>
+      <div id="qinfo"></div>`;
+    $$('[data-qo]').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.qo===q.r;if(ok)p++;
+      $$('[data-qo]').forEach(x=>{x.disabled=true;if(x.dataset.qo===q.r)x.classList.add('gut');else if(x===b)x.classList.add('falsch')});
+      $('#qinfo').innerHTML=`<div class="box ${ok?'qgut':'qfalsch'}"><b>${ok?'✓ Richtig!':'✗ Leider falsch. Richtig: '+esc(lab(q.r))}</b>${q.info?'<br>'+esc(q.info):''}</div>
+        <div class="row"><button class="btn" id="qw">${i+1<fr.length?'Weiter ▶':'Ergebnis'}</button></div>`;
+      $('#qw').onclick=()=>{i++;zeig()};$('#qw').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  };
+  zeig();
 }
 
 // --- Statistik: besuchte Parks in %, Favoriten, Besuche pro Jahr / Monat ---
@@ -1673,6 +2260,7 @@ function einstellungen(){
   seite('einst','Einstellungen');
   const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
   $('#view').innerHTML=`
+    <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
     <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
@@ -1696,7 +2284,7 @@ function einstellungen(){
   $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];spar();toast('Kacheln zurückgesetzt')};
   $('#std').onclick=()=>{einst.gew={...GEW_STD};spar();einstellungen()};
   $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');const fotos=await DB.all();
-    laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,favs,parks,bew,besuche,wunsch,sicht,einst:{...einst,gkey:''},fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
+    laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,favs,parks,bew,besuche,wunsch,sicht,listen,personen,einst:{...einst,gkey:''},fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
   $('#imp').onclick=()=>$('#file').click();
   $('#file').onchange=async e=>{
     try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='zoo-tierpark')throw 0;
@@ -1704,6 +2292,8 @@ function einstellungen(){
       Object.entries(d.bew||{}).forEach(([k,v])=>{if(!bew[k])bew[k]=v});   // eigene Bewertungen bleiben, neue kommen dazu
       (d.besuche||[]).forEach(v=>{if(!besuche.some(b=>b.id===v.id))besuche.push(v)});
       (d.sicht||[]).forEach(v=>{if(!sicht.some(b=>b.id===v.id))sicht.push(v)});
+      (d.listen||[]).forEach(v=>{if(!listen.some(b=>b.id===v.id))listen.push(v)});
+      (d.personen||[]).forEach(v=>{if(!personen.some(b=>b.id===v.id))personen.push(v)});
       wunsch=[...new Set([...wunsch,...(d.wunsch||[])])];favs=[...new Set([...favs,...(d.favs||[])])];
       (d.einst?.eigKrit||[]).forEach(i=>{if(!einst.eigKrit.some(x=>x.k===i.k))einst.eigKrit.push(i)});
       for(const [k,v] of Object.entries(d.fotos||{}))await DB.put(k,v);
@@ -1735,9 +2325,13 @@ function route(){
   if(h.startsWith('besuch-'))return besuch(h.slice(7));
   if(h.startsWith('neu-'))return neuPark(h.slice(4));
   if(h==='sicht-neu')return sichtung(null);
+  if(h==='liste-neu')return listeNeu();
+  if(h.startsWith('liste-'))return liste(h.slice(6));
+  if(h.startsWith('lex-'))return lexSeite(h.slice(4));
+  if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
-  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
+  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
 }
 window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
@@ -1746,6 +2340,8 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
   const gb=e.target.closest('[data-geb]');if(gb){einst.gebiet=gb.dataset.geb;spar();if(gb.dataset.geb==='laender'&&!gb.dataset.suchen)naeheAnzeigen();else naehe(false);return}
   const ld=e.target.closest('[data-land]');if(ld){const c=ld.dataset.land;einst.laender=einst.laender.includes(c)?einst.laender.filter(x=>x!==c):[...einst.laender,c];spar();ld.classList.toggle('on');return}
+  const aa=e.target.closest('[data-artaus]');if(aa){const k=aa.dataset.artaus;einst.artAus=einst.artAus.includes(k)?einst.artAus.filter(x=>x!==k):[...einst.artAus,k];spar();
+    if(location.hash==='#suche')suchSeite();else if(location.hash==='#einst')einstellungen();else naeheAnzeigen();return}
   const r=e.target.closest('[data-rad]');if(r){einst.radius=+r.dataset.rad;spar();naehe(false);return}
   const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=k==='alle'?[]:filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
   const x=e.target.closest('[data-gpx]');if(x){const pk=finde(x.dataset.gpx);if(pk)gpx([pk],pk.name.replace(/[^\wäöüÄÖÜ-]+/g,'-')+'.gpx');return}
@@ -1754,6 +2350,11 @@ document.addEventListener('click',e=>{
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();route();
+// Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Hinweis, wenn kein Netz da ist
+const netz=()=>{document.body.classList.toggle('offline',!navigator.onLine);if(!navigator.onLine)toast('Offline: Gespeicherte Parks, Bewertungen und Album gehen weiter.')};
+addEventListener('offline',netz);addEventListener('online',()=>{netz();toast('Wieder online')});if(!navigator.onLine)netz();
 }
 </script>
 </body>
