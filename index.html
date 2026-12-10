@@ -325,6 +325,41 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .blatt .rev .k b{font-size:9.5pt}.blatt .rev .k .st{font-size:10pt}
 .blatt .rev p{margin:0;font-size:9pt}
 .blatt .foot{margin-top:4mm;padding-top:2mm;border-top:1px solid #e3eae5;font-size:6.8pt;color:#8a978f;display:flex;justify-content:space-between;gap:4mm}
+/* Startbalken mit Bild (Romans Welten-Bilder), passt sich an Handy, Tablet und PC an */
+.hero.bild{background:var(--hb) center 62%/cover no-repeat,linear-gradient(135deg,#1f5f4a,#3f8a4b 60%,#c9a227);min-height:160px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero.bild::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 25%,rgba(8,28,20,.78))}
+.hero.bild>*{position:relative}.hero.bild svg{display:none}
+.hero.bild b,.hero.bild span{text-shadow:0 1px 5px rgba(0,0,0,.55)}
+@media(min-width:700px){.hero.bild{min-height:230px;padding:24px 28px}.hero.bild b{font-size:26px}}
+@media(min-width:1100px){.hero.bild{min-height:280px}}
+body.d-handy .hero.bild{min-height:160px}body.d-tablet .hero.bild{min-height:230px}body.d-pc .hero.bild{min-height:280px}
+/* Version 2: Kachel-Seiten, Lexikon-Namen, Arten, Bild-Quiz */
+.kseiten{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.kseiten::-webkit-scrollbar{display:none}
+.kseite{flex:0 0 100%;scroll-snap-align:start;padding:4px 2px}
+.kdots{display:flex;justify-content:center;align-items:center;gap:9px;margin:12px 0 4px}
+.kdots .d{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.kdots .d.on{background:var(--ink)}
+.kdots .pf{border:0;background:none;color:var(--mute);font-size:22px;font-weight:900;cursor:pointer;padding:0 8px}
+.lx b{font-size:13px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;max-width:100%}
+.lx small{font-size:11px;color:var(--mute);line-height:1.1}
+.lx.art{border-style:dashed}.lx.art .em{font-size:28px}
+.lx .anz{position:absolute;top:6px;left:8px;font-size:11px;font-weight:900;color:var(--mute)}
+.artgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.artk{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.artk .ab{aspect-ratio:4/3;display:grid;place-items:center;font-size:54px;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
+.artk .ab img{width:100%;height:100%;object-fit:cover;display:block}
+.artk .at{padding:8px 10px 10px}.artk .at b{display:block;overflow-wrap:anywhere;hyphens:auto}
+.artk .at .typ{font-size:12px;font-weight:800;color:var(--mute)}.artk .at p{margin:4px 0 0;font-size:13px;line-height:1.3}
+.qfoto.netz{object-fit:contain;background:rgba(0,0,0,.06)}
+.qquelle{font-size:11px;color:var(--mute);text-align:right;margin-top:2px}
+.qo.qb{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.qo.qb img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.qo.qb .qbn{font-size:14px;padding:4px 6px}.qo.qb .qbn:empty{display:none}
+.qo.gut,.qo.falsch{color:#1d2b24}
+.qopts.zwei .qo{font-size:20px;min-height:72px}
+.qtext{font-size:20px;font-weight:800;text-align:center;line-height:1.35}
+textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -420,7 +455,7 @@ let sicht  = LS.get('sicht',[]);     // Tier-Sichtungen (Fotos im Tier-Album)
 let listen = LS.get('listen',[]);    // Entdecker-Listen (Wunsch-Tiere)
 let personen=LS.get('personen',[]);  // Personen der Familie (Kinder, Eltern)
 let person = LS.get('person','');    // gerade gewählte Person ('' = alle)
-let einst  = Object.assign({artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+let einst  = Object.assign({startBild:'zufall',startStil:'A',kAnord:'liste',artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
 let pos    = LS.get('pos',null);
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
@@ -750,15 +785,16 @@ function home(){
   seite('home','Zoo & Tierpark');
   const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
   $('#view').innerHTML=`
-    <div class="hero"><b>Hallo! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
+    <div class="hero${startBalken()?' bild':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen, z. B. Zoo Zürich" autocomplete="off"></div><button class="btn">Suchen</button></form>
     ${kEdit?'<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Mit ◀ ▶ verschieben, mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>':''}
-    <div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
-      ${kEdit?`<div class="kpf"><button data-kl="${k}" aria-label="nach links">◀</button>${k==='einst'?'':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}<button data-kr="${k}" aria-label="nach rechts">▶</button></div>`:''}</div>`).join('')}</div>
+    ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':`<div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
+      ${kEdit?`<div class="kpf"><button data-kl="${k}" aria-label="nach links">◀</button>${k==='einst'?'':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}<button data-kr="${k}" aria-label="nach rechts">▶</button></div>`:''}</div>`).join('')}</div>`}
     ${kEdit?'':'<p class="muted" style="text-align:center;margin-top:14px"><a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>'}
     <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
   // Bearbeiten-Modus: Knopf oder lange drücken (0,6 Sekunden)
+  if(einst.kAnord==='seiten'&&!kEdit)kSeitenBau();
   const kb=$('#kbearb');if(kb)kb.onclick=e=>{e.preventDefault();kEdit=true;home()};
   const kf=$('#kfertig');if(kf)kf.onclick=()=>{kEdit=false;home()};
   let lt=null;
@@ -775,6 +811,46 @@ function home(){
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q){LS.set('parksuche',q);location.hash='suche'}};
 }
+
+// Startbalken: Bild aus Romans Welten (Dateien balken-A-wald.webp usw. im App-Ordner)
+let startZufall=null;
+function startBalken(){
+  if(einst.startBild==='aus')return '';
+  let w=einst.startBild;
+  if(!w||w==='zufall'){if(!startZufall)startZufall=PWELTEN[Math.floor(Math.random()*PWELTEN.length)][0];w=startZufall}
+  return `balken-${einst.startStil||'A'}-${w}.webp`;
+}
+// Kacheln wie beim iPhone auf Seiten verteilen (wischen oder Punkte antippen)
+function kSeitenBau(){
+  const box=$('#kseiten');if(!box)return;
+  const liste=kachelListe().filter(([k])=>!einst.kAus.includes(k));
+  const kh=([k,n,g])=>`<button class="tile" data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>`;
+  // 1. Messen: alle Kacheln auf einer Seite → Anzahl Spalten und Höhe einer Reihe
+  box.innerHTML=`<div class="kseite"><div class="tiles">${liste.map(kh).join('')}</div></div>`;
+  const g=box.querySelector('.tiles');
+  const sp=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length);
+  const t=g.querySelectorAll('.tile');
+  const reihe=t.length>sp?t[sp].getBoundingClientRect().top-t[0].getBoundingClientRect().top:(t[0]?t[0].getBoundingClientRect().height+22:120);
+  // 2. Platz bis zum unteren Bildschirmrand (Punkte darunter brauchen etwa 60 px)
+  const platz=window.innerHeight-box.getBoundingClientRect().top-60;
+  const zeilen=Math.max(2,Math.floor((platz+22)/Math.max(60,reihe)));
+  const pro=sp*zeilen,seiten=[];
+  for(let i=0;i<liste.length;i+=pro)seiten.push(liste.slice(i,i+pro));
+  box.innerHTML=seiten.map(s=>`<div class="kseite"><div class="tiles">${s.map(kh).join('')}</div></div>`).join('');
+  const dots=$('#kdots');
+  if(seiten.length<2){dots.innerHTML='';return}
+  dots.innerHTML=`<button class="pf" data-kp="-1" aria-label="Seite zurück">‹</button>${seiten.map((s,i)=>`<button class="d" data-kd="${i}" aria-label="Seite ${i+1}"></button>`).join('')}<button class="pf" data-kp="1" aria-label="Seite vor">›</button>`;
+  const akt=()=>Math.round(box.scrollLeft/Math.max(1,box.clientWidth));
+  const zeige=()=>{const a=akt();dots.querySelectorAll('.d').forEach((d,i)=>d.classList.toggle('on',i===a));sessionStorage.setItem('zt_kseite',a)};
+  const geh=i=>box.scrollTo({left:Math.max(0,Math.min(seiten.length-1,i))*box.clientWidth,behavior:'smooth'});
+  dots.querySelectorAll('.d').forEach(d=>d.onclick=()=>geh(+d.dataset.kd));
+  dots.querySelectorAll('.pf').forEach(d=>d.onclick=()=>geh(akt()+ +d.dataset.kp));
+  box.onscroll=()=>zeige();
+  const alt=+(sessionStorage.getItem('zt_kseite')||0);if(alt&&alt<seiten.length)box.scrollLeft=alt*box.clientWidth;
+  zeige();
+}
+let kResize=null;
+window.addEventListener('resize',()=>{clearTimeout(kResize);kResize=setTimeout(()=>{if(!location.hash.slice(1)&&einst.kAnord==='seiten'&&!kEdit)kSeitenBau()},250)});
 
 // --- In der Nähe ---
 let lauf=0;   // verhindert, dass eine alte Suche die neue überschreibt
@@ -1947,6 +2023,307 @@ TIERDATEN.push(
 
 const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
 const tierEmoji=(n,g)=>lexFinde(n)?.e||TIERIC[g]||'🐾';
+// ============================================================
+//   Tierlexikon «Detailliert»: Arten, Unterarten, Rassen und Farbformen
+//   Aufbau: 'Lexikon-Tier': [ [Name, Typ, Wikipedia-Titel, kurze Info], ... ]
+//   Typ: Art · Unterart · Rasse · Farbform · Verwandte  (Wikipedia-Titel mit ß, so heissen die Seiten dort)
+// ============================================================
+const ARTEN={
+ 'Zebra':[
+  ['Steppenzebra','Art','Steppenzebra','Die häufigste Zebra-Art. Lebt in Ost- und Südafrika. Breite Streifen, oft mit hellbraunen «Schattenstreifen» dazwischen.'],
+  ['Grevyzebra','Art','Grevyzebra','Die grösste Zebra-Art mit sehr schmalen, dichten Streifen und weissem Bauch. Lebt in Kenia und Äthiopien und ist stark gefährdet.'],
+  ['Bergzebra','Art','Bergzebra','Lebt in den Bergen im Südwesten Afrikas. Hat eine kleine Hautfalte am Hals und ein Gittermuster über dem Schwanz.'],
+  ['Böhm-Zebra','Unterart','Böhmzebra','Eine Unterart des Steppenzebras aus Ostafrika. Die Streifen gehen bis zu den Hufen, fast ohne Schattenstreifen.'],
+  ['Chapman-Zebra','Unterart','Chapman-Zebra','Unterart des Steppenzebras aus dem südlichen Afrika. Hat deutliche Schattenstreifen und an den Beinen weniger Streifen.'],
+  ['Hartmann-Bergzebra','Unterart','Hartmann-Bergzebra','Unterart des Bergzebras aus Namibia. Etwas grösser als das Kap-Bergzebra.'],
+  ['Quagga','Unterart','Quagga','Eine ausgestorbene Unterart des Steppenzebras: vorne gestreift, hinten braun. Das letzte starb 1883 in einem Zoo.']],
+ 'Löwe':[
+  ['Asiatischer Löwe','Unterart','Asiatischer Löwe','Lebt nur noch in einem Wald in Indien (Gir). Die Männchen haben eine kleinere Mähne und eine Hautfalte am Bauch.'],
+  ['Berberlöwe','Unterart','Berberlöwe','Der Löwe aus Nordafrika mit grosser dunkler Mähne. In freier Natur ausgestorben, einige Nachkommen leben in Zoos.'],
+  ['Kaplöwe','Unterart','Kaplöwe','Ausgestorbener Löwe aus Südafrika mit schwarzer Mähne.'],
+  ['Weisser Löwe','Farbform','Weißer Löwe','Keine eigene Art: Löwen mit sehr hellem Fell wegen einer seltenen Erbanlage. Stammen aus Südafrika.']],
+ 'Tiger':[
+  ['Sibirischer Tiger','Unterart','Sibirischer Tiger','Auch Amurtiger. Der grösste Tiger, lebt im kalten Osten Russlands. Hat dickes, helleres Fell.'],
+  ['Königstiger','Unterart','Königstiger','Auch Bengal-Tiger. Lebt in Indien und ist der häufigste Tiger.'],
+  ['Sumatra-Tiger','Unterart','Sumatra-Tiger','Der kleinste lebende Tiger, nur auf der Insel Sumatra. Hat dunkles Fell mit engen Streifen.'],
+  ['Indochinesischer Tiger','Unterart','Indochinesischer Tiger','Lebt in Südostasien, zum Beispiel in Thailand. Sehr selten geworden.'],
+  ['Südchinesischer Tiger','Unterart','Südchinesischer Tiger','In freier Natur wohl ausgestorben. Es gibt nur noch Tiere in chinesischen Zoos.'],
+  ['Weisser Tiger','Farbform','Weißer Tiger','Keine eigene Art: Königstiger mit weissem Fell und blauen Augen wegen einer seltenen Erbanlage.']],
+ 'Elefant':[
+  ['Afrikanischer Elefant','Art','Afrikanischer Elefant','Auch Steppenelefant. Das grösste Landtier. Grosse Ohren, die wie die Landkarte von Afrika aussehen. Männchen und Weibchen haben Stosszähne.'],
+  ['Waldelefant','Art','Afrikanischer Waldelefant','Lebt im Regenwald Zentralafrikas. Kleiner, mit runden Ohren und geraden, nach unten zeigenden Stosszähnen.'],
+  ['Asiatischer Elefant','Art','Asiatischer Elefant','Kleinere Ohren, ein gewölbter Rücken und zwei «Buckel» am Kopf. Meist haben nur Männchen Stosszähne. In Zoos am häufigsten.'],
+  ['Sri-Lanka-Elefant','Unterart','Sri-Lanka-Elefant','Unterart des Asiatischen Elefanten. Fast alle Tiere haben keine Stosszähne.']],
+ 'Giraffe':[
+  ['Nordgiraffe','Art','Nord-Giraffe','Nach neuer Forschung eine eigene Art. Lebt verstreut in West-, Zentral- und Ostafrika.'],
+  ['Rothschild-Giraffe','Unterart','Rothschild-Giraffe','Unterart der Nordgiraffe aus Uganda und Kenia. Die Beine sind unten weiss wie «Socken». In Zoos häufig.'],
+  ['Netzgiraffe','Art','Netzgiraffe','Grosse, dunkle Flecken mit schmalen, hellen Linien dazwischen, wie ein Netz. Lebt in Kenia.'],
+  ['Massai-Giraffe','Art','Massai-Giraffe','Flecken mit gezackten Rändern wie Weinblätter. Lebt in Kenia und Tansania. Die grösste Giraffe.'],
+  ['Südgiraffe','Art','Süd-Giraffe','Lebt im südlichen Afrika. Hat runde oder sternförmige Flecken, auch auf den Beinen.']],
+ 'Nashorn':[
+  ['Breitmaulnashorn','Art','Breitmaulnashorn','Auch «Weisses Nashorn». Das grösste Nashorn. Mit dem breiten Maul rupft es Gras wie ein Rasenmäher.'],
+  ['Spitzmaulnashorn','Art','Spitzmaulnashorn','Auch «Schwarzes Nashorn». Mit der spitzen Oberlippe greift es Blätter und Zweige. Stark gefährdet.'],
+  ['Panzernashorn','Art','Panzernashorn','Lebt in Indien und Nepal. Nur ein Horn, die Haut sieht aus wie ein Panzer mit Nieten.'],
+  ['Sumatra-Nashorn','Art','Sumatra-Nashorn','Das kleinste Nashorn mit rötlichen Haaren. Nur noch sehr wenige leben auf Sumatra und Borneo.'],
+  ['Java-Nashorn','Art','Java-Nashorn','Eines der seltensten Grosstiere der Welt. Lebt nur noch in einem Nationalpark auf Java.']],
+ 'Gorilla':[
+  ['Westlicher Flachlandgorilla','Unterart','Westlicher Flachlandgorilla','Der Gorilla, den man in Zoos sieht. Lebt im Regenwald von Westafrika, z. B. in Kamerun und Gabun.'],
+  ['Berggorilla','Unterart','Berggorilla','Lebt in den Bergwäldern von Ruanda, Uganda und Kongo. Hat ein besonders langes, dichtes Fell.'],
+  ['Östlicher Flachlandgorilla','Unterart','Grauer-Gorilla','Auch Grauer-Gorilla. Der grösste Gorilla. Lebt im Osten von Kongo.'],
+  ['Cross-River-Gorilla','Unterart','Cross-River-Gorilla','Der seltenste Gorilla, nur noch etwa 300 Tiere an der Grenze von Nigeria und Kamerun.']],
+ 'Orang-Utan':[
+  ['Borneo-Orang-Utan','Art','Borneo-Orang-Utan','Lebt auf der Insel Borneo. Die Männchen haben grosse Backenwülste. In Zoos häufig.'],
+  ['Sumatra-Orang-Utan','Art','Sumatra-Orang-Utan','Lebt auf Sumatra. Schlanker, mit hellerem, rötlichem Fell und längerem Bart.'],
+  ['Tapanuli-Orang-Utan','Art','Tapanuli-Orang-Utan','Erst 2017 als eigene Art beschrieben. Es gibt nur noch etwa 800 Tiere, der seltenste Menschenaffe.']],
+ 'Braunbär':[
+  ['Europäischer Braunbär','Unterart','Europäischer Braunbär','Lebt in Europa, z. B. in Skandinavien, den Karpaten und Slowenien. Ab und zu kommt einer in die Schweiz.'],
+  ['Grizzlybär','Unterart','Grizzlybär','Lebt in Nordamerika. Hat einen Buckel aus Muskeln an den Schultern und helle Haarspitzen.'],
+  ['Kodiakbär','Unterart','Kodiakbär','Lebt auf Inseln in Alaska. Zusammen mit dem Eisbären das grösste Raubtier an Land.'],
+  ['Kamtschatkabär','Unterart','Kamtschatkabär','Lebt im Osten Russlands. Sehr gross, frisst viel Lachs.'],
+  ['Syrischer Braunbär','Unterart','Syrischer Braunbär','Kleiner, mit hellem, sandfarbenem Fell. Lebt im Nahen Osten. In vielen Zoos zu sehen.']],
+ 'Wolf':[
+  ['Eurasischer Wolf','Unterart','Eurasischer Wolf','Der Wolf in Europa und Asien, auch der Wolf in der Schweiz.'],
+  ['Polarwolf','Unterart','Polarwolf','Lebt in der Arktis von Kanada und Grönland. Hat fast weisses Fell und kleine Ohren gegen die Kälte.'],
+  ['Timberwolf','Unterart','Timberwolf','Ein grosser Wolf aus den Wäldern Nordamerikas. In Zoos oft zu sehen.'],
+  ['Mexikanischer Wolf','Unterart','Mexikanischer Wolf','Der kleinste Wolf Nordamerikas. Fast ausgestorben, wurde mit Zoo-Tieren wieder angesiedelt.'],
+  ['Haushund','Verwandte','Haushund','Der Hund stammt vom Wolf ab. Menschen haben ihn vor vielen tausend Jahren gezähmt.']],
+ 'Luchs':[
+  ['Eurasischer Luchs','Art','Eurasischer Luchs','Der grösste Luchs. Lebt auch in der Schweiz, vor allem im Jura und in den Alpen.'],
+  ['Pardelluchs','Art','Pardelluchs','Auch Iberischer Luchs. Lebt nur in Spanien und Portugal. Hat deutliche Flecken und einen Backenbart.'],
+  ['Kanadischer Luchs','Art','Kanadaluchs','Lebt in den Wäldern Kanadas. Hat riesige Pfoten wie Schneeschuhe und jagt vor allem Schneehasen.'],
+  ['Rotluchs','Art','Rotluchs','Der häufigste Luchs Nordamerikas. Kleiner, mit kurzem Schwanz mit schwarzer Spitze oben.']],
+ 'Fuchs':[
+  ['Rotfuchs','Art','Rotfuchs','Unser Fuchs. Lebt fast überall auf der Nordhalbkugel, auch mitten in Städten.'],
+  ['Polarfuchs','Art','Polarfuchs','Im Winter weiss, im Sommer braun-grau. Lebt in der Arktis.'],
+  ['Fennek','Art','Fennek','Der kleinste Fuchs mit riesigen Ohren. Lebt in der Sahara.'],
+  ['Graufuchs','Art','Graufuchs','Lebt in Amerika und kann als einer von wenigen Hundeartigen auf Bäume klettern.'],
+  ['Steppenfuchs','Art','Steppenfuchs','Auch Korsak. Lebt in den Steppen Zentralasiens.']],
+ 'Steinbock':[
+  ['Alpensteinbock','Art','Alpensteinbock','Unser Steinbock in den Alpen. Er war fast ausgerottet und wurde mit Tieren aus Italien wieder angesiedelt. Er ist das Wappentier von Graubünden.'],
+  ['Iberiensteinbock','Art','Iberiensteinbock','Lebt in den Bergen Spaniens. Die Hörner der Männchen sind nach aussen gedreht.'],
+  ['Nubischer Steinbock','Art','Nubischer Steinbock','Lebt in Wüstenbergen in Nordafrika und Arabien. Helles Fell, sehr lange, gebogene Hörner.'],
+  ['Sibirischer Steinbock','Art','Sibirischer Steinbock','Der grösste Steinbock. Lebt in den Bergen Zentralasiens.'],
+  ['Schraubenziege','Verwandte','Schraubenziege','Auch Markhor. Eine wilde Ziege mit korkenzieherartig gedrehten Hörnern aus dem Himalaja.']],
+ 'Murmeltier':[
+  ['Alpenmurmeltier','Art','Alpenmurmeltier','Unser Murmeltier. Lebt in den Alpen über der Waldgrenze und schläft im Winter bis zu 6 Monate.'],
+  ['Waldmurmeltier','Art','Waldmurmeltier','Lebt in Nordamerika. Bekannt vom «Murmeltiertag» am 2. Februar.'],
+  ['Steppenmurmeltier','Art','Steppenmurmeltier','Auch Bobak. Lebt in den Steppen Osteuropas und Asiens.']],
+ 'Biber':[
+  ['Europäischer Biber','Art','Europäischer Biber','Unser Biber. War in der Schweiz ausgerottet und lebt heute wieder an vielen Flüssen, auch am Rhein.'],
+  ['Kanadischer Biber','Art','Kanadischer Biber','Lebt in Nordamerika. Sieht fast gleich aus, hat aber andere Erbanlagen und kann sich nicht mit unserem Biber paaren.']],
+ 'Eichhörnchen':[
+  ['Eurasisches Eichhörnchen','Art','Eurasisches Eichhörnchen','Unser Eichhörnchen, rot bis fast schwarz. Hat im Winter Ohrpinsel.'],
+  ['Grauhörnchen','Art','Grauhörnchen','Stammt aus Nordamerika. In England und Italien verdrängt es unser Eichhörnchen.']],
+ 'Igel':[
+  ['Braunbrustigel','Art','Braunbrustigel','Unser Igel in der Schweiz. Rollt sich bei Gefahr zu einer Stachelkugel zusammen.'],
+  ['Weissbauchigel','Art','Weißbauchigel','Auch Afrikanischer Weissbauchigel. Kleiner, lebt in Afrika und wird manchmal als Haustier gehalten.']],
+ 'Känguru':[
+  ['Rotes Riesenkänguru','Art','Rotes Riesenkänguru','Das grösste Känguru und das grösste Beuteltier. Lebt im trockenen Inneren Australiens.'],
+  ['Östliches Graues Riesenkänguru','Art','Östliches Graues Riesenkänguru','Lebt in den Wäldern und Wiesen im Osten Australiens. Kann über 60 km/h schnell hüpfen.'],
+  ['Westliches Graues Riesenkänguru','Art','Westliches Graues Riesenkänguru','Lebt im Süden und Westen Australiens. Fell eher braun.'],
+  ['Baumkänguru','Art','Baumkängurus','Kängurus, die auf Bäumen leben. Sie haben kräftige Vorderbeine zum Klettern. Leben auf Neuguinea.']],
+ 'Wallaby':[
+  ['Bennettwallaby','Art','Rotnackenwallaby','Auch Rotnackenwallaby. Das Wallaby, das man am häufigsten in Zoos sieht. Rötlicher Nacken.'],
+  ['Weisses Bennettwallaby','Farbform','Rotnackenwallaby','Bennettwallabys mit weissem Fell und roten Augen (Albinos). In einigen Zoos zu sehen.'],
+  ['Felsenkänguru','Art','Felskängurus','Kleine Kängurus, die geschickt über Felsen springen. Leben in Australien.']],
+ 'Kamel':[
+  ['Trampeltier','Art','Trampeltier','Das Kamel mit zwei Höckern. Lebt in Zentralasien und hält grosse Kälte aus.'],
+  ['Dromedar','Art','Dromedar','Das Kamel mit einem Höcker. Lebt in Nordafrika und Arabien.'],
+  ['Wildkamel','Art','Wildkamel','Die wilde Form mit zwei Höckern. Lebt in der Wüste Gobi und ist sehr selten.']],
+ 'Lama':[
+  ['Alpaka','Art','Alpaka','Kleiner als das Lama. Wird wegen seiner feinen Wolle gehalten.'],
+  ['Guanako','Art','Guanako','Die wilde Stammform des Lamas. Lebt in Südamerika von den Anden bis Patagonien.'],
+  ['Vikunja','Art','Vikunja','Das kleinste Tier der Kamelfamilie. Lebt hoch in den Anden und hat eine der feinsten Wollen der Welt.']],
+ 'Pinguin':[
+  ['Kaiserpinguin','Art','Kaiserpinguin','Der grösste Pinguin. Brütet mitten im Winter auf dem Eis der Antarktis.'],
+  ['Königspinguin','Art','Königspinguin','Der zweitgrösste Pinguin mit orangen Flecken am Hals. Lebt auf Inseln rund um die Antarktis.'],
+  ['Eselspinguin','Art','Eselspinguin','Hat einen weissen Fleck über den Augen und einen orangen Schnabel. Der schnellste Schwimmer unter den Pinguinen.'],
+  ['Humboldtpinguin','Art','Humboldt-Pinguin','Lebt an der Küste von Peru und Chile, wo es warm ist. In Zoos sehr häufig.'],
+  ['Brillenpinguin','Art','Brillenpinguin','Lebt an den Küsten im Süden Afrikas. Er ruft laut wie ein Esel.'],
+  ['Felsenpinguin','Art','Felsenpinguine','Hat gelbe Federbüschel über den Augen und hüpft geschickt über Felsen.'],
+  ['Zwergpinguin','Art','Zwergpinguin','Der kleinste Pinguin, nur etwa 30 cm gross. Lebt in Australien und Neuseeland.'],
+  ['Adeliepinguin','Art','Adeliepinguin','Ein typischer Pinguin der Antarktis mit weissem Ring um die Augen.'],
+  ['Galápagos-Pinguin','Art','Galápagos-Pinguin','Der einzige Pinguin, der bis zum Äquator lebt.']],
+ 'Flamingo':[
+  ['Rosaflamingo','Art','Rosaflamingo','Der grösste Flamingo. Lebt in Afrika, Südeuropa und Asien, auch in der Camargue in Frankreich.'],
+  ['Kubaflamingo','Art','Roter Flamingo','Auch Roter Flamingo. Der am kräftigsten gefärbte Flamingo. Lebt in der Karibik.'],
+  ['Chileflamingo','Art','Chileflamingo','Lebt in Südamerika. Hat graue Beine mit rosa «Knien». In Zoos häufig.'],
+  ['Zwergflamingo','Art','Zwergflamingo','Der kleinste und häufigste Flamingo. Lebt in riesigen Schwärmen an Seen in Afrika.'],
+  ['Andenflamingo','Art','Andenflamingo','Lebt an Salzseen hoch in den Anden. Hat gelbe Beine.'],
+  ['Jamesflamingo','Art','Jamesflamingo','Der seltenste Flamingo. Lebt in den Anden.']],
+ 'Ara':[
+  ['Hellroter Ara','Art','Hellroter Ara','Rot mit gelben und blauen Flügeln. Lebt in den Regenwäldern Mittel- und Südamerikas.'],
+  ['Gelbbrustara','Art','Gelbbrustara','Blau mit gelber Brust. Kann über 60 Jahre alt werden.'],
+  ['Grünflügelara','Art','Grünflügelara','Rot mit grünen Federn am Flügel. Ein besonders grosser Ara.'],
+  ['Hyazinthara','Art','Hyazinthara','Der grösste Papagei der Welt, ganz blau mit gelben Flecken am Schnabel. Knackt sogar harte Palmnüsse.'],
+  ['Soldatenara','Art','Soldatenara','Grün mit roter Stirn. Lebt in Mexiko und Südamerika.'],
+  ['Spix-Ara','Art','Spix-Ara','Ein kleiner blauer Ara aus Brasilien. In der Natur war er ausgestorben, Zoo-Tiere wurden 2022 wieder freigelassen.']],
+ 'Krokodil':[
+  ['Nilkrokodil','Art','Nilkrokodil','Lebt in Afrika. Lauert im Wasser auf Tiere, die zum Trinken kommen.'],
+  ['Leistenkrokodil','Art','Leistenkrokodil','Das grösste Reptil der Welt, über 6 m lang. Lebt in Südostasien und Australien, auch im Meer.'],
+  ['Stumpfkrokodil','Art','Stumpfkrokodil','Das kleinste Krokodil, kaum 2 m lang. Lebt im Regenwald Westafrikas.'],
+  ['Siamkrokodil','Art','Siam-Krokodil','Lebt in Südostasien und ist sehr selten geworden.'],
+  ['Alligator','Verwandte','Mississippi-Alligator','Verwandter mit breiter, runder Schnauze. Bei geschlossenem Maul sieht man die unteren Zähne nicht.']],
+ 'Riesenschildkröte':[
+  ['Aldabra-Riesenschildkröte','Art','Aldabra-Riesenschildkröte','Lebt auf einer Inselgruppe im Indischen Ozean. Kann über 150 Jahre alt werden.'],
+  ['Galápagos-Riesenschildkröte','Art','Galápagos-Riesenschildkröte','Lebt auf den Galápagos-Inseln. Jede Insel hat eine eigene Form, manche mit hochgezogenem Panzer.']],
+ 'Landschildkröte':[
+  ['Griechische Landschildkröte','Art','Griechische Landschildkröte','Lebt in Südeuropa. Wird oft als Haustier gehalten und hält Winterstarre.'],
+  ['Maurische Landschildkröte','Art','Maurische Landschildkröte','Lebt rund um das Mittelmeer. Hat kleine «Sporne» an den Oberschenkeln.'],
+  ['Breitrandschildkröte','Art','Breitrandschildkröte','Die grösste Landschildkröte Europas. Der Panzer ist hinten breit ausgestellt.'],
+  ['Spornschildkröte','Art','Spornschildkröte','Die grösste Landschildkröte auf dem Festland. Lebt am Rand der Sahara und kann über 80 kg schwer werden.']],
+ 'Chamäleon':[
+  ['Jemenchamäleon','Art','Jemenchamäleon','Hat einen hohen Helm auf dem Kopf. Lebt in Arabien.'],
+  ['Pantherchamäleon','Art','Pantherchamäleon','Sehr bunt, jede Gegend auf Madagaskar hat andere Farben.'],
+  ['Parsons Chamäleon','Art','Parsons Chamäleon','Eines der grössten Chamäleons, bis 70 cm lang. Lebt auf Madagaskar.'],
+  ['Europäisches Chamäleon','Art','Gewöhnliches Chamäleon','Das einzige Chamäleon in Europa, zum Beispiel in Südspanien.']],
+ 'Leopard':[
+  ['Afrikanischer Leopard','Unterart','Afrikanischer Leopard','Lebt in weiten Teilen Afrikas. Trägt seine Beute auf Bäume, damit Löwen und Hyänen sie nicht stehlen.'],
+  ['Amurleopard','Unterart','Amurleopard','Lebt im kalten Osten Russlands. Hat langes Fell. Einer der seltensten Leoparden.'],
+  ['Persischer Leopard','Unterart','Persischer Leopard','Ein grosser Leopard aus Iran und dem Kaukasus. In europäischen Zoos häufig.'],
+  ['Indischer Leopard','Unterart','Indischer Leopard','Lebt in Indien und Nepal, manchmal sogar am Rand von Städten.'],
+  ['Schwarzer Panther','Farbform','Schwarzer Panther','Keine eigene Art: Leoparden (oder Jaguare) mit schwarzem Fell. Im Licht sieht man die Flecken trotzdem.']],
+ 'Gepard':[
+  ['Südostafrikanischer Gepard','Unterart','Südafrikanischer Gepard','Lebt im südlichen und östlichen Afrika. Die meisten Geparde in Zoos gehören dazu.'],
+  ['Asiatischer Gepard','Unterart','Asiatischer Gepard','Lebt nur noch im Iran. Es gibt nur noch sehr wenige Tiere.'],
+  ['Königsgepard','Farbform','Königsgepard','Keine eigene Art: Geparde mit Streifen und grossen Flecken auf dem Rücken wegen einer seltenen Erbanlage.']],
+ 'Tüpfelhyäne':[
+  ['Streifenhyäne','Verwandte','Streifenhyäne','Hat Streifen und eine Mähne auf dem Rücken. Lebt in Afrika und Asien.'],
+  ['Schabrackenhyäne','Verwandte','Schabrackenhyäne','Auch Braune Hyäne. Hat langes, braunes Fell. Lebt im südlichen Afrika.'],
+  ['Erdwolf','Verwandte','Erdwolf','Eine kleine Hyäne, die fast nur Termiten frisst.']],
+ 'Tapir':[
+  ['Flachlandtapir','Art','Flachlandtapir','Lebt in Südamerika. Braun, mit kurzer Mähne. Die Jungen haben helle Streifen und Punkte.'],
+  ['Schabrackentapir','Art','Schabrackentapir','Lebt in Südostasien. Schwarz mit weissem «Sattel» in der Mitte, so ist er im Dschungel gut getarnt.'],
+  ['Bergtapir','Art','Bergtapir','Hat dickes, wolliges Fell. Lebt hoch in den Anden.'],
+  ['Mittelamerikanischer Tapir','Art','Mittelamerikanischer Tapir','Der grösste Tapir Amerikas. Lebt von Mexiko bis Kolumbien.']],
+ 'Gnu':[
+  ['Streifengnu','Art','Streifengnu','Auch Weissbartgnu. Zieht in riesigen Herden durch die Serengeti.'],
+  ['Weissschwanzgnu','Art','Weißschwanzgnu','Hat einen weissen Schwanz wie ein Pferd. Lebt nur in Südafrika.']],
+ 'Pavian':[
+  ['Mantelpavian','Art','Mantelpavian','Die Männchen haben einen grossen, silbergrauen «Mantel». Lebt in Ostafrika und Arabien. In Zoos häufig.'],
+  ['Anubispavian','Art','Anubispavian','Auch Grüner Pavian. Der häufigste Pavian, lebt quer durch Afrika.'],
+  ['Bärenpavian','Art','Bärenpavian','Der grösste Pavian. Lebt im südlichen Afrika.'],
+  ['Guineapavian','Art','Guineapavian','Der kleinste Pavian mit rötlichem Fell. Lebt in Westafrika.']],
+ 'Gibbon':[
+  ['Weisshandgibbon','Art','Weißhandgibbon','Hat weisse Hände und Füsse. Schwingt sich mit langen Armen durch die Bäume.'],
+  ['Siamang','Art','Siamang','Der grösste Gibbon, ganz schwarz. Mit seinem Kehlsack singt er sehr laut.'],
+  ['Weisswangen-Schopfgibbon','Art','Nördlicher Weißwangen-Schopfgibbon','Männchen schwarz mit weissen Wangen, Weibchen goldgelb. Lebt in Vietnam und Laos.']],
+ 'Faultier':[
+  ['Zweifingerfaultier','Art','Zweifinger-Faultiere','Hat an den Vorderbeinen zwei Krallen. In Zoos häufig, oft nachts aktiv.'],
+  ['Dreifingerfaultier','Art','Dreifinger-Faultiere','Hat drei Krallen und ein «lächelndes» Gesicht. Kann den Kopf weit drehen.']],
+ 'Ameisenbär':[
+  ['Grosser Ameisenbär','Art','Großer Ameisenbär','Bis 2 m lang mit buschigem Schwanz. Seine Zunge ist etwa 60 cm lang.'],
+  ['Tamandua','Art','Südlicher Tamandua','Ein kleinerer Ameisenbär, der gut klettert. Hat eine «Weste» aus dunklem Fell.'],
+  ['Zwergameisenbär','Art','Zwergameisenbär','Nur etwa so gross wie ein Eichhörnchen. Lebt in Baumkronen.']],
+ 'Delfin':[
+  ['Grosser Tümmler','Art','Großer Tümmler','Der bekannteste Delfin. Lebt in allen warmen Meeren, auch im Mittelmeer.'],
+  ['Gemeiner Delfin','Art','Gewöhnlicher Delfin','Hat ein gelbliches «Sanduhr»-Muster an der Seite. Schwimmt in grossen Gruppen.'],
+  ['Amazonasdelfin','Art','Amazonasflussdelfin','Lebt im Süsswasser des Amazonas. Ältere Tiere werden rosa.'],
+  ['Orca','Verwandte','Schwertwal','Der Orca oder Schwertwal ist der grösste Delfin.']],
+ 'Seelöwe':[
+  ['Kalifornischer Seelöwe','Art','Kalifornischer Seelöwe','Der Seelöwe, den man in Zoos am häufigsten sieht. Laut, verspielt und sehr geschickt.'],
+  ['Südamerikanischer Seelöwe','Art','Mähnenrobbe','Auch Mähnenrobbe. Die Männchen haben eine dicke Mähne wie ein Löwe.'],
+  ['Steller-Seelöwe','Art','Stellerscher Seelöwe','Der grösste Seelöwe, die Männchen wiegen bis zu einer Tonne. Lebt im Nordpazifik.']],
+ 'Bison':[
+  ['Präriebison','Unterart','Präriebison','Lebte früher in riesigen Herden in Nordamerika. Wurde fast ausgerottet.'],
+  ['Waldbison','Unterart','Waldbison','Grösser und dunkler. Lebt in den Wäldern Kanadas.'],
+  ['Wisent','Verwandte','Wisent','Der europäische Verwandte des Bisons. Lebt z. B. in Polen.']],
+ 'Esel':[
+  ['Afrikanischer Esel','Art','Afrikanischer Esel','Die wilde Stammform des Hausesels. Lebt in den Wüsten Nordostafrikas und ist sehr selten.'],
+  ['Kiang','Art','Kiang','Ein wilder Esel aus dem Hochland von Tibet. Rotbraun mit weissem Bauch.'],
+  ['Onager','Art','Onager','Ein wilder Esel aus Asien, sehr schnell.'],
+  ['Poitou-Esel','Rasse','Poitou-Esel','Eine grosse Eselrasse aus Frankreich mit langem, zotteligem Fell.']],
+ 'Pferd':[
+  ['Freiberger','Rasse','Freiberger (Pferd)','Die einzige Pferderasse aus der Schweiz, gezüchtet im Jura. Kräftig und freundlich.'],
+  ['Haflinger','Rasse','Haflinger','Fuchsfarben mit heller Mähne. Kommt aus Südtirol.'],
+  ['Islandpferd','Rasse','Islandpferd','Klein und robust. Beherrscht besondere Gangarten wie den «Tölt».'],
+  ['Shetlandpony','Rasse','Shetlandpony','Ein sehr kleines Pony von den Shetlandinseln in Schottland.'],
+  ['Arabisches Vollblut','Rasse','Vollblutaraber','Eine edle Rasse aus Arabien mit eingebuchtetem Gesicht und hoch getragenem Schweif.'],
+  ['Przewalski-Pferd','Verwandte','Przewalski-Pferd','Ein Wildpferd aus der Mongolei mit Stehmähne. Wurde mit Zoo-Tieren gerettet.']],
+ 'Ziege':[
+  ['Walliser Schwarzhalsziege','Rasse','Walliser Schwarzhalsziege','Vorne schwarz, hinten weiss. Eine alte Rasse aus dem Wallis.'],
+  ['Saanenziege','Rasse','Saanenziege','Ganz weiss. Kommt aus dem Saanenland und ist eine der besten Milchziegen der Welt.'],
+  ['Bündner Strahlenziege','Rasse','Bündner Strahlenziege','Schwarz mit weissen Streifen im Gesicht. Eine seltene Rasse aus Graubünden.'],
+  ['Pfauenziege','Rasse','Pfauenziege','Weiss mit schwarzen Beinen und schwarzen Streifen im Gesicht. Eine seltene Schweizer Rasse.'],
+  ['Zwergziege','Rasse','Afrikanische Zwergziege','Klein und neugierig. Lebt in vielen Streichelzoos.']],
+ 'Schaf':[
+  ['Walliser Schwarznasenschaf','Rasse','Walliser Schwarznasenschaf','Weisse Wolle, schwarze Nase, schwarze Ohren und schwarze «Knie». Kommt aus dem Wallis.'],
+  ['Engadinerschaf','Rasse','Engadinerschaf','Hat hängende Ohren und eine gebogene Nase. Eine alte Rasse aus Graubünden.'],
+  ['Ouessantschaf','Rasse','Ouessantschaf','Die kleinste Schafrasse der Welt. Stammt von einer Insel in Frankreich.'],
+  ['Kamerunschaf','Rasse','Kamerunschaf','Hat Haare statt Wolle und muss nicht geschoren werden.']],
+ 'Kuh':[
+  ['Braunvieh','Rasse','Braunvieh','Graubraun mit hellem Maul. Eine typische Schweizer Rasse aus der Innerschweiz.'],
+  ['Simmentaler','Rasse','Simmentaler Fleckvieh','Rot-weiss gefleckt mit weissem Kopf. Stammt aus dem Simmental im Berner Oberland.'],
+  ['Eringer','Rasse','Eringer','Klein, kräftig und meist schwarz. Bekannt von den Kuhkämpfen im Wallis.'],
+  ['Schottisches Hochlandrind','Rasse','Schottisches Hochlandrind','Hat langes, zotteliges Fell und lange Hörner. Hält Kälte und Regen gut aus.'],
+  ['Holstein','Rasse','Holstein-Rind','Schwarz-weiss gefleckt. Gibt sehr viel Milch.']],
+ 'Schwein':[
+  ['Wollschwein','Rasse','Mangalica','Auch Mangalitza. Hat ein lockiges Fell wie ein Schaf. Kommt aus Ungarn.'],
+  ['Hängebauchschwein','Rasse','Vietnamesisches Hängebauchschwein','Klein, schwarz und mit grossem Bauch. Stammt aus Vietnam.'],
+  ['Edelschwein','Rasse','Edelschwein','Hell, mit Stehohren. Eine häufige Rasse in der Schweiz.']],
+ 'Huhn':[
+  ['Appenzeller Spitzhaubenhuhn','Rasse','Appenzeller Spitzhauben','Hat eine nach vorne zeigende Federhaube. Eine alte Schweizer Rasse.'],
+  ['Seidenhuhn','Rasse','Seidenhuhn','Die Federn sind weich wie Fell. Hat schwarze Haut.'],
+  ['Brahma','Rasse','Brahma (Huhn)','Sehr gross mit Federn an den Beinen.'],
+  ['Bankivahuhn','Verwandte','Bankivahuhn','Das wilde Huhn aus Südostasien, von dem alle Haushühner abstammen.']],
+ 'Pelikan':[
+  ['Rosapelikan','Art','Rosapelikan','Weiss mit rosa Schimmer. Fischt in Gruppen, die die Fische zusammentreiben.'],
+  ['Krauskopfpelikan','Art','Krauskopfpelikan','Der grösste Pelikan mit lockigen Federn am Kopf. Lebt in Südosteuropa und Asien.'],
+  ['Brauner Pelikan','Art','Brauner Pelikan','Stürzt sich von oben ins Meer, um Fische zu fangen. Lebt in Amerika.']],
+ 'Kranich':[
+  ['Grauer Kranich','Art','Kranich','Unser Kranich. Zieht im Herbst in grossen Keilformationen nach Süden.'],
+  ['Mandschurenkranich','Art','Mandschurenkranich','Weiss mit roter Kappe. Gilt in Japan als Glücksbringer.'],
+  ['Jungfernkranich','Art','Jungfernkranich','Der kleinste Kranich. Fliegt auf dem Zug über den Himalaja.'],
+  ['Kronenkranich','Art','Grauer Kronenkranich','Hat eine goldene Federkrone. Lebt in Afrika.']],
+ 'Tukan':[
+  ['Riesentukan','Art','Riesentukan','Der grösste Tukan mit riesigem orangem Schnabel. Der Schnabel ist leicht, weil er innen hohl ist.'],
+  ['Fischertukan','Art','Fischertukan','Hat einen bunten Schnabel in Grün, Orange und Rot. Lebt in Mittelamerika.'],
+  ['Bunttukan','Art','Bunttukan','Hat einen gelb-roten Schnabel und eine gelbe Brust.']],
+ 'Kakadu':[
+  ['Gelbhaubenkakadu','Art','Gelbhaubenkakadu','Weiss mit gelber Haube, die er aufstellt, wenn er aufgeregt ist.'],
+  ['Rosakakadu','Art','Rosakakadu','Rosa und grau. Lebt in grossen Schwärmen in Australien.'],
+  ['Inkakakadu','Art','Inkakakadu','Hat eine bunte Haube in Rot und Gelb.'],
+  ['Palmkakadu','Art','Palmkakadu','Grosser, schwarzer Kakadu mit roten Wangen. Trommelt mit einem Stock auf Bäume.'],
+  ['Nymphensittich','Art','Nymphensittich','Der kleinste Kakadu, oft als Haustier gehalten.']],
+ 'Riffhai':[
+  ['Schwarzspitzen-Riffhai','Art','Schwarzspitzen-Riffhai','Seine Flossen haben schwarze Spitzen. In vielen grossen Aquarien zu sehen.'],
+  ['Weissspitzen-Riffhai','Art','Weißspitzen-Riffhai','Ruht tagsüber gern in Höhlen am Riff und jagt nachts.'],
+  ['Grauer Riffhai','Art','Grauer Riffhai','Ein häufiger Hai in Korallenriffen im Indischen Ozean und Pazifik.']],
+ 'Pfeilgiftfrosch':[
+  ['Färberfrosch','Art','Färberfrosch','Sehr bunt, z. B. gelb-schwarz oder blau-schwarz. Lebt in Südamerika.'],
+  ['Erdbeerfröschchen','Art','Erdbeerfröschchen','Rot wie eine Erdbeere, oft mit blauen Beinen. Lebt in Mittelamerika.'],
+  ['Schrecklicher Pfeilgiftfrosch','Art','Schrecklicher Pfeilgiftfrosch','Gelb und einer der giftigsten Frösche der Welt. In Zoos ist er ungefährlich, weil das Gift aus seinem Futter stammt.'],
+  ['Blauer Baumsteiger','Farbform','Färberfrosch','Leuchtend blau mit schwarzen Punkten. Eine Form des Färberfroschs aus Suriname.']],
+ 'Vogelspinne':[
+  ['Rotknie-Vogelspinne','Art','Mexikanische Rotknievogelspinne','Schwarz mit orangen «Knien». Lebt in Mexiko und ist ruhig.'],
+  ['Goliath-Vogelspinne','Art','Goliath-Vogelspinne','Die schwerste Spinne der Welt. Lebt in Südamerika.']],
+ 'Anakonda':[
+  ['Grosse Anakonda','Art','Große Anakonda','Die schwerste Schlange der Welt. Lebt im Wasser im Amazonasgebiet.'],
+  ['Gelbe Anakonda','Art','Gelbe Anakonda','Kleiner und gelblich. Lebt in Sümpfen in Südamerika. In Zoos häufiger.']],
+ 'Fledermaus':[
+  ['Grosses Mausohr','Art','Großes Mausohr','Eine der grössten Fledermäuse der Schweiz. Lebt im Sommer gern auf Kirchendachböden.'],
+  ['Zwergfledermaus','Art','Zwergfledermaus','Die häufigste Fledermaus bei uns. Wiegt nur so viel wie ein Würfelzucker.'],
+  ['Grosser Abendsegler','Art','Großer Abendsegler','Fliegt schon am frühen Abend hoch über Bäume und Wasser.'],
+  ['Braunes Langohr','Art','Braunes Langohr','Hat Ohren, die fast so lang sind wie der Körper.'],
+  ['Grosse Hufeisennase','Art','Große Hufeisennase','Hat einen hufeisenförmigen Nasenaufsatz. In der Schweiz sehr selten.']],
+ 'Pfau':[
+  ['Blauer Pfau','Art','Blauer Pfau','Der bekannte Pfau aus Indien. Das Männchen schlägt ein Rad mit «Augen» auf den Federn.'],
+  ['Ährenträgerpfau','Art','Ährenträgerpfau','Auch Grüner Pfau. Lebt in Südostasien und ist selten.'],
+  ['Kongopfau','Art','Kongopfau','Lebt versteckt im Regenwald von Kongo. Wurde erst 1936 entdeckt.'],
+  ['Weisser Pfau','Farbform','Blauer Pfau','Keine eigene Art: ein Blauer Pfau mit ganz weissen Federn.']],
+ 'Strauss':[
+  ['Afrikanischer Strauss','Art','Afrikanischer Strauß','Der grösste Vogel der Welt. Kann nicht fliegen, aber bis 70 km/h schnell rennen.'],
+  ['Somalistrauss','Art','Somalistrauß','Hat eine bläuliche Haut an Hals und Beinen. Lebt in Ostafrika.']],
+ 'Clownfisch':[
+  ['Orangeringel-Anemonenfisch','Art','Orangeringel-Anemonenfisch','Orange mit drei weissen Bändern mit schwarzem Rand. Lebt in Anemonen.'],
+  ['Falscher Clownfisch','Art','Falscher Clownfisch','Sieht fast gleich aus, die schwarzen Ränder sind dünner. In Aquarien sehr häufig.'],
+  ['Weissrücken-Anemonenfisch','Art','Halsband-Anemonenfisch','Rosa-orange mit weissem Streifen. Lebt im Pazifik.']]
+};
+// Art suchen (Name → {a:[Name,Typ,Wiki,Info], p:Lexikon-Tier})
+function artFinde(n){const k=tkey(n);for(const [p,l] of Object.entries(ARTEN)){const a=l.find(x=>tkey(x[0])===k);if(a)return {a,p}}return null}
+const artenVon=n=>{const t=lexFinde(n);return t?ARTEN[t.n]||[]:ARTEN[n]||[]};
+const ARTTYP={Art:'🧬 Art',Unterart:'🔹 Unterart',Rasse:'🏡 Rasse',Farbform:'🎨 Farbform',Verwandte:'👪 Verwandte Art'};
+
 const NAHRUNG={Fleisch:'Fleisch (jagt andere Tiere)',Pflanzen:'Pflanzen',Allesfresser:'Allesfresser',Insekten:'Insekten und Würmer',Fisch:'Fisch',Kleintiere:'kleine Tiere'};
 
 // Alle Tiere sammeln: aus den Park-Bewertungen und aus den Sichtungen
@@ -2106,26 +2483,150 @@ function parkOptionen(sel){
   return o.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}${x.km!=null?' · '+(x.km<10?x.km.toFixed(1):Math.round(x.km))+' km':''}</option>`).join('');
 }
 // alle bekannten Tiernamen (Lexikon + Album)
-const alleTiernamen=()=>[...new Set([...TIERDATEN.map(t=>t.n),...Object.values(tierSammlung()).map(t=>t.name)])].sort((a,b)=>a.localeCompare(b,'de'));
+const alleTiernamen=()=>[...new Set([...TIERDATEN.map(t=>t.n),...Object.values(ARTEN).flat().map(a=>a[0]),...Object.values(tierSammlung()).map(t=>t.name)])].sort((a,b)=>a.localeCompare(b,'de'));
 
 // ============================================================
 //   Zoo-Tierlisten: Welche Tiere leben in welchem Zoo?
 //   Eigene Liste: bew[pid].zooTiere · Gemeinsame Liste für alle: Datei «zoo-tiere.json» im App-Ordner auf GitHub
 // ============================================================
 let GEM=LS.get('gemzoo',{parks:{}});
+
+// ============================================================
+//   Teilen B: Online-Datenbank (Supabase) – neue Einträge sofort für alle, geschützt mit Familien-Passwort
+//   Zugangsdaten nur auf diesem Gerät (zt_online), nicht in der Sicherungsdatei
+// ============================================================
+const ONLINE_SICHTBAR=false;   // Teilen B ist pausiert (Roman 10.12.): Einstellungen dafür noch ausgeblendet
+let ONL=Object.assign({url:'',key:'',pw:''},LS.get('online',{}));
+let ONLD=LS.get('onlinedaten',{parks:{},stand:null});   // zuletzt geladene Online-Listen (gehen auch offline)
+if(!ONLD||!ONLD.parks)ONLD={parks:{},stand:null};
+const onlineAn=()=>!!(ONL.url&&ONL.key&&ONL.pw);
+// Fehlermeldungen verständlich machen
+function onlineFehler(e){const m=String(e?.message||e||'');
+  if(/passwort/i.test(m))return 'Falsches Familien-Passwort.';
+  if(/abort/i.test(m))return 'Keine Antwort (Zeit abgelaufen).';
+  if(/failed to fetch|networkerror|load failed|network/i.test(m))return 'Keine Verbindung. Internet und Projekt-Adresse prüfen.';
+  if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
+  if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
+  return m}
+// Eine Datenbank-Funktion aufrufen (RPC = Funktion auf dem Server)
+async function rpc(fn,body){
+  const h={'Content-Type':'application/json',apikey:ONL.key};
+  if(!/^sb_/.test(ONL.key))h.Authorization='Bearer '+ONL.key;   // alter Schlüssel (eyJ…) braucht beide Angaben
+  const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
+  try{const r=await fetch(ONL.url.trim().replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(body),signal:ab.signal});
+    const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+    if(!r.ok)throw new Error((j&&(j.message||j.hint||j.code))||('Fehler '+r.status));
+    return j}
+  finally{clearTimeout(tm)}
+}
+// Alle Online-Listen holen
+async function onlineLaden(still){
+  if(!onlineAn())return false;
+  try{const rows=await rpc('zt_laden',{pw:ONL.pw});const p={};
+    (rows||[]).forEach(r=>p[r.pid]={name:r.name||'',lat:r.lat,lon:r.lon,tiere:Array.isArray(r.tiere)?r.tiere:[],stand:String(r.geaendert||'').slice(0,10),von:r.von||''});
+    ONLD={parks:p,stand:new Date().toISOString()};LS.set('onlinedaten',ONLD);return true}
+  catch(e){if(!still)toast('Online: '+onlineFehler(e));return false}
+}
+// Liste eines Parks online speichern (1,5 s warten, damit schnelles Abhaken nur einmal sendet)
+const onlineWarte={};
+function onlineMerk(pid){if(!onlineAn())return;clearTimeout(onlineWarte[pid]);onlineWarte[pid]=setTimeout(()=>onlineSpeichern(pid),1500)}
+async function onlineSpeichern(pid,still){
+  if(!onlineAn())return false;
+  const x=finde(pid)||parks[pid];const t=zooTiere(pid).sort((a,b)=>a.localeCompare(b,'de'));
+  try{await rpc('zt_speichern',{pw:ONL.pw,p_pid:pid,p_name:zooName(pid),p_lat:x?.lat??null,p_lon:x?.lon??null,p_tiere:t,p_von:pers(person)?.name||''});
+    ONLD.parks[pid]={...(ONLD.parks[pid]||{}),name:zooName(pid),lat:x?.lat??null,lon:x?.lon??null,tiere:t,stand:heute()};LS.set('onlinedaten',ONLD);
+    if(!still)toast('🌐 Online gespeichert, alle sehen es');return true}
+  catch(e){toast('Online speichern ging nicht: '+onlineFehler(e));return false}
+}
+// SQL-Befehl für Supabase (wird im «SQL Editor» eingefügt und mit «Run» ausgeführt)
+function onlineSQL(pw){
+  const p=String(pw||'HIER-EUER-PASSWORT').replace(/'/g,"''");
+  return `-- Zoo & Tierpark: gemeinsame Zoo-Tierlisten (einmal ausführen)
+create table if not exists zt_parks (
+  pid text primary key, name text, lat double precision, lon double precision,
+  tiere jsonb not null default '[]', geaendert timestamptz default now(), von text);
+create table if not exists zt_geheim (id int primary key default 1, passwort text not null);
+-- Schutz: niemand kommt direkt an die Tabellen, nur über die zwei Funktionen unten
+alter table zt_parks enable row level security;
+alter table zt_geheim enable row level security;
+insert into zt_geheim (id, passwort) values (1, '${p}')
+  on conflict (id) do update set passwort = excluded.passwort;
+
+create or replace function zt_laden(pw text) returns setof zt_parks
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then
+    raise exception 'Falsches Passwort';
+  end if;
+  return query select * from zt_parks order by name;
+end $$;
+
+create or replace function zt_speichern(pw text, p_pid text, p_name text, p_lat double precision,
+  p_lon double precision, p_tiere jsonb, p_von text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then
+    raise exception 'Falsches Passwort';
+  end if;
+  insert into zt_parks (pid, name, lat, lon, tiere, geaendert, von)
+    values (p_pid, p_name, p_lat, p_lon, p_tiere, now(), p_von)
+  on conflict (pid) do update set name = excluded.name,
+    lat = coalesce(excluded.lat, zt_parks.lat), lon = coalesce(excluded.lon, zt_parks.lon),
+    tiere = excluded.tiere, geaendert = now(), von = excluded.von;
+end $$;
+
+grant execute on function zt_laden(text) to anon;
+grant execute on function zt_speichern(text, text, text, double precision, double precision, jsonb, text) to anon;`;
+}
+// Einrichtungs-Link für andere Geräte der Familie (enthält Adresse, Schlüssel und Passwort)
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const onlineLink=()=>location.origin+location.pathname+'#online='+b64u(JSON.stringify({u:ONL.url,k:ONL.key,p:ONL.pw}));
+function onlineAusLink(code){
+  let d=null;try{d=JSON.parse(ub64u(code))}catch(e){}
+  history.replaceState(null,'',location.pathname);
+  if(!d||!d.u||!d.k||!d.p){toast('Der Einrichtungs-Link ist ungültig.');home();return}
+  home();
+  const dl=dialog(`<h3>🌐 Online-Teilen einrichten?</h3><p>Dieses Gerät wird mit der Familien-Datenbank verbunden:<br><b>${esc(d.u.replace(/^https?:\/\//,''))}</b></p><p class="muted">Danach siehst du die Zoo-Tierlisten der Familie, und deine Änderungen sehen alle anderen sofort.</p>
+    <div class="row"><button class="btn" id="olok">✓ Einrichten</button><button class="btn alt" id="olx">Abbrechen</button></div>`);
+  dl.querySelector('#olx').onclick=()=>dl.remove();
+  dl.querySelector('#olok').onclick=async()=>{ONL={url:d.u,key:d.k,pw:d.p};LS.set('online',ONL);dl.remove();
+    toast('⏳ Verbinde …');if(await onlineLaden())toast('🌐 Verbunden: '+Object.keys(ONLD.parks).length+' Zoo-Listen geladen')};
+}
+function onlineLinkDialog(){
+  const u=onlineLink();let qr='';
+  try{const q=qrcode(0,'L');q.addData(u);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+  const d=dialog(`<h3>📲 Andere Geräte verbinden</h3><p>Auf dem anderen iPhone/iPad die Kamera auf diesen QR-Code halten und den Link öffnen. Oder den Link per Nachricht schicken.</p>
+    ${qr?`<div style="max-width:260px;margin:0 auto;background:#fff;padding:8px;border-radius:12px">${qr}</div>`:''}
+    <p class="muted">⚠️ Der Link enthält das Familien-Passwort. Nur in der Familie teilen.</p>
+    <div class="row"><button class="btn" id="olk">📋 Link kopieren</button>${navigator.share?'<button class="btn alt" id="olt">📤 Teilen</button>':''}<button class="btn alt" id="olz">Schliessen</button></div>`);
+  d.querySelector('#olz').onclick=()=>d.remove();
+  d.querySelector('#olk').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('Link kopiert')}catch(e){prompt('Link kopieren:',u)}};
+  const t=d.querySelector('#olt');if(t)t.onclick=()=>navigator.share({title:'Zoo & Tierpark: Familie verbinden',url:u}).catch(()=>{});
+}
+function onlineSQLDialog(pw){
+  const sql=onlineSQL(pw);
+  const d=dialog(`<h3>📋 SQL-Befehl für Supabase</h3><p class="muted">Diesen Text in Supabase unter «SQL Editor» einfügen und «Run» tippen. Das Passwort ist schon eingesetzt.</p>
+    <textarea class="sql" readonly>${esc(sql)}</textarea>
+    <div class="row"><button class="btn" id="sqk">📋 Kopieren</button><button class="btn alt" id="sqz">Schliessen</button></div>`);
+  d.querySelector('#sqz').onclick=()=>d.remove();
+  d.querySelector('#sqk').onclick=async()=>{try{await navigator.clipboard.writeText(sql);toast('SQL kopiert')}catch(e){const ta=d.querySelector('textarea');ta.select();document.execCommand('copy');toast('SQL kopiert')}};
+}
 // Gemeinsame Liste beim Start laden (fehlt die Datei, passiert nichts)
 async function gemeinsamLaden(){
   try{const r=await fetch('zoo-tiere.json?t='+Date.now(),{cache:'no-store'});
     if(r.ok){const j=await r.json();if(j&&j.parks){GEM=j;LS.set('gemzoo',j);if(location.hash==='#lex')lexikon()}}}catch(e){}
+  // Teilen B: Online-Listen dazu holen
+  if(onlineAn()&&await onlineLaden(true)){const h=location.hash;if(h==='#lex')lexikon();else if(h.startsWith('#zt-'))zooListe(decodeURIComponent(h.slice(4)))}
 }
 // Alle Tiere eines Zoos (eigene + gemeinsame), ohne «gibt es hier nicht»
 function zooTiere(pid){
   const b=bew[pid]||{},nicht=b.nichtDa||[];
-  return [...new Set([...(b.zooTiere||[]),...(GEM.parks?.[pid]?.tiere||[])])].filter(n=>!nicht.some(x=>tkey(x)===tkey(n)));
+  return [...new Set([...(b.zooTiere||[]),...(GEM.parks?.[pid]?.tiere||[]),...(ONLD.parks?.[pid]?.tiere||[])])].filter(n=>!nicht.some(x=>tkey(x)===tkey(n)));
 }
-const zooName=pid=>parkName(pid)||GEM.parks?.[pid]?.name||'Park';
+const zooName=pid=>parkName(pid)||GEM.parks?.[pid]?.name||ONLD.parks?.[pid]?.name||'Park';
 // Parks, für die es eine Tierliste gibt
-const zooMitListe=()=>[...new Set([...Object.keys(bew).filter(p=>zooTiere(p).length),...Object.keys(GEM.parks||{})])].sort((a,b)=>zooName(a).localeCompare(zooName(b),'de'));
+const zooMitListe=()=>[...new Set([...Object.keys(bew).filter(p=>zooTiere(p).length),...Object.keys(GEM.parks||{}),...Object.keys(ONLD.parks||{})])].sort((a,b)=>zooName(a).localeCompare(zooName(b),'de'));
 // Lexikon-Tiere in einem Text finden (Webseite, Foto-Text). Kurze Namen nur als ganzes Wort.
 function tiereImText(text){
   const t=' '+tkey(text).replace(/[^a-zäöüß0-9]+/g,' ')+' ';
@@ -2135,6 +2636,8 @@ function tiereImText(text){
     if(w.some(x=>{const s=x.replace(/(en|e|n)$/,'');
       // lange Namen dürfen Wortanfang sein (Elefantenhaus), kurze müssen ganz stehen (Star, Aal, Kea)
       return x.length>=6?new RegExp(' '+(s.length>=5?s:x)).test(t):new RegExp(' '+x+'(e|en|n|s|es)? ').test(t)}))treffer.add(d.n)});
+  Object.values(ARTEN).flat().forEach(a=>{const w=tkey(a[0]).replace(/[^a-zäöüß0-9]+/g,' ').trim();
+    if(w.length>=6&&!lexFinde(a[0])&&new RegExp(' '+w+'(e|en|n|s)? ').test(t))treffer.add(a[0])});
   return [...treffer].sort((a,b)=>a.localeCompare(b,'de'));
 }
 // Vorschläge anzeigen: Roman/Familie hakt ab, was stimmt (halbautomatisch)
@@ -2147,7 +2650,7 @@ function zooVorschlag(pid,namen,quelle){
     <div class="row"><button class="btn" id="zvok">✓ Übernehmen</button><button class="btn alt" id="zvx">Abbrechen</button></div>`);
   d.querySelector('#zvx').onclick=()=>d.remove();
   d.querySelector('#zvok').onclick=()=>{const b=B(pid);const w=neu.filter((n,i)=>d.querySelector(`[data-zv="${i}"]`).checked);
-    b.zooTiere=[...new Set([...(b.zooTiere||[]),...w])];b.nichtDa=(b.nichtDa||[]).filter(x=>!w.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();spar();d.remove();toast(w.length+' Tiere übernommen');zooListe(pid)};
+    b.zooTiere=[...new Set([...(b.zooTiere||[]),...w])];b.nichtDa=(b.nichtDa||[]).filter(x=>!w.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();spar();onlineMerk(pid);d.remove();toast(w.length+' Tiere übernommen');zooListe(pid)};
 }
 // Texterkennung (OCR) für Foto vom Parkplan oder Screenshot: Tesseract.js wird erst bei Bedarf geladen
 function ocrLaden(){return window.Tesseract?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=nein;document.head.append(s)})}
@@ -2169,13 +2672,17 @@ async function zooWeb(pid,url,info){
   zooVorschlag(pid,tiereImText(htmlText(h)),'Webseite');
 }
 // Gemeinsame Datei für alle erstellen: gemeinsame Liste + alle eigenen Listen zusammen
-function zooExport(){
+async function zooExport(){
+  if(onlineAn()){toast('⏳ Online-Einträge werden geholt …');await onlineLaden(true)}
   const out={version:1,stand:new Date().toISOString(),parks:{}};
   Object.entries(GEM.parks||{}).forEach(([p,v])=>out.parks[p]={...v});
+  // Teilen B → A: Online-Einträge kommen in die Datei
+  Object.entries(ONLD.parks||{}).forEach(([p,v])=>{const o=out.parks[p];
+    out.parks[p]=o?{...o,tiere:[...new Set([...(o.tiere||[]),...(v.tiere||[])])]}:{name:v.name,lat:v.lat,lon:v.lon,tiere:[...(v.tiere||[])],stand:v.stand}});
   Object.keys(bew).forEach(p=>{const t=zooTiere(p);if(!t.length&&!out.parks[p])return;const x=finde(p)||parks[p];
     out.parks[p]={name:zooName(p),lat:x?.lat??out.parks[p]?.lat??null,lon:x?.lon??out.parks[p]?.lon??null,tiere:t.sort((a,b)=>a.localeCompare(b,'de')),stand:new Date().toISOString().slice(0,10)}});
   laden(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),'zoo-tiere.json');
-  dialog(`<h3>📤 Datei «zoo-tiere.json» erstellt</h3><p>So wird sie für alle sichtbar:</p><ol>
+  dialog(`<h3>📤 Datei «zoo-tiere.json» erstellt</h3>${onlineAn()?'<p class="muted">Die Online-Einträge sind in der Datei enthalten.</p>':''}<p>So wird sie für alle sichtbar:</p><ol>
     <li>Auf github.com dein Repo <b>zoo-app</b> öffnen.</li><li>«Add file» → «Upload files» tippen.</li>
     <li>Die Datei «zoo-tiere.json» aus «Downloads» wählen (gleicher Name, sie ersetzt die alte).</li>
     <li>Unten «Commit changes» tippen.</li></ol><p class="muted">Nach 1–2 Minuten laden alle Geräte die neue Liste beim nächsten Öffnen der App.</p>
@@ -2185,10 +2692,10 @@ function zooExport(){
 function zooListe(pid){
   seite('lex','Tiere: '+zooName(pid));
   const b=bew[pid]||{},x=finde(pid)||parks[pid];
-  const eig=(b.zooTiere||[]).map(tkey),gem=(GEM.parks?.[pid]?.tiere||[]).map(tkey);
+  const datei=(GEM.parks?.[pid]?.tiere||[]).map(tkey),onl=(ONLD.parks?.[pid]?.tiere||[]).map(tkey),gem=[...datei,...onl];
   const liste=zooTiere(pid).sort((a,c)=>a.localeCompare(c,'de'));
   const nicht=b.nichtDa||[];
-  $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter) und die Entdecker-Listen. 👥 = gemeinsame Liste für alle, 📱 = nur auf diesem Gerät.</p>
+  $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter), die Entdecker-Listen und das Quiz. 🌐 = online für alle, 👥 = in der Datei für alle, 📱 = nur auf diesem Gerät.</p>
     <h2>Tiere hinzufügen</h2>
     <div class="row" style="margin-top:0"><label class="btn sun" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
       <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
@@ -2199,25 +2706,30 @@ function zooListe(pid){
       <input id="zls" placeholder="Filtern …" style="width:100%;margin:8px 0">
       <div id="zlg" style="max-height:55vh;overflow:auto">${[...TIERDATEN].sort((a,c)=>a.n.localeCompare(c.n,'de')).map(t=>`<label class="chk" data-zn="${esc(tkey(t.n))}" style="display:flex;gap:8px;padding:5px 0"><input type="checkbox" data-zk="${esc(t.n)}" ${liste.some(n=>tkey(n)===tkey(t.n))?'checked':''}> ${t.e} ${esc(t.n)} <span class="muted">${esc(t.g)}</span></label>`).join('')}</div></details>
     <h2>${liste.length} Tiere auf der Liste</h2>
-    <div class="chips" style="flex-wrap:wrap">${liste.map(n=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${lexFinde(n)?.e||'🐾'} ${esc(n)} ${gem.includes(tkey(n))?'👥':'📱'}<button class="chip" data-zdel="${esc(n)}" title="entfernen" style="padding:0 8px">✕</button></span>`).join('')||'<p class="muted">Noch keine Tiere. Nutze oben Foto, Webseite, OpenStreetMap oder Abhaken.</p>'}</div>
+    <div class="chips" style="flex-wrap:wrap">${liste.map(n=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${lexFinde(n)?.e||'🐾'} ${esc(n)} ${onl.includes(tkey(n))?'🌐':datei.includes(tkey(n))?'👥':'📱'}<button class="chip" data-zdel="${esc(n)}" title="entfernen" style="padding:0 8px">✕</button></span>`).join('')||'<p class="muted">Noch keine Tiere. Nutze oben Foto, Webseite, OpenStreetMap oder Abhaken.</p>'}</div>
     ${nicht.length?`<p class="muted">Gibt es hier nicht: ${nicht.map(esc).join(', ')}</p>`:''}
     <h2>Für alle teilen</h2>
-    <p class="muted">Erstellt die Datei «zoo-tiere.json» mit allen Zoo-Listen. Hochgeladen auf GitHub, sehen sie alle, die die App nutzen.</p>
-    <div class="row" style="margin-top:0"><button class="btn" id="zexp">📤 Für alle exportieren</button><button class="btn alt" data-go="lex">📖 Zum Lexikon</button></div>`;
+    ${onlineAn()?`<div class="box">🌐 <b>Online-Teilen ist eingeschaltet.</b> Jede Änderung hier sehen alle in der Familie sofort.${ONLD.stand?'<br><span class="muted">Zuletzt geladen: '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+'</span>':''}
+      <div class="row"><button class="btn alt" id="zonl">🔄 Online neu laden</button><button class="btn alt" id="zons">⬆️ Diese Liste jetzt online speichern</button></div></div>`
+      :ONLINE_SICHTBAR?'<p class="muted">Tipp: Mit «Online teilen» (Einstellungen) sehen alle neue Einträge sofort.</p>':''}
+    <p class="muted">Datei für alle: Erstellt «zoo-tiere.json» mit allen Zoo-Listen${onlineAn()?' (auch allen Online-Einträgen)':''}. Hochgeladen auf GitHub, sehen sie alle, die die App nutzen, auch ohne Online-Datenbank.</p>
+    <div class="row" style="margin-top:0"><button class="btn" id="zexp">📤 ${onlineAn()?'Online-Einträge in Datei übernehmen':'Für alle exportieren'}</button><button class="btn alt" data-go="lex">📖 Zum Lexikon</button></div>`;
+  const zo=$('#zonl');if(zo)zo.onclick=async()=>{toast('⏳ Lade …');if(await onlineLaden())zooListe(pid)};
+  const zs=$('#zons');if(zs)zs.onclick=()=>onlineSpeichern(pid);
   const info=$('#zinfo');
   $('#zfo').onchange=e=>{if(e.target.files.length)zooFoto(pid,e.target.files,info)};
   $('#zwf').onsubmit=e=>{e.preventDefault();zooWeb(pid,$('#zwu').value.trim(),info)};
   $('#zosm').onclick=async()=>{info.textContent='⏳ OpenStreetMap wird abgefragt …';const o=await parkTiereOSM(pid);info.textContent='';
     if(!o){toast('OpenStreetMap hat nicht geantwortet.');return}zooVorschlag(pid,tiereImText(o.join('\n')),'OpenStreetMap')};
   $('#zaf').onsubmit=e=>{e.preventDefault();const n=$('#zan').value.trim();if(!n)return;const bb=B(pid);const lt=lexFinde(n);const name=lt?lt.n:n;
-    bb.zooTiere=[...new Set([...(bb.zooTiere||[]),name])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(name));spar();zooListe(pid)};
+    bb.zooTiere=[...new Set([...(bb.zooTiere||[]),name])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(name));spar();onlineMerk(pid);zooListe(pid)};
   $('#zls').oninput=e=>{const q=tkey(e.target.value);$$('#zlg [data-zn]').forEach(l=>l.style.display=l.dataset.zn.includes(q)?'flex':'none')};
   $$('[data-zk]').forEach(c=>c.onchange=()=>{const bb=B(pid),n=c.dataset.zk;
     if(c.checked){bb.zooTiere=[...new Set([...(bb.zooTiere||[]),n])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(n))}
     else{bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])]}
-    spar()});
+    spar();onlineMerk(pid)});
   $$('[data-zdel]').forEach(k=>k.onclick=()=>{const bb=B(pid),n=k.dataset.zdel;bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));
-    if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])];spar();zooListe(pid)});
+    if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])];spar();onlineMerk(pid);zooListe(pid)});
   $('#zexp').onclick=zooExport;
   // Beim Schliessen des Abhak-Bereichs Liste neu zeichnen
   $('details.lfd').ontoggle=e=>{if(!e.target.open)zooListe(pid)};
@@ -2241,7 +2753,12 @@ function lexikon(){
   const reihe=(feld,titel,opts)=>`<div class="lfr"><span>${titel}</span><div class="chips scroll">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div></div>`;
   const aktiv=['g','k','h','nah','s','z'].filter(k=>f[k]).length;
   const zl=zooMitListe();if(f.z&&!zl.includes(f.z))zl.unshift(f.z);
-  $('#view').innerHTML=`<form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
+  // Ansicht: Einfach (Standard) oder Detailliert (zeigt zusätzlich Arten, Unterarten und Rassen)
+  const det=LS.get('lexmodus','einfach')==='detail';
+  const artenZu=t=>det&&ARTEN[t.n]?ARTEN[t.n].filter(a=>!lexFinde(a[0])):[];
+  const nArten=l.reduce((s,t)=>s+artenZu(t).length,0);
+  $('#view').innerHTML=`<div class="chips" style="margin-bottom:10px"><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Detailliert (mit Arten)</button></div>
+    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
     ${reihe('g','Gruppe',Object.keys(TIERIC).map(g=>[g,TIERIC[g]+' '+g]))}
     <details ${aktiv>(f.g?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
@@ -2249,8 +2766,10 @@ function lexikon(){
     ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
     ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
     ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
-    ${!zl.length?'<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>':''}<p class="muted">${l.length} von ${namen.size} Tieren${aktiv?' · <a href="#" id="lfreset">Filter zurücksetzen</a>':''} · ✓ = schon gesehen</p>
-    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+    ${!zl.length?'<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>':''}<p class="muted">${l.length} von ${namen.size} Tieren${det&&nArten?' + '+nArten+' Arten/Unterarten':''}${aktiv?' · <a href="#" id="lfreset">Filter zurücksetzen</a>':''} · ✓ = schon gesehen</p>
+    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}<span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
+      +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('')).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+  $$('[data-lm]').forEach(c=>c.onclick=()=>{LS.set('lexmodus',c.dataset.lm);lexikon()});
   $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;LS.set('lexfilter',f);lexikon()});
   const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{g:'',k:'',h:'',nah:'',s:'',z:''});lexikon()};
   $('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
@@ -2260,12 +2779,16 @@ function lexikon(){
 // Wikipedia-Kurztext holen (wird gespeichert, geht danach auch offline)
 async function wikiKurz(titel){
   const c=LS.get('lexcache',{});if(c[titel])return c[titel];
-  const j=await holeJSON('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titel.replace(/ /g,'_')));
-  if(!j||!j.extract||j.type==='disambiguation')return null;
+  const hol=async t=>{const j=await holeJSON('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));return j&&j.extract&&j.type!=='disambiguation'?j:null};
+  let j=await hol(titel);
+  if(!j){const s=await holeJSON('https://de.wikipedia.org/w/api.php?action=opensearch&limit=1&namespace=0&format=json&origin=*&search='+encodeURIComponent(titel));
+    const t2=s?.[1]?.[0];if(t2&&t2!==titel)j=await hol(t2)}
+  if(!j)return null;
   const d={text:j.extract,bild:j.thumbnail?.source||'',url:j.content_urls?.desktop?.page||''};
   c[titel]=d;LS.set('lexcache',c);return d;
 }
 async function lexSeite(k){
+  if(!lexFinde(k)){const ar=artFinde(k);if(ar)return artSeite(ar)}
   const t=lexFinde(k),s=tierSammlung()[k]||Object.values(tierSammlung()).find(x=>lexFinde(x.name)&&lexFinde(x.name)===t);
   const name=t?.n||s?.name||decodeURIComponent(k).replace(/^./,c=>c.toUpperCase());
   seite('lex',name);
@@ -2275,6 +2798,7 @@ async function lexSeite(k){
     <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||TIERIC[s?.gruppe]||'🐾'}</div>`}</div>
     <h2 style="margin:12px 0 4px">${t?.e||''} ${esc(name)}</h2>
     <table class="steck">${zeile('Tiergruppe',t?.g||s?.gruppe)}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
+    ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
     ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
     <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
     ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos · in ${s.parks.size} Park${s.parks.size===1?'':'s'}<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:'<p class="muted">Noch nicht gesehen.</p>'}
@@ -2285,6 +2809,49 @@ async function lexSeite(k){
   if(w){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(w.text)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
     if(!foto&&w.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(w.bild)}" alt="">`}
   else box.innerHTML='<span class="muted">Keine Infos von Wikipedia gefunden (kein Netz oder anderer Name).</span>';
+}
+// Übersicht: alle Arten / Unterarten / Rassen eines Tiers, mit Fotos von Wikipedia
+function artenSeite(k){
+  const t=lexFinde(k);if(!t||!ARTEN[t.n]){location.hash='lex';return}
+  seite('lex',t.n+': Arten');
+  const l=ARTEN[t.n];
+  const typen=[...new Set(l.map(a=>a[1]))];
+  $('#view').innerHTML=`<p class="muted">${l.length} Einträge zu «${esc(t.n)}». Tippe auf eine Karte für mehr Infos. ${typen.map(x=>ARTTYP[x]).join(' · ')}</p>
+    <div class="artgrid">${l.map(a=>`<div class="artk" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}"><div class="ab" data-aw="${esc(a[2])}">${t.e}</div>
+      <div class="at"><b>${esc(a[0])}</b><span class="typ">${ARTTYP[a[1]]||esc(a[1])}</span><p>${esc(a[3])}</p></div></div>`).join('')}</div>
+    <p class="muted" style="margin-top:14px">Fotos: Wikipedia / Wikimedia Commons</p>
+    <div class="row"><button class="btn alt" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}">◀ Zurück zu ${esc(t.n)}</button></div>`;
+  artBilder();
+}
+// Fotos der Arten nachladen (eins nach dem anderen, damit es nicht ruckelt)
+async function artBilder(){
+  for(const el of $$('[data-aw]')){const w=await wikiKurz(el.dataset.aw);if(w?.bild&&el.isConnected)el.innerHTML=`<img src="${esc(w.bild)}" alt="" loading="lazy">`}
+}
+// Seite einer einzelnen Art / Unterart / Rasse
+async function artSeite({a,p}){
+  const [name,typ,w,info]=a,t=lexFinde(p);
+  seite('lex',name);
+  const s=tierSammlung()[tkey(name)];
+  const foto=s?.fotos?.[0]?await fotoUrl(s.fotos[0]):null;
+  const geschw=(ARTEN[p]||[]).filter(x=>x!==a);
+  $('#view').innerHTML=`
+    <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||'🐾'}</div>`}</div>
+    <h2 style="margin:12px 0 4px">${esc(name)}</h2>
+    <table class="steck"><tr><td><b>Das ist</b></td><td>${ARTTYP[typ]||esc(typ)}</td></tr>
+      <tr><td><b>Gehört zu</b></td><td><a href="#lex-${esc(encodeURIComponent(tkey(p)))}">${t?.e||''} ${esc(p)}</a></td></tr>
+      ${t?`<tr><td><b>Tiergruppe</b></td><td>${esc(t.g)}</td></tr>`:''}</table>
+    <div class="box wuss"><b>🔬 Kurz erklärt</b><br>${esc(info)}</div>
+    <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
+    ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:''}
+    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>
+    ${geschw.length?`<h3>Weitere zu «${esc(p)}»</h3><div class="chips" style="flex-wrap:wrap">${geschw.map(x=>`<button class="chip" data-go="lex-${esc(encodeURIComponent(tkey(x[0])))}">${esc(x[0])}</button>`).join('')}</div>
+      <div class="row"><button class="btn alt" data-go="arten-${esc(encodeURIComponent(tkey(p)))}">🔬 Alle Arten mit Fotos</button></div>`:''}`;
+  $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||'',gruppe:t?.g||''});location.hash='sicht-neu'};
+  $('#lxl').onclick=()=>aufListeDialog(name);
+  const wk=await wikiKurz(w);const box=$('#wiki');if(!box)return;
+  if(wk){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(wk.text)}</p>${wk.url?`<a href="${esc(wk.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
+    if(!foto&&wk.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(wk.bild)}" alt="">`}
+  else box.innerHTML='<span class="muted">Keine Infos von Wikipedia gefunden (kein Netz?).</span>';
 }
 // Tier auf eine Entdecker-Liste setzen
 function aufListeDialog(name){
@@ -2726,8 +3293,8 @@ async function jahresrueckblick(){
 //   Tier-Quiz
 // ============================================================
 const mische=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function quizFragen(stufe){
-  const T=TIERDATEN,F=[];
+function quizKlassisch(stufe,T){
+  const F=[];
   const art=t=>t.n;
   const opts=(richtig,pool)=>mische([richtig,...mische(pool.filter(x=>x!==richtig)).slice(0,3)]);
   const GR=Object.keys(TIERIC),KO=['Afrika','Asien','Europa','Nordamerika','Südamerika','Australien','Arktis','Antarktis'],NA=['Fleisch','Pflanzen','Insekten','Fisch','Allesfresser'];
@@ -2746,20 +3313,106 @@ function quizFragen(stufe){
   const passt=F.filter(q=>q.typ==='beide'||(stufe==='kind'?q.typ==='kind':true));
   return mische(passt).slice(0,10);
 }
+// --- Quiz Version 2: Fotos von Wikipedia, neue Fragetypen, Filter nach Zoo ---
+const GDAT={Säugetier:'Säugetieren',Vogel:'Vögeln',Reptil:'Reptilien',Amphibie:'Amphibien',Fisch:'Fischen',Insekt:'Insekten',Wirbellose:'Wirbellosen'};
+const KDAT={Afrika:'in Afrika',Asien:'in Asien',Europa:'in Europa',Nordamerika:'in Nordamerika',Südamerika:'in Südamerika',Australien:'in Australien',Arktis:'in der Arktis',Antarktis:'in der Antarktis'};
+const NAHRW={Fleisch:'Fleisch',Pflanzen:'Pflanzen',Insekten:'Insekten und Würmer',Fisch:'Fisch'};
+// Bild vorladen: true, wenn es wirklich angezeigt werden kann
+const bildVorladen=u=>new Promise(ok=>{const i=new Image();const tm=setTimeout(()=>ok(false),8000);i.onload=()=>{clearTimeout(tm);ok(true)};i.onerror=()=>{clearTimeout(tm);ok(false)};i.src=u});
+async function quizBild(w){const d=await wikiKurz(w);return d?.bild&&await bildVorladen(d.bild)?d.bild:null}
+// Tiere eines Zoos als Lexikon-Tiere (auch Arten wie «Grevyzebra» → Zebra)
+function zooLexTiere(pid){
+  const s=new Set();zooTiere(pid).forEach(n=>{const t=lexFinde(n)||lexFinde(artFinde(n)?.p||'');if(t)s.add(t)});return [...s];
+}
+async function quizFragen(stufe){
+  const kind=stufe==='kind';
+  // Tier-Auswahl: ganzes Lexikon (Profis) oder bekanntere Tiere (Kinder), auf Wunsch nur Tiere aus einem Zoo
+  let T=kind?TIERDATEN.slice(0,200):[...TIERDATEN];
+  const zf=LS.get('quizzoo','');
+  if(zf){const z=zooLexTiere(zf);if(z.length>=6)T=z}
+  const ALLE=kind?TIERDATEN.slice(0,200):TIERDATEN;   // für falsche Antworten
+  const GR=Object.keys(TIERIC);
+  const benutzt=new Set();
+  const nimm=(l,f=()=>true)=>{const x=mische(l).find(t=>!benutzt.has(t.n)&&f(t));if(x)benutzt.add(x.n);return x};
+  const andere=(t,n,f=()=>true)=>mische(ALLE.filter(o=>o.n!==t.n&&f(o))).slice(0,n);
+  const F=[];
+  // 1. Welches Tier ist auf dem Foto? (Profis: falsche Antworten aus derselben Tiergruppe)
+  const foto1=()=>{const t=nimm(T);if(!t)return;let f=andere(t,3,o=>!kind&&o.g===t.g);if(f.length<3)f=andere(t,3);
+    F.push({art:'foto1',f:'Welches Tier ist auf dem Foto?',bildW:t.w||t.n,muss:true,o:mische([t.n,...f.map(o=>o.n)]),r:t.n,info:t.fakt})};
+  // 2. Vier Fotos: Wo ist …?
+  const foto4=()=>{const t=nimm(T);if(!t)return;const f=andere(t,3);
+    const o=mische([t,...f]);F.push({art:'foto4',f:`Wo ist: ${t.n}?`,bilderW:Object.fromEntries(o.map(x=>[x.n,x.w||x.n])),muss:true,o:o.map(x=>x.n),r:t.n,info:t.fakt})};
+  // 3. Welches Tier lebt wild in der Schweiz? (4 Fotos)
+  const heimisch=()=>{const t=nimm(T,x=>x.h==='Einheimisch');if(!t)return;const f=andere(t,3,o=>o.h==='Exotisch');if(f.length<3)return;
+    const o=mische([t,...f]);F.push({art:'foto4',f:'Welches Tier lebt wild in der Schweiz?',bilderW:Object.fromEntries(o.map(x=>[x.n,x.w||x.n])),muss:true,o:o.map(x=>x.n),r:t.n,info:`${t.n} lebt bei uns. ${t.fakt}`})};
+  // 4. Stimmt das? (mit Foto, wenn vorhanden)
+  const wahr=()=>{const t=nimm(T);if(!t)return;
+    const moegl=['gruppe',kind?'ch':'kont'];if(NAHRW[t.nah])moegl.push('nah');
+    const typ=mische(moegl)[0];let satz,r,info;const ja=Math.random()<.5;
+    if(typ==='gruppe'){const g=ja?t.g:mische(GR.filter(x=>x!==t.g))[0];satz=`«${t.n}» gehört zu den ${GDAT[g]||g}.`;r=g===t.g;info=`${t.n} gehört zu den ${GDAT[t.g]||t.g}.`}
+    else if(typ==='nah'){const n=ja?t.nah:mische(Object.keys(NAHRW).filter(x=>x!==t.nah))[0];satz=`«${t.n}» frisst vor allem ${NAHRW[n]}.`;r=n===t.nah;info=`${t.n} frisst: ${NAHRUNG[t.nah]||t.nah}.`}
+    else if(typ==='ch'){satz=`«${t.n}» lebt wild in der Schweiz.`;r=t.h==='Einheimisch';info=r?`Ja, ${t.n} lebt bei uns in der Natur.`:`Nein, ${t.n} lebt ${t.k.filter(k=>KDAT[k]).map(k=>KDAT[k]).join(', ')||'weit weg'}.`}
+    else{const ks=t.k.filter(k=>KDAT[k]);if(!ks.length)return;const k=ja?ks[0]:mische(Object.keys(KDAT).filter(x=>!t.k.includes(x)))[0];
+      satz=`«${t.n}» lebt in freier Natur ${KDAT[k]}.`;r=t.k.includes(k);info=`${t.n} lebt ${ks.map(x=>KDAT[x]).join(', ')}.`}
+    F.push({art:'wahr',f:'Stimmt das?',text:satz,gross:t.e,bildW:t.w||t.n,o:['ja','nein'],r:r?'ja':'nein',zeige:{ja:'✓ Stimmt',nein:'✗ Stimmt nicht'},info:info+' '+t.fakt})};
+  // 5. Welches Tier passt nicht dazu? Kinder: Tiergruppe · Profis: Kontinent
+  const passt=()=>{
+    if(kind){const g=mische(GR.filter(g=>T.filter(t=>t.g===g&&!benutzt.has(t.n)).length>=3))[0];if(!g)return;
+      const drei=mische(T.filter(t=>t.g===g&&!benutzt.has(t.n))).slice(0,3);const odd=nimm(ALLE,x=>x.g!==g);if(!odd)return;drei.forEach(x=>benutzt.add(x.n));
+      F.push({art:'text',f:'Welches Tier passt nicht dazu?',emo:true,o:mische([odd,...drei].map(x=>x.n)),r:odd.n,info:`${odd.n} gehört zu den ${GDAT[odd.g]||odd.g}, die anderen zu den ${GDAT[g]||g}.`})}
+    else{const k=mische(['Afrika','Asien','Südamerika','Australien','Europa','Nordamerika'].filter(k=>T.filter(t=>t.k.includes(k)).length>=3))[0];if(!k)return;
+      const drei=mische(T.filter(t=>t.k.includes(k)&&!benutzt.has(t.n))).slice(0,3);const odd=nimm(ALLE,x=>!x.k.includes(k)&&x.k.some(y=>KDAT[y]));if(!odd||drei.length<3)return;drei.forEach(x=>benutzt.add(x.n));
+      F.push({art:'text',f:`Welches Tier lebt NICHT ${KDAT[k]}?`,o:mische([odd,...drei].map(x=>x.n)),r:odd.n,info:`${odd.n} lebt ${odd.k.filter(y=>KDAT[y]).map(y=>KDAT[y]).join(', ')}. Die anderen leben auch ${KDAT[k]}.`})}};
+  // 6. Profis: Welche Art ist das? (Zebras, Pinguine, Kühe …)
+  const artF=()=>{const pt=mische(Object.keys(ARTEN).filter(p=>T.some(t=>t.n===p)&&ARTEN[p].filter(a=>['Art','Unterart','Rasse'].includes(a[1])&&!lexFinde(a[0])).length>=3))[0]
+      ||mische(Object.keys(ARTEN).filter(p=>ARTEN[p].filter(a=>['Art','Unterart','Rasse'].includes(a[1])).length>=3))[0];
+    if(!pt||benutzt.has('art:'+pt))return;benutzt.add('art:'+pt);
+    const l=mische(ARTEN[pt].filter(a=>['Art','Unterart','Rasse'].includes(a[1]))).slice(0,4);const a=l[0];
+    F.push({art:'foto1',f:`Welche ${a[1]==='Rasse'?'Rasse':'Art'} ist das?`,unter:`(${pt})`,bildW:a[2],muss:true,o:mische(l.map(x=>x[0])),r:a[0],info:a[3]})};
+  // 7. Profis: Welches Tier ist gemeint? (Steckbrief-Text)
+  const fakt=()=>{const t=nimm(T);if(!t)return;F.push({art:'text',f:'Welches Tier ist gemeint?',text:t.fakt,o:mische([t.n,...andere(t,3,o=>o.g===t.g).map(o=>o.n)]),r:t.n,info:t.fakt})};
+  // Fragen-Mix für 10 Fragen
+  const plan=kind?[foto1,foto1,foto1,foto4,foto4,heimisch,wahr,wahr,passt]:[foto1,foto1,artF,artF,foto4,wahr,wahr,passt,fakt];
+  plan.forEach(f=>{try{f()}catch(e){}});
+  // Fotos aus dem eigenen Album: eine Frage, wenn vorhanden
+  const alb=Object.values(tierSammlung()).filter(t=>t.fotos.length);
+  if(alb.length){const t=mische(alb)[0],pool=alleTiernamen().filter(n=>tkey(n)!==tkey(t.name));
+    F.push({art:'album',f:'Welches Tier ist auf eurem Foto?',foto:t.fotos[0],o:mische([t.name,...mische(pool).slice(0,3)]),r:t.name,info:`Ihr habt es ${t.sicht.length?t.sicht.length+' Mal ':''}gesehen${t.parks.size?' in '+[...t.parks].map(parkName).filter(Boolean).slice(0,2).join(', '):''}.`})}
+  // Fotos holen (gleichzeitig, höchstens 12 Sekunden). Ohne Netz: Fragen ohne Fotos.
+  if(navigator.onLine){
+    const holen=Promise.all(F.map(async q=>{
+      if(q.bildW){q.bild=await quizBild(q.bildW)}
+      if(q.bilderW){const e=await Promise.all(Object.entries(q.bilderW).map(async([n,w])=>[n,await quizBild(w)]));if(e.every(x=>x[1]))q.bilder=Object.fromEntries(e)}
+      q.fertig=true}));
+    await Promise.race([holen,new Promise(ok=>setTimeout(ok,12000))]);
+  }
+  let gut=F.filter(q=>!q.muss||(q.fertig&&(q.bild||q.bilder)));
+  gut.forEach(q=>{if(!q.fertig){q.bild=null;q.bilder=null}});
+  // Auffüllen mit klassischen Fragen (Symbole, Gruppe, Nahrung, Kontinent)
+  const kl=quizKlassisch(stufe,T.length>=6?T:TIERDATEN).filter(q=>!gut.some(g=>g.r===q.r));
+  while(gut.length<10&&kl.length)gut.push(kl.shift());
+  return mische(gut).slice(0,10);
+}
 function quiz(){
   seite('quiz','Tier-Quiz');
   const hs=LS.get('quizhs',{})[person||'_']||{kind:0,profi:0};
   const alleHs=LS.get('quizhs',{});
+  const zl=zooMitListe().filter(p=>zooLexTiere(p).length>=6);
+  let zf=LS.get('quizzoo','');if(zf&&!zl.includes(zf)){zf='';LS.set('quizzoo','')}
   $('#view').innerHTML=`${personen.length?personenLeiste(quiz):''}<div style="text-align:center;font-size:70px;margin:6px 0">${pers(person)?.sym||'🦁'}❓</div>
     <h2 style="text-align:center;margin-top:0">Wie gut kennst du die Tiere?</h2>
-    <p class="muted" style="text-align:center">10 Fragen. Mit Tieren aus dem Lexikon und Fotos aus eurem Album.</p>
+    <p class="muted" style="text-align:center">10 Fragen mit Fotos, «Stimmt das?», «Was passt nicht?» und mehr. Fotos brauchen Internet.</p>
+    <div class="lfr"><span>🏞️ Tiere aus</span><select id="qzoo" style="flex:1"><option value="">Allen Zoos (ganzes Lexikon)</option>${zl.map(p=>`<option value="${esc(p)}" ${p===zf?'selected':''}>${esc(zooName(p))} (${zooLexTiere(p).length} Tiere)</option>`).join('')}</select></div>
+    ${zl.length?'':'<p class="muted" style="text-align:center">Tipp: Wenn ein Zoo eine Tierliste hat («🐾 Tiere in diesem Zoo»), kannst du hier ein Quiz nur mit seinen Tieren machen. Ideal vor dem Besuch!</p>'}
     <div class="row"><button class="btn" data-qs="kind" style="font-size:20px">🧒 Kinder</button><button class="btn sun" data-qs="profi" style="font-size:20px">🎓 Profis</button></div>
     <p class="muted" style="text-align:center">${pers(person)?esc(pers(person).name)+': ':''}Rekord Kinder <b>${hs.kind||0}</b> / 10 · Profis <b>${hs.profi||0}</b> / 10</p>
     ${personen.length>1?`<h3>🏆 Bestenliste</h3><div class="list">${personen.map(p=>({p,h:alleHs[p.id]||{}})).sort((a,b)=>((b.h.profi||0)+(b.h.kind||0))-((a.h.profi||0)+(a.h.kind||0))).map(({p,h})=>`<div class="card"><div class="dot" style="background:${p.farbe}">${p.sym}</div><div style="flex:1"><div class="t">${esc(p.name)}</div><div class="s">Kinder ${h.kind||0} · Profis ${h.profi||0}</div></div></div>`).join('')}</div>`:''}`;
+  $('#qzoo').onchange=e=>{LS.set('quizzoo',e.target.value);quiz()};
   $$('[data-qs]').forEach(b=>b.onclick=()=>quizRunde(b.dataset.qs));
 }
 async function quizRunde(stufe){
-  const fr=quizFragen(stufe);let i=0,p=0;
+  $('#view').innerHTML='<div class="status"><span class="spin"></span> Fragen und Fotos werden vorbereitet …</div>';
+  const fr=await quizFragen(stufe);let i=0,p=0;
   const zeig=async()=>{
     if(i>=fr.length){const all=LS.get('quizhs',{});if(typeof all.kind==='number')delete all.kind,delete all.profi;const hs=all[person||'_']??={kind:0,profi:0};const rek=p>(hs[stufe]||0);if(rek){hs[stufe]=p;LS.set('quizhs',all)}
       $('#view').innerHTML=`<div style="text-align:center;font-size:72px">${p>=9?'🏆':p>=7?'🌟':p>=4?'👍':'🐣'}</div>
@@ -2769,15 +3422,22 @@ async function quizRunde(stufe){
       $('#qn').onclick=()=>quizRunde(stufe);return}
     const q=fr[i];const foto=q.foto?await fotoUrl(q.foto):null;
     const lab=x=>q.zeige?.[x]||x;
+    // oben: eigenes Foto, Foto von Wikipedia oder grosses Symbol
+    const oben=foto?`<img src="${foto}" class="qfoto" alt="">`
+      :q.bild?`<img src="${esc(q.bild)}" class="qfoto netz" alt=""><div class="qquelle">📷 Wikipedia</div>`
+      :q.gross&&!q.bilder?`<div class="qgross">${q.gross}</div>`:'';
+    const knoepfe=q.bilder
+      ?`<div class="qopts">${q.o.map(o=>`<button class="qo qb" data-qo="${esc(o)}"><img src="${esc(q.bilder[o])}" alt=""><span class="qbn"></span></button>`).join('')}</div><div class="qquelle">📷 Wikipedia</div>`
+      :`<div class="qopts${q.o.length===2?' zwei':''}">${q.o.map(o=>`<button class="qo" data-qo="${esc(o)}">${q.emo?tierEmoji(o)+' ':''}${esc(lab(o))}</button>`).join('')}</div>`;
     $('#view').innerHTML=`<div class="qkopf"><span>Frage ${i+1} / ${fr.length}</span><span>⭐ ${p}</span></div>
       <div class="prog"><div style="width:${i/fr.length*100}%"></div></div>
-      ${foto?`<img src="${foto}" class="qfoto" alt="">`:q.gross?`<div class="qgross">${q.gross}</div>`:''}
-      <h2 class="qf">${esc(q.f)}</h2>${q.text?`<div class="box" style="font-size:18px">«${esc(q.text)}»</div>`:''}
-      <div class="qopts">${q.o.map(o=>`<button class="qo" data-qo="${esc(o)}">${q.f.startsWith('Welches Tier')&&!q.gross?tierEmoji(o)+' ':''}${esc(lab(o))}</button>`).join('')}</div>
-      <div id="qinfo"></div>`;
+      ${oben}<h2 class="qf">${esc(q.f)}${q.unter?` <span class="muted" style="font-size:16px">${esc(q.unter)}</span>`:''}</h2>
+      ${q.text?`<div class="box qtext">${q.art==='wahr'?esc(q.text):'«'+esc(q.text)+'»'}</div>`:''}
+      ${knoepfe}<div id="qinfo"></div>`;
     $$('[data-qo]').forEach(b=>b.onclick=()=>{
       const ok=b.dataset.qo===q.r;if(ok)p++;
-      $$('[data-qo]').forEach(x=>{x.disabled=true;if(x.dataset.qo===q.r)x.classList.add('gut');else if(x===b)x.classList.add('falsch')});
+      $$('[data-qo]').forEach(x=>{x.disabled=true;if(x.dataset.qo===q.r)x.classList.add('gut');else if(x===b)x.classList.add('falsch');
+        const nm=x.querySelector('.qbn');if(nm)nm.textContent=x.dataset.qo});
       $('#qinfo').innerHTML=`<div class="box ${ok?'qgut':'qfalsch'}"><b>${ok?'✓ Richtig!':'✗ Leider falsch. Richtig: '+esc(lab(q.r))}</b>${q.info?'<br>'+esc(q.info):''}</div>
         <div class="row"><button class="btn" id="qw">${i+1<fr.length?'Weiter ▶':'Ergebnis'}</button></div>`;
       $('#qw').onclick=()=>{i++;zeig()};$('#qw').scrollIntoView({behavior:'smooth',block:'nearest'})});
@@ -2981,6 +3641,10 @@ function einstellungen(){
     <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
+    <label>Startbild (Balken oben)</label>
+    ${wahl('startStil',[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']])}
+    <div style="height:8px"></div>${wahl('startBild',[['zufall','🎲 Bei jedem Start anders'],...PWELTEN,['aus','🚫 Kein Bild']])}
+    <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
     <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
     <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
     ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:90px">${[0,1,2,3,4,5].map(n=>`<option ${gw(g.k)===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
@@ -2990,16 +3654,41 @@ function einstellungen(){
     <label for="gk">Google-Schlüssel (optional)</label>
     <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
     <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">
+    ${ONLINE_SICHTBAR?`<label>🌐 Online teilen (Familie)</label>
+    <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Bewertungen und Fotos bleiben auf dem Gerät.</p>
+    <input id="onu" placeholder="Projekt-Adresse, z. B. https://abcdefgh.supabase.co" value="${esc(ONL.url)}" autocomplete="off" style="margin-bottom:8px">
+    <input id="onk" placeholder="Schlüssel: Publishable key (sb_publishable_…)" value="${esc(ONL.key)}" autocomplete="off" style="margin-bottom:8px">
+    <input id="onp" placeholder="Familien-Passwort (selbst ausdenken)" value="${esc(ONL.pw)}" autocomplete="off">
+    <div class="row"><button class="btn" id="ons">💾 Speichern und testen</button><button class="btn alt" id="onsql">📋 SQL-Befehl anzeigen</button></div>
+    ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
+    <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     <label>Daten sichern und teilen</label>
     <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
     <div class="row"><button class="btn" id="exp">💾 Sichern (Datei)</button><button class="btn alt" id="imp">📂 Einlesen</button></div>
     <input type="file" id="file" accept=".json,application/json" class="hidden">
-    <p class="muted" style="margin-top:28px">Version 1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
+    <p class="muted" style="margin-top:28px">Version 2 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];spar();toast('Kacheln zurückgesetzt')};
+  // Online teilen
+  if($('#ons')){
+  const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
+  $('#ons').onclick=async()=>{const v=onWerte();
+    if(!v.url||!v.key||!v.pw){toast('Bitte alle drei Felder ausfüllen.');return}
+    if(!/^https:\/\/.+/.test(v.url)){toast('Die Adresse beginnt mit https://');return}
+    ONL=v;LS.set('online',ONL);$('#onst').textContent='⏳ Teste Verbindung …';
+    if(await onlineLaden(true)){toast('✓ Verbunden');einstellungen()}
+    else{try{await rpc('zt_laden',{pw:ONL.pw})}catch(e){$('#onst').textContent='✗ '+onlineFehler(e)}}};
+  $('#onsql').onclick=()=>onlineSQLDialog(onWerte().pw);
+  const ol=$('#onlink');if(ol)ol.onclick=onlineLinkDialog;
+  const ou=$('#onup');if(ou)ou.onclick=async()=>{const l=Object.keys(bew).filter(p=>(bew[p].zooTiere||[]).length);
+    if(!l.length){toast('Keine eigenen Zoo-Listen auf diesem Gerät.');return}
+    let ok=0;for(const p of l){if(await onlineSpeichern(p,true))ok++}toast(`⬆️ ${ok} von ${l.length} Listen hochgeladen`);einstellungen()};
+  const ox=$('#onx');if(ox)ox.onclick=()=>{if(!ox.dataset.ok){ox.dataset.ok=1;ox.textContent='Sicher trennen?';return}
+    ONL={url:'',key:'',pw:''};LS.set('online',ONL);ONLD={parks:{},stand:null};LS.set('onlinedaten',ONLD);toast('Online-Teilen ausgeschaltet');einstellungen()};
+  }
   $('#std').onclick=()=>{einst.gew={...GEW_STD};spar();einstellungen()};
   $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');const fotos=await DB.all();
     laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,favs,parks,bew,besuche,wunsch,sicht,listen,personen,einst:{...einst,gkey:''},fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
@@ -3028,7 +3717,9 @@ function hilfe(){
     <div class="box"><h3>Navigation</h3>«🧭 TomTom» startet die Route in TomTom GO (App muss installiert sein). «🗺️ Google Maps» öffnet die Route in Google Maps. «📥 GPX» speichert den Park als Navi-Datei, z. B. zum Importieren in TomTom MyDrive (mydrive.tomtom.com → «Meine Orte» → «Importieren»).</div>
     <div class="box"><h3>Bewerten</h3>Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «nicht vorhanden» = zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.</div>
     <div class="box"><h3>PDF</h3>«📄 Wertungsblatt» oder Kachel «PDF-Export». Im Drucken-Fenster «Teilen» → «In Dateien sichern» (iPhone) oder «Als PDF speichern» (PC).</div>
-    <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>`;
+    <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
+    <div class="box"><h3>Zoo-Tierlisten teilen</h3>Im Park «🐾 Tiere in diesem Zoo» → «Für alle exportieren». Die Datei «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.</div>
+    <div class="box"><h3>Tierlexikon</h3>«📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
 }
 
 // ============================================================
@@ -3046,6 +3737,8 @@ function route(){
   if(h==='liste-neu')return listeNeu();
   if(h.startsWith('liste-'))return liste(h.slice(6));
   if(h.startsWith('lex-'))return lexSeite(h.slice(4));
+  if(h.startsWith('arten-'))return artenSeite(h.slice(6));
+  if(h.startsWith('online='))return onlineAusLink(location.hash.slice(8));
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
