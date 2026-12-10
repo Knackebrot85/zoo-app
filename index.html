@@ -333,8 +333,24 @@ function dateienWaehlen(){
     i.click();
   });
 }
+// Detailkarte des Parkgeländes (OpenStreetMap zeigt oft Wege, Gehege und Gebäude)
+function gelaende(id){
+  const x=finde(id)||parks[id];if(!x)return;
+  const o=document.createElement('div');o.id='gross';o.style.padding='0';
+  o.innerHTML=`<div id="gmapx" style="position:absolute;inset:0"></div><button class="btn alt" style="z-index:5000">✕ Schliessen</button>`;
+  document.body.append(o);
+  const m=L.map('gmapx').setView([x.lat,x.lon],17);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  L.circleMarker([x.lat,x.lon],{radius:9,color:'#fff',weight:3,fillColor:'#c9502c',fillOpacity:1}).addTo(m).bindPopup(esc(x.name));
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(m).bindPopup('Du bist hier'),()=>{},{enableHighAccuracy:true,timeout:10000});
+  o.querySelector('button').onclick=()=>{m.remove();o.remove()};
+}
 // Bild gross anzeigen oder PDF öffnen
 async function zeigeDatei(d){
+  if(d.typ==='netz'){
+    if(/\.pdf(\?|$)/i.test(d.url)){window.open(d.url,'_blank','noopener');return}
+    const o=document.createElement('div');o.id='gross';o.innerHTML=`<button class="btn alt">✕ Schliessen</button><img src="${esc(d.url)}" alt="" onerror="this.outerHTML='<a class=&quot;btn&quot; href=&quot;${esc(d.url)}&quot; target=&quot;_blank&quot;>Link öffnen</a>'">`;
+    o.onclick=ev=>{if(!ev.target.closest('a'))o.remove()};document.body.append(o);return}
   const url=await DB.get(d.key);if(!url){toast('Datei nicht gefunden.');return}
   if(d.typ==='pdf'){const b=await (await fetch(url)).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);return}
   const o=document.createElement('div');o.id='gross';o.innerHTML=`<button class="btn alt">✕ Schliessen</button><img src="${url}" alt="">`;
@@ -833,20 +849,27 @@ async function dokusZeigen(id){
   for(const [k] of DOKU)for(const d of (dk[k]?.dateien||[]))if(d.typ==='bild')vorschau[d.key]=await DB.get(d.key);
   box.innerHTML=DOKU.map(([k,n])=>{const e=dk[k]||{};return `<details class="doku" data-dk="${k}" ${e.text||e.link||e.dateien?.length?'open':''}>
     <summary style="cursor:pointer;font-weight:900;list-style:none">${n} ${e.dateien?.length?`<span class="muted">· ${e.dateien.length} Datei${e.dateien.length>1?'en':''}</span>`:''}</summary>
-    <textarea data-t placeholder="z. B. Erwachsene CHF 14.–, Kinder CHF 7.–" style="margin-top:8px">${esc(e.text||'')}</textarea>
-    <div class="row" style="margin:8px 0 0"><input data-l type="url" placeholder="Link zur Seite (z. B. Preise auf der Website)" value="${esc(e.link||'')}" style="flex:3 1 200px">
+    <textarea data-t placeholder="${({preise:"z. B. Erwachsene CHF 14.–, Kinder CHF 7.–",speise:"z. B. Pommes CHF 6.–, Menü CHF 18.–",plan:"z. B. Eingang Nord, Rundgang ca. 2 Std.",programm:"z. B. Fütterung Pinguine 14.30 Uhr",andere:"Notizen"})[k]}" style="margin-top:8px">${esc(e.text||'')}</textarea>
+    <div class="row" style="margin:8px 0 0"><input data-l type="url" placeholder="Link zur passenden Seite auf der Website" value="${esc(e.link||'')}" style="flex:3 1 200px">
       ${e.link?`<a class="btn alt" href="${esc(/^https?:/.test(e.link)?e.link:'https://'+e.link)}" target="_blank" rel="noopener">Öffnen</a>`:''}</div>
-    <div class="dateien">${(e.dateien||[]).map((d,i)=>`<div class="datei" data-i="${i}">${d.typ==='bild'&&vorschau[d.key]?`<img src="${vorschau[d.key]}" alt="">`:`📄<br>${esc(d.name.slice(0,22))}`}<button class="x" data-del="${i}" aria-label="Löschen">✕</button></div>`).join('')}</div>
-    <button class="btn alt" data-add>📷 Foto / PDF hinzufügen</button></details>`}).join('');
+    <div class="dateien">${(e.dateien||[]).map((d,i)=>`<div class="datei" data-i="${i}">${d.typ==='bild'&&vorschau[d.key]?`<img src="${vorschau[d.key]}" alt="">`:d.typ==='netz'?`🌐<br>${esc(d.name.slice(0,22))}${/\.pdf(\?|$)/i.test(d.url)?'':`<img src="${esc(d.url)}" alt="" onerror="this.remove()">`}`:`📄<br>${esc(d.name.slice(0,22))}`}<button class="x" data-del="${i}" aria-label="Löschen">✕</button></div>`).join('')}</div>
+    <div class="row" style="margin:0"><button class="btn alt" data-add>📷 Foto / PDF hinzufügen</button><button class="btn alt" data-netz>🌐 Bild / PDF aus dem Netz</button></div>
+    <div class="row hidden" data-netzform style="margin:8px 0 0"><input data-nu type="url" placeholder="Adresse des Bildes oder PDFs einfügen" style="flex:3 1 200px"><button class="btn" data-nok>Speichern</button></div>
+    ${k==='plan'?`<div class="row" style="margin:8px 0 0"><button class="btn" data-osmplan>🗺️ Gelände-Karte aus OpenStreetMap</button></div>`:''}</details>`}).join('');
   box.querySelectorAll('[data-dk]').forEach(el=>{
     const k=el.dataset.dk;
     const e=()=>{merke(id);const b=B(id);b.doku??={};return (b.doku[k]??={text:'',link:'',dateien:[]})};
     el.querySelector('[data-t]').oninput=ev=>{e().text=ev.target.value;spar()};
     el.querySelector('[data-l]').onchange=ev=>{e().link=ev.target.value.trim();spar();dokusZeigen(id)};
+    el.querySelector('[data-netz]').onclick=()=>{el.querySelector('[data-netzform]').classList.toggle('hidden');el.querySelector('[data-nu]').focus()};
+    el.querySelector('[data-nok]').onclick=()=>{let u=el.querySelector('[data-nu]').value.trim();if(!u){toast('Bitte eine Adresse einfügen.');return}
+      if(!/^https?:/.test(u))u='https://'+u;
+      e().dateien.push({key:null,typ:'netz',url:u,name:decodeURIComponent(u.split('/').pop().split('?')[0])||'Link'});spar();toast('Gespeichert');dokusZeigen(id)};
+    const op=el.querySelector('[data-osmplan]');if(op)op.onclick=()=>gelaende(id);
     el.querySelector('[data-add]').onclick=async()=>{const neu=await dateienWaehlen();if(neu.length){e().dateien.push(...neu);spar();toast(neu.length+' Datei(en) gespeichert');dokusZeigen(id)}};
     el.querySelectorAll('[data-i]').forEach(t=>t.onclick=ev=>{
       const i=+t.dataset.i,d=e().dateien[i];
-      if(ev.target.closest('[data-del]')){const x=ev.target.closest('[data-del]');if(x.dataset.ok){DB.del(d.key);e().dateien.splice(i,1);spar();dokusZeigen(id)}else{x.dataset.ok=1;x.textContent='?';toast('Nochmals ✕ tippen zum Löschen')}return}
+      if(ev.target.closest('[data-del]')){const x=ev.target.closest('[data-del]');if(x.dataset.ok){if(d.key)DB.del(d.key);e().dateien.splice(i,1);spar();dokusZeigen(id)}else{x.dataset.ok=1;x.textContent='?';toast('Nochmals ✕ tippen zum Löschen')}return}
       zeigeDatei(d)});
   });
 }
