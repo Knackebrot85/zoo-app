@@ -3265,7 +3265,9 @@ grant execute on function zt_gruppe_neu(text, text, text, text) to anon;
 grant execute on function zt_gruppe_code(text, text, text, text) to anon;
 grant execute on function zt_gruppe_anfragen(text, text, text, text) to anon;
 grant execute on function zt_gruppe_mitglieder(text, text, text, text) to anon;
-grant execute on function zt_gruppe_aendern(text, text, text, text, text, text) to anon;`;
+grant execute on function zt_gruppe_aendern(text, text, text, text, text, text) to anon;
+-- Supabase: Liste der Funktionen sofort auffrischen
+notify pgrst, 'reload schema';`;
 }
 // Einrichtungs-Link für andere Geräte der Familie (enthält Adresse, Schlüssel und Passwort)
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
