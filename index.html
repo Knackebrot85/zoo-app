@@ -395,6 +395,9 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 .pbeschr.auf p:first-child{-webkit-line-clamp:unset}
 @media(min-width:900px){.pknopf{justify-content:flex-start;gap:22px}.pk{flex:0 0 72px}}
 .card .d small{display:block;font-size:12.5px;color:var(--mute);font-weight:700;text-align:right}
+/* Häkchen-Felder nie über die ganze Breite */
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px;flex:none;padding:0;margin:0;accent-color:var(--green)}
+label.chk{font-weight:600;margin:0}
 </style>
 </head>
 <body>
@@ -846,6 +849,23 @@ function home(){
   const ksa=$('#ksauto');if(ksa)ksa.onclick=()=>{einst.kSeiten=null;spar();home()};
   $$('[data-ksx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ksx,S=einst.kSeiten;if(S.length<2){toast('Mindestens eine Seite bleibt.');return}
     const weg=S.splice(i,1)[0];S[Math.max(0,i-1)].push(...weg);spar();home()});
+  // Kacheln einer Seite mit Häkchen wählen: angehakte kommen auf diese Seite, abgehakte auf die nächste Seite
+  $$('[data-ksw]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ksw,S=einst.kSeiten,wo=k=>S.findIndex(s=>s.includes(k));
+    const d=dialog(`<h3 style="margin-top:0">☑️ Kacheln auf Seite ${i+1}</h3><p class="muted">Häkchen = auf dieser Seite. Ohne Häkchen kommt eine Kachel von dieser Seite auf Seite ${i+2}.</p>
+      <div class="chips"><button class="chip" id="kwa">☑️ Alle</button><button class="chip" id="kwn">⬜ Keine</button></div>
+      <div style="max-height:55vh;overflow:auto">${kachelListe().map(([k,n])=>{const p=wo(k);return `<label class="chk" style="display:flex;gap:10px;padding:7px 0;align-items:center"><input type="checkbox" data-kwc="${k}" ${p===i?'checked':''}> <span style="flex:1">${esc(n)}${einst.kAus.includes(k)?' <span class="muted">· ausgeblendet</span>':''}</span><span class="muted">${p===i?'':'Seite '+(p+1)}</span></label>`}).join('')}</div>
+      <div class="row"><button class="btn" id="kwok">✓ Übernehmen</button><button class="btn alt" id="kwx">Abbrechen</button></div>`);
+    d.querySelector('#kwx').onclick=()=>d.remove();
+    d.querySelector('#kwa').onclick=()=>d.querySelectorAll('[data-kwc]').forEach(c=>c.checked=true);
+    d.querySelector('#kwn').onclick=()=>d.querySelectorAll('[data-kwc]').forEach(c=>c.checked=false);
+    d.querySelector('#kwok').onclick=()=>{
+      const ja=[...d.querySelectorAll('[data-kwc]')].filter(c=>c.checked).map(c=>c.dataset.kwc);
+      const raus=S[i].filter(k=>!ja.includes(k));
+      S.forEach((s,j)=>{if(j!==i)S[j]=s.filter(k=>!ja.includes(k))});
+      S[i]=[...S[i].filter(k=>ja.includes(k)),...ja.filter(k=>!S[i].includes(k))];
+      if(raus.length){if(!S[i+1])S.push([]);S[i+1]=[...raus,...S[i+1]]}
+      einst.kSeiten=S;spar();d.remove();toast('✓ Seite '+(i+1)+': '+ja.length+' Kacheln');home()};
+  });
   $$('[data-kh]').forEach(b=>b.onclick=()=>{const k=b.dataset.kh;einst.kAus=einst.kAus.includes(k)?einst.kAus.filter(x=>x!==k):[...einst.kAus,k];spar();home()});
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q){LS.set('parksuche',q);location.hash='suche'}};
@@ -873,7 +893,7 @@ function kSeitenAuto(){
 function kSeitenEditor(){
   if(!Array.isArray(einst.kSeiten)||!einst.kSeiten.length){einst.kSeiten=kSeitenAuto();spar()}
   const S=kSeitenNormal(true);einst.kSeiten=S.map(s=>s.map(x=>x[0]));
-  return `<div id="kwrap">${S.map((s,i)=>`<div class="ksed"><div class="ksedk"><b>Seite ${i+1}</b>${s.length?`<span class="muted">${s.length} ${s.length===1?'Kachel':'Kacheln'}</span>`:'<span class="muted">leer: Kachel hierher ziehen</span>'}<button class="chip" data-ksx="${i}">🗑️</button></div>
+  return `<div id="kwrap">${S.map((s,i)=>`<div class="ksed"><div class="ksedk"><b>Seite ${i+1}</b>${s.length?`<span class="muted">${s.length} ${s.length===1?'Kachel':'Kacheln'}</span>`:'<span class="muted">leer: Kachel hierher ziehen</span>'}<button class="chip" data-ksw="${i}">☑️ Kacheln wählen</button><button class="chip" data-ksx="${i}">🗑️</button></div>
     <div class="tiles edit" data-ks="${i}">${s.map(kwHTML).join('')}</div></div>`).join('')}</div>
     <div class="row"><button class="btn alt" id="ksneu">➕ Neue Seite</button><button class="btn alt" id="ksauto">🔄 Automatisch verteilen</button></div>`;
 }
@@ -5082,7 +5102,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.5.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.5.2 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
