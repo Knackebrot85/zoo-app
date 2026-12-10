@@ -375,6 +375,26 @@ body.d-handy .hero.bild{min-height:160px}body.d-tablet .hero.bild{min-height:230
 .qopts.zwei .qo{font-size:20px;min-height:72px}
 .qtext{font-size:20px;font-weight:800;text-align:center;line-height:1.35}
 textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)}
+/* Park-Seite: Titelbild, Schnellknöpfe, Notenleiste, Info-Kasten */
+.phero{position:relative;height:clamp(150px,30vw,250px);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--pf),#0d2a20);margin:4px 0 14px}
+.phero img{width:100%;height:100%;object-fit:cover;display:block}
+.phic{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,14vw,110px)}
+.phov{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.55));display:flex;flex-wrap:wrap;gap:4px}
+.phov .tag{background:rgba(255,255,255,.93);color:#1d2a24;border:0;font-weight:800}
+.pknopf{display:flex;justify-content:space-between;gap:4px;margin:0 0 14px}
+.pk{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}
+.pk span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--card);border:1.5px solid var(--line)}
+.pk:active span{transform:scale(.94)}
+.pnoten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}
+.pn b{font-size:24px;line-height:1.15}.pn small{color:var(--mute);font-size:12px;margin-top:2px}
+.pn .muted{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--sun)}
+.pinfo p,.pinfo summary{margin:6px 0;display:flex;gap:10px;align-items:baseline;cursor:pointer}
+.pinfo summary{list-style:none}.pinfo summary::-webkit-details-marker{display:none}
+.pbeschr p:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0;cursor:pointer}
+.pbeschr.auf p:first-child{-webkit-line-clamp:unset}
+@media(min-width:900px){.pknopf{justify-content:flex-start;gap:22px}.pk{flex:0 0 72px}}
+.card .d small{display:block;font-size:12.5px;color:var(--mute);font-weight:700;text-align:right}
 </style>
 </head>
 <body>
@@ -933,6 +953,49 @@ function kSeitenBau(){
 let kResize=null;
 window.addEventListener('resize',()=>{clearTimeout(kResize);kResize=setTimeout(()=>{if(!location.hash.slice(1)&&einst.kAnord==='seiten'&&!kEdit)kSeitenBau()},250)});
 
+// ============================================================
+//   Fahrzeit mit dem Auto ab dem aktuellen Standort
+//   Strassen-Fahrzeit vom kostenlosen Routendienst OSRM (OpenStreetMap). Ohne Netz: grobe Schätzung aus der Luftlinie.
+// ============================================================
+let FZ=LS.get('fahrzeit',{});
+const fzOrt=()=>pos?pos.lat.toFixed(3)+','+pos.lon.toFixed(3):'';
+// Fahrzeit in Minuten: {min, echt} (echt = vom Routendienst, sonst geschätzt)
+function fahrzeit(x){
+  if(!pos||x.lat==null)return null;
+  const m=FZ[fzOrt()]?.[x.id];if(m!=null)return {min:m,echt:true};
+  const d=x.km??dist(pos,x);
+  return {min:Math.round(d*1.3/(d<15?35:d<60?60:80)*60)+3,echt:false};
+}
+const fzText=f=>!f?'':(f.echt?'':'≈ ')+(f.min<60?f.min+' Min':Math.floor(f.min/60)+' Std'+(f.min%60?' '+f.min%60+' Min':''));
+// Fahrzeiten für eine Liste von Parks holen (in Paketen, höchstens 80 Ziele pro Anfrage)
+let fzLauf=false;
+async function fahrzeitenLaden(liste,fertig){
+  if(!pos||fzLauf||!navigator.onLine)return;
+  const o=fzOrt();FZ[o]??={};
+  const offen=liste.filter(x=>x.lat!=null&&FZ[o][x.id]==null&&(x.km??dist(pos,x))<400).slice(0,240);
+  if(!offen.length)return;
+  fzLauf=true;let neu=0;
+  for(let i=0;i<offen.length;i+=80){
+    const teil=offen.slice(i,i+80);
+    const pkt=[[pos.lon,pos.lat],...teil.map(x=>[x.lon,x.lat])].map(p=>(+p[0]).toFixed(5)+','+(+p[1]).toFixed(5)).join(';');
+    const j=await holeJSON(`https://router.project-osrm.org/table/v1/driving/${pkt}?sources=0&annotations=duration`,15000);
+    const d=j?.durations?.[0];if(!d)break;
+    teil.forEach((x,k)=>{const s=d[k+1];if(s!=null){FZ[o][x.id]=Math.max(1,Math.round(s/60));neu++}});
+  }
+  // nur die letzten 5 Standorte merken
+  const ks=Object.keys(FZ);if(ks.length>5)ks.slice(0,ks.length-5).forEach(k=>delete FZ[k]);
+  LS.set('fahrzeit',FZ);fzLauf=false;
+  if(neu&&fertig)fertig();
+}
+// Sortierung der Liste «In der Nähe»
+const SORTE=[['km','📏 Distanz'],['fz','🚗 Fahrzeit'],['note','⭐ Meine Note'],['offen','🟢 Offen zuerst'],['name','🔤 Name']];
+function sortiere(l){
+  const s=einst.sortN||'km',fz=x=>fahrzeit(x)?.min??1e9;
+  const f={km:(a,b)=>(a.km??1e9)-(b.km??1e9),fz:(a,b)=>fz(a)-fz(b),note:(a,b)=>(gesamt(b.id)??-1)-(gesamt(a.id)??-1)||(a.km??1e9)-(b.km??1e9),
+    offen:(a,b)=>(offenJetzt(b.zeiten)?.offen?1:0)-(offenJetzt(a.zeiten)?.offen?1:0)||(a.km??1e9)-(b.km??1e9),name:(a,b)=>a.name.localeCompare(b.name,'de')}[s];
+  return f?[...l].sort(f):l;
+}
+
 // --- In der Nähe ---
 let lauf=0;   // verhindert, dass eine alte Suche die neue überschreibt
 async function naehe(neuOrten){
@@ -947,7 +1010,7 @@ async function naehe(neuOrten){
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
   const g=einst.gebiet;
-  const l=alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x));
+  const l=sortiere(alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x)));
   const nOffen=l.filter(x=>offenJetzt(x.zeiten)?.offen).length;
   $('#view').innerHTML=`
     <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">📍 Hier</button></form>
@@ -956,6 +1019,7 @@ function naeheAnzeigen(){
     ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
     ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien, sortiert nach Distanz. Laden dauert bis 2 Minuten.</p>':''}
     <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    ${pos?`<div class="chips scroll"><span class="muted" style="align-self:center;font-weight:800">↕️</span>${SORTE.map(([k,t])=>`<button class="chip ${(einst.sortN||'km')===k?'on':''}" data-sortn="${k}">${t}</button>`).join('')}</div>`:''}
     <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
     ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · 🟢 '+nOffen+' jetzt offen':''} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
@@ -963,6 +1027,9 @@ function naeheAnzeigen(){
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
   $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
   const ga=$('#gpxalle');if(ga)ga.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
+  $$('[data-sortn]').forEach(c=>c.onclick=()=>{einst.sortN=c.dataset.sortn;spar();naeheAnzeigen()});
+  // echte Fahrzeiten im Hintergrund holen, danach Liste neu zeichnen
+  fahrzeitenLaden(l,()=>{if($('#view [data-sortn]')){const y=scrollY;naeheAnzeigen();scrollTo(0,y)}});
 }
 function zeile(x){
   const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id];
@@ -973,7 +1040,7 @@ function zeile(x){
     ${offenTag(x)}
     <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★'+(b.googleAnz?' ('+(+b.googleAnz).toLocaleString('de-CH')+')':''):''}</div>
     <div class="s"><a href="${webLink(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${x.web?'Website':'Website suchen'}</a></div></div>
-    ${x.km!=null?`<div class="d">${km(x.km)}</div>`:''}</div>`;
+    ${x.km!=null?`<div class="d">${km(x.km)}${fahrzeit(x)?`<small>🚗 ${fzText(fahrzeit(x))}</small>`:''}</div>`:''}</div>`;
 }
 
 // --- Vorschläge beim Tippen (eigene Parks sofort, weltweit über Photon = Suchdienst auf OpenStreetMap-Basis) ---
@@ -1074,44 +1141,89 @@ async function zeigeKarte(){
 }
 
 // --- Detailseite Park ---
+// Park-Seite (neu): Titelbild, runde Schnellknöpfe, Notenleiste, Info-Kasten, Liste mit Unterseiten
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('park',x.name);
-  const a=ART[x.art]||ART.andere,b=bew[id],g=gesamt(id),w=wunsch.includes(id);
+  const a=ART[x.art]||ART.andere,b=bew[id],g=gesamt(id),w=wunsch.includes(id),f=favs.includes(id);
   const bs=besuche.filter(v=>v.park===id).sort((p,q)=>q.datum.localeCompare(p.datum));
-  const titel=await fotoUrl(b?.titel);
+  const titel=await fotoUrl(b?.titel),o=offenJetzt(x.zeiten),nT=zooTiere(id).length,zt=zeitenDE(x.zeiten);
+  // Runder Schnellknopf (wie bei iPhone-Kontakten)
+  const rk=(ic,txt,attr)=>`<button class="pk" ${attr}><span>${ic}</span>${txt}</button>`;
+  // Zeile in der Liste unten (mit Pfeil)
+  const zl=(ic,farbe,t,s,go)=>`<div class="card" data-go="${go}"><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="muted" style="font-size:22px">›</span></div>`;
   $('#view').innerHTML=`
-    ${titel?`<img src="${titel}" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px">`:''}
-    <p><span class="tag" style="background:${a.farbe};color:#fff;border:0">${a.ic} ${a.name}</span>${x.km!=null?` <b>${km(x.km)}</b> entfernt`:''}</p>
-    <div id="wiki">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
-    ${x.adresse?`<p>🏠 ${esc(x.adresse)}</p>`:''}
-    ${x.zeiten?`<p>🕒 ${esc(x.zeiten)}</p>`:''}
-    ${x.tel?`<p>📞 <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></p>`:''}
-    <p>🌐 ${x.web?`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a>`:`<a href="${webLink(x)}" target="_blank" rel="noopener">Website suchen (Google)</a> · <a href="#neu-${encodeURIComponent(x.id)}">selbst eintragen</a>`}</p>
-    ${hatPreis(b?.preise)?`<p>🎟️ ${esc(preisText(b.preise))}</p>`:''}
-    <div class="row" style="margin-top:0"><button class="btn sun" data-go="info-${esc(id)}">ℹ️ Park-Infos: Bilder, Karte, Zeiten, Preise</button><button class="btn alt" data-go="zt-${esc(id)}">🐾 Tiere in diesem Zoo (${zooTiere(id).length})</button></div>
-    ${naviKnoepfe(x)}
-    <div class="box"><div class="score"><div class="big">${de1(g)}</div><div>${sterne(g)}<div class="muted">Meine Gesamtwertung</div></div></div>
-      <p style="margin:10px 0 0">Google: <b>${b?.google?esc(b.google)+' ★':'nicht eingetragen'}</b> · <a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div>
+    <div class="phero" style="--pf:${a.farbe}">${titel?`<img src="${titel}" alt="">`:`<img id="phimg" alt="" hidden><div class="phic">${a.ic}</div>`}
+      <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}${o?`<span class="tag">${o.offen?'🟢':'🔴'} ${o.txt}</span>`:''}</div></div>
+    <div class="pknopf">
+      ${rk('🧭','Route','id="pnav"')}
+      ${rk('🌐','Website',`data-href="${esc(webLink(x))}"`)}
+      ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):''}
+      ${rk(w?'💚':'🤍','Wunsch','id="wb"')}
+      ${rk(f?'⭐':'☆','Favorit','id="fb"')}
+      ${rk('📄','PDF',`data-blatt="${esc(id)}"`)}
+    </div>
+    <div class="pnoten">
+      <div class="pn" data-go="bewerten-${esc(id)}"><b>${g!=null?de1(g):'–'}</b><span class="muted">${g!=null?'★'.repeat(Math.round(g)):'noch keine'}</span><small>Meine Wertung</small></div>
+      <div class="pn" data-href="${esc(gBew(x))}"><b>${b?.google?esc(b.google):'–'}</b><span class="muted">${b?.google?'★ Google':'öffnen ↗'}</span><small>Google</small></div>
+      <div class="pn" data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"><b>${bs.length}</b><span class="muted">${bs.length?'zuletzt '+datumCH(bs[0].datum):'noch nie'}</span><small>Besuche</small></div>
+    </div>
     <div class="row">
       <button class="btn sun" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
       <button class="btn" data-go="besuch-neu-${esc(id)}">📓 Besuch eintragen</button>
     </div>
-    <div class="row">
-      <button class="btn alt" id="wb">${w?'💚 Von Wunschliste entfernen':'🤍 Auf Wunschliste'}</button>
-      <button class="btn alt" id="fb">${favs.includes(id)?'⭐ Favorit entfernen':'☆ Als Favorit'}</button>
-      <button class="btn alt" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button>
+    <div class="box pinfo">
+      ${x.adresse?`<p>🏠 <span>${esc(x.adresse)}</span></p>`:''}
+      ${zt?`<details><summary>🕒 <span>${o?esc(o.txt[0].toUpperCase()+o.txt.slice(1)):'Öffnungszeiten'} <span class="muted">· alle Zeiten ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(zt)}</p></details>`:''}
+      ${hatPreis(b?.preise)?`<p>🎟️ <span>${esc(preisText(b.preise))}</span></p>`:''}
+      ${!x.adresse&&!zt&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
     </div>
-    ${bs.length?`<h2>Besuche</h2>${bs.map(v=>`<div class="card" data-go="besuch-${v.id}"><div class="dot" style="background:#7d5530">📓</div><div><div class="t">${datumCH(v.datum)}</div><div class="s">${esc([v.wetter,v.anreise,v.dabei].filter(Boolean).join(' · '))}</div></div></div>`).join('')}`:''}
-    <div class="row"><button class="btn alt" data-go="neu-${esc(id)}">✏️ Angaben korrigieren / ergänzen</button></div>
-    ${x.quelle==='eigen'?'':'<p class="muted">Parkdaten automatisch von OpenStreetMap. Fehlt etwas oder ist es falsch, tippe auf «Angaben korrigieren».</p>'}`;
-  $('#fb').onclick=()=>{merke(id);favs=favs.includes(id)?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
+    <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
+    <div class="list">
+      ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Karte, Zeiten, Preise, Parkplan','info-'+esc(id))}
+      ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste','zt-'+esc(id))}
+      ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
+      ${zl('✏️','#5b5e58','Angaben korrigieren / ergänzen','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
+    </div>
+    ${x.quelle==='eigen'?'':'<p class="muted" style="font-size:13px">Parkdaten von OpenStreetMap.</p>'}`;
+  $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
-  // Kurzbeschreibung aus Wikipedia nachladen (wenn im Park hinterlegt)
-  if(!x.beschr&&x.wiki){try{const [l,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
-    const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);const j=await r.json();
-    if(j.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="muted">Quelle: Wikipedia</p>`}catch(e){}}
+  $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
+  // Route: Auswahl TomTom, Google Maps, GPX
+  $('#pnav').onclick=()=>{const d=dialog(`<h3 style="margin-top:0">🧭 Route zu ${esc(x.name)}</h3><p class="muted">Womit möchtest du hinfahren?</p>${naviKnoepfe(x)}<div class="row"><button class="btn alt" id="pnz">Schliessen</button></div>`);
+    d.querySelector('#pnz').onclick=()=>d.remove()};
+  // Beschreibung kürzen, Tippen zeigt alles
+  const wk=$('#wiki');wk.onclick=()=>wk.classList.toggle('auf');
+  // echte Fahrzeit nachladen
+  if(fahrzeit(x)&&!fahrzeit(x).echt)fahrzeitenLaden([x],()=>{const t=$('#pfz');if(t)t.textContent='🚗 '+fzText(fahrzeit(x))});
+  // Beschreibung aus Wikipedia nachladen (wenn im Park hinterlegt)
+  if(x.wiki&&!x.beschr){try{const [l,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
+    const j=await holeJSON(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
+    if(j?.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="muted" style="font-size:13px">Quelle: Wikipedia · antippen für mehr</p>`}catch(e){}}
+  // Foto vom Park als Hintergrund (eigenes Titelfoto hat Vorrang)
+  if(!titel){const u=await parkBild(x),im=$('#phimg');
+    if(u&&im){im.onload=()=>{im.hidden=false;$('.phic')?.remove()};im.onerror=()=>{const c=LS.get('titelcache',{});c[x.id]='';LS.set('titelcache',c)};im.src=u}}
 }
+
+// Foto eines Parks im Netz suchen: OpenStreetMap-Bild, Wikipedia, Wikidata, sonst Fotos aus Wikimedia Commons in der Nähe
+// Ergebnis wird gemerkt (auch «nichts gefunden»), damit nicht jedes Mal gesucht wird
+async function parkBild(x){
+  const c=LS.get('titelcache',{});if(x.id in c)return c[x.id];
+  let u=bew[x.id]?.netzBild||null;
+  if(!u&&x.bild)u=/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild,1200);
+  try{
+    if(!u&&x.wiki){const [l,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
+      const j=await holeJSON(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);u=j?.originalimage?.source||j?.thumbnail?.source||null}
+    if(!u){const q=await findeWikidata(x);if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);
+      const f=d?.entities?.[q]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;if(f)u=commonsBild(f,1200)}}
+    if(!u&&x.lat!=null){const j=await holeJSON(`https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gscoord=${x.lat}|${x.lon}&gsradius=400&gsnamespace=6&gslimit=20&format=json&origin=*`);
+      const f=(j?.query?.geosearch||[]).map(g=>g.title).find(t=>/\.(jpe?g)$/i.test(t)&&!/(map|karte|plan|logo|schild|sign|wappen)/i.test(t));
+      if(f)u=commonsBild(f,1200)}
+  }catch(e){}
+  if(u!==null||navigator.onLine){c[x.id]=u||'';LS.set('titelcache',c)}
+  return u||'';
+}
+
 // Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
 const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
 const preisText = p => PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
@@ -2565,7 +2677,7 @@ async function sichtListe(){
       return h+`<div class="card" data-go="sicht-${v.id}" data-n="${esc(tkey(v.tier))}">${urls[i]?`<img src="${urls[i]}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:12px;flex:none">`:`<div class="dot" style="background:#6a4aa8">${tierEmoji(v.tier,gr(v))}</div>`}
       <div><div class="t">${esc(v.tier||'Unbekanntes Tier')}</div><div class="s">${datumCH(v.datum)}${v.zeit?' · '+esc(v.zeit):''}${v.fotos?.length?' · 📷 '+v.fotos.length:''}</div>
       <div class="s">${esc(v.park?pn(v.park):(v.ort||'ohne Ort'))}${v.wetter?' · '+esc(v.wetter):''}</div>${v.notiz?`<div class="s">${esc(v.notiz.slice(0,120))}</div>`:''}</div></div>`}).join('')}</div>`
-      :'<div class="status">Noch keine Sichtungen'+(f.j||f.p||f.g?' für diesen Filter':'')+'. Tippe auf «📷 Neue Sichtung».</div>'}`;
+      :'<div class="status">Noch keine Sichtungen'+(f.j||f.p||f.g?' für diesen Filter':'')+'. Tippe auf «📷 Neue Sichtung».</div>'}${famSichtHTML()}`;
   const setz=(k,v)=>{f[k]=v;LS.set('sichtfilt',f);sichtListe()};
   $('#sfj').onchange=e=>setz('j',e.target.value);
   $('#sfp').onchange=e=>setz('p',e.target.value);
@@ -2759,13 +2871,16 @@ if(!ONLD||!ONLD.parks)ONLD={parks:{},stand:null};
 const onlineAn=()=>!!(ONL.url&&ONL.key&&ONL.pw);
 // Fehlermeldungen verständlich machen
 function onlineFehler(e){const m=String(e?.message||e||'');
+  if(/admin-passwort falsch/i.test(m))return 'Admin-Passwort falsch.';
+  if(/admin-passwort zu kurz/i.test(m))return 'Das Admin-Passwort braucht mindestens 6 Zeichen.';
+  if(/^(Kein Admin|Gruppe unbekannt|Gruppenname fehlt|Einladungscode unbekannt|Nicht in der Gruppe|Nur der Gruppenleiter darf das|Der Leiter|Das eigene Admin-Recht|Sich selbst kann)/i.test(m))return m.replace(/^Kein Admin$/,'Nur für Admins.')+(/[.!?]$/.test(m)?'':'.');
   if(/passwort/i.test(m))return 'Falsches Familien-Passwort.';
   if(/abort/i.test(m))return 'Keine Antwort (Zeit abgelaufen).';
   if(/failed to fetch|networkerror|load failed|network/i.test(m))return 'Keine Verbindung. Internet und Projekt-Adresse prüfen.';
   if(/name oder pin/i.test(m))return 'Name oder PIN falsch.';
   if(/schon vergeben/i.test(m))return 'Diesen Namen gibt es schon. Bitte «Anmelden» tippen.';
   if(/pin zu kurz/i.test(m))return 'Der PIN muss aus 4 bis 8 Ziffern bestehen.';
-  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|gen_salt|crypt/i.test(m))return 'Für «Nutzer» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
+  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|gen_salt|crypt/i.test(m))return 'Für «Nutzer», «Admin» oder «Gruppen» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -2949,7 +3064,205 @@ grant execute on function zt_daten_laden(text, text, text) to anon;
 grant execute on function zt_daten_speichern(text, text, text, text, jsonb) to anon;
 grant execute on function zt_freigabe_setzen(text, text, text, text, jsonb) to anon;
 grant execute on function zt_freigaben_laden(text, text, text) to anon;
-grant execute on function zt_geteilt_laden(text, text, text) to anon;`;
+grant execute on function zt_geteilt_laden(text, text, text) to anon;
+
+-- ===== Version 2.4: Admin (Ersteller) und Nutzergruppen =====
+alter table zt_nutzer add column if not exists admin boolean not null default false;
+alter table zt_nutzer add column if not exists adminpw text;
+-- der zuerst registrierte Nutzer (Ersteller) wird Admin, falls es noch keinen gibt
+update zt_nutzer set admin = true where name = (select name from zt_nutzer order by erstellt, name limit 1)
+  and not exists (select 1 from zt_nutzer where admin);
+create table if not exists zt_gruppe (id text primary key, name text not null, leiter text references zt_nutzer(name) on delete cascade,
+  code text unique not null, erstellt timestamptz default now());
+create table if not exists zt_mitglied (gruppe text not null references zt_gruppe(id) on delete cascade,
+  nutzer text not null references zt_nutzer(name) on delete cascade, status text not null default 'mitglied', primary key (gruppe, nutzer));
+alter table zt_gruppe enable row level security;
+alter table zt_mitglied enable row level security;
+
+create or replace function zt_ich(pw text, p_name text, p_pin text) returns table(anzeige text, admin boolean, hat_adminpw boolean)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  -- gibt es noch keinen Admin (neue Datenbank), wird der erste Nutzer Admin
+  if not exists (select 1 from zt_nutzer where admin) then
+    update zt_nutzer set admin = true where name = (select name from zt_nutzer order by erstellt, name limit 1);
+  end if;
+  return query select u.anzeige, u.admin, u.adminpw is not null from zt_nutzer u where u.name = n;
+end $$;
+
+-- intern: Admin mit Admin-Passwort prüfen
+create or replace function zt_pruefe_admin(pw text, p_name text, p_pin text, p_adminpw text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); h text; a boolean;
+begin
+  select u.adminpw, u.admin into h, a from zt_nutzer u where u.name = n;
+  if not coalesce(a, false) then raise exception 'Kein Admin'; end if;
+  if h is null or h <> crypt(coalesce(p_adminpw, ''), h) then raise exception 'Admin-Passwort falsch'; end if;
+  return n;
+end $$;
+revoke execute on function zt_pruefe_admin(text, text, text, text) from public, anon;
+
+create or replace function zt_admin_pw_setzen(pw text, p_name text, p_pin text, p_alt text, p_neu text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); h text; a boolean;
+begin
+  select u.adminpw, u.admin into h, a from zt_nutzer u where u.name = n;
+  if not coalesce(a, false) then raise exception 'Kein Admin'; end if;
+  if h is not null and h <> crypt(coalesce(p_alt, ''), h) then raise exception 'Admin-Passwort falsch'; end if;
+  if length(coalesce(p_neu, '')) < 6 then raise exception 'Admin-Passwort zu kurz'; end if;
+  update zt_nutzer set adminpw = crypt(p_neu, gen_salt('bf')) where name = n;
+end $$;
+
+create or replace function zt_admin_pruefen(pw text, p_name text, p_pin text, p_adminpw text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  perform zt_pruefe_admin(pw, p_name, p_pin, p_adminpw);
+  return true;
+end $$;
+
+create or replace function zt_admin_nutzer(pw text, p_name text, p_pin text, p_adminpw text)
+returns table(name text, anzeige text, admin boolean, erstellt timestamptz, eintraege int, gruppen int)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe_admin(pw, p_name, p_pin, p_adminpw);
+begin
+  return query select u.name, u.anzeige, u.admin, u.erstellt,
+    (select count(*)::int from zt_daten d where d.nutzer = u.name),
+    (select count(*)::int from zt_mitglied m where m.nutzer = u.name and m.status = 'mitglied')
+    from zt_nutzer u order by u.erstellt;
+end $$;
+
+create or replace function zt_admin_aendern(pw text, p_name text, p_pin text, p_adminpw text, p_ziel text, p_aktion text, p_wert text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare n text := zt_pruefe_admin(pw, p_name, p_pin, p_adminpw); z text := lower(trim(p_ziel));
+begin
+  if p_aktion = 'pin' then
+    if p_wert !~ '^[0-9]{4,8}$' then raise exception 'PIN zu kurz'; end if;
+    update zt_nutzer set pin = crypt(p_wert, gen_salt('bf')) where name = z;
+  elsif p_aktion = 'admin' then
+    if z = n and p_wert <> 'ja' then raise exception 'Das eigene Admin-Recht kann man nicht entfernen'; end if;
+    update zt_nutzer set admin = (p_wert = 'ja') where name = z;
+  elsif p_aktion = 'loeschen' then
+    if z = n then raise exception 'Sich selbst kann man nicht löschen'; end if;
+    delete from zt_nutzer where name = z;
+  elsif p_aktion = 'gruppe_loeschen' then
+    delete from zt_gruppe where id = p_ziel;
+  else raise exception 'Unbekannte Aktion'; end if;
+end $$;
+
+-- Gruppen: alle sehen (zum Anfragen), eigene Rolle, Code nur für Leiter
+create or replace function zt_gruppen(pw text, p_name text, p_pin text)
+returns table(id text, name text, leiter text, mitglieder int, rolle text, code text, anfragen int)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select g.id, g.name, (select u.anzeige from zt_nutzer u where u.name = g.leiter),
+    (select count(*)::int from zt_mitglied m where m.gruppe = g.id and m.status = 'mitglied'),
+    case when g.leiter = n then 'leiter' else (select m.status from zt_mitglied m where m.gruppe = g.id and m.nutzer = n) end,
+    case when g.leiter = n then g.code else null end,
+    case when g.leiter = n then (select count(*)::int from zt_mitglied m where m.gruppe = g.id and m.status = 'anfrage') else 0 end
+    from zt_gruppe g order by g.name;
+end $$;
+
+create or replace function zt_gruppe_neu(pw text, p_name text, p_pin text, p_gname text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); i text := substr(md5(random()::text || clock_timestamp()::text), 1, 12);
+begin
+  if length(trim(coalesce(p_gname, ''))) < 2 then raise exception 'Gruppenname fehlt'; end if;
+  insert into zt_gruppe (id, name, leiter, code) values (i, trim(p_gname), n, upper(substr(md5(random()::text), 1, 6)));
+  insert into zt_mitglied (gruppe, nutzer, status) values (i, n, 'mitglied');
+  return i;
+end $$;
+
+create or replace function zt_gruppe_code(pw text, p_name text, p_pin text, p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); g zt_gruppe;
+begin
+  select * into g from zt_gruppe where code = upper(trim(p_code));
+  if g.id is null then raise exception 'Einladungscode unbekannt'; end if;
+  insert into zt_mitglied (gruppe, nutzer, status) values (g.id, n, 'mitglied')
+    on conflict (gruppe, nutzer) do update set status = 'mitglied';
+  return g.name;
+end $$;
+
+create or replace function zt_gruppe_anfragen(pw text, p_name text, p_pin text, p_gruppe text) returns void
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  insert into zt_mitglied (gruppe, nutzer, status) values (p_gruppe, n, 'anfrage') on conflict (gruppe, nutzer) do nothing;
+end $$;
+
+create or replace function zt_gruppe_mitglieder(pw text, p_name text, p_pin text, p_gruppe text)
+returns table(nutzer text, anzeige text, status text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  if not exists (select 1 from zt_mitglied m where m.gruppe = p_gruppe and m.nutzer = n and m.status = 'mitglied') then raise exception 'Nicht in der Gruppe'; end if;
+  return query select m.nutzer, u.anzeige, m.status from zt_mitglied m join zt_nutzer u on u.name = m.nutzer
+    where m.gruppe = p_gruppe and (m.status = 'mitglied' or exists (select 1 from zt_gruppe g where g.id = p_gruppe and g.leiter = n)) order by u.anzeige;
+end $$;
+
+-- Leiter: Anfrage annehmen (ja), ablehnen oder Mitglied entfernen (nein), neuer Code (code), Gruppe löschen (loeschen)
+-- Mitglied: verlassen (verlassen)
+create or replace function zt_gruppe_aendern(pw text, p_name text, p_pin text, p_gruppe text, p_aktion text, p_nutzer text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); l text; c text;
+begin
+  select leiter into l from zt_gruppe where id = p_gruppe;
+  if l is null then raise exception 'Gruppe unbekannt'; end if;
+  if p_aktion = 'verlassen' then
+    if l = n then raise exception 'Der Leiter kann die Gruppe nur löschen'; end if;
+    delete from zt_mitglied where gruppe = p_gruppe and nutzer = n; return null;
+  end if;
+  if l <> n then raise exception 'Nur der Gruppenleiter darf das'; end if;
+  if p_aktion = 'ja' then update zt_mitglied set status = 'mitglied' where gruppe = p_gruppe and nutzer = lower(p_nutzer);
+  elsif p_aktion = 'nein' then
+    if lower(p_nutzer) = n then raise exception 'Der Leiter bleibt in der Gruppe'; end if;
+    delete from zt_mitglied where gruppe = p_gruppe and nutzer = lower(p_nutzer);
+  elsif p_aktion = 'code' then c := upper(substr(md5(random()::text), 1, 6)); update zt_gruppe set code = c where id = p_gruppe; return c;
+  elsif p_aktion = 'loeschen' then delete from zt_gruppe where id = p_gruppe;
+  else raise exception 'Unbekannte Aktion'; end if;
+  return null;
+end $$;
+
+-- Freigaben: jetzt auch Sichtungen und Entdecker-Listen, Empfänger auch Gruppen («g:<id>»)
+create or replace function zt_freigabe_setzen(pw text, p_name text, p_pin text, p_bereich text, p_empfaenger jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  if p_bereich not in ('bew', 'log', 'stat', 'sicht', 'entd') then raise exception 'Unbekannter Bereich'; end if;
+  insert into zt_freigabe (nutzer, bereich, empfaenger) values (n, p_bereich, coalesce(p_empfaenger, '[]'::jsonb))
+  on conflict (nutzer, bereich) do update set empfaenger = excluded.empfaenger;
+end $$;
+
+create or replace function zt_geteilt_laden(pw text, p_name text, p_pin text) returns table(nutzer text, anzeige text, bereich text, daten jsonb, geaendert timestamptz)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select f.nutzer, u.anzeige, f.bereich, d.daten, d.geaendert
+    from zt_freigabe f join zt_nutzer u on u.name = f.nutzer
+    join zt_daten d on d.nutzer = f.nutzer and d.schluessel = 'teil-' || f.bereich
+    where f.nutzer <> n and (f.empfaenger ? '*' or f.empfaenger ? n
+      or exists (select 1 from zt_mitglied m1 join zt_mitglied m2 on m2.gruppe = m1.gruppe
+        where m1.nutzer = n and m1.status = 'mitglied' and m2.nutzer = f.nutzer and m2.status = 'mitglied' and f.empfaenger ? ('g:' || m1.gruppe)));
+end $$;
+
+grant execute on function zt_ich(text, text, text) to anon;
+grant execute on function zt_admin_pw_setzen(text, text, text, text, text) to anon;
+grant execute on function zt_admin_pruefen(text, text, text, text) to anon;
+grant execute on function zt_admin_nutzer(text, text, text, text) to anon;
+grant execute on function zt_admin_aendern(text, text, text, text, text, text, text) to anon;
+grant execute on function zt_gruppen(text, text, text) to anon;
+grant execute on function zt_gruppe_neu(text, text, text, text) to anon;
+grant execute on function zt_gruppe_code(text, text, text, text) to anon;
+grant execute on function zt_gruppe_anfragen(text, text, text, text) to anon;
+grant execute on function zt_gruppe_mitglieder(text, text, text, text) to anon;
+grant execute on function zt_gruppe_aendern(text, text, text, text, text, text) to anon;`;
 }
 // Einrichtungs-Link für andere Geräte der Familie (enthält Adresse, Schlüssel und Passwort)
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2994,6 +3307,7 @@ function onlineSQLDialog(pw){
 let FAMD=LS.get('famdaten',{rows:[],stand:null});if(!FAMD||!FAMD.rows)FAMD={rows:[],stand:null};
 let NLISTE=LS.get('nutzerliste',[]);
 if(!einst.frei||typeof einst.frei!=='object')einst.frei={bew:[],log:[],stat:[]};
+einst.frei.sicht??=[];einst.frei.entd??=[];
 const angemeldet=()=>onlineAn()&&!!(ONL.user&&ONL.user.name&&ONL.user.pin);
 const auth=()=>({pw:ONL.pw,p_name:ONL.user.name,p_pin:ONL.user.pin});
 const famName=()=>ONL.user?.anzeige||pers(person)?.name||'';
@@ -3024,7 +3338,11 @@ function teilBlobs(){
   const bes=besuche.filter(v=>v.datum),noten=Object.keys(bew).map(gesamt).filter(g=>g!=null),j=new Date().getFullYear()+'';
   const ts={besuche:bes.length,parks:new Set(bes.map(v=>v.park)).size,jahr:bes.filter(v=>v.datum.startsWith(j)).length,
     tiere:Object.keys(tierSammlung()).length,bewertet:noten.length,note:noten.length?Math.round(noten.reduce((a,c)=>a+c,0)/noten.length*10)/10:null};
-  return {'teil-bew':tb,'teil-log':tl,'teil-stat':ts};
+  // Sichtungen ohne Fotos, Entdecker-Listen nur mit Namen und Häkchen
+  const pn=id=>(finde(id)||parks[id])?.name||'';
+  const tsi=sicht.filter(v=>v.tier&&v.fam!==false).slice(-500).map(v=>({tier:v.tier,gruppe:v.gruppe||'',datum:v.datum||'',zeit:v.zeit||'',ort:pn(v.park)||v.ort||'',wetter:v.wetter||'',notiz:(v.notiz||'').slice(0,200)}));
+  const te=listen.map(l=>({name:l.name||'Liste',art:l.art,tiere:(l.tiere||[]).map(t=>({n:t.n,ok:!!t.ok,wo:t.woName||'',am:t.am||''}))}));
+  return {'teil-bew':tb,'teil-log':tl,'teil-stat':ts,'teil-sicht':tsi,'teil-entd':te};
 }
 async function syncPull(){
   const rows=await rpc('zt_daten_laden',auth())||[];let neu=false;
@@ -3047,7 +3365,7 @@ function famSpaeter(){if(!angemeldet())return;clearTimeout(syncWarte);syncWarte=
 // Alles abgleichen: holen, hochladen, Freigaben der anderen laden
 async function syncAlles(still,nurHoch){
   if(!angemeldet()||syncLauf)return false;syncLauf=true;let ok=true,neu=false;
-  try{if(!nurHoch)neu=await syncPull();await syncPush();if(!nurHoch){await famLaden(true);await nutzerListe()}syncZuletzt=Date.now();
+  try{if(!nurHoch)neu=await syncPull();await syncPush();if(!nurHoch){await famLaden(true);await nutzerListe();await ichLaden()}syncZuletzt=Date.now();
     if(!still)toast('✓ Abgeglichen');}
   catch(e){ok=false;if(!still)toast('Abgleich: '+onlineFehler(e))}
   syncLauf=false;
@@ -3066,15 +3384,16 @@ async function anmelden(name,pin,neu){
   try{const anz=await rpc(neu?'zt_registrieren':'zt_anmelden',{pw:ONL.pw,p_name:name,p_pin:pin});
     ONL.user={name,pin,anzeige:anz||name};LS.set('online',ONL);SST={hash:{},stand:{}};LS.set('syncstand',SST);
     // eigene Freigaben vom Server holen (gleich auf allen Geräten)
-    try{const f=await rpc('zt_freigaben_laden',auth())||[];if(f.length){einst.frei={bew:[],log:[],stat:[]};f.forEach(x=>einst.frei[x.bereich]=x.empfaenger||[]);LS.set('einst',einst)}}catch(e){}
-    toast(neu?'✓ Nutzer erstellt':'✓ Angemeldet');await syncAlles(false);einstellungen();
+    try{const f=await rpc('zt_freigaben_laden',auth())||[];if(f.length){einst.frei={bew:[],log:[],stat:[],sicht:[],entd:[]};f.forEach(x=>einst.frei[x.bereich]=x.empfaenger||[]);LS.set('einst',einst)}}catch(e){}
+    await ichLaden();toast(neu?'✓ Nutzer erstellt':'✓ Angemeldet');await syncAlles(false);
+    const gc=LS.get('gruppencode',null);if(gc){await gruppeBeitreten(gc)}else einstellungen();
   }catch(e){toast(onlineFehler(e))}
 }
 async function freigabeSetzen(bereich,liste){
   einst.frei[bereich]=liste;spar();
   try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:bereich,p_empfaenger:liste});await syncPush()}catch(e){toast('Freigabe: '+onlineFehler(e))}
 }
-function freiText(l){return !l||!l.length?'niemand':l.includes('*')?'alle':l.map(n=>NLISTE.find(x=>tkey(x)===n)||n).join(', ')}
+function freiText(l){return !l||!l.length?'niemand':l.includes('*')?'alle':l.map(n=>n.startsWith('g:')?'👥 '+gName(n.slice(2)):NLISTE.find(x=>tkey(x)===n)||n).join(', ')}
 // Bereich «Nutzer» in den Einstellungen
 function nutzerHTML(){
   if(!onlineAn())return '';
@@ -3084,16 +3403,19 @@ function nutzerHTML(){
     <input id="nun" placeholder="Name, z. B. Roman" autocomplete="off" style="margin:8px 0">
     <input id="nup" placeholder="PIN (4–8 Ziffern)" type="password" inputmode="numeric" autocomplete="off">
     <div class="row"><button class="btn" id="nuan">Anmelden</button><button class="btn alt" id="nuneu">➕ Neu registrieren</button></div>`;
-  const BER=[['bew','⭐ Bewertungen'],['log','📓 Logbuch (Besuche)'],['stat','📊 Statistik']];
+  const BER=[['bew','⭐ Bewertungen'],['log','📓 Logbuch (Besuche)'],['stat','📊 Statistik'],['sicht','🔭 Sichtungen (ohne Fotos)'],['entd','🔍 Entdecker-Listen']];
+  const meineG=GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied');
   const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
   return `<label style="margin-top:14px">👤 Angemeldet als ${esc(ONL.user.anzeige||ONL.user.name)}</label>
     <div class="row" style="margin-top:0"><button class="btn alt" id="nusync">🔄 Jetzt abgleichen</button><button class="btn alt" id="nuab">Abmelden</button></div>
-    <p class="muted">Nutzer der Familie: ${NLISTE.map(esc).join(', ')||'–'}</p>
+    <p class="muted">Nutzer der Familie: ${NLISTE.map(esc).join(', ')||'–'}${ONL.user.admin?' · Du bist ⭐ Admin':''}</p>
     <label>👪 Wer darf was sehen?</label>
     <p class="muted" style="margin:0 0 6px">Standard: niemand. Einzelne Bewertungen oder Besuche kannst du dort mit «🙈 Nicht teilen» ausnehmen. Fotos werden nie geteilt.</p>
     ${BER.map(([b,t])=>{const l=einst.frei[b]||[];return `<div class="lfr"><span>${t}</span><div class="chips" style="flex-wrap:wrap">
       <button class="chip ${!l.length?'on':''}" data-fr="${b}" data-fv="-">Niemand</button><button class="chip ${l.includes('*')?'on':''}" data-fr="${b}" data-fv="*">Alle</button>
-      ${andere.map(n=>`<button class="chip ${l.includes(tkey(n))?'on':''}" data-fr="${b}" data-fv="${esc(tkey(n))}">${esc(n)}</button>`).join('')}</div></div>`}).join('')}`;
+      ${meineG.map(g=>`<button class="chip ${l.includes('g:'+g.id)?'on':''}" data-fr="${b}" data-fv="g:${esc(g.id)}">👥 ${esc(g.name)}</button>`).join('')}
+      ${andere.map(n=>`<button class="chip ${l.includes(tkey(n))?'on':''}" data-fr="${b}" data-fv="${esc(tkey(n))}">${esc(n)}</button>`).join('')}</div></div>`}).join('')}
+    <p class="muted">👥 = alle Mitglieder dieser Gruppe. Gruppen verwaltest du unter Einstellungen → «👥 Gruppen».</p>`;
 }
 function nutzerEvents(){
   $$('[data-nw]').forEach(c=>c.onclick=()=>{$('#nun').value=c.dataset.nw;$('#nup').focus()});
@@ -3101,7 +3423,7 @@ function nutzerEvents(){
   const n=$('#nuneu');if(n)n.onclick=()=>anmelden($('#nun').value,$('#nup').value,true);
   const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳ …';await syncAlles(false);einstellungen()};
   const ab=$('#nuab');if(ab)ab.onclick=()=>{if(!ab.dataset.ok){ab.dataset.ok=1;ab.textContent='Sicher abmelden?';return}
-    delete ONL.user;LS.set('online',ONL);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
+    delete ONL.user;LS.set('online',ONL);sessionStorage.removeItem('zt_adminpw');GRUPPEN=[];LS.set('gruppen',[]);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
   $$('[data-fr]').forEach(c=>c.onclick=async()=>{const b=c.dataset.fr,v=c.dataset.fv;let l=[...(einst.frei[b]||[])];
     if(v==='-')l=[];else if(v==='*')l=l.includes('*')?[]:['*'];else{l=l.filter(x=>x!=='*');l=l.includes(v)?l.filter(x=>x!==v):[...l,v]}
     await freigabeSetzen(b,l);einstellungen();toast('Sichtbar für: '+freiText(l))});
@@ -3114,7 +3436,7 @@ async function famLaden(still){
 }
 function famRows(art){
   if(!angemeldet())return [];
-  const b={bew:'bew',besuch:'log',stat:'stat'}[art];
+  const b={bew:'bew',besuch:'log',stat:'stat',sicht:'sicht',entd:'entd'}[art];
   const r=FAMD.rows.filter(x=>x.bereich===b);
   return art==='stat'?r.map(x=>({von:x.anzeige,daten:x.daten||{}})):r.flatMap(x=>(Array.isArray(x.daten)?x.daten:[]).map(d=>({von:x.anzeige,daten:d})));
 }
@@ -3148,6 +3470,138 @@ function famStatHTML(){
   return `<h2>👪 Familie im Vergleich</h2><div style="overflow:auto"><table class="cmp"><tr><th>Wer</th><th>Besuche</th><th>Parks</th><th>Dieses Jahr</th><th>Tierarten</th><th>Ø Note</th></tr>
     ${r.map(x=>`<tr><td><b>${esc(x.von||'')}</b></td><td>${x.daten.besuche}</td><td>${x.daten.parks}</td><td>${x.daten.jahr}</td><td>${x.daten.tiere}</td><td>${x.daten.note!=null?de1(x.daten.note):'–'}</td></tr>`).join('')}</table></div>`;
 }
+// ============================================================
+//   Version 2.4: Admin-Bereich (nur Ersteller/Admins, mit Admin-Passwort) und Nutzergruppen
+//   Admin-Passwort bleibt nur für diese Sitzung im Speicher (sessionStorage), nie in der Sicherung
+// ============================================================
+let GRUPPEN=LS.get('gruppen',[]);
+const adminPW=()=>sessionStorage.getItem('zt_adminpw')||'';
+const istAdmin=()=>angemeldet()&&!!ONL.user?.admin;
+const adminOffen=()=>istAdmin()&&!!adminPW();
+const adminAuth=()=>({...auth(),p_adminpw:adminPW()});
+const gName=id=>GRUPPEN.find(g=>g.id===id)?.name||'Gruppe';
+// eigene Rolle (Admin?) und Gruppen vom Server holen
+async function ichLaden(){
+  if(!angemeldet())return;
+  try{const r=(await rpc('zt_ich',auth()))?.[0];if(r){ONL.user.admin=!!r.admin;ONL.user.hatAdminPW=!!r.hat_adminpw;LS.set('online',ONL)}}catch(e){}
+  try{GRUPPEN=await rpc('zt_gruppen',auth())||[];LS.set('gruppen',GRUPPEN)}catch(e){}
+}
+
+// --- Admin-Bereich (Einstellungen → 🔐 Admin) ---
+function adminHTML(){
+  if(!istAdmin())return '<p class="muted">Nur für Admins.</p>';
+  if(!ONL.user.hatAdminPW)return `<label>🔐 Admin-Passwort festlegen</label><p class="muted" style="margin:0 0 6px">Du bist Admin (Ersteller). Lege einmal ein Admin-Passwort fest (mindestens 6 Zeichen). Es ist anders als dein PIN.</p>
+    <input id="apn1" type="password" placeholder="Neues Admin-Passwort" autocomplete="new-password" style="margin-bottom:8px"><input id="apn2" type="password" placeholder="Nochmals eingeben" autocomplete="new-password">
+    <div class="row"><button class="btn" id="apset">💾 Festlegen</button></div>`;
+  if(!adminOffen())return `<label>🔐 Admin-Bereich entsperren</label>
+    <input id="apw" type="password" placeholder="Admin-Passwort" autocomplete="current-password"><div class="row"><button class="btn" id="apok">🔓 Entsperren</button></div>
+    <p class="muted">Bleibt entsperrt, bis du die App schliesst oder «🔒 Sperren» tippst.</p>`;
+  return `<div class="row" style="margin-top:0"><button class="btn alt" id="apzu">🔒 Sperren</button><button class="btn alt" id="apch">🔑 Admin-Passwort ändern</button></div>
+    <label>🌐 Online-Technik</label>${onlineTechHTML()}
+    <label>👤 Nutzer verwalten</label><div id="anl" class="list"><p class="muted"><span class="spin"></span> Lade Nutzer …</p></div>
+    <label>👥 Alle Gruppen</label><div class="list">${GRUPPEN.map(g=>`<div class="card"><div class="dot" style="background:#4f3a98">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div><div class="s">Leiter: ${esc(g.leiter||'?')} · ${g.mitglieder} Mitglieder</div></div><button class="chip" data-agx="${esc(g.id)}">🗑️</button></div>`).join('')||'<p class="muted">Noch keine Gruppen.</p>'}</div>
+    <label for="gk">Google-Schlüssel (optional)</label>
+    <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen (Google Cloud Console, Places API). Nur auf diesem Gerät gespeichert.</p>
+    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">`;
+}
+async function adminNutzerZeigen(){
+  const box=$('#anl');if(!box)return;
+  try{const l=await rpc('zt_admin_nutzer',adminAuth())||[];
+    box.innerHTML=l.map(u=>`<div class="card" style="flex-wrap:wrap"><div class="dot" style="background:${u.admin?'#b03c7e':'#5b5e58'}">${u.admin?'⭐':'👤'}</div>
+      <div style="flex:1;min-width:140px"><div class="t">${esc(u.anzeige)}${u.admin?' · Admin':''}</div><div class="s">seit ${datumCH(String(u.erstellt).slice(0,10))} · ${u.eintraege} Datensätze · ${u.gruppen} Gruppen</div></div>
+      <div class="chips" style="margin:0"><button class="chip" data-au="${esc(u.name)}" data-aa="pin">🔑 PIN neu</button>
+      ${tkey(u.name)!==tkey(ONL.user.name)?`<button class="chip" data-au="${esc(u.name)}" data-aa="admin" data-av="${u.admin?'nein':'ja'}">${u.admin?'Admin weg':'⭐ Admin'}</button><button class="chip" data-au="${esc(u.name)}" data-aa="loeschen">🗑️</button>`:''}</div></div>`).join('');
+    $$('[data-au]').forEach(b=>b.onclick=async()=>{const z=b.dataset.au,a=b.dataset.aa;let w=b.dataset.av||'';
+      if(a==="pin"){w=prompt("Neuer PIN für "+(b.closest(".card").querySelector(".t").textContent.split(" · ")[0])+" (4–8 Ziffern):")||'';if(!w)return}
+      if(a==='loeschen'&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Alle Daten weg';return}
+      try{await rpc('zt_admin_aendern',{...adminAuth(),p_ziel:z,p_aktion:a,p_wert:w});toast('✓ Erledigt');adminNutzerZeigen()}catch(e){toast(onlineFehler(e))}});
+  }catch(e){box.innerHTML=`<p class="muted">✗ ${esc(onlineFehler(e))}</p>`;if(/admin-passwort/i.test(String(e?.message||e))){sessionStorage.removeItem('zt_adminpw')}}
+}
+function adminEvents(){
+  const s=$('#apset');if(s)s.onclick=async()=>{const a=$('#apn1').value,b=$('#apn2').value;
+    if(a.length<6){toast('Mindestens 6 Zeichen.');return}if(a!==b){toast('Die beiden Eingaben sind nicht gleich.');return}
+    try{await rpc('zt_admin_pw_setzen',{...auth(),p_alt:null,p_neu:a});ONL.user.hatAdminPW=true;LS.set('online',ONL);sessionStorage.setItem('zt_adminpw',a);toast('✓ Admin-Passwort festgelegt');einstellungen()}catch(e){toast(onlineFehler(e))}};
+  const o=$('#apok');if(o)o.onclick=async()=>{const p=$('#apw').value;
+    try{await rpc('zt_admin_pruefen',{...auth(),p_adminpw:p});sessionStorage.setItem('zt_adminpw',p);toast('🔓 Entsperrt');await ichLaden();einstellungen()}catch(e){toast(onlineFehler(e))}};
+  const zu=$('#apzu');if(zu)zu.onclick=()=>{sessionStorage.removeItem('zt_adminpw');toast('🔒 Gesperrt');einstellungen()};
+  const ch=$('#apch');if(ch)ch.onclick=async()=>{const alt=prompt('Bisheriges Admin-Passwort:');if(alt==null)return;const neu=prompt('Neues Admin-Passwort (mind. 6 Zeichen):');if(!neu)return;
+    try{await rpc('zt_admin_pw_setzen',{...auth(),p_alt:alt,p_neu:neu});sessionStorage.setItem('zt_adminpw',neu);toast('✓ Geändert')}catch(e){toast(onlineFehler(e))}};
+  $$('[data-agx]').forEach(b=>b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher löschen?';return}
+    try{await rpc('zt_admin_aendern',{...adminAuth(),p_ziel:b.dataset.agx,p_aktion:'gruppe_loeschen',p_wert:''});await ichLaden();toast('Gruppe gelöscht');einstellungen()}catch(e){toast(onlineFehler(e))}});
+  if($('#anl'))adminNutzerZeigen();
+}
+
+// --- Gruppen (Einstellungen → 👥 Gruppen) ---
+const gruppenLink=code=>location.origin+location.pathname+'#gruppe='+code;
+function gruppenHTML(){
+  if(!angemeldet())return '<p class="muted">Zuerst unter «Online und Nutzer» mit Name und PIN anmelden.</p>';
+  const meine=GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied'),andere=GRUPPEN.filter(g=>!(g.rolle==='leiter'||g.rolle==='mitglied'));
+  return `<p class="muted" style="margin-top:0">In einer Gruppe seht ihr, was jedes Mitglied für die Gruppe freigibt (unter «Online und Nutzer» → «Wer darf was sehen?»). Fotos werden nie geteilt.</p>
+    <label>Meine Gruppen</label><div class="list">${meine.map(g=>`<div class="card" data-gz="${esc(g.id)}"><div class="dot" style="background:#4f3a98">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div>
+      <div class="s">${g.rolle==='leiter'?'Du leitest die Gruppe':'Leiter: '+esc(g.leiter||'')} · ${g.mitglieder} ${g.mitglieder===1?'Mitglied':'Mitglieder'}${g.anfragen?` · <b>${g.anfragen} ${g.anfragen===1?'Anfrage':'Anfragen'}</b>`:''}</div></div><span class="muted">›</span></div>`).join('')||'<p class="muted">Noch in keiner Gruppe.</p>'}</div>
+    <div class="row"><input id="gnn" placeholder="Name der neuen Gruppe, z. B. Familie" style="flex:3 1 180px"><button class="btn" id="gnb">➕ Gruppe gründen</button></div>
+    <label>🔑 Mit Einladung beitreten</label>
+    <div class="row" style="margin-top:0"><input id="gcd" placeholder="Code (6 Zeichen) oder Link" autocomplete="off" style="flex:3 1 160px;text-transform:uppercase"><button class="btn alt" id="gcb">Beitreten</button><button class="btn alt" id="gqr">📷 QR scannen</button></div>
+    ${andere.length?`<label>Andere Gruppen</label><div class="list">${andere.map(g=>`<div class="card"><div class="dot" style="background:#8d8f89">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div><div class="s">Leiter: ${esc(g.leiter||'')} · ${g.mitglieder} Mitglieder</div></div>
+      ${g.rolle==='anfrage'?'<span class="muted">⏳ angefragt</span>':`<button class="chip" data-gan="${esc(g.id)}">Beitritt anfragen</button>`}</div>`).join('')}</div>`:''}`;
+}
+function gruppenEvents(){
+  const n=$('#gnb');if(n)n.onclick=async()=>{const name=$('#gnn').value.trim();if(name.length<2){toast('Bitte einen Namen eingeben.');return}
+    try{await rpc('zt_gruppe_neu',{...auth(),p_gname:name});await ichLaden();toast('✓ Gruppe gegründet');einstellungen()}catch(e){toast(onlineFehler(e))}};
+  const c=$('#gcb');if(c)c.onclick=()=>gruppeBeitreten($('#gcd').value);
+  const q=$('#gqr');if(q)q.onclick=()=>qrScannen(qrAuswerten);
+  $$('[data-gan]').forEach(b=>b.onclick=async()=>{try{await rpc('zt_gruppe_anfragen',{...auth(),p_gruppe:b.dataset.gan});await ichLaden();toast('Anfrage geschickt. Der Leiter muss bestätigen.');einstellungen()}catch(e){toast(onlineFehler(e))}});
+  $$('[data-gz]').forEach(k=>k.onclick=()=>gruppeDialog(k.dataset.gz));
+}
+async function gruppeBeitreten(text){
+  const m=String(text||'').match(/gruppe=([A-Za-z0-9]{6})/)||String(text||'').trim().match(/^([A-Za-z0-9]{6})$/);
+  if(!m){toast('Bitte den 6-stelligen Code oder den Einladungs-Link eingeben.');return}
+  if(!angemeldet()){LS.set('gruppencode',m[1].toUpperCase());toast('Zuerst anmelden. Danach trittst du der Gruppe automatisch bei.');location.hash='einst-online';return}
+  try{const name=await rpc('zt_gruppe_code',{...auth(),p_code:m[1].toUpperCase()});LS.set('gruppencode',null);await ichLaden();toast('✓ Willkommen in «'+name+'»');
+    if(location.hash.startsWith('#einst'))einstellungen();else location.hash='einst-gruppen'}catch(e){toast(onlineFehler(e))}
+}
+// QR-Code auswerten: Einrichtungs-Link oder Gruppen-Einladung
+function qrAuswerten(t){if(/gruppe=/.test(t))gruppeBeitreten(t);else onlineCodeEinfuegen(t)}
+// Einladungs-Link aus der Adresszeile (…#gruppe=ABC123)
+function gruppeAusLink(code){history.replaceState(null,'',location.pathname);home();if(!onlineAn()){toast('Dieses Gerät ist noch nicht online verbunden. Zuerst den Einrichtungs-Link oder QR-Code der Familie verwenden.');LS.set('gruppencode',code);return}gruppeBeitreten(code)}
+async function gruppeDialog(id){
+  const g=GRUPPEN.find(x=>x.id===id);if(!g)return;
+  const d=dialog(`<h3 style="margin-top:0">👥 ${esc(g.name)}</h3><div id="gdm"><p><span class="spin"></span> Lade Mitglieder …</p></div>`);
+  let l=[];try{l=await rpc('zt_gruppe_mitglieder',{...auth(),p_gruppe:id})||[]}catch(e){d.querySelector('#gdm').innerHTML=`<p>✗ ${esc(onlineFehler(e))}</p>`}
+  const leiter=g.rolle==='leiter';
+  let qr='';if(leiter&&g.code){try{const q=qrcode(0,'M');q.addData(gruppenLink(g.code));q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
+  const anfr=l.filter(m=>m.status==='anfrage'),mitg=l.filter(m=>m.status==='mitglied');
+  d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">👥 ${esc(g.name)}</h3>
+    ${leiter?`<div class="box"><b>📨 Einladen</b><br>Code: <b style="font-size:22px;letter-spacing:3px">${esc(g.code)}</b>
+      ${qr?`<div style="max-width:200px;margin:8px auto;background:#fff;padding:6px;border-radius:10px">${qr}</div>`:''}
+      <div class="row"><button class="btn" id="gdl">📋 Link kopieren</button>${navigator.share?'<button class="btn alt" id="gds">📤 Teilen</button>':''}<button class="btn alt" id="gdc">🔄 Neuer Code</button></div>
+      <p class="muted" style="margin:0">Wer den Code oder Link hat, ist sofort in der Gruppe. Mit «Neuer Code» wird der alte ungültig.</p></div>`:''}
+    ${leiter&&anfr.length?`<label>Anfragen</label><div class="list">${anfr.map(m=>`<div class="card"><div class="dot" style="background:#e0a400">⏳</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div></div><button class="chip" data-gm="${esc(m.nutzer)}" data-ga="ja">✓ Aufnehmen</button><button class="chip" data-gm="${esc(m.nutzer)}" data-ga="nein">✕</button></div>`).join('')}</div>`:''}
+    <label>Mitglieder (${mitg.length})</label><div class="list">${mitg.map(m=>`<div class="card"><div class="dot" style="background:#4f3a98">👤</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div></div>${leiter&&tkey(m.nutzer)!==tkey(ONL.user.name)?`<button class="chip" data-gm="${esc(m.nutzer)}" data-ga="nein">Entfernen</button>`:''}</div>`).join('')}</div>
+    <div class="row">${leiter?'<button class="btn alt" id="gdx">🗑️ Gruppe löschen</button>':'<button class="btn alt" id="gdv">Gruppe verlassen</button>'}<button class="btn" id="gdz">Schliessen</button></div>`;
+  const ak=async(a,nutzer)=>{try{const r=await rpc('zt_gruppe_aendern',{...auth(),p_gruppe:id,p_aktion:a,p_nutzer:nutzer||null});await ichLaden();return r??true}catch(e){toast(onlineFehler(e));return false}};
+  d.querySelector('#gdz').onclick=()=>{d.remove();if(location.hash.startsWith('#einst'))einstellungen()};
+  const gl=d.querySelector('#gdl');if(gl)gl.onclick=async()=>{try{await navigator.clipboard.writeText(gruppenLink(g.code));toast('Link kopiert')}catch(e){prompt('Link kopieren:',gruppenLink(g.code))}};
+  const gs=d.querySelector('#gds');if(gs)gs.onclick=()=>navigator.share({title:'Einladung: '+g.name,text:'Tritt meiner Gruppe «'+g.name+'» in der Zoo-App bei. Code: '+g.code,url:gruppenLink(g.code)}).catch(()=>{});
+  const gc=d.querySelector('#gdc');if(gc)gc.onclick=async()=>{if(await ak('code')){d.remove();gruppeDialog(id)}};
+  d.querySelectorAll('[data-gm]').forEach(b=>b.onclick=async()=>{if(await ak(b.dataset.ga,b.dataset.gm)){d.remove();gruppeDialog(id)}});
+  const gx=d.querySelector('#gdx');if(gx)gx.onclick=async()=>{if(!gx.dataset.ok){gx.dataset.ok=1;gx.textContent='Sicher löschen?';return}if(await ak('loeschen')){d.remove();toast('Gruppe gelöscht');einstellungen()}};
+  const gv=d.querySelector('#gdv');if(gv)gv.onclick=async()=>{if(!gv.dataset.ok){gv.dataset.ok=1;gv.textContent='Sicher verlassen?';return}if(await ak('verlassen')){d.remove();toast('Gruppe verlassen');einstellungen()}};
+}
+// Geteilte Sichtungen und Entdecker-Listen der anderen
+function famSichtHTML(){
+  const r=famRows('sicht');if(!r.length)return '';
+  return `<h2>👥 Sichtungen der anderen</h2><div class="list">${r.sort((a,b)=>String(b.daten.datum||'').localeCompare(a.daten.datum||'')).slice(0,100).map(x=>`<div class="card" data-n="${esc(tkey(x.daten.tier||''))}"><div class="dot" style="background:#4f3a98">${tierEmoji(x.daten.tier,x.daten.gruppe)}</div>
+    <div><div class="t">${esc(x.daten.tier||'')}</div><div class="s">${datumCH(x.daten.datum)}${x.daten.zeit?' · '+esc(x.daten.zeit):''} · ${esc(x.von||'')}</div><div class="s">${esc([x.daten.ort,x.daten.wetter].filter(Boolean).join(' · '))}</div>${x.daten.notiz?`<div class="s">${esc(x.daten.notiz)}</div>`:''}</div></div>`).join('')}</div>`;
+}
+function famEntdHTML(){
+  const r=famRows('entd');if(!r.length)return '';
+  return `<h2>👥 Entdecker-Listen der anderen</h2><div class="list">${r.map(x=>{const t=x.daten.tiere||[],n=t.filter(y=>y.ok).length;return `<div class="card"><div class="dot" style="background:#3f8a2a">🔍</div>
+    <div style="flex:1"><div class="t">${esc(x.daten.name||'Liste')} <span class="muted">· ${esc(x.von||'')}</span></div>
+    <div class="prog"><div style="width:${t.length?n/t.length*100:0}%"></div></div><div class="s">${n} von ${t.length} entdeckt${n&&n===t.length?' 🎉':''}</div>
+    <div class="s">${t.slice(0,30).map(y=>(y.ok?'✓ ':'')+esc(y.n)).join(', ')}</div></div></div>`}).join('')}</div>`;
+}
+
 // QR-Code mit der Kamera lesen (Hilfsprogramm jsQR wird erst bei Bedarf geladen)
 function jsQRLaden(){
   if(window.jsQR)return Promise.resolve(true);
@@ -3590,7 +4044,7 @@ function entdecker(){
     ${ml.length?`<div class="list">${ml.map(l=>{const n=l.tiere.filter(t=>t.ok).length;return `<div class="card" data-go="liste-${l.id}"><div class="dot" style="background:#3f8a2a">${listeIc(l)}</div>
       <div style="flex:1"><div class="t">${esc(l.name)} ${person?'':persChip(l.person)}</div><div class="s">${esc(listeInfo(l))}</div>
       <div class="prog"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div><div class="s">${n} von ${l.tiere.length} entdeckt${n&&n===l.tiere.length?' 🎉':''}</div></div></div>`}).join('')}</div>`
-    :'<div class="status">Noch keine Liste. Tippe auf «➕ Neue Liste».</div>'}`;
+    :'<div class="status">Noch keine Liste. Tippe auf «➕ Neue Liste».</div>'}${famEntdHTML()}`;
 }
 function listeNeu(){
   seite('entd','Neue Liste');
@@ -4328,15 +4782,24 @@ function neuPark(id){
 // Bereiche der Einstellungen (eigene Unterseiten)
 const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, Bilder der Tiere'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
   ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
-  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
+  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
+// Gibt es schon ein Admin-System? (neues SQL läuft und man ist angemeldet)
+const adminSys=()=>angemeldet()&&typeof ONL.user?.admin==='boolean';
+// Technik-Felder im Bereich «Online»: bei der Ersteinrichtung oder solange kein Admin-System läuft
+const techHier=()=>!onlineAn()||(angemeldet()&&!adminSys());
+function onlineTechHTML(){return `<input id="onu" placeholder="Projekt-Adresse, z. B. https://abcdefgh.supabase.co" value="${esc(ONL.url)}" autocomplete="off" style="margin-bottom:8px">
+    <input id="onk" placeholder="Schlüssel: Publishable key (sb_publishable_…)" value="${esc(ONL.key)}" autocomplete="off" style="margin-bottom:8px">
+    <input id="onp" placeholder="Familien-Passwort (selbst ausdenken)" value="${esc(ONL.pw)}" autocomplete="off">
+    <div class="row"><button class="btn" id="ons">💾 Speichern und testen</button><button class="btn alt" id="onsql">📋 SQL-Befehl anzeigen</button></div>`}
 function einstellungen(ber){
   ber??=location.hash.startsWith('#einst-')?location.hash.slice(7):'';
-  if(ber&&!EBER.some(x=>x[0]===ber))ber='';
+  const ebZeigen=k=>k==='gruppen'?angemeldet():k==='admin'?istAdmin():true;
+  if(ber&&!EBER.some(x=>x[0]===ber&&ebZeigen(x[0])))ber='';
   const B=EBER.find(x=>x[0]===ber);
   seite('einst',B?B[2]:'Einstellungen');
   const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
   $('#view').innerHTML=`
-    <div class="list" ${ber?'hidden':''}>${EBER.map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
+    <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
@@ -4352,9 +4815,9 @@ function einstellungen(ber){
     </section>
     <section data-eb="parks" ${ber==="parks"?"":"hidden"}>
     <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
-    <label for="gk">Google-Schlüssel (optional)</label>
+    ${adminSys()?'':`<label for="gk">Google-Schlüssel (optional)</label>
     <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
-    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">
+    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">`}
     </section>
     <section data-eb="bew" ${ber==="bew"?"":"hidden"}>
     <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
@@ -4366,10 +4829,7 @@ function einstellungen(ber){
     <section data-eb="online" ${ber==="online"?"":"hidden"}>
     ${ONLINE_SICHTBAR?`<label>🌐 Online teilen (Familie)</label>
     <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich. Fotos bleiben auf dem Gerät.</p>
-    <input id="onu" placeholder="Projekt-Adresse, z. B. https://abcdefgh.supabase.co" value="${esc(ONL.url)}" autocomplete="off" style="margin-bottom:8px">
-    <input id="onk" placeholder="Schlüssel: Publishable key (sb_publishable_…)" value="${esc(ONL.key)}" autocomplete="off" style="margin-bottom:8px">
-    <input id="onp" placeholder="Familien-Passwort (selbst ausdenken)" value="${esc(ONL.pw)}" autocomplete="off">
-    <div class="row"><button class="btn" id="ons">💾 Speichern und testen</button><button class="btn alt" id="onsql">📋 SQL-Befehl anzeigen</button></div>
+    ${techHier()?onlineTechHTML():`<p class="muted">🔐 Projekt-Adresse, Schlüssel, Familien-Passwort und SQL-Befehl sind ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
     ${onlineAn()?nutzerHTML()
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
@@ -4378,6 +4838,8 @@ function einstellungen(ber){
       <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «📲 Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     </section>
+    <section data-eb="gruppen" ${ber==="gruppen"?"":"hidden"}>${ber==='gruppen'?gruppenHTML():''}</section>
+    <section data-eb="admin" ${ber==="admin"?"":"hidden"}>${ber==='admin'?adminHTML():''}</section>
     <section data-eb="daten" ${ber==="daten"?"":"hidden"}>
     <label>Daten sichern und teilen</label>
     <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
@@ -4386,27 +4848,27 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.3 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.4 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
-  $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
+  if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];einst.kSeiten=null;spar();toast('Kacheln zurückgesetzt')};
   // Online teilen
-  if($('#ons')){
-  nutzerEvents();
+  if($('#onst')||$('#ons')){
+  if($('#onst'))nutzerEvents();
   if(onlineAn()&&!NLISTE.length&&!window._nlh){window._nlh=1;nutzerListe().then(l=>{if(l.length&&location.hash.startsWith('#einst'))einstellungen()})}
   const oncb=$('#oncb');if(oncb)oncb.onclick=()=>onlineCodeEinfuegen($('#onc').value);
-  const oqr=$('#oqr');if(oqr)oqr.onclick=()=>qrScannen(t=>onlineCodeEinfuegen(t));
+  const oqr=$('#oqr');if(oqr)oqr.onclick=()=>qrScannen(qrAuswerten);
   const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
-  $('#ons').onclick=async()=>{const v=onWerte();
+  if($('#ons'))$('#ons').onclick=async()=>{const v=onWerte();
     if(!v.url||!v.key||!v.pw){toast('Bitte alle drei Felder ausfüllen.');return}
     if(!/^https:\/\/.+/.test(v.url)){toast('Die Adresse beginnt mit https://');return}
-    ONL={...ONL,...v};LS.set('online',ONL);$('#onst').textContent='⏳ Teste Verbindung …';
+    ONL={...ONL,...v};LS.set('online',ONL);const st=$('#onst')||{};st.textContent='⏳ Teste Verbindung …';
     if(await onlineLaden(true)){toast('✓ Verbunden');einstellungen()}
-    else{try{await rpc('zt_laden',{pw:ONL.pw})}catch(e){$('#onst').textContent='✗ '+onlineFehler(e)}}};
-  $('#onsql').onclick=()=>onlineSQLDialog(onWerte().pw);
+    else{try{await rpc('zt_laden',{pw:ONL.pw})}catch(e){st.textContent='✗ '+onlineFehler(e);toast('✗ '+onlineFehler(e))}}};
+  if($('#onsql'))$('#onsql').onclick=()=>onlineSQLDialog(onWerte().pw);
   const ol=$('#onlink');if(ol)ol.onclick=onlineLinkDialog;
   const ou=$('#onup');if(ou)ou.onclick=async()=>{const l=Object.keys(bew).filter(p=>(bew[p].zooTiere||[]).length);
     if(!l.length){toast('Keine eigenen Zoo-Listen auf diesem Gerät.');return}
@@ -4414,6 +4876,10 @@ function einstellungen(ber){
   const ox=$('#onx');if(ox)ox.onclick=()=>{if(!ox.dataset.ok){ox.dataset.ok=1;ox.textContent='Sicher trennen?';return}
     ONL={url:'',key:'',pw:''};LS.set('online',ONL);ONLD={parks:{},stand:null};LS.set('onlinedaten',ONLD);toast('Online-Teilen ausgeschaltet');einstellungen()};
   }
+  if(ber==='gruppen')gruppenEvents();
+  if(ber==='admin'){adminEvents();if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')}}
+  // Gruppen frisch holen, wenn man die Seite öffnet
+  if(ber==='gruppen'&&Date.now()-(window._grh||0)>15000){window._grh=Date.now();ichLaden().then(()=>{if(location.hash==='#einst-gruppen'&&!document.querySelector('.dlg'))einstellungen('gruppen')})}
   $('#std').onclick=()=>{einst.gew={...GEW_STD};spar();einstellungen()};
   $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');const fotos=await DB.all();
     laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,favs,parks,bew,besuche,wunsch,sicht,listen,personen,einst:{...einst,gkey:''},fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
@@ -4445,6 +4911,8 @@ function hilfe(){
     <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
     <div class="box"><h3>Zoo-Tierlisten teilen</h3><b>A: Datei</b> «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.<br><b>B: Online</b> (Einstellungen → «Online teilen»): Änderungen sehen alle in der Familie sofort. Mit «Online-Einträge in Datei übernehmen» kommen sie auch in die Datei A.</div>
     <div class="box"><h3>Nutzer und Geräte</h3>Unter «Einstellungen» → «Online teilen» mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich (ohne Fotos). Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle oder einzelne Nutzer frei.</div>
+    <div class="box"><h3>👥 Gruppen</h3>Einstellungen → «👥 Gruppen»: Gruppe gründen, mit Code, Link oder QR-Code einladen, oder bei einer Gruppe «Beitritt anfragen» (der Leiter bestätigt). Unter «Online und Nutzer» → «Wer darf was sehen?» wählst du pro Bereich eine Gruppe. Fotos werden nie geteilt.</div>
+    <div class="box"><h3>🔐 Admin</h3>Wer die Datenbank eingerichtet hat (erster Nutzer), ist Admin. Der Admin-Bereich braucht ein eigenes Admin-Passwort. Dort sind die Online-Technik, der Google-Schlüssel, die Nutzer (PIN neu, löschen) und alle Gruppen.</div>
     <div class="box"><h3>Sichtungen</h3>Kachel «Sichtungen» zeigt alle Tier-Sichtungen, neueste zuerst. Filter nach Jahr, Park und Tiergruppe.</div>
     <div class="box"><h3>Kacheln anordnen</h3>«✏️ Kacheln anordnen» tippen oder eine Kachel lange drücken. Dann Kachel festhalten und an den neuen Platz ziehen.</div>
     <div class="box"><h3>Entdecker-Pass als PDF</h3>Beim Pass «📄 Als PDF» tippen. Die Datei kannst du speichern, per Mail schicken oder drucken.</div>
@@ -4469,6 +4937,7 @@ function route(){
   if(h.startsWith('arten-'))return artenSeite(h.slice(6));
   if(h.startsWith('einst-'))return einstellungen(h.slice(6));
   if(h.startsWith('online='))return onlineAusLink(location.hash.slice(8));
+  if(h.startsWith('gruppe='))return gruppeAusLink(h.slice(7).toUpperCase());
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
