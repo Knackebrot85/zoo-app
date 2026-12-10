@@ -110,6 +110,18 @@ h3{font-size:16px;margin:0 0 4px;font-weight:800}
 label{display:block;font-weight:800;margin:14px 0 6px}
 input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
 textarea{min-height:70px}
+/* Auswahllisten (Dropdown): überall gleich, mit deutlichem Pfeil rechts */
+select{-webkit-appearance:none;appearance:none;cursor:pointer;min-height:44px;padding-right:38px;font-weight:700;
+  background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2366756d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 13px center;
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+select:focus{outline:none;border-color:var(--green)}
+select option{font-weight:400}
+/* Zeile «Sortieren nach» */
+.sortz{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.sortz label{margin:0;flex:none;font-size:14px;color:var(--mute)}
+.sortz select{flex:1;max-width:320px}
+/* Beschriftung in Chip-Reihen nie zusammendrücken (iPhone) */
+.chips.scroll>span{flex:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 /* Sterne */
 .st{display:inline-flex;gap:1px;vertical-align:-2px}
@@ -1093,7 +1105,7 @@ function naeheAnzeigen(){
     ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
     ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien, sortiert nach Distanz. Laden dauert bis 2 Minuten.</p>':''}
     <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
-    ${pos?`<div class="chips scroll"><span class="muted" style="align-self:center;font-weight:800">↕️</span>${SORTE.map(([k,t])=>`<button class="chip ${(einst.sortN||'km')===k?'on':''}" data-sortn="${k}">${t}</button>`).join('')}</div>`:''}
+    ${pos?`<div class="sortz"><label for="sortn">↕️ Sortieren nach</label><select id="sortn" data-sortn>${SORTE.map(([k,t])=>`<option value="${k}" ${(einst.sortN||'km')===k?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
     <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
     ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · 🟢 '+nOffen+' jetzt offen':''} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
@@ -1102,7 +1114,7 @@ function naeheAnzeigen(){
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
   $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
   const ga=$('#gpxalle');if(ga)ga.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
-  $$('[data-sortn]').forEach(c=>c.onclick=()=>{einst.sortN=c.dataset.sortn;spar();naeheAnzeigen()});
+  const sn=$('#sortn');if(sn)sn.onchange=()=>{einst.sortN=sn.value;spar();naeheAnzeigen()};
   // echte Fahrzeiten im Hintergrund holen, danach Liste neu zeichnen
   fahrzeitenLaden(l,()=>{if($('#view [data-sortn]')){const y=scrollY;naeheAnzeigen();scrollTo(0,y)}});
 }
@@ -5413,7 +5425,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="bew" ${ber==="bew"?"":"hidden"}>
     <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
-    ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:90px">${[0,1,2,3,4,5].map(n=>`<option ${gw(g.k)===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+    ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:96px">${[0,1,2,3,4,5].map(n=>`<option ${gw(g.k)===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
     <label>Eigene Kriterien für alle Parks</label>
     ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «➕ Eigenes Kriterium erfassen».</p>'}
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
@@ -5442,7 +5454,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.11 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.12 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
