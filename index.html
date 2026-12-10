@@ -314,14 +314,21 @@ function ausOSM(el){
 async function ladeOSM(){
   if(!pos)return false;
   const a=`(around:${einst.radius*1000},${pos.lat},${pos.lon})`;
-  const q=`[out:json][timeout:60];(
+  // Schnelle Abfrage: nur klar markierte Tierparks (ohne langsame Namenssuche über alles)
+  const q=`[out:json][timeout:25];(
     nwr["tourism"="zoo"]${a};
     nwr["tourism"="aquarium"]${a};
-    nwr["tourism"~"^(attraction|information|museum)$"]["name"~"Vogel|Bird|Storch|Greifvogel|Vogelwarte",i]${a};
+    nwr["zoo"]${a};
+    nwr["attraction"="animal"]${a};
+    nwr["information"="visitor_centre"]["name"~"Vogel|Bird|Storch",i]${a};
   );out center tags;`;
-  for(const s of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+  for(const s of ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
     try{
-      const r=await fetch(s,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      lade('Parks werden geladen …');
+      // Zeitlimit: nach 25 Sekunden nächsten Server versuchen
+      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
+      const r=await fetch(s,{method:'POST',signal:ab.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      clearTimeout(tm);
       if(!r.ok)continue;
       const j=await r.json();
       osm=j.elements.map(ausOSM).filter(x=>x.lat&&!(x.quelle==='osm'&&x.name==='Tierpark ohne Namen'&&x.art==='andere'));
@@ -331,12 +338,17 @@ async function ladeOSM(){
   const c=LS.get('osmcache',null);if(c)osm=c.osm;
   toast('Parks konnten nicht geladen werden. Bitte später nochmals versuchen.');return false;
 }
+// Ladetext anzeigen (zeigt, wo die App gerade ist)
+function lade(t){const e=$('#lade');if(e)e.innerHTML=`<span class="spin"></span>${t}`}
 // ---------- Standort ----------
 function ortung(){
-  return new Promise(ok=>{
+  lade('Standort wird gesucht … (Ortung erlauben)');
+  return new Promise(ok0=>{
+    let fertig=false;const ok=v=>{if(!fertig){fertig=true;ok0(v)}};
+    setTimeout(()=>{if(!fertig){toast(pos?'Ortung dauert zu lange, letzter Standort wird verwendet.':'Ortung dauert zu lange. Bitte einen Ort suchen.');ok(false)}},20000);
     if(!navigator.geolocation){toast('Ortung wird nicht unterstützt.');return ok(false)}
     navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,name:'Mein Standort'};LS.set('pos',pos);ok(true)},
-      ()=>{toast('Ortung nicht erlaubt. Du kannst einen Ort suchen.');ok(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+      ()=>{toast('Ortung nicht erlaubt. Du kannst einen Ort suchen.');ok(false)},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
   });
 }
 async function ortSuchen(name){
@@ -438,12 +450,15 @@ function home(){
 }
 
 // --- In der Nähe ---
+let lauf=0;   // verhindert, dass eine alte Suche die neue überschreibt
 async function naehe(neuOrten){
+  const ich=++lauf;
   seite('naehe','In der Nähe');
-  $('#view').innerHTML=`<p><span class="spin"></span>Standort und Parks werden gesucht …</p>`;
+  $('#view').innerHTML=`<p id="lade"><span class="spin"></span>Bitte warten …</p><p class="muted">Dauert es zu lange? <a href="#liste">Ort von Hand suchen</a></p>`;
   if(neuOrten)await ortung();
+  if(ich!==lauf)return;
   if(!pos){naeheAnzeigen();return}
-  await ladeOSM();naeheAnzeigen();
+  await ladeOSM();if(ich!==lauf)return;naeheAnzeigen();
 }
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
