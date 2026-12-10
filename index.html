@@ -837,7 +837,7 @@ function home(){
   $('#view').innerHTML=`
     <div class="hero${startBalken()?' bild':''}${startBalken()&&istStreifen()?' strip':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
-    <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen, z. B. Zoo Zürich" autocomplete="off"></div><button class="btn">Suchen</button></form>
+    <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen oder Link einfügen" autocomplete="off"></div><button class="btn">Suchen</button></form>
     ${kEdit?`<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen${einst.kAnord==='seiten'?', auch auf eine andere Seite. Mit «➕ Neue Seite» machst du eine leere Seite':''}. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>`:''}
     ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':kEdit&&einst.kAnord==='seiten'?kSeitenEditor():`<div id="kwrap"><div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(kwHTML).join('')}</div></div>`}
     ${kEdit?'':'<p class="muted" style="text-align:center;margin-top:14px"><a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>'}
@@ -878,7 +878,7 @@ function home(){
   });
   $$('[data-kh]').forEach(b=>b.onclick=()=>{const k=b.dataset.kh;einst.kAus=einst.kAus.includes(k)?einst.kAus.filter(x=>x!==k):[...einst.kAus,k];spar();home()});
   tippSuche($('#hq'));
-  $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q){LS.set('parksuche',q);location.hash='suche'}};
+  $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q&&istLink(q)){$('#hq').value='';linkStart(q);return}if(q){LS.set('parksuche',q);location.hash='suche'}};
 }
 
 // Kacheln mit dem Finger (oder der Maus) an einen neuen Platz ziehen, wie beim iPhone
@@ -1132,7 +1132,7 @@ function suchSeite(){
     <p class="muted">Sucht in deinen gespeicherten Parks und weltweit in OpenStreetMap. Tipp: Ort dazuschreiben, z. B. «Tierpark Bern».</p>
     <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     <div id="sres" class="list"></div>`;
-  $('#sf').onsubmit=e=>{e.preventDefault();$('.vorschlag')?.remove();suchen($('#sq').value.trim())};
+  $('#sf').onsubmit=e=>{e.preventDefault();$('.vorschlag')?.remove();const q=$('#sq').value.trim();if(istLink(q)){linkStart(q);return}suchen(q)};
   tippSuche($('#sq'));
   if(q)suchen(q);else $('#sq').focus();
 }
@@ -1220,13 +1220,16 @@ async function park(id){
     <div class="box pinfo">
       ${x.adresse?`<p>🏠 <span>${esc(x.adresse)}</span></p>`:''}
       ${zt?`<details><summary>🕒 <span>${o?esc(o.txt[0].toUpperCase()+o.txt.slice(1)):'Öffnungszeiten'} <span class="muted">· alle Zeiten ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(zt)}</p></details>`:''}
+      ${!zt&&b?.zeitenWeb?`<details><summary>🕒 <span>Öffnungszeiten <span class="muted">· von der Website ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(b.zeitenWeb.text)}</p></details>`:''}
       ${hatPreis(b?.preise)?`<p>🎟️ <span>${esc(preisText(b.preise))}</span></p>`:''}
       <p id="pweb">🌐 <span>${webAdr(x)?`<a href="${esc(webAdr(x))}" target="_blank" rel="noopener">${esc(webKurz(webAdr(x)))}</a>`:`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">Website suchen (Google)</a>`}</span></p>
-      ${!x.adresse&&!zt&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
+      ${!x.adresse&&!zt&&!b?.zeitenWeb&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
     </div>
+    ${linkWartetBox(id)}
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="list">
       ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Karte, Zeiten, Preise, Parkplan','info-'+esc(id))}
+      ${zl('🔗','#2a7ab0','Infos aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere','link-'+esc(id))}
       ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste','zt-'+esc(id))}
       ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
       ${zl('✏️','#5b5e58','Angaben korrigieren / ergänzen','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
@@ -1362,12 +1365,15 @@ async function info(id){
     <div id="beschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="fakten" id="fakten"></div>
     <h2>🕒 Öffnungszeiten</h2>
-    <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):'<span class="muted">Nicht hinterlegt.</span>'}
+    ${linkWartetBox(id)}
+    <div class="row" style="margin-top:0"><button class="btn" data-go="link-${esc(id)}">🔗 Infos aus Link übernehmen</button></div>
+    <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>
     <h2>🎟️ Eintrittspreise</h2>
     <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Tippe auf «Preise bearbeiten» und dort auf «🔎 Preise auf der Website suchen».</span>'}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">✏️ Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>
     <h2>📎 Preise, Speisekarte und Dokumente</h2>
+    <p class="muted">Tipp: Mit «🔗 Infos aus Link übernehmen» (oben) füllt die App diese Rubriken selbst aus einer Webseite.</p>
     <p class="muted">Text eintippen, Link zur Website-Seite speichern oder Fotos/PDFs hinzufügen (Kamera, Fotoalbum oder Dateien). Tipp iPhone: Auf einem Foto kannst du Text lange antippen und kopieren («Live Text»).</p>
     <div id="dokus"></div>
     <h2>📍 Standort und Google-Bewertung</h2>
@@ -1500,7 +1506,7 @@ function preisEditor(id,box,nachher){
 }
 // Website über einen Durchreich-Dienst laden (Browser dürfen fremde Seiten sonst nicht lesen)
 async function seiteLaden(url){
-  for(const px of [u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u)]){
+  for(const px of [u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)]){
     try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);const r=await fetch(px(url),{signal:ab.signal});clearTimeout(tm);if(r.ok){const t=await r.text();if(t.length>200)return t}}catch(e){}
   }
   return null;
@@ -5286,7 +5292,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.8 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.9 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
@@ -5362,11 +5368,263 @@ function hilfe(){
 // ============================================================
 //   Steuerung (welche Seite wird angezeigt)
 // ============================================================
+
+// ====================================================================
+// Version 2.9: «Infos aus Link übernehmen»
+// Roman fügt einen Link zu einer Park-Webseite ein (Restaurant, Preise,
+// Öffnungszeiten, Fütterungen, Tiere …). Die App liest die Seite,
+// erkennt selbst, was drinsteht, und zeigt eine Vorschau mit Häkchen.
+// Was abgehakt ist, kommt in die passende Rubrik beim Park.
+// ====================================================================
+
+// Ziele (Rubriken), in die erkannte Infos kommen
+const LZIEL={
+  speise:['🍽️','Essen und Trinken','Speisekarte'],
+  preise:['🎟️','Eintritt und Preise','Preise'],
+  zeiten:['🕒','Öffnungszeiten','Öffnungszeiten'],
+  programm:['📅','Programm, Fütterungen, Führungen','Programm'],
+  tiere:['🐾','Tiere','Tierliste'],
+  andere:['📎','Weitere Infos','Weitere Infos']
+};
+// Erkennungsregeln (Wörter in Überschrift, Text oder Adresse)
+const LR={
+  gastro:/restaurant|gastro|essen|trinken|speise|men[üu]|kiosk|caf[eé]|bistro|imbiss|verpflegung|gericht|snack|grill|beizli|picknick|food|dining/i,
+  preise:/eintritt|ticket|tarif|preis|verg[üu]nstig|rabatt|jahreskarte|jahresabo|saisonkarte|erwachsene|kinder \(|admission|price/i,
+  zeiten:/[öo]ffnungszeit|ge[öo]ffnet|offen|opening|schliesst|schließt|kassenschluss|einlass/i,
+  programm:/f[üu]tterung|f[üu]hrung|programm|veranstaltung|agenda|vorf[üu]hrung|kommentiert|schauf[üu]tter|show|termin|event|workshop|erlebnis|flugshow|kinderprogramm/i,
+  tierseite:/tier(e|liste|welt|arten)?\b|animal|gehege|bewohner|anlagen?\b|arten\b|vogel|v[öo]gel|reptil|aquari/i,
+  // Abschnitte, die fast nie Park-Infos enthalten
+  laerm:/^(cookies?|datenschutz|impressum|newsletter|teilen|folgen sie|social|weitere infos|helfen sie mit|mithelfen|unterst[üu]tzen|spenden|haben sie (andere |noch )?fragen|oft gestellte fragen|kontakt|bildung|forschung|artenschutz|lebensr[äa]ume|jobs?|karriere|presse|men[üu]karte|navigation|suche|sprache|login|warenkorb|w[äa]hlen sie|weitere verpflegungsorte|das k[öo]nnte sie auch interessieren|mehr entdecken|verwandte)/i
+};
+const PREIS_RE=/(?:CHF|Fr\.|SFr\.?|€|EUR)\s*\d|\d+(?:[.,]\d{2}|\.–|\.-)\s*(?:CHF|Fr\.|€|EUR)?\b/i;
+const ZEIT_RE=/\b\d{1,2}(?:[.:]\d{2})?\s*(?:[–-]|bis)\s*\d{1,2}(?:[.:]\d{2})?\s*(?:uhr|h)\b|\b\d{1,2}[.:]\d{2}\s*(?:uhr|h)?\b|\bab\s+\d{1,2}(?:[.:]\d{2})?\s*uhr\b/i;
+const istLink=q=>/^(https?:\/\/|www\.)\S+$/i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(q);
+const linkHost=u=>{try{return new URL(/^https?:/i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}};
+
+// --- Seite in Abschnitte zerlegen: Überschrift + Zeilen ---
+// Listenpunkte (li) und Tabellenzeilen (tr) werden zu EINER Zeile zusammengefasst,
+// z. B. «Chili con Carne – Hackfleisch, Reis – CHF 18.90».
+function linkAbschnitte(html,url){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  doc.querySelectorAll('script,style,noscript,svg,nav,footer,header,form,button,iframe,template,select,[hidden],[aria-hidden="true"],[class*="cookie" i],[id*="cookie" i],[class*="consent" i]').forEach(e=>{
+    // nie die ganze Seite oder den Hauptteil entfernen (manche Seiten haben «cookie» in der Klasse von body)
+    if(!e.matches('html,body,main')&&!e.querySelector('main,h1'))e.remove()});
+  const titel=(doc.querySelector('h1')?.textContent||doc.querySelector('meta[property="og:title"]')?.content||doc.title||'').replace(/\s+/g,' ').trim();
+  const site=(doc.querySelector('meta[property="og:site_name"]')?.content||(doc.title||'').split(/\s[|–-]\s/).pop()||'').trim();
+  const root=doc.querySelector('main')||doc.querySelector('[role="main"]')||doc.body;
+  const BLOCK=/^(P|DIV|SECTION|ARTICLE|LI|TR|TD|TH|DT|DD|UL|OL|TABLE|TBODY|BR|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|FIGURE|FIGCAPTION|ADDRESS)$/;
+  const ab=[];let akt={h:'',stufe:1,zeilen:[]};ab.push(akt);
+  let zeile='',linkZ=0,gruppe=null;
+  const fertig=()=>{const t=zeile.replace(/\s+/g,' ').trim();
+    if(t){const z={t,link:linkZ/t.length>0.6};if(gruppe)gruppe.push(z);else akt.zeilen.push(z)}zeile='';linkZ=0};
+  const lauf=(n,inLink)=>{
+    if(n.nodeType===3){zeile+=n.textContent;if(inLink)linkZ+=n.textContent.trim().length;return}
+    if(n.nodeType!==1)return;
+    const tag=n.tagName;
+    if(/^H[1-4]$/.test(tag)&&!gruppe){fertig();akt={h:n.textContent.replace(/\s+/g,' ').trim(),stufe:+tag[1],zeilen:[],id:n.id||''};ab.push(akt);return}
+    // innerster Listenpunkt / Tabellenzeile = eine Gruppe
+    const istGruppe=(tag==='LI'||tag==='TR'||tag==='DT')&&!gruppe&&!n.querySelector('li,tr,h1,h2,h3,h4');
+    if(BLOCK.test(tag))fertig();
+    if(istGruppe)gruppe=[];
+    for(const c of n.childNodes)lauf(c,inLink||tag==='A');
+    if(BLOCK.test(tag))fertig();
+    if(istGruppe){const g=gruppe;gruppe=null;
+      if(g.length){const t=g.map(z=>z.t).filter((v,i,a)=>a.indexOf(v)===i).join(' – ');akt.zeilen.push({t,link:g.every(z=>z.link)})}}
+  };
+  lauf(root,false);fertig();
+  // aufräumen: doppelte, sehr kurze und reine Link-Zeilen weg
+  const gesehen=new Set();
+  ab.forEach(a=>{a.zeilen=a.zeilen.filter(z=>{const k=z.t.toLowerCase();if(z.t.length<3||gesehen.has(k))return false;gesehen.add(k);return true});
+    a.linkAnteil=a.zeilen.length?a.zeilen.filter(z=>z.link).length/a.zeilen.length:1;
+    a.zeilen=a.zeilen.filter(z=>!z.link||PREIS_RE.test(z.t)||ZEIT_RE.test(z.t)).map(z=>z.t.replace(/\s+–\s+(CHF|Fr\.|€)/,' – $1'))});
+  return {titel,site,abschnitte:ab.filter(a=>a.zeilen.length||a.h)};   // leere Überschriften bleiben (für die Lärm-Regel)
+}
+
+// --- Abschnitte einordnen (Speisekarte, Preise, Zeiten, Programm, Weitere) ---
+function linkAnalyse(html,url){
+  const {titel,site,abschnitte}=linkAbschnitte(html,url);
+  const pfad=(()=>{try{return decodeURIComponent(new URL(url).pathname)}catch(e){return ''}})();
+  const seiteGastro=LR.gastro.test(pfad+' '+titel);
+  const anker=(()=>{try{return new URL(url).hash.slice(1)}catch(e){return ''}})();
+  const funde=[];
+  let laermStufe=0,vorher=null;const tierText=[];
+  abschnitte.forEach((a,i)=>{
+    // Unterabschnitte eines «Lärm»-Abschnitts (z. B. Kacheln unter «Weitere Infos») auch weglassen
+    if(laermStufe&&a.h&&a.stufe<=laermStufe)laermStufe=0;
+    if(LR.laerm.test(a.h)){laermStufe=a.stufe;return}
+    if(laermStufe||!a.zeilen.length||a.linkAnteil>0.6)return;
+    tierText.push(a.h+'\n'+a.zeilen.join('\n'));
+    const text=a.zeilen.join('\n'),kopf=a.h||'';
+    const nPreis=a.zeilen.filter(z=>PREIS_RE.test(z)).length,nZeit=a.zeilen.filter(z=>ZEIT_RE.test(z)).length;
+    let ziel=null;
+    if(LR.programm.test(kopf)&&nZeit)ziel='programm';
+    else if(LR.zeiten.test(kopf)||(nZeit&&LR.zeiten.test(text)&&!nPreis&&!LR.programm.test(text)))ziel='zeiten';
+    else if(LR.preise.test(kopf)||(nPreis&&/erwachsen|kind|senior|ahv|student|famil|jahreskarte/i.test(text)&&!seiteGastro))ziel='preise';
+    else if(nPreis&&(seiteGastro||LR.gastro.test(kopf+' '+text)))ziel='speise';
+    else if(LR.gastro.test(kopf)&&seiteGastro)ziel='speise';
+    else if(LR.programm.test(kopf+' '+text)&&nZeit)ziel='programm';
+    else if(i<=1&&a.zeilen.some(z=>z.length>=60))ziel=seiteGastro?'speise':'andere';   // Einleitung der Seite
+    else if(a.zeilen.some(z=>z.length>=60))ziel='andere';
+    // Zwischentitel wie «März bis Oktober» unter «Öffnungszeiten» gehören dazu
+    if((!ziel||ziel==='andere')&&nZeit&&vorher==='zeiten')ziel='zeiten';
+    // Öffnungszeiten eines Restaurants gehören zum Restaurant, nicht zum Park
+    if(ziel==='zeiten'&&seiteGastro)ziel='speise';
+    if(!ziel)return;
+    vorher=ziel;
+    // Überschrift: auf einer Restaurant-Seite den Restaurant-Namen voranstellen
+    let h=kopf||titel;
+    if(ziel==='speise'&&titel&&h!==titel&&seiteGastro)h=titel+' · '+h;
+    funde.push({ziel,h,zeilen:a.zeilen.slice(0,40),an:ziel!=='andere'||i<=1||(anker&&a.id===anker),anker:anker&&a.id===anker});
+  });
+  // Tiere im ganzen Text suchen (nicht auf Restaurant- und Preis-Seiten: «Elefanten-Menü» ist kein Tier)
+  let tiere=[];
+  if(!seiteGastro&&!funde.some(f=>f.ziel==='preise')){
+    const alles=tierText.join('\n');
+    tiere=[...new Set([...tiereImText(alles),...vzImText(alles)])];
+  }
+  return {titel,site,funde,tiere,tierSeite:LR.tierseite.test(pfad+' '+titel)};
+}
+
+// --- Seite «Infos aus Link übernehmen» für einen Park ---
+async function linkSeite(pid,vorUrl){
+  const x=finde(pid)||parks[pid];if(!x){location.hash='';return}
+  seite('info','🔗 '+x.name);
+  const wartet=LS.get('linkWartet',null);
+  const start=vorUrl||(wartet?.url)||'';
+  $('#view').innerHTML=`<p>Füge den Link zu einer Seite von <b>${esc(x.name)}</b> ein, z. B. Restaurant, Preise, Öffnungszeiten, Fütterungen oder Tiere. Die App liest die Seite und schlägt vor, was sie übernimmt.</p>
+    <form id="lkf" class="row" style="margin-top:0"><input id="lku" type="url" inputmode="url" placeholder="https://…" value="${esc(start)}" style="flex:3 1 220px" autocomplete="off">
+      <button class="btn">🔎 Lesen</button></form>
+    <div class="row" style="margin-top:0"><button class="btn alt" id="lkp">📋 Link aus Zwischenablage</button>${webAdr(x)?`<button class="btn alt" id="lkw">🌐 Startseite des Parks</button>`:''}</div>
+    <div id="lkres"></div>
+    <p class="muted">So geht es: Seite im Browser öffnen → Adresszeile antippen → «Kopieren» → hier einfügen. Die App holt die Seite über einen Durchreich-Dienst (Proxy), weil Browser fremde Seiten sonst nicht lesen dürfen.</p>`;
+  $('#lkf').onsubmit=e=>{e.preventDefault();linkLesen(pid,$('#lku').value.trim())};
+  $('#lkp').onclick=async()=>{let t='';try{t=(await navigator.clipboard.readText()).trim()}catch(e){}
+    if(!t){toast('Nichts kopiert, oder Einfügen nicht erlaubt. Sonst lange ins Feld tippen → «Einsetzen».');$('#lku').focus();return}
+    $('#lku').value=t;linkLesen(pid,t)};
+  const w=$('#lkw');if(w)w.onclick=()=>{$('#lku').value=webAdr(x);linkLesen(pid,webAdr(x))};
+  if(start){if(wartet)LS.set('linkWartet',null);linkLesen(pid,start)}
+}
+
+async function linkLesen(pid,url){
+  const box=$('#lkres');if(!box)return;
+  if(!url){toast('Bitte einen Link einfügen.');return}
+  if(!/^https?:/i.test(url))url='https://'+url;
+  box.innerHTML='<div class="status"><span class="spin"></span> Seite wird gelesen …</div>';
+  await vzLaden();
+  const h=await seiteLaden(url);
+  if(!$('#lkres'))return;
+  if(!h){box.innerHTML=`<div class="status">😕 Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).<br>Tipp: Text auf der Seite markieren, kopieren und bei «Park-Infos» in der passenden Rubrik «📋 Kopierten Text einfügen».</div>`;return}
+  const r=linkAnalyse(h,url);
+  linkVorschau(pid,url,r);
+}
+
+// Vorschau mit Häkchen pro Abschnitt
+function linkVorschau(pid,url,r){
+  const box=$('#lkres');
+  const schon=zooTiere(pid).map(tkey),neuT=r.tiere.filter(n=>!schon.includes(tkey(n)));
+  const gruppen=Object.keys(LZIEL).filter(k=>k!=='tiere').map(k=>[k,r.funde.map((f,i)=>({...f,i})).filter(f=>f.ziel===k)]).filter(([,l])=>l.length);
+  if(!gruppen.length&&!neuT.length){
+    box.innerHTML=`<div class="status">Auf dieser Seite habe ich nichts Passendes erkannt.${r.titel?' (Seite: «'+esc(r.titel)+'»)':''}<br>Manche Seiten laden Preise erst nach einer Auswahl (z. B. Datum) nach. Dann bitte den Text kopieren und bei «Park-Infos» einfügen.</div>`;return}
+  const zeig=z=>`<div style="margin:4px 0 0 34px;font-size:14px;line-height:1.35">${z.slice(0,6).map(t=>`<div>${esc(t)}</div>`).join('')}${z.length>6?`<div class="muted">… und ${z.length-6} weitere Zeilen</div>`:''}</div>`;
+  box.innerHTML=`<h2>Gefunden auf «${esc(r.titel||linkHost(url))}»</h2>
+    <p class="muted">Häkchen weg bei allem, was nicht stimmt oder was du nicht willst. Dann «Übernehmen».</p>
+    <div class="chips"><button class="chip" id="lkall">☑️ Alle</button><button class="chip" id="lknone">⬜ Keine</button></div>
+    ${gruppen.map(([k,l])=>`<h3 style="margin:16px 0 4px">${LZIEL[k][0]} ${LZIEL[k][1]} <span class="muted" style="font-weight:400;font-size:13px">→ ${LZIEL[k][2]}</span></h3>
+      ${l.map(f=>`<label class="chk box" style="display:block;margin:6px 0;padding:10px 12px${f.anker?';border-color:var(--green)':''}"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-lk="${f.i}" ${f.an?'checked':''}> <b>${esc(f.h||'(ohne Titel)')}</b></span>${zeig(f.zeilen)}</label>`).join('')}`).join('')}
+    ${neuT.length?`<h3 style="margin:16px 0 4px">🐾 Tiere <span class="muted" style="font-weight:400;font-size:13px">→ Tierliste</span></h3>
+      <div class="box" style="padding:10px 12px">${neuT.map((n,i)=>`<label class="chk" style="display:flex;gap:8px;padding:4px 0"><input type="checkbox" data-lt="${i}" ${r.tierSeite?'checked':''}> ${lexFinde(n)?.e||'🐾'} ${esc(n)}</label>`).join('')}
+      ${r.tierSeite?'':'<p class="muted" style="margin:6px 0 0">Ohne Häkchen, weil die Seite keine Tierseite ist. Bitte selbst wählen.</p>'}</div>`:''}
+    <div class="row"><button class="btn" id="lkok">✓ Übernehmen</button><button class="btn alt" id="lkx">Abbrechen</button></div>`;
+  const alleCb=()=>box.querySelectorAll('[data-lk],[data-lt]');
+  $('#lkall').onclick=()=>alleCb().forEach(c=>c.checked=true);
+  $('#lknone').onclick=()=>alleCb().forEach(c=>c.checked=false);
+  $('#lkx').onclick=()=>history.back();
+  $('#lkok').onclick=()=>{
+    const wahl=r.funde.filter((f,i)=>box.querySelector(`[data-lk="${i}"]`)?.checked);
+    const tiere=neuT.filter((n,i)=>box.querySelector(`[data-lt="${i}"]`)?.checked);
+    if(!wahl.length&&!tiere.length){toast('Nichts angehakt.');return}
+    const msg=linkUebernehmen(pid,url,r,wahl,tiere);
+    toast('✓ Übernommen: '+msg);
+    location.hash='info-'+pid;
+  };
+}
+
+// Abgehakte Abschnitte beim Park speichern
+// Jeder Link bekommt in der Rubrik einen eigenen Block, der mit «🔗 …» beginnt.
+// Liest man denselben Link später nochmals, wird sein alter Block ersetzt (nicht doppelt).
+function linkUebernehmen(pid,url,r,wahl,tiere){
+  merke(pid);const b=B(pid);b.doku??={};
+  const kurz=url.replace(/^https?:\/\/(www\.)?/,'').replace(/[#?].*$/,'').replace(/\/$/,''),datum=new Date().toLocaleDateString('de-CH');
+  const teile=[];
+  for(const k of ['speise','preise','programm','andere']){
+    const l=wahl.filter(f=>f.ziel===k);if(!l.length)continue;
+    const e=(b.doku[k]??={text:'',link:'',dateien:[]});
+    const block=`🔗 ${r.titel||kurz} (${kurz}, ${datum})\n`+l.map(f=>`▸ ${f.h}\n${f.zeilen.join('\n')}`).join('\n\n');
+    e.text=linkBlockErsetzen(e.text||'',kurz,block);
+    if(!e.link)e.link=url;
+    teile.push(LZIEL[k][2]);
+  }
+  // Eintrittspreise zusätzlich in die Preis-Felder (Erwachsene, Kinder …) übertragen
+  const pz=wahl.filter(f=>f.ziel==='preise').flatMap(f=>f.zeilen);
+  if(pz.length){const n=preiseErkennen(pid,pz.join('\n'),true);if(n){b.preise.quelle=url;teile.push(n+' Preis-Felder')}}
+  // Öffnungszeiten: als Text beim Park (die OSM-Zeiten bleiben unverändert)
+  const zz=wahl.filter(f=>f.ziel==='zeiten');
+  if(zz.length){b.zeitenWeb={text:zz.map(f=>(f.h&&!/^[öo]ffnungszeit/i.test(f.h)?f.h+'\n':'')+f.zeilen.join('\n')).join('\n'),quelle:url,stand:heute()};teile.push('Öffnungszeiten')}
+  if(tiere.length){b.zooTiere=[...new Set([...(b.zooTiere||[]),...tiere])];b.nichtDa=(b.nichtDa||[]).filter(x=>!tiere.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();teile.push(tiere.length+' Tiere')}
+  // Park ohne bekannte Website: Adresse der gelesenen Seite merken (nur die Startseite)
+  const x=parks[pid];if(x&&!webAdr(x)){try{x.web=new URL(url).origin}catch(e){}}
+  spar();try{onlineMerk(pid)}catch(e){}
+  return [...new Set(teile)].join(', ');
+}
+function linkBlockErsetzen(text,kurz,block){
+  // alten Block desselben Links entfernen (von «🔗 … (kurz,» bis zum nächsten «🔗 » oder Ende)
+  const teile=text.split(/\n(?=🔗 )/);
+  const rest=teile.filter(t=>!(t.startsWith('🔗 ')&&t.split('\n')[0].includes('('+kurz+',')));
+  return [...rest.filter(t=>t.trim()),block].join('\n\n').trim();
+}
+
+// --- Link im Suchfeld der Startseite: passenden Park selbst finden ---
+async function linkStart(url){
+  if(!/^https?:/i.test(url))url='https://'+url;
+  toast('⏳ Seite wird gelesen …');
+  await vzLaden();
+  const host=linkHost(url);
+  const h=await seiteLaden(url);
+  let site='';
+  if(h){try{const d=new DOMParser().parseFromString(h,'text/html');site=(d.querySelector('meta[property="og:site_name"]')?.content||(d.title||'').split(/\s[|–-]\s/).pop()||'').trim()}catch(e){}}
+  const kand=[...alle(),...Object.values(parks)];
+  const gleicherHost=[...new Map(kand.filter(x=>{const w=linkHost(webAdr(x));return w&&(w===host||host.endsWith('.'+w)||w.endsWith('.'+host))}).map(x=>[x.id,x])).values()];
+  if(gleicherHost.length===1){LS.set('linkWartet',{url});location.hash='link-'+gleicherHost[0].id;return}
+  // sonst: Park wählen (Treffer nach Webadresse und Namen der Website)
+  const worte=(site||host.split('.')[0]).toLowerCase().split(/[^a-zäöü0-9]+/).filter(w=>w.length>2&&!/^(der|die|das|und|www|the)$/.test(w));
+  const nachName=kand.filter(x=>worte.length&&worte.every(w=>(x.name+' '+(x.ort||'')).toLowerCase().includes(w)));
+  // genaue Treffer (Name + Ort enthalten alle Wörter der Website, z. B. «Zoo» + «Zürich») zuerst
+  nachName.sort((a,b)=>(a.name+' '+(a.ort||'')).length-(b.name+' '+(b.ort||'')).length);
+  const liste=[...new Map([...gleicherHost,...nachName].map(x=>[x.id,x])).values()].slice(0,8);
+  const d=dialog(`<h3>🔗 Zu welchem Park gehört der Link?</h3><p class="muted">${esc(webKurz(url))}${site?' · '+esc(site):''}</p>
+    <div id="lsl">${liste.map(x=>`<button class="btn alt" style="display:block;width:100%;margin:6px 0;text-align:left" data-lsp="${esc(x.id)}">${(ART[x.art]||ART.andere).ic} ${esc(x.name)}${x.ort?' <span class="muted">· '+esc(x.ort)+'</span>':''}</button>`).join('')||'<p class="muted">Kein Park passt automatisch.</p>'}</div>
+    <input id="lsq" placeholder="Park suchen …" value="${esc(site)}" style="width:100%;margin:8px 0">
+    <div class="row"><button class="btn" id="lss">🔎 Park suchen</button><button class="btn alt" id="lsx">Abbrechen</button></div>
+    <p class="muted">Bei «Park suchen» merkt sich die App den Link. Öffne danach den Park, dort erscheint «🔗 Link übernehmen».</p>`);
+  d.querySelectorAll('[data-lsp]').forEach(k=>k.onclick=()=>{LS.set('linkWartet',{url});d.remove();location.hash='link-'+k.dataset.lsp});
+  d.querySelector('#lsx').onclick=()=>d.remove();
+  d.querySelector('#lss').onclick=()=>{const q=d.querySelector('#lsq').value.trim()||host;LS.set('linkWartet',{url});LS.set('parksuche',q);d.remove();
+    if(location.hash==='#suche')route();else location.hash='suche'};
+}
+// Hinweis-Kasten auf Park-Seiten, wenn ein Link auf einen Park wartet
+function linkWartetBox(pid){
+  const w=LS.get('linkWartet',null);if(!w?.url)return '';
+  return `<div class="box" id="lwbox" style="border-color:var(--green)">🔗 <b>Link wartet:</b> ${esc(webKurz(w.url))}
+    <div class="row" style="margin:8px 0 0"><button class="btn" data-go="link-${esc(pid)}">Infos hier übernehmen</button><button class="btn alt" id="lwx">Verwerfen</button></div></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='lwx'){LS.set('linkWartet',null);$('#lwbox')?.remove()}});
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
   if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
   if(h.startsWith('info-'))return info(h.slice(5));
+  if(h.startsWith('link-'))return linkSeite(h.slice(5));
   if(h.startsWith('besuch-neu-'))return besuch(null,h.slice(11));
   if(h.startsWith('besuch-'))return besuch(h.slice(7));
   if(h.startsWith('neu-'))return neuPark(h.slice(4));
