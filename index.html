@@ -1506,11 +1506,48 @@ function preisEditor(id,box,nachher){
   };
 }
 // Website über einen Durchreich-Dienst laden (Browser dürfen fremde Seiten sonst nicht lesen)
+// Website über einen Durchreich-Dienst laden (Browser dürfen fremde Seiten sonst nicht lesen).
+// 1. Jina Reader (r.jina.ai): liefert die fertig aufgebaute Seite, auch Inhalte, die erst per JavaScript kommen.
+// 2. Falls das nicht klappt: Jina als Text (Markdown), wird hier in einfaches HTML umgewandelt.
+// 3. Alte Dienste als Reserve (waren im Dezember 2026 ausgefallen oder kostenpflichtig).
+let seiteFehler=[];
 async function seiteLaden(url){
-  for(const px of [u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u),u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)]){
-    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);const r=await fetch(px(url),{signal:ab.signal});clearTimeout(tm);if(r.ok){const t=await r.text();if(t.length>200)return t}}catch(e){}
+  seiteFehler=[];
+  const hol=async(u,opt,name,sek)=>{
+    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);
+      if(!r.ok){seiteFehler.push(name+': '+r.status);return null}
+      const t=await r.text();if(t.length>200)return t;seiteFehler.push(name+': leer');return null}
+    catch(e){seiteFehler.push(name+': '+(e.name==='AbortError'?'Zeitüberschreitung':'blockiert'));return null}};
+  const j='https://r.jina.ai/'+url;
+  let t=await hol(j,{headers:{'X-Return-Format':'html'}},'Jina',25);
+  if(t&&/<(body|div|p|h1|h2)[\s>]/i.test(t))return t;
+  t=await hol(j,{},'Jina-Text',25);
+  if(t)return mdZuHtml(t);
+  for(const [px,n] of [[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'allorigins'],[u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),'codetabs']]){
+    t=await hol(px(url),{},n,12);if(t)return t;
   }
   return null;
+}
+// Markdown (Text mit # Überschriften und - Listen) in einfaches HTML umwandeln
+function mdZuHtml(md){
+  const e=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inl=s=>e(s.replace(/!\[[^\]]*\]\([^)]*\)/g,'')).replace(/\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g,'<a href="$2">$1</a>').replace(/\*\*([^*]+)\*\*/g,'$1');
+  let titel='';const m=md.match(/^Title:\s*(.+)$/m);if(m)titel=m[1];
+  const i=md.indexOf('Markdown Content:');if(i>=0)md=md.slice(i+17);
+  const aus=[`<html><head><title>${e(titel)}</title></head><body><main>`];let inListe=false,absatz=[];
+  const abs=()=>{if(absatz.length){aus.push('<p>'+absatz.map(inl).join('<br>')+'</p>');absatz=[]}};
+  const zu=()=>{if(inListe){aus.push('</ul>');inListe=false}};
+  for(const z0 of md.split('\n')){const z=z0.trim();
+    let k;
+    if(!z){abs();continue}
+    if((k=z.match(/^(#{1,6})\s+(.*)$/))){abs();zu();const n=Math.min(k[1].length,4);aus.push(`<h${n}>${inl(k[2])}</h${n}>`);continue}
+    if(/^[=-]{3,}$/.test(z)){continue}
+    if((k=z.match(/^[-*+]\s+(.*)$/))||(k=z.match(/^\d+\.\s+(.*)$/))){abs();if(!inListe){aus.push('<ul>');inListe=true}aus.push('<li>'+inl(k[1])+'</li>');continue}
+    if(/^\|/.test(z)){abs();zu();if(!/^\|[\s:|-]+\|$/.test(z))aus.push('<p>'+z.split('|').filter(Boolean).map(c=>inl(c.trim())).join(' – ')+'</p>');continue}
+    if(inListe&&/^\s{2,}/.test(z0)){aus[aus.length-1]=aus[aus.length-1].replace(/<\/li>$/,' – '+inl(z)+'</li>');continue}
+    zu();absatz.push(z);
+  }
+  abs();zu();aus.push('</main></body></html>');return aus.join('\n');
 }
 // HTML in lesbaren Text mit Zeilen umwandeln
 function htmlText(h){
@@ -5333,7 +5370,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.10 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.10.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
@@ -5554,7 +5591,7 @@ async function linkLesen(pid,url){
   await vzLaden();
   const h=await seiteLaden(url);
   if(!$('#lkres'))return;
-  if(!h){box.innerHTML=`<div class="status">😕 Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).<br>Tipp: Text auf der Seite markieren, kopieren und bei «Park-Infos» in der passenden Rubrik «📋 Kopierten Text einfügen».</div>`;return}
+  if(!h){box.innerHTML=`<div class="status">😕 Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).<br><span class="muted">Technik: ${esc(seiteFehler.join(' · '))}</span><br>Tipp: Im Büro- oder Schulnetz sind solche Dienste oft gesperrt. Dann mit dem Handy (Mobilfunk) versuchen.<br>Tipp: Text auf der Seite markieren, kopieren und bei «Park-Infos» in der passenden Rubrik «📋 Kopierten Text einfügen».</div>`;return}
   const r=linkAnalyse(h,url);
   linkVorschau(pid,url,r);
 }
