@@ -199,6 +199,9 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 /* ===== Wertungsblatt (Druck / PDF) ===== */
 [hidden]{display:none!important}
 #druck{display:none}
+.awahl{display:grid;gap:10px;margin:10px 0}.awahl .btn{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:12px 16px;font-size:17px}.awahl small{font-weight:400;opacity:.85;font-size:13px}
+.auvor{display:flex;gap:8px;overflow-x:auto;margin:8px 0 4px;padding-bottom:4px}.auvor img{height:170px;flex:none;border:1px solid var(--line);border-radius:6px;background:#fff;-webkit-touch-callout:default}
+.aubar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}.aubar div{height:100%;width:0;background:linear-gradient(90deg,#7cc26a,#3f8a2a);transition:width .3s}
 @media print{
   @page{size:A4;margin:11mm 12mm}
   body{background:#fff;color:#1d2b24}
@@ -3007,32 +3010,146 @@ function dialog(html){
   const o=document.createElement('div');o.className='dlg';o.innerHTML=`<div class="dlgbox">${html}</div>`;
   o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o);return o;
 }
-async function druckeHTML(html){
-  $('#druck').innerHTML=html;
+// Wertungsblatt: Seite 1 (alle Wertungen) muss auf ein A4-Blatt passen, sonst verkleinern
+//   leinwand=false: für das Drucken-Fenster (CSS zoom)
+//   leinwand=true : für PDF/Bild (transform, weil das Bild-Programm «zoom» nicht kennt)
+function s1Einpassen(root,leinwand){
+  const mm=root.offsetWidth/186;
+  root.querySelectorAll('.s1').forEach(p=>{
+    p.style.zoom='';p.style.transform='';p.style.width='';p.style.marginBottom='';
+    const h=p.scrollHeight/mm;if(h<=272)return;const z=272/h;
+    if(!leinwand){p.style.zoom=z.toFixed(3);return}
+    p.style.transformOrigin='top left';p.style.width=(100/z)+'%';p.style.transform='scale('+z.toFixed(4)+')';
+    p.style.marginBottom=(-p.offsetHeight*(1-z))+'px';
+  });
+}
+// Direkt drucken (Drucken-Fenster des Browsers)
+async function druckeHTML(html,opt={}){
+  const d=$('#druck');d.innerHTML=html;
+  if(opt.s1){d.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:186mm';s1Einpassen(d,false);d.style.cssText=''}
   await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
   window.print();
 }
-// Echte PDF-Datei erstellen (Hilfsprogramm html2pdf wird erst bei Bedarf geladen, braucht Internet)
-function pdfHilfeLaden(){
-  if(window.html2pdf)return Promise.resolve(true);
-  return new Promise(ok=>{const s=document.createElement('script');s.src='https://unpkg.com/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';s.onload=()=>ok(!!window.html2pdf);s.onerror=()=>ok(false);document.head.append(s)});
+// iPhone / iPad erkennen (iPad meldet sich teils als Mac mit Touch)
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// Hilfsprogramme für PDF und Bild: liegen im Ordner «pdf/» (gehen auch offline), sonst aus dem Netz
+function skriptLaden(src){return new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)})}
+async function pdfHilfeLaden(){
+  for(const [g,datei,netz] of [['html2canvas','pdf/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],
+    ['jspdf','pdf/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],
+    ['html2pdf','pdf/html2pdf.min.js','https://unpkg.com/html2pdf.js@0.10.2/dist/html2pdf.min.js']]){
+    if(window[g])continue;
+    await skriptLaden(datei);if(!window[g])await skriptLaden(netz);if(!window[g])return false;
+  }
+  return true;
 }
-async function pdfSpeichern(html,name){
-  name=name.replace(/[\\/:*?"<>|]/g,'-');
-  toast('📄 PDF wird erstellt …');
-  if(!await pdfHilfeLaden()){toast('PDF geht nur mit Internet. Sonst: Drucken → «Als PDF sichern».');return}
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm;background:#fff;color:#1d2b24';box.innerHTML=html;document.body.append(box);
-  await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+// Seitenumbrüche selbst setzen (html2pdf schiebt leere Kästchen in Raster-Listen, das verschiebt die Karten)
+//   break-before/after:page = neue Seite, break-inside:avoid = Karte nicht mitten durchschneiden
+function umbrueche(c,ph){
+  const oben=()=>c.getBoundingClientRect().top;
+  const platz=(el,h)=>{const s=document.createElement('div');s.style.cssText='height:'+h+'px;margin:0;padding:0';return s};
+  for(const el of [...c.querySelectorAll('*')]){
+    if(!el.isConnected)continue;
+    const cs=getComputedStyle(el),r=el.getBoundingClientRect(),o=oben(),t=r.top-o,b=r.bottom-o;if(!r.height)continue;
+    const vor=/page|always/.test(cs.breakBefore+cs.pageBreakBefore),nach=/page|always/.test(cs.breakAfter+cs.pageBreakAfter),
+      ganz=/avoid/.test(cs.breakInside+cs.pageBreakInside);
+    const elt=el.parentElement,pd=elt?getComputedStyle(elt).display:'block',raster=/grid|flex/.test(pd);
+    const schieben=d=>{if(d<1)return;
+      if(raster){const zeile=[...elt.children].filter(k=>Math.abs(k.getBoundingClientRect().top-r.top)<2);
+        zeile.forEach(k=>k.style.marginTop=(parseFloat(getComputedStyle(k).marginTop)||0)+d+'px')}
+      else el.before(platz(el,d))};
+    if(vor&&t>1&&t%ph>1)schieben(ph-t%ph);
+    else if(ganz&&b-t<=ph&&Math.floor(t/ph)!==Math.floor((b-1)/ph))schieben(ph-t%ph);
+    if(nach){const b2=el.getBoundingClientRect().bottom-oben();if(b2%ph>1&&!raster)el.after(platz(el,ph-b2%ph))}
+  }
+}
+// Inhalt Seite für Seite (A4) in Bilder umwandeln. Jede Seite einzeln, damit das iPhone nicht zu grosse Bilder rechnen muss.
+//   proSeite(leinwand, nr, anzahl, hoeheMm) wird für jede Seite aufgerufen
+async function seitenRendern(html,opt,proSeite){
+  // aussen: unsichtbar neben dem Bildschirm; innen: der Inhalt (wird von html2pdf kopiert)
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm';
+  const inh=document.createElement('div');inh.style.cssText='width:186mm;background:#fff;color:#1d2b24';inh.innerHTML=html;box.append(inh);document.body.append(box);
+  let ov=null;
   try{
-    const blob=await html2pdf().set({margin:[11,12,11,12],filename:name,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
-      jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy']}}).from(box).outputPdf('blob');
-    const f=new File([blob],name,{type:'application/pdf'});
-    let geteilt=false;
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});geteilt=true}catch(e){if(e.name==='AbortError')geteilt=true}}
-    if(!geteilt)laden(blob,name);
-    toast('✓ PDF erstellt: '+name);
-  }catch(e){toast('Das PDF ging nicht: '+(e.message||e))}
-  box.remove();
+    await Promise.all([...inh.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    if(opt.s1)s1Einpassen(inh,true);
+    // html2pdf baut eine unsichtbare Kopie in A4-Breite, die Seitenumbrüche setzen wir selbst
+    const wk=html2pdf().set({margin:[11,12,11,12],jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:[]}}).from(inh).toContainer();
+    const c=await wk.get('container');const ps=await wk.get('pageSize');ov=c.parentNode;
+    const ph=ps.inner.px.height;umbrueche(c,ph);const gesamt=c.scrollHeight,n=Math.max(1,Math.ceil((gesamt-4)/ph));
+    for(let i=0;i<n;i++){
+      const h=Math.min(ph,gesamt-i*ph);
+      const cv=await html2canvas(c,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,x:0,y:i*ph,width:c.offsetWidth,height:h,
+        ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)});
+      await proSeite(cv,i+1,n,h/ph*275);
+      cv.width=cv.height=0;   // Speicher freigeben
+    }
+  }finally{box.remove();ov?.remove()}
+}
+// Ausgeben: modus 'pdf', 'jpg' oder 'druck'. name ohne Endung. d = offenes Dialogfenster (oder null)
+async function ausgeben(modus,html,name,opt={},d=null){
+  if(modus==='druck'){d?.remove();return druckeHTML(html,opt)}
+  name=(name||'Dokument').replace(/[\\/:*?"<>|]/g,'-').trim();
+  d=d||dialog('');
+  const box=d.querySelector('.dlgbox');d.onclick=null;   // während der Arbeit nicht aus Versehen schliessen
+  box.innerHTML=`<h3 style="margin-top:0">${modus==='pdf'?'📄 PDF':'🖼️ Bild'} wird erstellt …</h3><p id="austa"><span class="spin"></span> Hilfsprogramm wird geladen …</p><div class="aubar"><div id="aubar"></div></div>`;
+  const sta=t=>{const e=box.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
+  if(!await pdfHilfeLaden()){box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>Das Hilfsprogramm für PDF und Bilder konnte nicht geladen werden. Bitte einmal mit Internet öffnen, danach geht es auch offline.</p><div class="row"><button class="btn" data-zu>OK</button></div>`;box.querySelector('[data-zu]').onclick=()=>d.remove();return}
+  const dateien=[];let pdf=null;
+  try{
+    if(modus==='pdf')pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
+    await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{
+      sta(`Seite ${nr} von ${n} …`);const bar=box.querySelector('#aubar');if(bar)bar.style.width=Math.round(nr/n*100)+'%';
+      if(pdf){if(nr>1)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',12,11,186,hmm,undefined,'FAST');return}
+      // Bild: ganze A4-Seite mit weissem Rand, damit es beim Drucken passt
+      const k=cv.width/186,pc=document.createElement('canvas');pc.width=Math.round(210*k);pc.height=Math.round(297*k);
+      const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,Math.round(12*k),Math.round(11*k));
+      const b=await new Promise(ok=>pc.toBlob(ok,'image/jpeg',.9));pc.width=pc.height=0;
+      dateien.push(new File([b],name+(n>1?' – Seite '+nr:'')+'.jpg',{type:'image/jpeg'}));
+    });
+    if(pdf)dateien.push(new File([pdf.output('blob')],name+'.pdf',{type:'application/pdf'}));
+  }catch(e){
+    box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>${esc(e.message||String(e))}</p><p class="muted">Versuche es nochmals oder wähle «Direkt drucken».</p><div class="row"><button class="btn" data-zu>OK</button></div>`;
+    box.querySelector('[data-zu]').onclick=()=>d.remove();return}
+  dateiAnbieten(dateien,d);
+}
+// Fertige Datei(en) anbieten. Wichtig fürs iPhone: «Teilen» braucht einen frischen Fingertipp, darum ein eigener Knopf.
+function dateiAnbieten(dateien,d){
+  const box=d.querySelector('.dlgbox'),pdf=dateien[0].type==='application/pdf';
+  const teilen=!!(navigator.canShare&&navigator.canShare({files:dateien}));
+  const urls=dateien.map(f=>URL.createObjectURL(f));
+  const zu=()=>{d.remove();setTimeout(()=>urls.forEach(u=>URL.revokeObjectURL(u)),60000)};
+  const was=pdf?'Das PDF':(dateien.length>1?'Die Bilder':'Das Bild');
+  box.innerHTML=`<h3 style="margin-top:0">✓ ${was} ${was==='Die Bilder'?'sind':'ist'} bereit</h3>
+    <p style="margin:4px 0">${dateien.map(f=>(pdf?'📄 ':'🖼️ ')+esc(f.name)).join('<br>')}</p>
+    ${pdf?'':`<div class="auvor">${urls.map(u=>`<img src="${u}" alt="Seite">`).join('')}</div>`}
+    <div class="row">${teilen?`<button class="btn" data-te style="flex:1 1 100%">📤 Teilen (Sichern, Drucken)</button>`:''}
+      ${teilen&&IOS?'':`<button class="btn ${teilen?'alt':''}" data-dl>💾 Herunterladen</button>`}
+      <button class="btn alt" data-zu>Schliessen</button></div>
+    <p class="muted">${IOS?`<b>So geht es:</b> Tippe auf «Teilen». Dann:<br>• «In Dateien sichern» = Datei auf dem iPhone behalten<br>${pdf?'':'• «Bilder sichern» (oder Bild lange antippen) = in die Fotos<br>'}• «Drucken» = direkt auf den Drucker`
+      :'«Herunterladen» legt die Datei in den Download-Ordner. Von dort kannst du sie öffnen und drucken.'}</p>`;
+  box.querySelector('[data-zu]').onclick=zu;
+  const dl=box.querySelector('[data-dl]');if(dl)dl.onclick=()=>dateien.forEach((f,i)=>setTimeout(()=>laden(f,f.name),i*400));
+  const te=box.querySelector('[data-te]');if(te)te.onclick=async()=>{
+    try{await navigator.share({files:dateien});toast('✓ Erledigt')}
+    catch(e){if(e.name==='AbortError')return;
+      toast('Teilen ging nicht: '+(e.message||e.name));
+      if(!box.querySelector('[data-dl]'))te.insertAdjacentHTML('afterend','<button class="btn alt" data-dl>💾 Herunterladen</button>'),box.querySelector('[data-dl]').onclick=()=>dateien.forEach((f,i)=>setTimeout(()=>laden(f,f.name),i*400))}};
+}
+// Auswahl: PDF-Datei, Bild (JPG) oder direkt drucken. machHTML liefert den Inhalt (darf async sein).
+function ausgabeWahl(titel,name,machHTML,opt={}){
+  const d=dialog(`<h3 style="margin-top:0">${titel}</h3><p style="margin:0">Wie möchtest du es haben?</p>
+    <div class="awahl">
+      <button class="btn" data-aw="pdf">📄 PDF-Datei<small>zum Sichern, Senden und Drucken${IOS?' · empfohlen':''}</small></button>
+      <button class="btn alt" data-aw="jpg">🖼️ Bild (JPG)<small>ein Bild pro Seite, z. B. für die Fotos</small></button>
+      <button class="btn alt" data-aw="druck">🖨️ Direkt drucken<small>öffnet das Drucken-Fenster${IOS?' (geht in der App auf dem Home-Bildschirm oft nicht)':''}</small></button>
+    </div><div class="row" style="margin:0"><button class="btn alt" data-ab>Abbrechen</button></div>`);
+  d.querySelector('[data-ab]').onclick=()=>d.remove();
+  d.querySelectorAll('[data-aw]').forEach(b=>b.onclick=async()=>{
+    const m=b.dataset.aw;d.querySelector('.dlgbox').innerHTML='<p><span class="spin"></span> Wird vorbereitet …</p>';
+    let html;try{html=await machHTML()}catch(e){d.remove();toast('Das ging nicht: '+(e.message||e));return}
+    if(html)ausgeben(m,html,name,opt,d);else d.remove();
+  });
 }
 const parkName=id=>(finde(id)||parks[id])?.name||'';
 // Park-Auswahl (nächste Parks zuerst, dann gespeicherte)
@@ -5221,8 +5338,8 @@ function passDialog(l){
     const ok=await passBilderLaden(w.stil);
     if(!ok){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass</h3><p>Die Pass-Bilder sind noch nicht online (Dateien «pass-bilder-A/B/C.js» hochladen). Ich nehme solange das gezeichnete Bild.</p>
       <div class="row"><button class="btn" data-eb="m">👧 Entdeckerin</button><button class="btn" data-eb="j">👦 Entdecker</button></div>
-      <label><input type="checkbox" id="epdf" style="width:auto"> 📄 Als PDF-Datei speichern (statt drucken)</label>`;
-      d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{const p=d.querySelector('#epdf').checked;d.remove();entdeckerDruck(l,b.dataset.eb,null,p)});return}
+      <label>Ausgabe</label><select id="emod"><option value="pdf">📄 PDF-Datei</option><option value="jpg">🖼️ Bild (JPG)</option><option value="druck">🖨️ Direkt drucken</option></select>`;
+      d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{const m=d.querySelector('#emod').value;entdeckerDruck(l,b.dataset.eb,null,m,d)});return}
     const P=PASSBILD[w.stil];
     const figs=a=>Object.keys(P[a]).filter(k=>k.startsWith(w.welt+'-')).map(k=>[a,k]);
     const liste=w.art?figs(w.art):[...figs('m'),...figs('j')];
@@ -5237,20 +5354,22 @@ function passDialog(l){
         <button class="chip ${w.figur?'':'on'}" data-fig="" style="width:64px;height:64px;font-size:26px">🎲</button>
         ${liste.map(([a,k])=>`<img src="${P[a][k]}" data-fig="${a}/${k}" alt="" style="width:64px;height:64px;aspect-ratio:1;border-radius:50%;cursor:pointer;outline:${w.figur===a+'/'+k?'4px solid var(--acc,#3f8a2a)':'none'}">`).join('')}</div>
       <p class="muted">🎲 = jedes Mal eine andere passende Figur.</p>
-      <div class="row"><button class="btn" id="pdr">🖨️ Drucken</button><button class="btn" id="ppdf">📄 Als PDF</button><button class="btn alt" id="pab2">Abbrechen</button></div>`;
+      <div class="row"><button class="btn" data-pm="pdf">📄 PDF-Datei</button><button class="btn" data-pm="jpg">🖼️ Bild (JPG)</button><button class="btn alt" data-pm="druck">🖨️ Drucken</button><button class="btn alt" id="pab2">Abbrechen</button></div>
+      <p class="muted">${IOS?'iPhone/iPad: «PDF-Datei» oder «Bild» wählen, danach «Teilen» → «In Dateien sichern» oder «Drucken».':'PDF/Bild: wird als Datei gespeichert. Drucken: öffnet das Drucken-Fenster.'}</p>`;
     d.querySelectorAll('[data-pw2]').forEach(b=>b.onclick=()=>{w[b.dataset.pw2]=b.dataset.pv;zeichne()});
     d.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{w.figur=b.dataset.fig;zeichne()});
     d.querySelector('#pab2').onclick=()=>d.remove();
-    const los=pdf=>{
+    const los=modus=>{
       const [a,k]=(w.figur||(liste[Math.floor(Math.random()*liste.length)]||[]).join('/')).split('/');
-      LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});d.remove();
-      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''},pdf)};
-    d.querySelector('#pdr').onclick=()=>los(false);d.querySelector('#ppdf').onclick=()=>los(true);
+      LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});
+      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''},modus,d)};
+    d.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>los(b.dataset.pm));
   };
   zeichne();
 }
 // Entdecker-Pass für Kinder (A4): Tiere zum Abhaken, Parkplan wenn vorhanden
-async function entdeckerDruck(l,art='m',bilder=null,pdf=false){
+async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
+  if(d){d.onclick=null;d.querySelector('.dlgbox').innerHTML='<p><span class="spin"></span> Pass wird vorbereitet …</p>'}
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
   if(einst.tierBild==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
@@ -5264,8 +5383,7 @@ async function entdeckerDruck(l,art='m',bilder=null,pdf=false){
     <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
     <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
     ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`;
-  if(pdf)return pdfSpeichern(html,'Entdecker-Pass '+(l.name||'')+'.pdf');
-  await druckeHTML(html);
+  return ausgeben(modus,html,'Entdecker-Pass '+(l.name||''),{},d);
 }
 
 // ============================================================
@@ -5281,7 +5399,7 @@ function albumPdf(){
     <label>Zeitraum</label><div class="chips"><button class="chip on" data-aj="">Alle</button>${jahre.map(j=>`<button class="chip" data-aj="${j}">${j}</button>`).join('')}</div>
     <label>Park</label><select id="ap"><option value="">Alle Parks</option>${pk.map(id=>`<option value="${esc(id)}">${esc(parkName(id))}</option>`).join('')}</select>
     <div class="row"><button class="btn" id="ago">📄 PDF erstellen</button></div>
-    <p class="muted">iPhone: im Drucken-Fenster «Teilen» → «In Dateien sichern». PC: «Als PDF speichern».</p>`;
+    <p class="muted">Danach wählst du: PDF-Datei, Bild (JPG) oder direkt drucken.</p>`;
   $$('[data-aj]').forEach(c=>c.onclick=()=>{o.jahr=c.dataset.aj;$$('[data-aj]').forEach(d=>d.classList.toggle('on',d===c))});
   $('#ago').onclick=async()=>{
     o.park=$('#ap').value;o.titel=$('#at').value.trim()||'Mein Tier-Album';
@@ -5291,7 +5409,7 @@ function albumPdf(){
     if(!l.length){toast('Keine Tiere für diese Auswahl.');return}
     const urls=await Promise.all(l.map(t=>fotoUrl((t.sv.find(v=>v.fotos.length)?.fotos[0])||t.fotos[0])));
     const nf=l.filter((t,i)=>urls[i]).length;
-    await druckeHTML(`<div class="dp al">
+    const html=(`<div class="dp al">
       <div class="alc"><div class="em">🐾</div><h1>${esc(o.titel)}</h1><p>${l.length} Tierarten${o.jahr?' · '+o.jahr:''}${o.park?' · '+esc(parkName(o.park)):''}</p></div>
       <div class="alg">${l.map((t,i)=>{const sv=[...t.sv].sort((a,b)=>a.datum.localeCompare(b.datum));const erst=sv[0];const lt=lexFinde(t.name);
         return `<div class="alk">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${tierEmoji(t.name,t.gruppe)}</div>`}<div class="b"><b>${esc(t.name)}</b> <span class="sub">${esc([t.gruppe,t.herkunft].filter(Boolean).join(' · '))}</span>
@@ -5299,6 +5417,7 @@ function albumPdf(){
         ${sv.length>1?`<div class="sub">${sv.length} Mal gesehen</div>`:''}${sv.find(v=>v.notiz)?`<div class="no">«${esc(sv.find(v=>v.notiz).notiz)}»</div>`:''}
         ${lt?`<div class="ff">💡 ${esc(lt.fakt)}</div>`:''}</div></div>`}).join('')}</div>
       <div class="foot"><span>Zoo &amp; Tierpark · ${new Date().toLocaleDateString('de-CH')}</span><span>${nf} Fotos</span></div></div>`);
+    ausgabeWahl('🐾 Tier-Album',o.titel+(o.jahr?' '+o.jahr:''),()=>html);
   };
 }
 
@@ -5348,9 +5467,9 @@ async function jahresrueckblick(){
   const y=LS.get('jahrwahl',jahre[0]);const jj=jahre.includes(y)?y:jahre[0];
   const d=jahrDaten(jj);
   $('#view').innerHTML=`<div class="chips">${jahre.map(j=>`<button class="chip ${j===jj?'on':''}" data-jw="${j}">${j}</button>`).join('')}</div>
-    ${await jahrHTML(d,false)}<div class="row"><button class="btn" id="jdr">🖨️ Als PDF / drucken</button></div>`;
+    ${await jahrHTML(d,false)}<div class="row"><button class="btn" id="jdr">📄 Als PDF, Bild oder drucken</button></div>`;
   $$('[data-jw]').forEach(c=>c.onclick=()=>{LS.set('jahrwahl',c.dataset.jw);jahresrueckblick()});
-  $('#jdr').onclick=async()=>druckeHTML(await jahrHTML(d,true));
+  $('#jdr').onclick=()=>ausgabeWahl('📅 Jahresrückblick '+jj,'Jahresrückblick '+jj,()=>jahrHTML(d,true));
 }
 
 // ============================================================
@@ -5607,8 +5726,8 @@ function rangliste(){
 function pdfSeite(){
   seite('pdf','PDF-Export');
   const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  $('#view').innerHTML=l.length?`<p>Wähle die Parks aus. Danach öffnet sich das Drucken-Fenster.</p>
-    <p class="muted"><b>iPhone/iPad:</b> im Drucken-Fenster oben auf «Teilen» (Quadrat mit Pfeil) tippen, dann «In Dateien sichern». <b>PC:</b> als Drucker «Als PDF speichern» wählen.</p>
+  $('#view').innerHTML=l.length?`<p>Wähle die Parks aus. Danach wählst du: PDF-Datei, Bild (JPG) oder direkt drucken.</p>
+    <p class="muted"><b>iPhone/iPad:</b> «PDF-Datei» wählen, dann «Teilen» → «In Dateien sichern» oder «Drucken».</p>
     ${l.map(x=>`<label class="card" style="cursor:pointer;margin:0 0 8px;font-weight:700"><input type="checkbox" value="${esc(x.id)}" checked style="width:24px;height:24px;flex:none"> <span style="flex:1">${esc(x.name)}</span> ${sterne(x.g)}</label>`).join('')}
     <label>Fotos im PDF</label><div class="chips">${[['tiere','Titelfoto + Tierfotos'],['titel','Nur Titelfoto'],['galerie','Titelfoto + Galerie (bis 6 Besuchsfotos)']].map(([v,t])=>`<button class="chip ${einst.pdffoto===v?'on':''}" data-pf="${v}">${t}</button>`).join('')}</div>
     <div class="row"><button class="btn" id="go">📄 PDF erstellen</button></div>`
@@ -5670,15 +5789,8 @@ async function blatt(id){
 async function drucken(ids){
   if(!ids.length){toast('Bitte mindestens einen Park wählen.');return}
   if(typeof qrcode==='undefined')toast('QR-Code nicht verfügbar (keine Verbindung beim Start).');
-  $('#druck').innerHTML=(await Promise.all(ids.map(blatt))).join('');
-  // Seite 1 (alle Wertungen) muss auf ein A4-Blatt passen: sonst verkleinern
-  const d=$('#druck');d.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:186mm';
-  const mm=d.offsetWidth/186;
-  $$('#druck .s1').forEach(p=>{p.style.zoom='';const h=p.scrollHeight/mm;if(h>272)p.style.zoom=(272/h).toFixed(3)});
-  d.style.cssText='';
-  // kurz warten, bis die Bilder geladen sind
-  await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
-  window.print();
+  const name=ids.length===1?'Wertungsblatt '+parkName(ids[0]):'Wertungsblätter ('+ids.length+' Parks)';
+  ausgabeWahl('📄 '+(ids.length===1?'Wertungsblatt':'Wertungsblätter'),name,async()=>(await Promise.all(ids.map(blatt))).join(''),{s1:true});
 }
 
 // --- Park selbst erfassen / bearbeiten ---
@@ -5788,7 +5900,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.14 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.16 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
