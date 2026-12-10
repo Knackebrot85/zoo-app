@@ -388,6 +388,24 @@ body.d-handy .hero.bild{min-height:160px}body.d-tablet .hero.bild{min-height:230
 @media(min-width:700px){.hero.bild.strip{min-height:170px}}
 @media(min-width:1100px){.hero.bild.strip{min-height:200px}}
 body.d-handy .hero.bild.strip{min-height:130px;background-position:88% center}body.d-tablet .hero.bild.strip{min-height:170px}body.d-pc .hero.bild.strip{min-height:200px}
+/* 2.17: Dropdown mit Bildvorschau (Einstellungen) */
+.bw{margin:4px 0 8px}
+.bwk,.bwo{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer}
+.bwk{font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.bwk[aria-expanded=true]{border-color:var(--green)}
+.bwp{margin-left:auto;flex:none;font-size:18px;color:var(--mute);transition:transform .15s}
+.bwk[aria-expanded=true] .bwp{transform:rotate(180deg)}
+.bwl{display:grid;gap:6px;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--bg);max-height:62vh;overflow:auto}
+.bwo{font-weight:700}.bwo.on{border:2px solid var(--green)}
+.bwb{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:10px;overflow:hidden;background:var(--line)}
+.bwb img{width:100%;height:100%;object-fit:cover}.bwb .em{font-size:34px;line-height:1}
+.bw.breit .bwb{width:118px;height:48px}.bw.breit .bwb img{object-position:right center}
+.bwt{flex:1;display:flex;flex-direction:column;line-height:1.25}.bwt small{font-weight:500;color:var(--mute)}
+.bwh{flex:none;margin-left:auto;font-weight:900;color:var(--leaf)}
+.bwg{font-size:13px;font-weight:800;color:var(--mute);margin:6px 4px 0}
+/* 2.17: eigene Tierbilder (quadratisch) */
+.lx img.tbs,.et img.tbs{width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;border-radius:10px;background:var(--line)}
+.epc img.tbs{width:30mm;height:30mm;object-fit:cover;border-radius:8px}
 .bvor{height:46px;border-radius:10px;background:var(--hb) right center/cover no-repeat,#0e1813;margin:6px 0 10px}
 /* Version 2: Kachel-Seiten, Lexikon-Namen, Arten, Bild-Quiz */
 .kseiten{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -535,6 +553,7 @@ let listen = LS.get('listen',[]);    // Entdecker-Listen (Wunsch-Tiere)
 let personen=LS.get('personen',[]);  // Personen der Familie (Kinder, Eltern)
 let person = LS.get('person','');    // gerade gewählte Person ('' = alle)
 let einst  = Object.assign({startBild:'zufall',startStil:'R',startTier:'zufall',kAnord:'liste',artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+if(einst.tierBild==='cartoon')einst.tierBild='symbol'; // 2.17: OpenMoji heisst jetzt «Symbolbild»
 let pos    = LS.get('pos',null);
 const ERSTER_START=!localStorage.getItem('zt_einst')&&!localStorage.getItem('zt_bew')&&!localStorage.getItem('zt_besuche');   // noch nie benutzt?
 let osm    = [];
@@ -4375,13 +4394,36 @@ function zooListe(pid){
 // ============================================================
 //   Tierlexikon
 // ============================================================
-// --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | cartoon | foto ---
+// --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | symbol | foto | R | H | N | T ---
+// 2.17: Eigene Tierbilder von Roman in 4 Stilen, Ordner tierbilder/R, /H, /N, /T (Dateiname = tbSlug(Tiername).webp)
+const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon'};
+// Dateiname aus dem Tiernamen: Kleinbuchstaben, ä = ae, ö = oe, ü = ue, ß = ss, Akzente weg, sonst Bindestrich
+const tbSlug=n=>String(n||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+// Liste der vorhandenen Bilder (tierbilder/liste.json), damit fehlende sofort als Emoji erscheinen
+let TBL=LS.get('tbliste',null);
+async function tbListeLaden(){
+  try{const r=await fetch('tierbilder/liste.json',{cache:'no-cache'});if(!r.ok)return false;
+    const d=await r.json(),neu=JSON.stringify(d)!==JSON.stringify(TBL);TBL=d;LS.set('tbliste',d);return neu}catch(e){return false}
+}
+const tbHat=(st,s)=>!!s&&(!TBL||(TBL[st]||[]).includes(s));
+const tbAnz=st=>TBL?(TBL[st]||[]).length:0;
+// Welcher Stil gilt? ctx 'entd'/'druck' = Entdecker (eigene Einstellung, sonst wie Tierwelt)
+function tierStil(ctx){
+  let st=einst.tierBild||'emoji';
+  if(ctx&&einst.entdBild&&einst.entdBild!=='wie')st=einst.entdBild;
+  return st==='cartoon'?'symbol':st;
+}
 const OPENMOJI='https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/';
 const omUrl=e=>OPENMOJI+[...e].map(c=>c.codePointAt(0).toString(16).toUpperCase()).filter(x=>x!=='FE0F').join('-')+'.svg';
-function tierBild(n,g){
-  const st=einst.tierBild||'emoji',t=lexFinde(n),e=t?.e||TIERIC[g]||'🐾';
+function tierBild(n,g,ctx,stil){
+  const st=stil||tierStil(ctx),t=lexFinde(n),e=t?.e||TIERIC[g]||'🐾';
+  // Eigene Bilder (R/H/N/T); fehlt eines, kommt das Emoji
+  if(TBSTIL[st]){const sl=t&&!t.eigen?tbSlug(t.n):'';
+    if(tbHat(st,sl))return `<img class="tbs" src="tierbilder/${st}/${sl}.webp" alt="${e}" ${ctx==='druck'?'':'loading="lazy"'} onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
+    return `<span class="em">${e}</span>`}
   if(st==='gruppe'){const p=twPfad({n,g});return `<span class="em">${p.ki!=='❔'?p.ki:p.gi}</span>`}
-  if(st==='cartoon')return `<img class="tbc" src="${omUrl(e)}" alt="${e}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
+  if(st==='symbol')return `<img class="tbc" src="${omUrl(e)}" alt="${e}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
   if(st==='foto'){const w=t?.w||n,c=LS.get('lexcache',{})[w],fb=fixFuer(n)?.bild||fixFuer(w)?.bild;
     if(fb)return `<img class="tbf" src="${esc(fb)}" alt="${e}" loading="lazy">`;
     if(c?.bild)return `<img class="tbf" src="${esc(c.bild)}" alt="${e}" loading="lazy">`;
@@ -5124,7 +5166,7 @@ async function liste(id){
     <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
     ${ps?`<div class="ptstat" id="ptstat">${ps.hatDaten?`🔍 <b>Im Park bekannt:</b> ${l.tiere.filter(t=>st(t.n)==='ja').length} von ${l.tiere.length} Tieren auf der Liste. Grau = nicht bestätigt, bitte prüfen.`:'🔍 Für diesen Park ist noch keine Tierliste bekannt. Ob es die Tiere dort gibt, bitte auf der Website prüfen.'}
       ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft||(liste.versucht?.has(l.park)&&!liste.laeuft)?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
-    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}
+    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'entd')}
       <b>${esc(t.n)}</b>${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
       <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
     <h3>Tier hinzufügen</h3>
@@ -5372,7 +5414,7 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
   if(d){d.onclick=null;d.querySelector('.dlgbox').innerHTML='<p><span class="spin"></span> Pass wird vorbereitet …</p>'}
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
-  if(einst.tierBild==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
+  if(tierStil('druck')==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
   if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
@@ -5380,7 +5422,7 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
     <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
-    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
+    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'druck')}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
     <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
     ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`;
   return ausgeben(modus,html,'Entdecker-Pass '+(l.name||''),{},d);
@@ -5824,7 +5866,7 @@ function neuPark(id){
 
 // --- Einstellungen ---
 // Bereiche der Einstellungen (eigene Unterseiten)
-const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, Bilder der Tiere'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
+const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
   ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
   ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
 // Gibt es schon ein Admin-System? (neues SQL läuft und man ist angemeldet)
@@ -5842,6 +5884,26 @@ function einstellungen(ber){
   const B=EBER.find(x=>x[0]===ber);
   seite('einst',B?B[2]:'Einstellungen');
   const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  // 2.17: Auswahl als Dropdown mit Bildvorschau. opts = [Wert, Text, Bild-HTML, Zusatz, Gruppentitel]
+  const bildWahl=(f,opts,std,breit)=>{const w=einst[f]??std,cur=opts.find(o=>o[0]===w)||opts[0];
+    const z=o=>`<span class="bwb">${o[2]}</span><span class="bwt">${o[1]}${o[3]?`<small>${o[3]}</small>`:''}</span>`;
+    return `<div class="bw ${breit?'breit':''}"><button type="button" class="bwk" aria-expanded="false">${z(cur)}<span class="bwp">▾</span></button>
+    <div class="bwl" hidden>${opts.map(o=>(o[4]?`<div class="bwg">${o[4]}</div>`:'')+`<button type="button" class="bwo ${o[0]===cur[0]?'on':''}" data-e="${f}" data-v="${esc(o[0])}">${z(o)}${o[0]===cur[0]?'<span class="bwh">✓</span>':''}</button>`).join('')}</div></div>`};
+  const em=x=>`<span class="em">${x}</span>`,im=u=>`<img src="${u}" alt="" loading="lazy" onerror="this.outerHTML='<span class=em>🖼️</span>'">`;
+  // Vorschau der Tier-Stile: immer der Löwe
+  const lw=lexFinde('Löwe'),lwF=LS.get('lexcache',{})[lw?.w||'Löwe']?.bild;
+  const anzTxt=st=>TBL?(tbAnz(st)?`${tbAnz(st)} von ${TIERDATEN.filter(t=>!t.eigen).length} Tieren`:'Bilder folgen, bis dahin Emoji'):'';
+  const TBOPT=[['emoji','😀 Emoji pro Tier',em(lw?.e||'🦁')],['gruppe','🗂️ Gleiches Symbol pro Gruppe',tierBild('Löwe','Säugetier',null,'gruppe')],
+    ['symbol','🙂 Symbolbild (OpenMoji)',`<img src="${omUrl(lw?.e||'🦁')}" alt="" style="object-fit:contain;padding:4px">`,'braucht Internet'],
+    ['foto','📷 Fotos (Wikipedia)',lwF?`<img src="${esc(lwF)}" alt="">`:em('📷'),'braucht beim ersten Mal Internet'],
+    ...Object.entries(TBSTIL).map(([k,t])=>[k,t,tierBild('Löwe','Säugetier',null,k),anzTxt(k)])];
+  // Startbalken: Vorschau pro Stil, Tier und Welt
+  const stA=einst.startStil||'R',tI=Math.max(0,BTIERE.findIndex(b=>b[0]===einst.startTier));
+  const sbUrl=(st,i)=>`startbalken/${String(BSTILE[st][1]+i+1).padStart(2,'0')}-${BTIERE[i][0]}.webp`;
+  const STOPT=[...Object.entries(BSTILE).map(([k,[t]],j)=>[k,{R:'📷 ',H:'✨ ',N:'🌸 ',T:'🎨 '}[k]+t,im(sbUrl(k,tI)),'',j?'':'Neue Balken (Tier rechts)']),
+    ...[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']].map(([k,t],j)=>[k,t,im(`balken-${k}-${einst.startBild&&einst.startBild!=='zufall'&&einst.startBild!=='aus'?einst.startBild:'wald'}.webp`),'',j?'':'Ältere Balken (Welten)'])];
+  const TIOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...BTIERE.map((b,i)=>[b[0],b[1],BSTILE[stA]?im(sbUrl(stA,i)):em('🐾')]),['aus','🚫 Kein Bild',em('🚫')]];
+  const WEOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...PWELTEN.map(([k,t])=>[k,t,im(`balken-${stA}-${k}.webp`)]),['aus','🚫 Kein Bild',em('🚫')]];
   $('#view').innerHTML=`
     <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
@@ -5849,19 +5911,17 @@ function einstellungen(ber){
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
     <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
     <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
-    <label>Bilder der Tiere (Tierwelt und Entdecker)</label>${wahl('tierBild',[['emoji','😀 Emoji pro Tier'],['gruppe','🗂️ Gleiches Symbol pro Gruppe'],['cartoon','🎨 Cartoon'],['foto','📷 Fotos (Wikipedia)']])}
+    <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT,'emoji')}
+    <label>Bilder im Entdecker (Liste und Pass)</label>${bildWahl('entdBild',[['wie','🔁 Wie Tierwelt',(TBOPT.find(o=>o[0]===tierStil())||TBOPT[0])[2],'gleicher Stil wie oben'],...TBOPT],'wie')}
     <label>Tiere im Netz suchen (Tierwelt)</label>${wahl('netzSuche',[['immer','🌐 Immer mitsuchen'],['leer','Nur wenn nichts gefunden'],['knopf','Nur mit Knopf']])}
-    <p class="muted" style="margin:4px 0 0">Cartoon und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert.</p>
+    <p class="muted" style="margin:4px 0 0">Symbolbild und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert. Realistisch, Hyperrealistisch, Anime und Cartoon sind in der App und gehen auch offline. Fehlt ein Bild, siehst du das Emoji.</p>
     </section>
     <section data-eb="start" ${ber==="start"?"":"hidden"}>
     <label>Startbild (Balken oben)</label>
-    <p class="muted" style="margin:0 0 4px">Neue Balken (Tier rechts):</p>
-    ${wahl('startStil',[['R','📷 Realistisch'],['H','✨ Hyperrealistisch'],['N','🌸 Anime'],['T','🎨 Cartoon']])}
-    <p class="muted" style="margin:8px 0 4px">Ältere Balken (Welten):</p>
-    ${wahl('startStil',[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']])}
+    ${bildWahl('startStil',STOPT,'R',true)}
     ${startBalken()?`<div class="bvor" style="--hb:url('${startBalken()}')" title="Vorschau"></div>`:''}
-    ${istStreifen()?`<label>Tier im Balken</label>${wahl('startTier',[['zufall','🎲 Bei jedem Start anders'],...BTIERE,['aus','🚫 Kein Bild']])}`
-      :`<label>Welt im Balken</label>${wahl('startBild',[['zufall','🎲 Bei jedem Start anders'],...PWELTEN,['aus','🚫 Kein Bild']])}`}
+    ${istStreifen()?`<label>Tier im Balken</label>${bildWahl('startTier',TIOPT,'zufall',true)}`
+      :`<label>Welt im Balken</label>${bildWahl('startBild',WEOPT,'zufall',true)}`}
     </section>
     <section data-eb="parks" ${ber==="parks"?"":"hidden"}>
     <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
@@ -5900,8 +5960,10 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.16 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.17 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
+  $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
+    l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
@@ -6270,6 +6332,7 @@ document.addEventListener('click',e=>{
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();route();gemeinsamLaden();
+tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
