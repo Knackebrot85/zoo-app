@@ -1187,6 +1187,8 @@ async function park(id){
     </div>
     ${x.quelle==='eigen'?'':'<p class="muted" style="font-size:13px">Parkdaten von OpenStreetMap.</p>'}`;
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
+  vzLaden().then(d=>{if(!d)return;const si=vzStandort(id);if(si==null)return;const n=new Set(VZ.proS[si].map(i=>VZ.n[i][1])).size;
+    const c=[...$$('#view [data-go]')].find(e=>e.dataset.go==='zt-'+id)?.querySelector('.s');if(c&&n)c.textContent=(nT?nT+' auf meiner Liste · ':'')+'📚 '+n+' im Tierverzeichnis'});
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
   $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
   // Route: Auswahl TomTom, Google Maps, GPX
@@ -1492,7 +1494,7 @@ async function dokusZeigen(id){
     <div class="row" style="margin:0 0 8px"><button class="btn alt" data-paste>📋 Kopierten Text einfügen</button></div>
     <div class="row" style="margin:0"><button class="btn alt" data-add>📷 Foto / PDF hinzufügen</button><button class="btn alt" data-netz>🌐 Bild / PDF aus dem Netz</button></div>
     <div class="row hidden" data-netzform style="margin:8px 0 0"><input data-nu type="url" placeholder="Adresse des Bildes oder PDFs einfügen" style="flex:3 1 200px"><button class="btn" data-nok>Speichern</button></div>
-    ${k==='plan'?`<div class="row" style="margin:8px 0 0"><button class="btn" data-osmplan>🗺️ Gelände-Karte aus OpenStreetMap</button></div>`:''}</details>`}).join('');
+    ${k==='plan'?`<div class="row" style="margin:8px 0 0"><button class="btn" data-planurl>🔗 Plan von Webseite holen</button><button class="btn alt" data-osmplan>🗺️ Gelände-Karte aus OpenStreetMap</button></div>`:''}</details>`}).join('');
   box.querySelectorAll('[data-dk]').forEach(el=>{
     const k=el.dataset.dk;
     const e=()=>{merke(id);const b=B(id);b.doku??={};return (b.doku[k]??={text:'',link:'',dateien:[]})};
@@ -1510,6 +1512,7 @@ async function dokusZeigen(id){
       if(!/^https?:/.test(u))u='https://'+u;
       e().dateien.push({key:null,typ:'netz',url:u,name:decodeURIComponent(u.split('/').pop().split('?')[0])||'Link'});spar();toast('Gespeichert');dokusZeigen(id)};
     const op=el.querySelector('[data-osmplan]');if(op)op.onclick=()=>gelaende(id);
+    const pu=el.querySelector('[data-planurl]');if(pu)pu.onclick=()=>planVonWebseite(id,()=>dokusZeigen(id));
     el.querySelector('[data-add]').onclick=async()=>{const neu=await dateienWaehlen();if(neu.length){e().dateien.push(...neu);spar();toast(neu.length+' Datei(en) gespeichert');dokusZeigen(id)}};
     el.querySelectorAll('[data-i]').forEach(t=>t.onclick=ev=>{
       const i=+t.dataset.i,d=e().dateien[i];
@@ -3669,17 +3672,24 @@ function tiereImText(text){
   return [...treffer].sort((a,b)=>a.localeCompare(b,'de'));
 }
 // Vorschläge anzeigen: Roman/Familie hakt ab, was stimmt (halbautomatisch)
-function zooVorschlag(pid,namen,quelle){
+// ohneHaken = Namen, die zuerst ohne Häkchen erscheinen (unsicher, z. B. Überschriften oder Wildbeobachtungen)
+function zooVorschlag(pid,namen,quelle,ohneHaken){
   const schon=zooTiere(pid).map(tkey);
-  const neu=namen.filter(n=>!schon.includes(tkey(n)));
-  if(!neu.length){toast(namen.length?'Alle gefundenen Tiere sind schon auf der Liste.':'Keine Tiere aus dem Lexikon gefunden.');return}
-  const d=dialog(`<h3>${neu.length} Tiere gefunden</h3><p class="muted">Quelle: ${esc(quelle)}. Bitte prüfen: Häkchen weg bei allem, was nicht stimmt.</p>
-    <div style="max-height:50vh;overflow:auto">${neu.map((n,i)=>`<label class="chk" style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" checked data-zv="${i}"> ${lexFinde(n)?.e||'🐾'} ${esc(n)}</label>`).join('')}</div>
+  const neu=[...new Set(namen)].filter(n=>!schon.includes(tkey(n)));
+  if(!neu.length){toast(namen.length?'Alle gefundenen Tiere sind schon auf der Liste.':'Keine Tiere gefunden.');return}
+  const unsicher=n=>ohneHaken?.has(tkey(n));
+  neu.sort((a,b)=>(unsicher(a)-unsicher(b))||a.localeCompare(b,'de'));
+  const d=dialog(`<h3>${neu.length} Tiere gefunden</h3><p class="muted">Quelle: ${esc(quelle)}. Bitte prüfen: Häkchen weg bei allem, was nicht stimmt.${ohneHaken?.size?' Unsichere Vorschläge (ohne Häkchen) sind unten.':''}</p>
+    <div class="chips"><button class="chip" id="zvall">☑️ Alle</button><button class="chip" id="zvnone">⬜ Keine</button></div>
+    <div style="max-height:50vh;overflow:auto">${neu.map((n,i)=>`<label class="chk" style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" ${unsicher(n)?'':'checked'} data-zv="${i}"> ${lexFinde(n)?.e||'🐾'} ${esc(n)}${unsicher(n)?' <span class="muted">· unsicher</span>':''}</label>`).join('')}</div>
     <div class="row"><button class="btn" id="zvok">✓ Übernehmen</button><button class="btn alt" id="zvx">Abbrechen</button></div>`);
   d.querySelector('#zvx').onclick=()=>d.remove();
+  d.querySelector('#zvall').onclick=()=>d.querySelectorAll('[data-zv]').forEach(c=>c.checked=true);
+  d.querySelector('#zvnone').onclick=()=>d.querySelectorAll('[data-zv]').forEach(c=>c.checked=false);
   d.querySelector('#zvok').onclick=()=>{const b=B(pid);const w=neu.filter((n,i)=>d.querySelector(`[data-zv="${i}"]`).checked);
     b.zooTiere=[...new Set([...(b.zooTiere||[]),...w])];b.nichtDa=(b.nichtDa||[]).filter(x=>!w.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();spar();onlineMerk(pid);d.remove();toast(w.length+' Tiere übernommen');zooListe(pid)};
 }
+
 // Texterkennung (OCR) für Foto vom Parkplan oder Screenshot: Tesseract.js wird erst bei Bedarf geladen
 function ocrLaden(){return window.Tesseract?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=nein;document.head.append(s)})}
 async function zooFoto(pid,files,info){
@@ -3691,14 +3701,51 @@ async function zooFoto(pid,files,info){
   }
   info.textContent='';zooVorschlag(pid,tiereImText(text),'Foto / Screenshot');
 }
+// Tiere aus dem Tierverzeichnis in einem Text finden (Rassen und Arten, die nicht im Lexikon sind)
+function vzImText(text){
+  if(!VZ)return [];
+  const t=' '+tkey(text).replace(/[^a-zäöüßéèàô0-9-]+/g,' ')+' ',treffer=new Set();
+  VZ.key.forEach((i,k)=>{if(k.length<5)return;const w=k.replace(/[^a-zäöüßéèàô0-9-]+/g,' ').trim();if(w.length<5)return;
+    if(t.includes(' '+w+' ')||t.includes(' '+w+'n ')||t.includes(' '+w+'en ')||t.includes(' '+w+'s '))treffer.add(vzName(i))});
+  return [...treffer];
+}
+// Überschriften und Bildtexte einer Seite als mögliche Tiernamen (z. B. «Wollschwein, Steppenrind und Zackelschaf»)
+const KEIN_TIER=/(icon|logo|banner|infoplan|lageplan|parkplan|karte|symbol|foto von|bild von)|^(besuch|angebot|schnellzugriff|kontakt|öffnungs|preise|anfahrt|news|aktuell|login|menü|navigation|suche|impressum|datenschutz|newsletter|tickets?|shop|spenden|team|über uns|english|français|italiano|cookie|folgen|teilen|mehr|weiter|zurück|home|start|veranstalt|programm|führung|gastronomie|restaurant|kontakt|unterstützen|patenschaft|sponsor|jobs?|karriere|presse|downloads?|faq|fragen)/i;
+function kandidatenAusHTML(h){
+  const k=new Set(),neu=x=>{x=x.replace(/["«»„“”']/g,'').replace(/\s+/g,' ').trim();
+    x.split(/\s*(?:,|\bund\b|&|\/|\+)\s*/).forEach(n=>{n=n.trim();if(n.length>=3&&n.length<=40&&/^[A-ZÄÖÜ]/.test(n)&&n.split(' ').length<=3&&!/\s(auf|mit|im|in|der|die|das|am|vom|zum|beim|für|von|bei)\s/i.test(' '+n+' ')&&!KEIN_TIER.test(n)&&!/\d{3}/.test(n))k.add(n)})};
+  for(const m of h.matchAll(/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/gi))neu(htmlText(m[1]));
+  for(const m of h.matchAll(/<img[^>]+alt="([^"]{3,60})"/gi))neu(m[1]);
+  return [...k];
+}
+// Unterseiten einer Tier-Übersicht (z. B. …/Tiergehege.html → …/Tiergehege/Europa.html, …/Afrika.html)
+function unterseiten(h,url){
+  const u=new URL(url),basis=u.pathname.replace(/\.(html?|php|aspx?)$/i,'').replace(/\/$/,'')+'/';
+  const l=new Set();
+  for(const m of h.matchAll(/href="([^"#]+)"/gi)){try{const v=new URL(m[1].replace(/&amp;/g,'&'),url);
+    if(v.host===u.host&&v.pathname.startsWith(basis)&&v.pathname!==u.pathname&&!/\.(pdf|jpe?g|png|zip)$/i.test(v.pathname))l.add(v.origin+v.pathname)}catch(e){}}
+  return [...l].slice(0,15);
+}
 async function zooWeb(pid,url,info){
   if(!url){toast('Bitte eine Webadresse eintragen.');return}
   if(!/^https?:/i.test(url))url='https://'+url;
   info.textContent='⏳ Webseite wird gelesen …';
-  const h=await seiteLaden(url);info.textContent='';
-  if(!h){toast('Webseite konnte nicht gelesen werden. Tipp: Screenshot machen und «Foto» nutzen.');return}
-  zooVorschlag(pid,tiereImText(htmlText(h)),'Webseite');
+  await vzLaden();
+  const h=await seiteLaden(url);
+  if(!h){info.textContent='';toast('Webseite konnte nicht gelesen werden. Tipp: Screenshot machen und «Foto» nutzen.');return}
+  const seiten=[[url,h]];
+  const us=unterseiten(h,url);
+  for(const [i,v] of us.entries()){info.textContent=`⏳ Lese Unterseite ${i+1} von ${us.length} …`;const x=await seiteLaden(v);if(x)seiten.push([v,x])}
+  info.textContent='';
+  const sicher=new Set(),kand=new Set();
+  for(const [,x] of seiten){const txt=htmlText(x);tiereImText(txt).forEach(n=>sicher.add(n));vzImText(txt).forEach(n=>sicher.add(n));kandidatenAusHTML(x).forEach(n=>kand.add(n))}
+  // Überschriften, die zu einem bekannten Tier passen, sind sicher; die anderen sind unsicher
+  const unsicher=new Set();
+  kand.forEach(n=>{const l=lexFinde(n)||lexFinde(n.replace(/(en|n|e|s)$/,''));const v=VZ?.key.get(tkey(n))??VZ?.key.get(tkey(n.replace(/(en|n|s)$/,'')));
+    if(l)sicher.add(l.n);else if(v!=null)sicher.add(vzName(v));else if(![...sicher].some(s=>tkey(s).includes(tkey(n))||tkey(n).includes(tkey(s)))){sicher.add(n);unsicher.add(tkey(n))}});
+  zooVorschlag(pid,[...sicher],'Webseite'+(seiten.length>1?' + '+(seiten.length-1)+' Unterseiten':''),unsicher);
 }
+
 // Gemeinsame Datei für alle erstellen: gemeinsame Liste + alle eigenen Listen zusammen
 async function zooExport(){
   if(onlineAn()){toast('⏳ Online-Einträge werden geholt …');await onlineLaden(true)}
@@ -3716,6 +3763,164 @@ async function zooExport(){
     <li>Unten «Commit changes» tippen.</li></ol><p class="muted">Nach 1–2 Minuten laden alle Geräte die neue Liste beim nächsten Öffnen der App.</p>
     <div class="row"><button class="btn" onclick="this.closest('.dlg').remove()">OK</button></div>`);
 }
+// ============================================================
+//   Tierverzeichnis Schweiz (Datenpaket von Roman, Datei tierwelt-ch.json)
+//   Standorte, 2148 Tiere und 4028 Nachweise (wer hält welches Tier, laut welcher Quelle)
+//   Wird erst bei Bedarf geladen und dann vom Offline-Speicher bereitgehalten.
+// ============================================================
+let VZ=null,vzLaedt=null;
+const VZTYP={F:['📋','Fachverzeichnis'],P:['🏷️','Betreiberporträt'],S:['📅','Stichtagsbestand'],W:['🔭','Wildbeobachtung'],I:['ℹ️','Tourismusinfo'],B:['🏠','Vom Betreiber']};
+const VZGI={'Haustierformen':'🐄','Noch nicht eingeordnet':'❔'};
+function vzLaden(){
+  if(VZ)return Promise.resolve(VZ);
+  vzLaedt??=fetch('tierwelt-ch.json').then(r=>r.ok?r.json():null).then(d=>{
+    if(!d)return null;
+    d.proS=d.s.map(()=>[]);d.proT=d.t.map(()=>[]);
+    d.n.forEach((n,i)=>{d.proS[n[0]].push(i);d.proT[n[1]].push(i)});
+    d.key=new Map();d.t.forEach((t,i)=>[t[0],...t[1]].forEach(n=>{const k=tkey(n);if(!d.key.has(k))d.key.set(k,i)}));
+    d.lex=new Map();d.t.forEach((t,i)=>{if(t[8]){const k=tkey(t[8]);if(!d.lex.has(k))d.lex.set(k,[]);d.lex.get(k).push(i)}});
+    VZ=d;return d}).catch(()=>{vzLaedt=null;return null});
+  return vzLaedt;
+}
+// Tier aus dem Verzeichnis: Name, den die App verwendet (Lexikon-Name, wenn es das Tier im Lexikon gibt)
+const vzName=i=>VZ.t[i][8]||VZ.t[i][0];
+const vzLink=i=>VZ.t[i][8]?'lex-'+encodeURIComponent(tkey(VZ.t[i][8])):'vz-'+i;
+// Standort im Verzeichnis zum Park finden (Name und Ort vergleichen)
+const VZSTOP=new Set('zoo tierpark wildpark park vogelpark voliere im der die das und de du la le des am bei von natur tiergarten wildgehege gehege zentrum erlebnispark naturpark tierwelt the'.split(' '));
+const vzWorte=s=>tkey(s||'').replace(/[^a-zäöüéèàô0-9]+/g,' ').split(' ').filter(w=>w.length>2&&!VZSTOP.has(w));
+function vzStandort(pid){
+  if(!VZ)return null;
+  const b=bew[pid];if(b?.vz){const i=VZ.s.findIndex(s=>s[0]===b.vz);return i>=0?i:null}
+  if(b?.vz===null)return null;   // «keiner passt» wurde gewählt
+  const x=finde(pid)||parks[pid];if(!x)return null;
+  const pw=new Set(vzWorte(x.name)),wo=tkey([x.adresse,x.ort,x.name].join(' '));
+  let best=null,bs=0;
+  VZ.s.forEach((s,i)=>{const sw=[...new Set(vzWorte(s[1]+' '+s[2]))],ow=new Set(vzWorte(s[2])),ort=tkey(s[2]||'');
+    const gem=sw.filter(w=>pw.has(w));if(!gem.length)return;
+    let p=gem.reduce((a,w)=>a+(ow.has(w)?1:2),0)+(ort&&wo.includes(ort)?1:0)+(sw.every(w=>pw.has(w))?2:0)+(gem.some(w=>!ow.has(w)&&w.length>=6)?1:0)+(s[5]?0.5:0);
+    if(p>bs){bs=p;best=i}});
+  return bs>=3?best:null;
+}
+// Kasten auf der Seite «Tiere in diesem Zoo»
+async function vzBox(pid){
+  const box=$('#vzbox');if(!box)return;
+  if(!await vzLaden()){box.innerHTML='<span class="muted">📚 Tierverzeichnis Schweiz: braucht einmal Internet zum Laden.</span>';return}
+  const si=vzStandort(pid);
+  if(si==null){box.innerHTML=`<b>📚 Tierverzeichnis Schweiz</b><p class="muted" style="margin:4px 0">Kein passender Standort gefunden.</p><div class="row" style="margin:0"><button class="btn alt" id="vzw">🔁 Standort wählen</button></div>`;$('#vzw').onclick=()=>vzWahl(pid);return}
+  const s=VZ.s[si],ns=VZ.proS[si].map(i=>VZ.n[i]);
+  const nTier=new Set(ns.map(n=>n[1])).size,typ={};ns.forEach(n=>typ[n[2]]=(typ[n[2]]||0)+1);
+  const halt=ns.filter(n=>n[2]!=='W');
+  box.innerHTML=`<b>📚 Tierverzeichnis Schweiz</b>
+    <p style="margin:4px 0"><b>${esc(s[1])}</b> <span class="muted">· ${esc(s[2])} · ${esc(s[4])}${s[5]?'':' · ⚠️ geschlossen laut Verzeichnis'}</span></p>
+    <p style="margin:4px 0">${nTier?`${nTier} Tiere: `+Object.entries(typ).map(([c,z])=>`<span class="tag">${VZTYP[c][0]} ${VZTYP[c][1]} ${z}</span>`).join(''):'<span class="muted">Die Liste ist noch offen. Das heisst nicht, dass dort keine Tiere leben.</span>'}</p>
+    ${typ.W?'<p class="muted" style="margin:4px 0">🔭 Wildbeobachtungen sind frei lebende Tiere in der Umgebung, keine gehaltenen Zootiere.</p>':''}
+    <div class="row" style="margin:6px 0 0">${nTier?`<button class="btn" id="vzu">➕ In meine Liste übernehmen</button><button class="btn alt" id="vza">👀 Alle anzeigen</button>`:''}<button class="btn alt" id="vzw">🔁 Anderer Standort</button></div>
+    <div id="vzl"></div><p class="muted" style="margin:6px 0 0;font-size:13px">Quelle: <a href="${esc(s[6])}" target="_blank" rel="noopener">${esc(s[6].replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a>. Öffentlich belegter Arbeitsstand, kein tagesaktueller Bestand.</p>`;
+  $('#vzw').onclick=()=>vzWahl(pid);
+  const u=$('#vzu');if(u)u.onclick=()=>{const ja=[...new Set(halt.map(n=>vzName(n[1])))],wild=[...new Set(ns.filter(n=>n[2]==='W').map(n=>vzName(n[1])))].filter(n=>!ja.includes(n));
+    zooVorschlag(pid,[...ja,...wild],'Tierverzeichnis Schweiz: '+s[1],new Set(wild.map(tkey)))};
+  const a=$('#vza');if(a)a.onclick=()=>{const l=$('#vzl');if(l.innerHTML){l.innerHTML='';a.textContent='👀 Alle anzeigen';return}a.textContent='🙈 Ausblenden';
+    l.innerHTML=vzTierListe(ns)};
+}
+// Liste der Tiere eines Standorts, nach Tiergruppe, mit Herkunft des Nachweises
+function vzTierListe(ns){
+  const pro=new Map();ns.forEach(n=>{if(!pro.has(n[1]))pro.set(n[1],new Set());pro.get(n[1]).add(n[2])});
+  const l=[...pro.keys()].sort((a,b)=>(VZ.t[a][5]+'|'+VZ.t[a][6]+'|'+vzName(a)).localeCompare(VZ.t[b][5]+'|'+VZ.t[b][6]+'|'+vzName(b),'de'));
+  let g='';
+  return l.map(i=>{const t=VZ.t[i];let h='';if(t[5]!==g){g=t[5];h=`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(g)} <small>${l.filter(j=>VZ.t[j][5]===g).length}</small></h3>`}
+    return h+`<div class="card" data-go="${vzLink(i)}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(vzName(i))}${t[3]==='Unterart'?' <span class="muted">(Unterart)</span>':''}</div>
+      <div class="s">${[...pro.get(i)].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}${t[2]?' · <i>'+esc(t[2])+'</i>':''}</div></div><span class="muted">›</span></div>`}).join('');
+}
+// Standort von Hand wählen (Suche, geschlossene nur auf Wunsch)
+function vzWahl(pid){
+  let zu=false;
+  const d=dialog(`<h3 style="margin-top:0">📚 Standort im Verzeichnis wählen</h3><input id="vzq" placeholder="Name oder Ort suchen …" autocomplete="off">
+    <label class="chk" style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" id="vzz"> Auch geschlossene zeigen</label>
+    <div id="vzr" style="max-height:50vh;overflow:auto"></div><div class="row"><button class="btn alt" id="vzn">Keiner passt</button><button class="btn alt" id="vzx">Abbrechen</button></div>`);
+  const zeig=()=>{const q=tkey(d.querySelector('#vzq').value);
+    d.querySelector('#vzr').innerHTML=VZ.s.map((s,i)=>[s,i]).filter(([s])=>(zu||s[5])&&(!q||tkey(s[1]+' '+s[2]).includes(q))).sort((a,b)=>a[0][2].localeCompare(b[0][2],'de')||a[0][1].localeCompare(b[0][1],'de'))
+      .map(([s,i])=>`<div class="card" data-vzs="${i}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(s[1])}</div><div class="s">${esc(s[2])} · ${esc(s[4])} · ${VZ.proS[i].length} Nachweise${s[5]?'':' · geschlossen'}</div></div></div>`).join('')||'<p class="muted">Nichts gefunden.</p>';
+    d.querySelectorAll('[data-vzs]').forEach(c=>c.onclick=()=>{merke(pid);B(pid).vz=VZ.s[+c.dataset.vzs][0];spar();d.remove();vzBox(pid)})};
+  d.querySelector('#vzq').oninput=zeig;d.querySelector('#vzz').onchange=e=>{zu=e.target.checked;zeig()};
+  d.querySelector('#vzx').onclick=()=>d.remove();
+  d.querySelector('#vzn').onclick=()=>{merke(pid);B(pid).vz=null;spar();d.remove();vzBox(pid)};
+  zeig();d.querySelector('#vzq').focus();
+}
+// Seite für ein Tier aus dem Verzeichnis (#vz-<nr>)
+async function vzSeite(i){
+  seite('lex','Tierwelt');
+  if(!await vzLaden()){$('#view').innerHTML='<div class="status">Das Tierverzeichnis braucht einmal Internet zum Laden.</div>';return}
+  const t=VZ.t[+i];if(!t){location.hash='lex';return}
+  seite('lex',t[0]);
+  const zeile=(a,b)=>b?`<tr><td><b>${a}</b></td><td>${b}</td></tr>`:'';
+  const ns=VZ.proT[+i].map(n=>VZ.n[n]);
+  const pro=new Map();ns.forEach(n=>{if(!pro.has(n[0]))pro.set(n[0],new Set());pro.get(n[0]).add(n[2])});
+  const wiki='https://de.wikipedia.org/wiki/'+encodeURIComponent((t[2]||t[0]).replace(/ /g,'_'));
+  $('#view').innerHTML=`<div class="lexkopf"><div class="em" id="lxem">${VZGI[t[5]]||twIc(t[5])}</div></div>
+    <h2 style="margin:12px 0 4px">${esc(t[0])}</h2>
+    <table class="steck">${zeile('Tierwelt',esc([t[5],t[6],t[7]].filter((x,j,a)=>a.indexOf(x)===j).join(' › ')))}${zeile('Wissenschaftlich',t[2]?'<i>'+esc(t[2])+'</i>':'')}${zeile('Rang',esc(t[3]))}${zeile('Gehört zur Art',t[4]?'<i>'+esc(t[4])+'</i>':'')}${zeile('Auch genannt',esc(t[1].join(', ')))}${zeile('Systematik der Quelle',esc(t[9]))}</table>
+    <h2>📍 Wo zu sehen (${pro.size})</h2>
+    <div class="list">${[...pro.entries()].map(([s,ty])=>{const S=VZ.s[s];return `<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(S[1])}${S[5]?'':' <span class="muted">(geschlossen)</span>'}</div><div class="s">${esc(S[2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div></div></div>`}).join('')||'<p class="muted">Kein Standort erfasst.</p>'}</div>
+    <div class="row"><a class="btn alt" href="${wiki}" target="_blank" rel="noopener">📖 Wikipedia</a><a class="btn alt" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t[2]||t[0])}" target="_blank" rel="noopener">🖼️ Bilder suchen</a></div>
+    <p class="muted" style="font-size:13px">Aus dem Tierverzeichnis Schweiz (öffentlich belegter Arbeitsstand). Ein Eintrag belegt keinen tagesaktuellen Bestand.</p>`;
+  // Foto aus Wikipedia (über den wissenschaftlichen oder deutschen Namen)
+  const w=await wikiKurz(t[2]||t[0]);const em=$('#lxem');if(w?.bild&&em)em.outerHTML=`<img src="${esc(w.bild)}" alt="">`;
+}
+// Abschnitt auf der Lexikon-Tierseite: Wo in der Schweiz zu sehen
+async function vzLexAbschnitt(name){
+  const box=$('#vzlex');if(!box||!await vzLaden())return;
+  const ids=VZ.lex.get(tkey(name))||[];if(!ids.length)return;
+  const pro=new Map();ids.forEach(i=>VZ.proT[i].forEach(n=>{const N=VZ.n[n];if(!VZ.s[N[0]][5])return;if(!pro.has(N[0]))pro.set(N[0],new Set());pro.get(N[0]).add(N[2])}));
+  if(!pro.size)return;
+  box.innerHTML=`<details class="lfd"><summary>📚 Wo in der Schweiz zu sehen (${pro.size} Orte)</summary><div class="list" style="margin-top:8px">${[...pro.entries()].sort((a,b)=>VZ.s[a[0]][2].localeCompare(VZ.s[b[0]][2],'de')).map(([s,ty])=>`<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(VZ.s[s][1])}</div><div class="s">${esc(VZ.s[s][2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div></div></div>`).join('')}</div>
+    ${ids.length>1||VZ.t[ids[0]][0]!==name?`<p class="muted">Im Verzeichnis als: ${ids.map(i=>esc(VZ.t[i][0])).join(', ')}</p>`:''}</details>`;
+}
+// Verzeichnis-Tiere für die Tierwelt (Ansicht «📚 Alle»): Tiere, die es im Lexikon nicht gibt
+function vzTierweltEintraege(){
+  const ord={};let nr=0;
+  TIERWELT.forEach(([g,gi,,,ul])=>ul.forEach(([u,ui,kl])=>kl.forEach(([k,ki])=>ord[g+'|'+u+'|'+k]=[nr++,gi,ki])));
+  return VZ.t.map((t,i)=>{if(t[8])return null;const o=ord[t[5]+'|'+t[6]+'|'+t[7]];
+    return {n:t[0],e:VZGI[t[5]]||twIc(t[5]),g:'',vz:i,d:{a:t[1]},p:{g:t[5],gi:VZGI[t[5]]||twIc(t[5]),u:t[6],ui:o?.[1]||'📚',k:t[7],ki:o?.[2]||famIc(t[7])||'📚',stamm:'',klasse:t[5],nr:o?o[0]:5000}}}).filter(Boolean);
+}
+
+// Parkplan von einer Webseite holen: Seite lesen, Bilder und PDFs mit «Plan», «Karte» usw. anbieten, gewählte Datei aufs Gerät kopieren
+const PLANWORT=/(plan|karte|map|lageplan|übersicht|uebersicht|gelände|gelaende|orientierung|rundgang)/i;
+async function blobLaden(url){
+  for(const px of [u=>u,u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),u=>'https://corsproxy.io/?url='+encodeURIComponent(u)]){
+    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);const r=await fetch(px(url),{signal:ab.signal});clearTimeout(tm);
+      if(r.ok){const b=await r.blob();if(b.size>500)return b}}catch(e){}}
+  return null;
+}
+function planKandidaten(h,url){
+  const l=new Map(),neu=(u,t)=>{try{const v=new URL(u.replace(/&amp;/g,'&'),url).href;if(!l.has(v))l.set(v,t||'')}catch(e){}};
+  for(const m of h.matchAll(/<a[^>]+href="([^"]+\.(?:pdf|jpe?g|png|webp)(?:\?[^"]*)?)"[^>]*>([\s\S]*?)<\/a>/gi)){const t=htmlText(m[2]);if(PLANWORT.test(m[1]+' '+t))neu(m[1],t)}
+  for(const m of h.matchAll(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/gi))if(PLANWORT.test(m[1]))neu(m[1],'Vorschaubild der Seite');
+  for(const m of h.matchAll(/<img[^>]+>/gi)){const src=(m[0].match(/\b(?:data-src|src)="([^"]+)"/i)||[])[1],alt=(m[0].match(/alt="([^"]*)"/i)||[])[1]||'';if(src&&PLANWORT.test(src+' '+alt))neu(src,alt)}
+  return [...l.entries()].slice(0,12);
+}
+async function planVonWebseite(id,nachher){
+  const u0=prompt('Adresse der Webseite mit dem Parkplan (oder direkt vom Bild / PDF):');if(!u0)return;
+  let url=u0.trim();if(!/^https?:/i.test(url))url='https://'+url;
+  let kand;
+  if(/\.(pdf|jpe?g|png|webp)(\?|$)/i.test(url))kand=[[url,'']];
+  else{toast('⏳ Webseite wird gelesen …');const h=await seiteLaden(url);
+    if(!h){toast('Webseite konnte nicht gelesen werden.');return}
+    kand=planKandidaten(h,url);
+    if(!kand.length){toast('Kein Plan auf dieser Seite gefunden. Tipp: Rechtsklick/lange drücken auf den Plan → «Adresse kopieren» und diese einfügen.');return}}
+  const d=dialog(`<h3 style="margin-top:0">🗺️ Welcher Plan?</h3><p class="muted">Tippe auf den richtigen Plan. Er wird auf dem Gerät gespeichert (geht dann auch ohne Internet).</p>
+    <div class="dateien">${kand.map(([u,t],i)=>`<div class="datei" data-pk="${i}" style="width:120px;height:120px" title="${esc(t)}">${/\.pdf(\?|$)/i.test(u)?`📄<br>${esc((t||decodeURIComponent(u.split('/').pop().split('?')[0])).slice(0,40))}`:`<img src="${esc(u)}" alt="" onerror="this.parentNode.textContent='🖼️ '+${JSON.stringify(esc(t||'Bild'))}">`}</div>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="pkx">Abbrechen</button></div>`);
+  d.querySelector('#pkx').onclick=()=>d.remove();
+  d.querySelectorAll('[data-pk]').forEach(el=>el.onclick=async()=>{const [u,t]=kand[+el.dataset.pk];el.innerHTML='<span class="spin"></span>';
+    const name=(t&&t.length<60?t:decodeURIComponent(u.split('/').pop().split('?')[0]))||'Parkplan';
+    const b=await blobLaden(u);merke(id);const bb=B(id);bb.doku??={};const e=(bb.doku.plan??={text:'',link:'',dateien:[]});
+    if(b&&b.size<20e6){const typ=/pdf/i.test(b.type)||/\.pdf(\?|$)/i.test(u)?'pdf':'bild';
+      const data=await new Promise(z=>{const rd=new FileReader();rd.onload=()=>z(rd.result);rd.readAsDataURL(typ==='pdf'?new Blob([b],{type:'application/pdf'}):b)});
+      const key='d'+Date.now()+Math.random().toString(36).slice(2,6);await DB.put(key,data);e.dateien.push({key,name,typ,quelle:u});toast('✓ Plan gespeichert')}
+    else{e.dateien.push({key:null,typ:'netz',url:u,name});toast('Plan als Link gespeichert (Kopie war nicht möglich)')}
+    if(!e.link)e.link=url;spar();d.remove();nachher&&nachher()});
+}
+
 // Seite «Tiere in diesem Zoo»
 function zooListe(pid){
   seite('lex','Tiere: '+zooName(pid));
@@ -3724,10 +3929,11 @@ function zooListe(pid){
   const liste=zooTiere(pid).sort((a,c)=>a.localeCompare(c,'de'));
   const nicht=b.nichtDa||[];
   $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter), die Entdecker-Listen und das Quiz. 🌐 = online für alle, 👥 = in der Datei für alle, 📱 = nur auf diesem Gerät.</p>
+    <div class="box" id="vzbox"><span class="spin"></span> Tierverzeichnis Schweiz wird geladen …</div>
     <h2>Tiere hinzufügen</h2>
     <div class="row" style="margin-top:0"><label class="btn sun" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
       <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
-    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tierliste (z. B. Tiere A–Z)" value="${esc(x?.web||'')}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
+    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tieren (Unterseiten werden mitgelesen)" value="${esc(x?.web||'')}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
     <form id="zaf" class="row"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">➕</button></form>
     <p id="zinfo" class="muted"></p>
     <details class="lfd"><summary>✅ Aus dem Lexikon abhaken (${TIERDATEN.length} Tiere)</summary>
@@ -3745,6 +3951,7 @@ function zooListe(pid){
   const zo=$('#zonl');if(zo)zo.onclick=async()=>{toast('⏳ Lade …');if(await onlineLaden())zooListe(pid)};
   const zs=$('#zons');if(zs)zs.onclick=()=>onlineSpeichern(pid);
   const info=$('#zinfo');
+  vzBox(pid);
   $('#zfo').onchange=e=>{if(e.target.files.length)zooFoto(pid,e.target.files,info)};
   $('#zwf').onsubmit=e=>{e.preventDefault();zooWeb(pid,$('#zwu').value.trim(),info)};
   $('#zosm').onclick=async()=>{info.textContent='⏳ OpenStreetMap wird abgefragt …';const o=await parkTiereOSM(pid);info.textContent='';
@@ -3796,6 +4003,8 @@ function lexikon(){
   const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g,d:t}));
   Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe,d:{h:t.herkunft}})});
   namen.forEach(t=>t.p=twPfad(t));
+  const vzM=LS.get('lexmodus','einfach')==='vz';
+  if(vzM){if(VZ)vzTierweltEintraege().forEach(e=>namen.set('vz:'+e.vz,e));else vzLaden().then(d=>{if(d&&location.hash==='#lex')lexikon();else if(!d)toast('Das Tierverzeichnis braucht einmal Internet.')})}
   const gesehen=k=>!!samml[k]||Object.values(samml).some(s=>lexFinde(s.name)&&lexFinde(s.name)===lexFinde(k));
   // Filter (werden gespeichert). tg/tu/tk = Tierwelt-Pfad für Liste und A–Z
   let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={};
@@ -3813,11 +4022,12 @@ function lexikon(){
   const det=LS.get('lexmodus','einfach')==='detail';
   const artenZu=t=>det&&ARTEN[t.n]?ARTEN[t.n].filter(a=>!lexFinde(a[0])):[];
   const sn=t=>esc([tkey(t.n),...(t.d?.a||[]),tkey(t.p.k),tkey(t.p.u)].join(' '));
-  const karte=t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${tierBild(t.n,t.g)}<b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
+  const karte=t=>`<div class="lx" data-go="${t.vz!=null?'vz-'+t.vz:'lex-'+esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${t.vz!=null?`<span class="em">${t.e}</span>`:tierBild(t.n,t.g)}<b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
     +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
   // Kopf: Ansicht, Suche, Zoo, weitere Filter
   let html=`<div class="chips" style="margin-bottom:6px">${[['ordner','🗂️ Ordner'],['liste','📋 Liste'],['az','🔤 A–Z']].map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}
-    <span style="width:10px"></span><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button></div>
+    <span style="width:10px"></span><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
+    ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
     <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen (auch «Katzen», «Adler» …)" style="flex:3 1 200px" autocomplete="off"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
     <details ${aktiv>(f.z?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
@@ -3828,7 +4038,12 @@ function lexikon(){
     ${aktiv?'<p class="muted" style="margin:4px 0"><a href="#" id="lfreset">Filter zurücksetzen</a></p>':''}<div id="lxhaupt">`;
   // Zählen pro Ebene
   const zahl=(g,u,k)=>basis.filter(t=>t.p.g===g&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
-  const kinder=(g,u)=>{const G=TIERWELT.find(x=>x[0]===g);
+  const kinder=(g,u)=>{
+    // mit Verzeichnis: Ordner aus den vorhandenen Tieren bilden (auch neue Gruppen wie «Haustierformen»)
+    if(vzM&&VZ){const m=new Map();basis.forEach(t=>{if(g&&t.p.g!==g||u&&t.p.u!==u)return;const k=!g?t.p.g:!u?t.p.u:t.p.k,ic=!g?t.p.gi:!u?(t.p.ui||'📚'):t.p.ki;
+      if(!m.has(k))m.set(k,[k,ic,0,t.p.nr]);const e=m.get(k);e[2]++;if(t.p.nr<e[3])e[3]=t.p.nr});
+      return [...m.values()].sort((a,b)=>a[3]-b[3]||a[0].localeCompare(b[0],'de')).map(x=>x.slice(0,3))}
+    const G=TIERWELT.find(x=>x[0]===g);
     if(!g)return TIERWELT.map(([n,ic])=>[n,ic,zahl(n)]);
     const extra=basis.some(t=>t.p.g===g&&t.p.u==='Noch nicht eingeordnet');
     if(!u)return [...(G?.[4]||[]).map(([n,ic])=>[n,ic,zahl(g,n)]),...(extra?[['Noch nicht eingeordnet','❔',zahl(g,'Noch nicht eingeordnet')]]:[])];
@@ -3854,8 +4069,9 @@ function lexikon(){
   }else{
     // Liste mit Überschriften oder A–Z, gefiltert nach Tiergruppe / Untergruppe / Kategorie
     const G=TIERWELT.find(x=>x[0]===f.tg);
-    html+=reihe('tg','Tiergruppe',TIERWELT.filter(([n])=>zahl(n)).map(([n,ic])=>[n,ic+' '+n]));
-    if(G)html+=`<div class="lfr"><span>Untergruppe</span><select id="lftu" style="flex:1"><option value="">Alle ${esc(f.tg)}</option>${G[4].filter(([u])=>zahl(f.tg,u)).map(([u,ui,kl])=>{const ks=kl.filter(([k])=>zahl(f.tg,u,k));
+    html+=reihe('tg','Tiergruppe',vzM&&VZ?kinder().map(([n,ic])=>[n,ic+' '+n]):TIERWELT.filter(([n])=>zahl(n)).map(([n,ic])=>[n,ic+' '+n]));
+    if(vzM&&VZ&&f.tg)html+=`<div class="lfr"><span>Untergruppe</span><select id="lftu" style="flex:1"><option value="">Alle ${esc(f.tg)}</option>${kinder(f.tg).map(([u,ui,z])=>`<option value="${esc(u)}|" ${f.tu===u?'selected':''}>${ui} ${esc(u)} (${z})</option>`).join('')}</select></div>`;
+    else if(G)html+=`<div class="lfr"><span>Untergruppe</span><select id="lftu" style="flex:1"><option value="">Alle ${esc(f.tg)}</option>${G[4].filter(([u])=>zahl(f.tg,u)).map(([u,ui,kl])=>{const ks=kl.filter(([k])=>zahl(f.tg,u,k));
       return `<optgroup label="${ui} ${esc(u)}"><option value="${esc(u)}|" ${f.tu===u&&!f.tk?'selected':''}>Alle ${esc(u)} (${zahl(f.tg,u)})</option>${ks.length>1?ks.map(([k,ki])=>`<option value="${esc(u)}|${esc(k)}" ${f.tu===u&&f.tk===k?'selected':''}>${ki} ${esc(k)} (${zahl(f.tg,u,k)})</option>`).join(''):''}</optgroup>`}).join('')}</select></div>`;
     const l=basis.filter(t=>(!f.tg||t.p.g===f.tg)&&(!f.tu||t.p.u===f.tu)&&(!f.tk||t.p.k===f.tk)).sort(ansicht==='az'?(a,b)=>a.n.localeCompare(b.n,'de'):sortTW);
     let gv='',kv='';
@@ -3913,6 +4129,8 @@ async function wikiKurz(titel){
 }
 async function lexSeite(k){
   if(!lexFinde(k)){const ar=artFinde(k);if(ar)return artSeite(ar)}
+  // nicht im Lexikon: im Tierverzeichnis suchen
+  if(!lexFinde(k)&&!tierSammlung()[k]){const v=(await vzLaden())?.key.get(tkey(decodeURIComponent(k)));if(v!=null)return vzSeite(v)}
   const t=lexFinde(k),s=tierSammlung()[k]||Object.values(tierSammlung()).find(x=>lexFinde(x.name)&&lexFinde(x.name)===t);
   const name=t?.n||s?.name||decodeURIComponent(k).replace(/^./,c=>c.toUpperCase());
   seite('lex',name);
@@ -3924,12 +4142,14 @@ async function lexSeite(k){
     <table class="steck">${(()=>{const p=twPfad({n:name,g:t?.g||s?.gruppe});return zeile('Tierwelt',[p.g,p.u,p.k].filter((x,i,a)=>a.indexOf(x)===i).join(' › '))+zeile('Stamm',p.stamm)+zeile('Klasse',p.klasse)})()}${zeile('Auch genannt',(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase())).join(', '))}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
     ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
     ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
+    <div id="vzlex"></div>
     <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
     ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos · in ${s.parks.size} Park${s.parks.size===1?'':'s'}<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:'<p class="muted">Noch nicht gesehen.</p>'}
     <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>
     ${appLinks(name,t?.w,t?.g||s?.gruppe)}`;
   $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||s?.herkunft||'',gruppe:t?.g||s?.gruppe||''});location.hash='sicht-neu'};
   $('#lxl').onclick=()=>aufListeDialog(name);
+  if($('#vzlex'))vzLexAbschnitt(t?.n||name);
   const w=await wikiKurz(t?.w||name);const box=$('#wiki');if(!box)return;
   if(w){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(w.text)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
     if(!foto&&w.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(w.bild)}" alt="">`}
@@ -3974,6 +4194,7 @@ async function artSeite({a,p}){
       <div class="row"><button class="btn alt" data-go="arten-${esc(encodeURIComponent(tkey(p)))}">🔬 Alle Arten mit Fotos</button></div>`:''}`;
   $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||'',gruppe:t?.g||''});location.hash='sicht-neu'};
   $('#lxl').onclick=()=>aufListeDialog(name);
+  if($('#vzlex'))vzLexAbschnitt(t?.n||name);
   const wk=await wikiKurz(w);const box=$('#wiki');if(!box)return;
   if(wk){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(wk.text)}</p>${wk.url?`<a href="${esc(wk.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
     if(!foto&&wk.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(wk.bild)}" alt="">`}
@@ -4848,7 +5069,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.4.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.5 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
@@ -4911,6 +5132,8 @@ function hilfe(){
     <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
     <div class="box"><h3>Zoo-Tierlisten teilen</h3><b>A: Datei</b> «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.<br><b>B: Online</b> (Einstellungen → «Online teilen»): Änderungen sehen alle in der Familie sofort. Mit «Online-Einträge in Datei übernehmen» kommen sie auch in die Datei A.</div>
     <div class="box"><h3>Nutzer und Geräte</h3>Unter «Einstellungen» → «Online teilen» mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich (ohne Fotos). Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle oder einzelne Nutzer frei.</div>
+    <div class="box"><h3>📚 Tierverzeichnis Schweiz</h3>Bei «Tiere in diesem Park» zeigt die App, welche Tiere laut Verzeichnis dort leben (Fachverzeichnis, Betreiberporträt, Stichtagsbestand, Wildbeobachtung). Mit «In meine Liste übernehmen» kommen sie auf deine Liste. In der Tierwelt zeigt «📚 Alle (Verzeichnis)» alle 2148 Tiere.</div>
+    <div class="box"><h3>🌐 Tiere und Plan von der Website</h3>Bei «Tiere in diesem Park» die Adresse der Tier-Seite einfügen. Die App liest auch die Unterseiten (z. B. Europa, Afrika …) und schlägt die Tiere zum Abhaken vor. Den Parkplan holst du bei Park-Infos → Parkplan → «🔗 Plan von Webseite holen».</div>
     <div class="box"><h3>👥 Gruppen</h3>Einstellungen → «👥 Gruppen»: Gruppe gründen, mit Code, Link oder QR-Code einladen, oder bei einer Gruppe «Beitritt anfragen» (der Leiter bestätigt). Unter «Online und Nutzer» → «Wer darf was sehen?» wählst du pro Bereich eine Gruppe. Fotos werden nie geteilt.</div>
     <div class="box"><h3>🔐 Admin</h3>Wer die Datenbank eingerichtet hat (erster Nutzer), ist Admin. Der Admin-Bereich braucht ein eigenes Admin-Passwort. Dort sind die Online-Technik, der Google-Schlüssel, die Nutzer (PIN neu, löschen) und alle Gruppen.</div>
     <div class="box"><h3>Sichtungen</h3>Kachel «Sichtungen» zeigt alle Tier-Sichtungen, neueste zuerst. Filter nach Jahr, Park und Tiergruppe.</div>
@@ -4939,6 +5162,7 @@ function route(){
   if(h.startsWith('online='))return onlineAusLink(location.hash.slice(8));
   if(h.startsWith('gruppe='))return gruppeAusLink(h.slice(7).toUpperCase());
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
+  if(h.startsWith('vz-'))return vzSeite(h.slice(3));
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
