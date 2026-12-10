@@ -230,6 +230,10 @@ const KRIT = [
  {k:'preis',name:'Preis und Leistung',items:[
   {k:'pl',name:'Preis-Leistung',o:[]}]}
 ];
+// Länder für die Suchbeschränkung (ISO-Code, Name)
+const LAENDER=[['CH','🇨🇭 Schweiz'],['DE','🇩🇪 Deutschland'],['AT','🇦🇹 Österreich'],['FR','🇫🇷 Frankreich'],['IT','🇮🇹 Italien'],['LI','🇱🇮 Liechtenstein'],
+  ['NL','🇳🇱 Niederlande'],['BE','🇧🇪 Belgien'],['LU','🇱🇺 Luxemburg'],['DK','🇩🇰 Dänemark'],['CZ','🇨🇿 Tschechien'],['PL','🇵🇱 Polen'],['ES','🇪🇸 Spanien'],
+  ['PT','🇵🇹 Portugal'],['GB','🇬🇧 Grossbritannien'],['IE','🇮🇪 Irland'],['SE','🇸🇪 Schweden'],['NO','🇳🇴 Norwegen'],['HR','🇭🇷 Kroatien'],['GR','🇬🇷 Griechenland'],['US','🇺🇸 USA']];
 const GEW_STD = {tiere:3,park:2,familie:2,essen:1,anreise:1,preis:2};
 
 // ---------- Speicher (localStorage) ----------
@@ -241,7 +245,7 @@ let parks  = LS.get('parks',{});     // gespeicherte Parks {id: park}
 let bew    = LS.get('bew',{});       // Bewertungen {parkId: {...}}
 let besuche= LS.get('besuche',[]);   // Logbuch
 let wunsch = LS.get('wunsch',[]);    // Wunschliste (Park-IDs)
-let einst  = Object.assign({pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+let einst  = Object.assign({gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
 let pos    = LS.get('pos',null);
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
@@ -313,28 +317,33 @@ function ausOSM(el){
 }
 let fehler=[];   // Fehlermeldungen der Kartendienste (für die Fehlersuche)
 async function ladeOSM(){
-  if(!pos)return false;
+  const g=einst.gebiet;
+  if(g==='umkreis'&&!pos)return false;
+  if(g==='laender'&&!einst.laender.length){toast('Bitte mindestens ein Land wählen.');return false}
   fehler=[];
-  const a=`(around:${einst.radius*1000},${pos.lat},${pos.lon})`;
-  // Schnelle Abfrage: nur klar markierte Tierparks (ohne langsame Namenssuche über alles)
-  const q=`[out:json][timeout:25];(
+  // Suchgebiet: Umkreis um den Standort, gewählte Länder oder weltweit
+  const a=g==='umkreis'?`(around:${einst.radius*1000},${pos.lat},${pos.lon})`:g==='laender'?'(area.land)':'';
+  const vor=g==='laender'?`area["ISO3166-1"~"^(${einst.laender.join('|')})$"][admin_level=2]->.land;`:'';
+  const zeit=g==='umkreis'?25:g==='laender'?60:120;
+  // Schnelle Abfrage: nur klar markierte Tierparks (weltweit nur Zoos und Aquarien)
+  const q=`[out:json][timeout:${zeit}];${vor}(
     nwr["tourism"="zoo"]${a};
     nwr["tourism"="aquarium"]${a};
-    nwr["zoo"]${a};
+    ${g==='welt'?'':`nwr["zoo"]${a};
     nwr["attraction"="animal"]${a};
-    nwr["information"="visitor_centre"]["name"~"Vogel|Bird|Storch",i]${a};
+    nwr["information"="visitor_centre"]["name"~"Vogel|Bird|Storch",i]${a};`}
   );out center tags;`;
   for(const s of ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
     try{
-      lade('Parks werden geladen …');
+      lade(g==='welt'?'Alle Zoos weltweit werden geladen … (bis 2 Minuten)':'Parks werden geladen …');
       // Zeitlimit: nach 25 Sekunden nächsten Server versuchen
-      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
+      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),(zeit-10)*1000);
       const r=await fetch(s,{method:'POST',signal:ab.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
       clearTimeout(tm);
       if(!r.ok){fehler.push(s.split('/')[2]+': Antwort '+r.status);continue}
       const j=await r.json();
       osm=j.elements.map(ausOSM).filter(x=>x.lat&&!(x.quelle==='osm'&&x.name==='Tierpark ohne Namen'&&x.art==='andere'));
-      LS.set('osmcache',{pos,radius:einst.radius,osm});fehler=[];return true;
+      LS.set('osmcache',{pos,radius:einst.radius,gebiet:g,osm});fehler=[];return true;
     }catch(e){fehler.push(s.split('/')[2]+': '+(e.name==='AbortError'?'keine Antwort (Zeitlimit)':e.message))}
   }
   // Ersatzweg: Ortssuche von OpenStreetMap (Nominatim) nach Stichwörtern
@@ -343,14 +352,17 @@ async function ladeOSM(){
   toast('Parks konnten nicht geladen werden. Bitte später nochmals versuchen.');return false;
 }
 async function ladeNominatim(){
-  const d=einst.radius/111,dl=d/Math.cos(pos.lat*Math.PI/180);
-  const box=[pos.lon-dl,pos.lat+d,pos.lon+dl,pos.lat-d].join(',');
+  if(einst.gebiet==='welt')return false;
+  const nurLand=einst.gebiet==='laender';
+  if(!nurLand&&!pos)return false;
+  const d=nurLand?1:einst.radius/111,dl=nurLand?1:d/Math.cos(pos.lat*Math.PI/180);
+  const ort=nurLand?'countrycodes='+einst.laender.join(',').toLowerCase():'bounded=1&viewbox='+[pos.lon-dl,pos.lat+d,pos.lon+dl,pos.lat-d].join(',');
   const m=new Map();
   for(const w of ['zoo','tierpark','wildpark','vogelpark','aquarium','streichelzoo']){
     lade('Ersatzsuche: '+w+' …');
     try{
       const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
-      const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=40&extratags=1&addressdetails=1&accept-language=de&bounded=1&viewbox=${box}&q=${w}`,{signal:ab.signal});
+      const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=40&extratags=1&addressdetails=1&accept-language=de&${ort}&q=${w}`,{signal:ab.signal});
       clearTimeout(tm);
       if(!r.ok){fehler.push('nominatim: Antwort '+r.status);continue}
       for(const e of await r.json()){
@@ -488,22 +500,26 @@ async function naehe(neuOrten){
   $('#view').innerHTML=`<p id="lade"><span class="spin"></span>Bitte warten …</p><p class="muted">Dauert es zu lange? <a href="#liste">Ort von Hand suchen</a></p>`;
   if(neuOrten)await ortung();
   if(ich!==lauf)return;
-  if(!pos){naeheAnzeigen();return}
+  if(!pos&&einst.gebiet==='umkreis'){naeheAnzeigen();return}
   await ladeOSM();if(ich!==lauf)return;naeheAnzeigen();
 }
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
-  const l=alle().filter(x=>x.km!=null&&x.km<=einst.radius&&(!filt.length||filt.includes(x.art)));
+  const g=einst.gebiet;
+  const l=alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art)));
   $('#view').innerHTML=`
     <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">📍 Hier</button></form>
-    <div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>
+    <div class="chips"><button class="chip ${g==='umkreis'?'on':''}" data-geb="umkreis">📍 Umkreis</button><button class="chip ${g==='laender'?'on':''}" data-geb="laender">🏳️ Länder</button><button class="chip ${g==='welt'?'on':''}" data-geb="welt">🌍 Weltweit</button></div>
+    ${g==='umkreis'?`<div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>`:''}
+    ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
+    ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien, sortiert nach Distanz. Laden dauert bis 2 Minuten.</p>':''}
     <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
     ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
-    ${pos?`<p class="muted">📍 ${esc(pos.name)} · ${l.length} ${l.length===1?'Park':'Parks'} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
+    ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
     <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
   $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
-  const g=$('#gpxalle');if(g)g.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
+  const ga=$('#gpxalle');if(ga)ga.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
 }
 function zeile(x){
   const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id];
@@ -511,7 +527,8 @@ function zeile(x){
   return `<div class="card" data-park="${esc(x.id)}"><div class="dot" style="background:${a.farbe}">${a.ic}</div>
     <div style="flex:1"><div class="t">${esc(x.name)} ${wunsch.includes(x.id)?'💚':''}</div><div class="s">${esc(info)}</div>
     ${x.beschr?`<div class="s">${esc(x.beschr.slice(0,90))}${x.beschr.length>90?' …':''}</div>`:''}
-    <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★':''}</div></div>
+    <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★':''}</div>
+    <div class="s"><a href="${webLink(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${x.web?'Website':'Website suchen'}</a></div></div>
     ${x.km!=null?`<div class="d">${km(x.km)}</div>`:''}</div>`;
 }
 
@@ -546,7 +563,7 @@ async function park(id){
     ${x.adresse?`<p>🏠 ${esc(x.adresse)}</p>`:''}
     ${x.zeiten?`<p>🕒 ${esc(x.zeiten)}</p>`:''}
     ${x.tel?`<p>📞 <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></p>`:''}
-    ${x.web?`<p>🌐 <a href="${esc(x.web)}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a></p>`:''}
+    <p>🌐 ${x.web?`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a>`:`<a href="${webLink(x)}" target="_blank" rel="noopener">Website suchen (Google)</a> · <a href="#neu-${encodeURIComponent(x.id)}">selbst eintragen</a>`}</p>
     ${b?.preise?.erw||b?.preise?.fam?`<p>🎟️ ${preisText(b.preise)}</p>`:''}
     ${naviKnoepfe(x)}
     <div class="box"><div class="score"><div class="big">${de1(g)}</div><div>${sterne(g)}<div class="muted">Meine Gesamtwertung</div></div></div>
@@ -568,6 +585,8 @@ async function park(id){
     const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);const j=await r.json();
     if(j.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="muted">Quelle: Wikipedia</p>`}catch(e){}}
 }
+// Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
+const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
 const preisText = p => [p.erw&&'Erwachsene '+p.erw,p.kind&&'Kinder '+p.kind,p.fam&&'Familie '+p.fam,p.abo&&'Jahresabo '+p.abo].filter(Boolean).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
 
 // --- Bewerten ---
@@ -922,13 +941,15 @@ $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(location.hash==='#'+z)route();else location.hash=z;return}
   const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
+  const gb=e.target.closest('[data-geb]');if(gb){einst.gebiet=gb.dataset.geb;spar();if(gb.dataset.geb==='laender'&&!gb.dataset.suchen)naeheAnzeigen();else naehe(false);return}
+  const ld=e.target.closest('[data-land]');if(ld){const c=ld.dataset.land;einst.laender=einst.laender.includes(c)?einst.laender.filter(x=>x!==c):[...einst.laender,c];spar();ld.classList.toggle('on');return}
   const r=e.target.closest('[data-rad]');if(r){einst.radius=+r.dataset.rad;spar();naehe(false);return}
   const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=k==='alle'?[]:filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
   const x=e.target.closest('[data-gpx]');if(x){const pk=finde(x.dataset.gpx);if(pk)gpx([pk],pk.name.replace(/[^\wäöüÄÖÜ-]+/g,'-')+'.gpx');return}
   const bl=e.target.closest('[data-blatt]');if(bl){drucken([bl.dataset.blatt]);return}
 });
 // Beim Start: letzte Parks aus dem Speicher holen
-const c=LS.get('osmcache',null);if(c&&pos&&c.pos?.lat===pos.lat)osm=c.osm;
+const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();route();
 }
 </script>
