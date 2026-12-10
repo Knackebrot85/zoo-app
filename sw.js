@@ -1,6 +1,6 @@
 // Offline-Modus für «Zoo & Tierpark»
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
-const CACHE='zoo-app-v6';
+const CACHE='zoo-app-v7';
 const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install',e=>{

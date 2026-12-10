@@ -209,6 +209,8 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .et img.tbc{width:70px;height:70px;aspect-ratio:auto;object-fit:contain}.epc img.tbc{width:24mm;height:24mm;object-fit:contain}
 .lexgrid .famkopf{grid-column:1/-1;margin:14px 0 0;font-size:1.05rem}.lexgrid .famkopf small{font-weight:400;opacity:.6}
 .tiles.edit [data-kw]{touch-action:none;cursor:grab}
+.ksed{margin-bottom:14px}.ksedk{display:flex;align-items:center;gap:10px;margin:0 0 8px}.ksedk .chip{margin-left:auto}
+.ksed .tiles{min-height:120px;border:2px dashed var(--line);border-radius:18px;padding:12px}
 .kgeist{position:fixed;z-index:80;pointer-events:none;transform:scale(1.1);opacity:.9;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
 .kplatz{opacity:.25}
 .lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
@@ -803,9 +805,8 @@ function home(){
     <div class="hero${startBalken()?' bild':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen, z. B. Zoo Zürich" autocomplete="off"></div><button class="btn">Suchen</button></form>
-    ${kEdit?'<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>':''}
-    ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':`<div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px" data-kw="${k}"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
-      ${kEdit?`<div class="kpf">${k==='einst'?'<span style="opacity:.4">✋</span>':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}</div>`:''}</div>`).join('')}</div>`}
+    ${kEdit?`<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen${einst.kAnord==='seiten'?', auch auf eine andere Seite. Mit «➕ Neue Seite» machst du eine leere Seite':''}. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>`:''}
+    ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':kEdit&&einst.kAnord==='seiten'?kSeitenEditor():`<div id="kwrap"><div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(kwHTML).join('')}</div></div>`}
     ${kEdit?'':'<p class="muted" style="text-align:center;margin-top:14px"><a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>'}
     <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
   // Bearbeiten-Modus: Knopf oder lange drücken (0,6 Sekunden)
@@ -820,16 +821,47 @@ function home(){
     t.addEventListener('contextmenu',e=>e.preventDefault());
   });
   if(kEdit)kachelZiehen();
+  // Seiten-Editor: neue Seite, Seite löschen, automatisch verteilen
+  const ksn=$('#ksneu');if(ksn)ksn.onclick=()=>{einst.kSeiten.push([]);spar();home();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)};
+  const ksa=$('#ksauto');if(ksa)ksa.onclick=()=>{einst.kSeiten=null;spar();home()};
+  $$('[data-ksx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ksx,S=einst.kSeiten;if(S.length<2){toast('Mindestens eine Seite bleibt.');return}
+    const weg=S.splice(i,1)[0];S[Math.max(0,i-1)].push(...weg);spar();home()});
   $$('[data-kh]').forEach(b=>b.onclick=()=>{const k=b.dataset.kh;einst.kAus=einst.kAus.includes(k)?einst.kAus.filter(x=>x!==k):[...einst.kAus,k];spar();home()});
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q){LS.set('parksuche',q);location.hash='suche'}};
 }
 
 // Kacheln mit dem Finger (oder der Maus) an einen neuen Platz ziehen, wie beim iPhone
+// Eine Kachel (Startseite), im Bearbeiten-Modus mit 👁
+const kwHTML=([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px" data-kw="${k}"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
+      ${kEdit?`<div class="kpf">${k==='einst'?'<span style="opacity:.4">✋</span>':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}</div>`:''}</div>`;
+// Eigene Seiten (wie iPhone-Homebildschirm): einst.kSeiten = [[Kachel, …], …]; null = automatisch verteilen
+function kSeitenNormal(edit){
+  const L=kachelListe(),fin=k=>L.find(x=>x[0]===k),drin=new Set();
+  const S=(einst.kSeiten||[]).map(s=>s.map(fin).filter(x=>x&&!drin.has(x[0])&&drin.add(x[0])));
+  if(!S.length)S.push([]);
+  L.forEach(x=>{if(!drin.has(x[0]))S[S.length-1].push(x)});   // neue Kacheln auf die letzte Seite
+  return S.map(s=>edit?s:s.filter(([k])=>!einst.kAus.includes(k)));
+}
+function kSeitenAuto(){
+  const pro=Math.max(1,LS.get('kpro',12)),L=kachelListe(),sicht=L.filter(([k])=>!einst.kAus.includes(k)).map(x=>x[0]),S=[];
+  for(let i=0;i<sicht.length;i+=pro)S.push(sicht.slice(i,i+pro));
+  if(!S.length)S.push([]);
+  S[S.length-1].push(...L.filter(([k])=>einst.kAus.includes(k)).map(x=>x[0]));
+  return S;
+}
+function kSeitenEditor(){
+  if(!Array.isArray(einst.kSeiten)||!einst.kSeiten.length){einst.kSeiten=kSeitenAuto();spar()}
+  const S=kSeitenNormal(true);einst.kSeiten=S.map(s=>s.map(x=>x[0]));
+  return `<div id="kwrap">${S.map((s,i)=>`<div class="ksed"><div class="ksedk"><b>Seite ${i+1}</b>${s.length?`<span class="muted">${s.length} ${s.length===1?'Kachel':'Kacheln'}</span>`:'<span class="muted">leer: Kachel hierher ziehen</span>'}<button class="chip" data-ksx="${i}">🗑️</button></div>
+    <div class="tiles edit" data-ks="${i}">${s.map(kwHTML).join('')}</div></div>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="ksneu">➕ Neue Seite</button><button class="btn alt" id="ksauto">🔄 Automatisch verteilen</button></div>`;
+}
+// Kacheln mit dem Finger (oder der Maus) an einen neuen Platz ziehen, auch auf eine andere Seite
 function kachelZiehen(){
-  const box=$('.tiles.edit');if(!box)return;
+  const wrap=$('#kwrap');if(!wrap)return;
   let z=null;
-  box.addEventListener('pointerdown',e=>{
+  wrap.addEventListener('pointerdown',e=>{
     if(e.target.closest('[data-kh]')||e.button>0)return;
     const w=e.target.closest('[data-kw]');if(!w)return;
     e.preventDefault();
@@ -837,20 +869,24 @@ function kachelZiehen(){
     g.classList.add('kgeist');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
     w.classList.add('kplatz');
     z={w,g,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};
-    try{box.setPointerCapture(e.pointerId)}catch(x){}
+    try{wrap.setPointerCapture(e.pointerId)}catch(x){}
   });
-  box.addEventListener('pointermove',e=>{
+  wrap.addEventListener('pointermove',e=>{
     if(!z||e.pointerId!==z.id)return;e.preventDefault();
     z.g.style.left=(e.clientX-z.dx)+'px';z.g.style.top=(e.clientY-z.dy)+'px';
-    // Kachel unter dem Finger suchen und den Platz tauschen
-    z.g.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-kw]');z.g.style.display='';
-    if(el&&el!==z.w&&el.parentNode===box){const k=[...box.children];box.insertBefore(z.w,k.indexOf(el)>k.indexOf(z.w)?el.nextSibling:el)}
+    z.g.style.display='none';const unter=document.elementFromPoint(e.clientX,e.clientY);z.g.style.display='';
+    const el=unter?.closest('[data-kw]'),box=unter?.closest('.tiles.edit');
+    if(el&&el!==z.w&&wrap.contains(el)){
+      const p=el.parentNode;if(p===z.w.parentNode){const k=[...p.children];p.insertBefore(z.w,k.indexOf(el)>k.indexOf(z.w)?el.nextSibling:el)}else p.insertBefore(z.w,el)}
+    else if(!el&&box&&wrap.contains(box)&&box!==z.w.parentNode)box.appendChild(z.w);
     // am Bildschirmrand automatisch rollen
     if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
   });
-  const ende=e=>{if(!z||e.pointerId!==z.id)return;z.g.remove();z.w.classList.remove('kplatz');
-    einst.kOrd=[...box.querySelectorAll('[data-kw]')].map(x=>x.dataset.kw);spar();z=null};
-  box.addEventListener('pointerup',ende);box.addEventListener('pointercancel',ende);
+  const ende=e=>{if(!z||e.pointerId!==z.id)return;z.g.remove();z.w.classList.remove('kplatz');z=null;
+    const boxen=[...wrap.querySelectorAll('.tiles.edit')],S=boxen.map(b=>[...b.querySelectorAll('[data-kw]')].map(x=>x.dataset.kw));
+    einst.kOrd=S.flat();if(boxen.length>1||einst.kAnord==='seiten')einst.kSeiten=S;spar();
+    if(einst.kAnord==='seiten')home()};
+  wrap.addEventListener('pointerup',ende);wrap.addEventListener('pointercancel',ende);
 }
 
 // Startbalken: Bild aus Romans Welten (Dateien balken-A-wald.webp usw. im App-Ordner)
@@ -865,6 +901,7 @@ function startBalken(){
 function kSeitenBau(){
   const box=$('#kseiten');if(!box)return;
   const liste=kachelListe().filter(([k])=>!einst.kAus.includes(k));
+  const eigene=Array.isArray(einst.kSeiten)&&einst.kSeiten.length?kSeitenNormal(false):null;
   const kh=([k,n,g])=>`<button class="tile" data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>`;
   // 1. Messen: alle Kacheln auf einer Seite → Anzahl Spalten und Höhe einer Reihe
   box.innerHTML=`<div class="kseite"><div class="tiles">${liste.map(kh).join('')}</div></div>`;
@@ -873,10 +910,13 @@ function kSeitenBau(){
   const t=g.querySelectorAll('.tile');
   const reihe=t.length>sp?t[sp].getBoundingClientRect().top-t[0].getBoundingClientRect().top:(t[0]?t[0].getBoundingClientRect().height+22:120);
   // 2. Platz bis zum unteren Bildschirmrand (Punkte darunter brauchen etwa 60 px)
-  const platz=window.innerHeight-box.getBoundingClientRect().top-60;
-  const zeilen=Math.max(2,Math.floor((platz+22)/Math.max(60,reihe)));
-  const pro=sp*zeilen,seiten=[];
-  for(let i=0;i<liste.length;i+=pro)seiten.push(liste.slice(i,i+pro));
+  const platz=window.innerHeight-(box.getBoundingClientRect().top+window.scrollY)-70;
+  const zeilen=Math.max(1,Math.floor((platz+22)/Math.max(60,reihe)));
+  const pro=sp*zeilen,seiten=[];LS.set('kpro',pro);
+  // eigene Seiten: zu volle Seiten werden geteilt, damit immer alles sichtbar ist
+  if(eigene)eigene.forEach(s=>{for(let i=0;i<s.length;i+=pro)seiten.push(s.slice(i,i+pro))});
+  else for(let i=0;i<liste.length;i+=pro)seiten.push(liste.slice(i,i+pro));
+  if(!seiten.length)seiten.push([]);
   box.innerHTML=seiten.map(s=>`<div class="kseite"><div class="tiles">${s.map(kh).join('')}</div></div>`).join('');
   const dots=$('#kdots');
   if(seiten.length<2){dots.innerHTML='';return}
@@ -4352,7 +4392,7 @@ function einstellungen(ber){
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
-  $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];spar();toast('Kacheln zurückgesetzt')};
+  $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];einst.kSeiten=null;spar();toast('Kacheln zurückgesetzt')};
   // Online teilen
   if($('#ons')){
   nutzerEvents();
