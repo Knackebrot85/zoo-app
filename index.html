@@ -4355,6 +4355,90 @@ const meineListen=()=>listen.filter(l=>!person||l.person===person);
 const listeIc=l=>l.art==='park'?'🏞️':l.art==='tag'?'📅':'⭐';
 const listeInfo=l=>[l.art==='dauer'?'Dauerliste':'',l.park&&parkName(l.park),l.datum&&datumCH(l.datum)].filter(Boolean).join(' · ');
 function neueListe(o){const l={id:'l'+Date.now(),name:'',art:'dauer',park:'',datum:'',tiere:[],...o};listen.push(l);return l}
+// ============================================================
+//   Entdecker (2.8): Zoo suchen und alle gespeicherten Tiere des Zoos zur Auswahl
+// ============================================================
+const GRUPPE_MZ={'Säugetier':'Säugetiere','Vogel':'Vögel','Reptil':'Reptilien','Fisch':'Fische','Amphibie':'Amphibien','Insekt':'Gliederfüsser','Wirbellose':'Weitere Wirbellose'};
+const GRUPPE_ORD=['Säugetiere','Vögel','Reptilien','Amphibien','Fische','Gliederfüsser','Weitere Wirbellose','Haustierformen','Weitere Tiere'];
+const TA_WILD_WAEHLBAR=false;   // Wildbeobachtungen nur zeigen, nicht abhakbar
+// Tiergruppe eines Tiernamens (für die Überschriften der Auswahl)
+function tierGruppe(n){
+  const lt=lexFinde(n);if(lt?.g&&GRUPPE_MZ[lt.g])return GRUPPE_MZ[lt.g];
+  if(VZ){const i=VZ.key.get(tkey(n));const g=i!=null&&VZ.t[i][5];if(g&&g!=='Noch nicht eingeordnet')return g}
+  return 'Weitere Tiere';
+}
+// Alle gespeicherten Tiere eines Parks
+//   halt = gehaltene Tiere (Zoo-Tierliste, Bewertung, Sichtungen, OpenStreetMap, Verzeichnis)
+//   wild = frei lebende Tiere in der Umgebung (Wildbeobachtung laut Verzeichnis)
+function zooAlleTiere(pid){
+  const b=bew[pid]||{},nicht=b.nichtDa||[];
+  const halt=new Map(),wild=new Map();
+  const dazu=(m,n,q)=>{n=String(n||'').trim();if(!n)return;const k=tkey(n);if(nicht.some(x=>tkey(x)===k))return;
+    if(!m.has(k))m.set(k,{n,k,q:new Set()});m.get(k).q.add(q)};
+  zooTiere(pid).forEach(n=>dazu(halt,n,'📋'));
+  (b.tiere||[]).forEach(t=>dazu(halt,t.name,'⭐'));
+  sicht.filter(v=>v.park===pid).forEach(v=>dazu(halt,v.tier,'📷'));
+  // OpenStreetMap: Lexikon-Tiere in den Gehege-Namen und Arten, die nicht im Lexikon sind
+  const osmT=b.osmTiere||[];
+  if(osmT.length){TIERDATEN.forEach(t=>{if(osmT.some(o=>tierInText(t.n,o)))dazu(halt,t.n,'🗺️')});parkTierStatus(pid).extra.forEach(n=>dazu(halt,n,'🗺️'))}
+  // Tierverzeichnis Schweiz und Süddeutschland
+  const si=VZ?vzStandort(pid):null;
+  if(si!=null)VZ.proS[si].forEach(i=>{const x=VZ.n[i];dazu(x[2]==='W'?wild:halt,vzName(x[1]),x[2]==='W'?'🔭':'📚')});
+  halt.forEach((v,k)=>wild.delete(k));
+  const abc=(a,b)=>a.n.localeCompare(b.n,'de');
+  return {halt:[...halt.values()].sort(abc),wild:[...wild.values()].sort(abc),vz:si!=null?VZ.s[si]:null};
+}
+// Auswahl in ein Element zeichnen. sel = Set mit den gewählten Schlüsseln (tkey). geaendert() nach jeder Änderung.
+async function tierAuswahl(box,pid,sel,geaendert){
+  box.innerHTML='<p class="muted"><span class="spin"></span> Tiere werden gesammelt …</p>';
+  await vzLaden();
+  let d=zooAlleTiere(pid),q='';
+  const QN={'📋':'Zoo-Tierliste','⭐':'Bewertung','📷':'Sichtungen','🗺️':'OpenStreetMap','📚':'Tierverzeichnis'};
+  const gi=g=>{const i=GRUPPE_ORD.indexOf(g);return i<0?50:i};
+  const kopf=()=>{const n=d.halt.filter(x=>sel.has(x.k)).length,qs={};d.halt.forEach(x=>x.q.forEach(c=>qs[c]=(qs[c]||0)+1));
+    return `<p class="muted" style="margin:0 0 6px">${d.halt.length?`<b>${d.halt.length} Tiere</b> gespeichert. Quellen: `+Object.entries(qs).map(([c,z])=>`${c} ${QN[c]} ${z}`).join(' · '):''}</p>
+      ${d.vz&&!d.halt.some(x=>x.q.has('📚'))&&d.vz[10]?`<p class="muted" style="margin:0 0 6px">📚 Im Verzeichnis ist die Tierliste noch offen (rund ${d.vz[10]} Arten).</p>`:''}
+      ${d.halt.length?`<div class="row" style="margin:0 0 6px;align-items:center"><button type="button" class="btn alt" data-taa="1">☑️ Alle wählen</button><button type="button" class="btn alt" data-taa="0">◻️ Keine</button></div>
+      <p style="font-weight:900;margin:4px 0" class="tazahl">${n} von ${d.halt.length} gewählt</p>
+      <input class="taq" placeholder="🔍 In der Liste suchen, z. B. Affe" autocomplete="off" value="${esc(q)}">`:''}`};
+  const liste=()=>{
+    const pass=x=>!q||tkey(x.n).includes(q);
+    const gr=new Map();d.halt.filter(pass).forEach(x=>{const g=tierGruppe(x.n);if(!gr.has(g))gr.set(g,[]);gr.get(g).push(x)});
+    const chip=(x,w)=>`<button type="button" class="chip ${sel.has(x.k)?'on':''}" ${w?'data-taw':'data-ta'}="${esc(x.k)}">${sel.has(x.k)?'✓ ':''}${tierEmoji(x.n)} ${esc(x.n)}</button>`;
+    const wild=d.wild.filter(pass);
+    return ([...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de')).map(g=>`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(g)} <small>${gr.get(g).length}</small></h3><div class="chips">${gr.get(g).map(x=>chip(x)).join('')}</div>`).join('')
+      ||(d.halt.length?'<p class="muted">Kein Tier passt zur Suche.</p>':`<div class="status">Für diesen Park sind noch keine Tiere gespeichert. Tipp: Auf der Park-Seite unter «Tiere in diesem Park» eine Tierliste anlegen. Einzelne Tiere kannst du auch nach dem Erstellen hinzufügen.</div>`))
+      +(wild.length?`<h3 class="famkopf">🔭 Frei lebend in der Umgebung <small>${wild.length}</small></h3><p class="muted" style="margin:0 0 6px">Wildbeobachtungen: Diese Tiere leben frei, es sind keine Zootiere.</p>
+        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${tierEmoji(x.n)} ${esc(x.n)}</span>`).join('')}</div>`:'');
+  };
+  const binden=()=>{
+    box.querySelectorAll('[data-ta],[data-taw]').forEach(c=>c.onclick=()=>{const k=c.dataset.ta||c.dataset.taw;sel.has(k)?sel.delete(k):sel.add(k);
+      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+tierEmoji(x.n)+' '+x.n;zahl();geaendert&&geaendert()});
+  };
+  const zahl=()=>{const z=box.querySelector('.tazahl');if(z)z.textContent=d.halt.filter(x=>sel.has(x.k)).length+' von '+d.halt.length+' gewählt'};
+  const alles=()=>{box.innerHTML=kopf()+'<div class="taliste">'+liste()+'</div>';
+    box.querySelectorAll('[data-taa]').forEach(b=>b.onclick=()=>{d.halt.forEach(x=>b.dataset.taa==='1'?sel.add(x.k):sel.delete(x.k));box.querySelector('.taliste').innerHTML=liste();binden();zahl();geaendert&&geaendert()});
+    const qi=box.querySelector('.taq');if(qi)qi.oninput=()=>{q=tkey(qi.value);box.querySelector('.taliste').innerHTML=liste();binden()};
+    binden()};
+  alles();
+  // Gehege aus OpenStreetMap im Hintergrund nachladen, danach neu zeichnen
+  if(!bew[pid]?.osmStand&&navigator.onLine&&(finde(pid)||parks[pid]))parkTiereOSM(pid).then(r=>{if(r&&r.length&&box.isConnected){d=zooAlleTiere(pid);alles()}});
+  return ()=>d;
+}
+// Park suchen (in der Nähe, gespeichert, Verzeichnis Schweiz + Süddeutschland), auch ohne Internet
+function parkSuche(q){
+  const m=new Map();[...alle(),...Object.values(parks),...vzParks()].forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x)});
+  const w=tkey(q).split(/\s+/).filter(Boolean);
+  const l=[...m.values()].filter(x=>{const t=tkey([x.name,x.ort,x.adresse].join(' '));return w.every(v=>t.includes(v))});
+  return l.sort((a,b)=>(a.km??1e9)-(b.km??1e9)||String(a.name).localeCompare(String(b.name),'de')).slice(0,30);
+}
+function parkSucheHTML(q){
+  const l=q.trim()?parkSuche(q):alle().filter(x=>x.km!=null).slice(0,8).concat(Object.values(parks).filter(x=>!alle().some(y=>y.id===x.id)).slice(0,8));
+  if(!l.length)return `<p class="muted">${q.trim()?'Nichts gefunden. Tipp: nur einen Teil des Namens oder den Ort eingeben.':'Tippe den Namen oder den Ort des Zoos ein.'}</p>`;
+  return (q.trim()?'':'<p class="muted" style="margin:4px 0">In der Nähe und gespeichert:</p>')+l.map(x=>`<div class="card" data-lpk="${esc(x.id)}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(x.name)}</div>
+    <div class="s">${esc([x.ort||x.adresse,x.km!=null?(x.km<10?x.km.toFixed(1):Math.round(x.km))+' km':''].filter(Boolean).join(' · '))}${x.quelle==='vz'?' · 📚':''}</div></div><span class="muted">›</span></div>`).join('');
+}
+
 function entdecker(){
   seite('entd','Entdecker');
   const ml=meineListen();
@@ -4369,18 +4453,26 @@ function entdecker(){
 function listeNeu(){
   seite('entd','Neue Liste');
   const vt=LS.get('neuesTier',null);LS.set('neuesTier',null);
-  const o={art:'park',park:'',datum:heute(),fuer:person?[person]:[]};
+  const o={art:'park',park:'',datum:heute(),fuer:person?[person]:[],sel:new Set(),q:''};
   const zeichne=()=>{$('#view').innerHTML=`
     <label>Art der Liste</label><div class="chips">${[['dauer','⭐ Dauerliste'],['park','🏞️ Für einen Park'],['tag','📅 Für einen Tag']].map(([k,t])=>`<button class="chip ${o.art===k?'on':''}" data-la="${k}">${t}</button>`).join('')}</div>
     <p class="muted" style="margin-top:-4px">${o.art==='dauer'?'Tiere, die ihr irgendwann einmal sehen wollt, egal wo.':o.art==='park'?'Tiere, die ihr in einem bestimmten Park sehen wollt.':'Für einen Ausflugstag, z. B. mit den Kindern.'}</p>
-    ${o.art!=='dauer'?`<label>Park</label><select id="lp"><option value="">– Park wählen –</option>${parkOptionen(o.park)}</select>`:''}
+    ${o.art!=='dauer'?(o.park?`<label>Zoo oder Park</label><div class="card" style="padding:8px 12px"><div class="dot" style="background:#3f8a2a">🏞️</div><div style="flex:1"><div class="t">${esc(parkName(o.park))}</div><div class="s">${esc((finde(o.park)||parks[o.park])?.ort||(finde(o.park)||parks[o.park])?.adresse||'')}</div></div><button type="button" class="btn alt" id="lpw">🔁 Ändern</button></div>`
+      :`<label>Zoo oder Park suchen</label><input id="lq" placeholder="🔍 Name oder Ort, z. B. Basel oder Wilhelma" autocomplete="off" value="${esc(o.q)}"><div id="lr" class="list" style="margin-top:6px">${parkSucheHTML(o.q)}</div>`):''}
     ${o.art==='tag'?`<label>Datum</label><input type="date" id="ld" value="${o.datum}">`:''}
     <label>Name der Liste</label><input id="ln" placeholder="z. B. Zoo-Ausflug mit den Kindern" value="${esc(o.name||'')}">
     ${personen.length?`<label>Für wen? (mehrere möglich: jede Person bekommt ihre eigene Liste)</label><div class="chips">${personen.map(p=>`<button class="chip ${o.fuer.includes(p.id)?'on':''}" data-lfu="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}
+    ${o.art!=='dauer'&&o.park?'<h3>Welche Tiere sollen auf die Liste?</h3><p class="muted" style="margin-top:-6px">Tippe die Tiere an. Später kannst du jederzeit weitere hinzufügen.</p><div id="law"></div>':''}
     <div class="row"><button class="btn" id="lok">✓ Liste erstellen</button></div>`;
     $$('[data-lfu]').forEach(c=>c.onclick=()=>{const v=c.dataset.lfu;o.fuer=o.fuer.includes(v)?o.fuer.filter(x=>x!==v):[...o.fuer,v];c.classList.toggle('on')});
     $$('[data-la]').forEach(c=>c.onclick=()=>{o.name=$('#ln').value;o.art=c.dataset.la;zeichne()});
-    const lp=$('#lp');if(lp)lp.onchange=()=>{o.park=lp.value;if(!$('#ln').value)$('#ln').value=(o.art==='tag'?'Ausflug ':'')+parkName(o.park)};
+    // Zoo suchen: Treffer antippen wählt den Park
+    const bindTreffer=()=>$$('[data-lpk]').forEach(c=>c.onclick=()=>{o.name=$('#ln').value;o.park=c.dataset.lpk;o.sel=new Set();
+      if(!o.name)o.name=(o.art==='tag'?'Ausflug ':'')+parkName(o.park);zeichne()});
+    const lq=$('#lq');if(lq){lq.oninput=()=>{o.q=lq.value;$('#lr').innerHTML=parkSucheHTML(o.q);bindTreffer()};bindTreffer();
+      if(!VZ)vzLaden().then(v=>{if(v&&$('#lr')){$('#lr').innerHTML=parkSucheHTML(o.q);bindTreffer()}})}
+    const lpw=$('#lpw');if(lpw)lpw.onclick=()=>{o.name=$('#ln').value;o.park='';zeichne();$('#lq')?.focus()};
+    if($('#law'))tierAuswahl($('#law'),o.park,o.sel).then(g=>o.daten=g);
     const ld=$('#ld');if(ld)ld.onchange=()=>o.datum=ld.value;
     $('#lok').onclick=()=>{
       if(o.art!=='dauer'&&!o.park){toast('Bitte einen Park wählen.');return}
@@ -4388,7 +4480,9 @@ function listeNeu(){
       const l=neueListe({name,art:o.art,park:o.art==='dauer'?'':o.park,datum:o.art==='tag'?o.datum:'',person:o.fuer[0]||''});
       if(vt)l.tiere.push({n:vt,ok:false});
       // Tiere des Parks schon vorschlagen
-      if(l.park)(bew[l.park]?.tiere||[]).forEach(t=>{if(t.name&&!l.tiere.some(x=>tkey(x.n)===tkey(t.name)))l.tiere.push({n:t.name,ok:false})});
+      // gewählte Tiere des Parks übernehmen
+      if(l.park){merke(l.park);const d=o.daten?o.daten():{halt:[],wild:[]};
+        [...d.halt,...d.wild].filter(x=>o.sel.has(x.k)).forEach(x=>{if(!l.tiere.some(y=>tkey(y.n)===x.k))l.tiere.push({n:x.n,ok:false})})}
       // für weitere Personen je eine eigene Kopie
       o.fuer.slice(1).forEach(pid=>listeKopieren(l,pid));
       if(o.fuer.length>1)toast(o.fuer.length+' Listen erstellt, je eine pro Person');
@@ -4398,6 +4492,7 @@ function listeNeu(){
 async function liste(id){
   const l=listen.find(x=>x.id===id);if(!l){location.hash='entd';return}
   seite('entd',(pers(l.person)?pers(l.person).sym+' ':'')+l.name);
+  if(l.park)await vzLaden();
   const samml=tierSammlung();
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   const n=l.tiere.filter(t=>t.ok).length;
@@ -4412,7 +4507,7 @@ async function liste(id){
     <div class="prog big"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div>
     <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
     ${ps?`<div class="ptstat" id="ptstat">${ps.hatDaten?`🔍 <b>Im Park bekannt:</b> ${l.tiere.filter(t=>st(t.n)==='ja').length} von ${l.tiere.length} Tieren auf der Liste. Grau = nicht bestätigt, bitte prüfen.`:'🔍 Für diesen Park ist noch keine Tierliste bekannt. Ob es die Tiere dort gibt, bitte auf der Website prüfen.'}
-      ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
+      ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft||(liste.versucht?.has(l.park)&&!liste.laeuft)?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
     <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}
       <b>${esc(t.n)}</b>${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
       <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
@@ -4421,6 +4516,7 @@ async function liste(id){
     <datalist id="eil">${alleTiernamen().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
     ${ps&&ps.hatDaten?'<p class="muted" style="margin:0 0 4px">Grün = im Park bekannt · gestrichelt = nicht bestätigt</p>':''}
     <div class="chips scroll">${vor.slice(0,50).map(v=>`<button class="chip ${st(v)==='ja'?'bek':ps&&ps.hatDaten?'unbek':''}" data-ev="${esc(v)}">${st(v)==='ja'?'✓ ':''}${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
+    ${l.park?'<div class="row"><button class="btn" id="eal">📋 Alle Tiere dieses Zoos</button></div>':''}
     <div class="row"><button class="btn" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button></div>
     <div class="row"><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
     ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
@@ -4439,7 +4535,9 @@ async function liste(id){
   $$('[data-ev]').forEach(c=>c.onclick=()=>add(c.dataset.ev));
   $$('[data-ex]').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=l.tiere.splice(+b.dataset.ex,1)[0];spar();liste(id);toast(w.n+' entfernt')});
   // Gehege aus OpenStreetMap im Hintergrund holen, danach Seite neu zeichnen
-  if(ps&&!ps.osmGeprueft&&!liste.laeuft){liste.laeuft=1;parkTiereOSM(l.park).then(o=>{liste.laeuft=0;if(location.hash==='#liste-'+id)liste(id)})}
+  // nur einmal pro Park und Sitzung versuchen (ohne Internet sonst Endlosschleife)
+  liste.versucht??=new Set();
+  if(ps&&!ps.osmGeprueft&&!liste.laeuft&&!liste.versucht.has(l.park)){liste.laeuft=1;liste.versucht.add(l.park);parkTiereOSM(l.park).then(o=>{liste.laeuft=0;if(location.hash==='#liste-'+id)liste(id)})}
   $$('[data-et]').forEach(el=>el.onclick=()=>{const t=l.tiere[+el.dataset.et];t.ok?zuruecksetzenDialog(l,t):abhakenDialog(l,t)});
   $('#ebe').onclick=()=>{$('.entd').classList.toggle('edit');
     const nn=$('#ebe').dataset.on?null:1;$('#ebe').dataset.on=nn||'';$('#ebe').textContent=nn?'✓ Fertig':'✏️ Bearbeiten';
@@ -4449,6 +4547,18 @@ async function liste(id){
   $('#edl').onclick=()=>{const b=$('#edl');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
     listen=listen.filter(x=>x!==l);spar();location.hash='entd'};
   $('#edr').onclick=()=>passDialog(l);
+  const eal=$('#eal');if(eal)eal.onclick=()=>{
+    const sel=new Set(l.tiere.map(t=>tkey(t.n)));let daten=null;
+    const d=dialog(`<h3 style="margin-top:0">📋 Tiere in ${esc(parkName(l.park)||'diesem Park')}</h3><p class="muted" style="margin-top:-6px">Häkchen = auf der Liste. Schon entdeckte Tiere bleiben immer drauf.</p><div id="tadl"></div>
+      <div class="row" style="position:sticky;bottom:-18px;background:var(--card);padding:8px 0"><button class="btn" id="taok">✓ Übernehmen</button><button class="btn alt" id="taab">Abbrechen</button></div>`);
+    tierAuswahl(d.querySelector('#tadl'),l.park,sel).then(g=>daten=g);
+    d.querySelector('#taab').onclick=()=>d.remove();
+    d.querySelector('#taok').onclick=()=>{const g=daten?daten():{halt:[],wild:[]};const alleK=new Set([...g.halt,...g.wild].map(x=>x.k));
+      let neu=0,weg=0;
+      [...g.halt,...g.wild].forEach(x=>{if(sel.has(x.k)&&!l.tiere.some(t=>tkey(t.n)===x.k)){l.tiere.push({n:x.n,ok:false});neu++}});
+      // abgewählte Tiere entfernen (nur Tiere aus der Auswahl, die noch nicht entdeckt sind)
+      l.tiere=l.tiere.filter(t=>{const k=tkey(t.n);if(alleK.has(k)&&!sel.has(k)&&!t.ok){weg++;return false}return true});
+      spar();d.remove();liste(id);toast(neu||weg?[neu?neu+' dazu':'',weg?weg+' entfernt':''].filter(Boolean).join(', '):'Nichts geändert')}};
 }
 // --- Welche Tiere leben in diesem Park? ---
 // Quellen: eigene Einträge (Bewertung, Album) und Gehege aus OpenStreetMap (attraction=animal, species:de)
@@ -4482,11 +4592,14 @@ function parkTierStatus(pid){
   const eigene=[...(b.tiere||[]).map(t=>t.name),...sicht.filter(v=>v.park===pid).map(v=>v.tier),...zooTiere(pid)].filter(Boolean);
   const osmT=b.osmTiere||[];
   const nicht=(b.nichtDa||[]);
+  // gehaltene Tiere laut Tierverzeichnis (ohne Wildbeobachtungen)
+  const vzH=new Set();const si=VZ?vzStandort(pid):null;
+  if(si!=null)VZ.proS[si].forEach(i=>{const x=VZ.n[i];if(x[2]!=='W')vzH.add(tkey(vzName(x[1])))});
   return {
-    hatDaten:eigene.length>0||osmT.length>0,
+    hatDaten:eigene.length>0||osmT.length>0||vzH.size>0,
     osmGeprueft:!!b.osmStand,anzOSM:osmT.length,
     // 'ja' = bekannt, 'nein' = gibt es hier nicht (selbst markiert), '' = unbekannt
-    status:n=>nicht.some(x=>tkey(x)===tkey(n))?'nein':eigene.some(e=>tkey(e)===tkey(n)||tierInText(n,e))||osmT.some(o=>tierInText(n,o))?'ja':'',
+    status:n=>nicht.some(x=>tkey(x)===tkey(n))?'nein':vzH.has(tkey(n))||eigene.some(e=>tkey(e)===tkey(n)||tierInText(n,e))||osmT.some(o=>tierInText(n,o))?'ja':'',
     // Arten aus OpenStreetMap, die nicht im Lexikon sind (z. B. «Schneeleopard»)
     extra:osmT.filter(o=>!/(haus|anlage|gehege|park|stall|voliere|halle|welt|land|insel|weg|platz|teich)/i.test(o)&&!TIERDATEN.some(t=>tierInText(t.n,o)))
   };
@@ -5173,7 +5286,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.7 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.8 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
