@@ -504,6 +504,7 @@ let personen=LS.get('personen',[]);  // Personen der Familie (Kinder, Eltern)
 let person = LS.get('person','');    // gerade gewählte Person ('' = alle)
 let einst  = Object.assign({startBild:'zufall',startStil:'R',startTier:'zufall',kAnord:'liste',artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
 let pos    = LS.get('pos',null);
+const ERSTER_START=!localStorage.getItem('zt_einst')&&!localStorage.getItem('zt_bew')&&!localStorage.getItem('zt_besuche');   // noch nie benutzt?
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
 const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person);try{famSpaeter()}catch(e){}};
@@ -633,10 +634,14 @@ function artVon(t){
   if(t.tourism==='zoo')return 'zoo';
   return 'andere';
 }
+// Heisst ein Park nur «Zoo», «Vogelpark» o. ä., den Ort anhängen (z. B. «Zoo Zürich»)
+function nameMitOrt(n,ort){n=String(n||'').trim();ort=String(ort||'').trim();
+  if(!n||!ort||typeof vzWorte!=='function'||vzWorte(n).length||tkey(n).includes(tkey(ort)))return n;
+  return n+' '+ort}
 function ausOSM(el){
   const t=el.tags||{}, lat=el.lat??el.center?.lat, lon=el.lon??el.center?.lon;
   const adr=[[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),[t['addr:postcode'],t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  return {id:'osm-'+el.type+'-'+el.id,quelle:'osm',lat,lon,art:artVon(t),name:t.name||'Tierpark ohne Namen',
+  return {id:'osm-'+el.type+'-'+el.id,quelle:'osm',lat,lon,art:artVon(t),name:t.name?nameMitOrt(t.name,t['addr:city']):'Tierpark ohne Namen',
     adresse:adr,ort:t['addr:city']||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',
     beschr:t['description:de']||t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''};
 }
@@ -707,7 +712,7 @@ async function ladeNominatim(){
   toast('Parks über Ersatzsuche geladen (evtl. unvollständig).');return true;
 }
 // Ladetext anzeigen (zeigt, wo die App gerade ist)
-function lade(t){const e=$('#lade');if(e)e.innerHTML=`<span class="spin"></span>${t}`}
+function lade(t){if(osmLaeuft)t='Weitere Parks werden geladen …';const e=$('#lade');if(e)e.innerHTML=`<span class="spin"></span>${t}`}
 // ---------- Standort ----------
 function ortung(){
   lade('Standort wird gesucht … (Ortung erlauben)');
@@ -832,6 +837,24 @@ function kachelListe(){
   return ord.map(k=>KACHELN.find(x=>x[0]===k));
 }
 let kEdit=false;
+// Willkommen: beim ersten Start kurz erklären, was die App kann
+const EINFACH_K=['naehe','suche','karte','bew','log','entd','lex','einst'];
+function willkommen(){
+  const d=dialog(`<h3 style="margin-top:0;font-size:22px">👋 Willkommen!</h3>
+    <p>Mit dieser App findest und bewertest du Zoos und Tierparks und entdeckst ihre Tiere.</p>
+    <div style="display:grid;gap:10px;margin:12px 0">
+      <div><b>1️⃣ Park finden</b><br><span class="muted">«In der Nähe», «Suchen» oder «Karte»</span></div>
+      <div><b>2️⃣ Bewerten</b><br><span class="muted">Park öffnen → «Jetzt bewerten». Der Besuch kommt automatisch ins Logbuch.</span></div>
+      <div><b>3️⃣ Tiere entdecken</b><br><span class="muted">«Entdecker»: Liste für den Zoo machen und abhaken. «Tierwelt»: alles über die Tiere.</span></div>
+    </div>
+    <p style="font-weight:800;margin-bottom:6px">Wie viele Kacheln möchtest du sehen?</p>
+    <div class="row" style="margin-top:0"><button class="btn" id="wke">🌱 Einfach (8 Kacheln)</button><button class="btn alt" id="wka">Alle 19 Kacheln</button></div>
+    <p class="muted" style="margin:8px 0 0">Ändern kannst du das jederzeit mit «✏️ Kacheln anordnen» unten auf der Startseite. Dieses Fenster findest du wieder unter Hilfe.</p>`);
+  const zu=aus=>{einst.kAus=aus;einst.kSeiten=null;LS.set('willk',1);spar();d.remove();if(!location.hash)home()};
+  d.querySelector('#wke').onclick=()=>zu(KACHELN.map(k=>k[0]).filter(k=>!EINFACH_K.includes(k)));
+  d.querySelector('#wka').onclick=()=>zu([]);
+  d.onclick=e=>{if(e.target===d){LS.set('willk',1);d.remove()}};
+}
 function home(){
   seite('home','Zoo & Tierpark');
   const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
@@ -841,11 +864,12 @@ function home(){
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen oder Link einfügen" autocomplete="off"></div><button class="btn">Suchen</button></form>
     ${kEdit?`<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen${einst.kAnord==='seiten'?', auch auf eine andere Seite. Mit «➕ Neue Seite» machst du eine leere Seite':''}. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>`:''}
     ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':kEdit&&einst.kAnord==='seiten'?kSeitenEditor():`<div id="kwrap"><div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(kwHTML).join('')}</div></div>`}
-    ${kEdit?'':'<p class="muted" style="text-align:center;margin-top:14px"><a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>'}
+    ${kEdit?'':`<p class="muted" style="text-align:center;margin-top:14px">${einst.kAus.length?`<a href="#" id="kalle">➕ ${einst.kAus.length} weitere Kacheln zeigen</a> · `:''}<a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>`}
     <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
   // Bearbeiten-Modus: Knopf oder lange drücken (0,6 Sekunden)
   if(einst.kAnord==='seiten'&&!kEdit)kSeitenBau();
   const kb=$('#kbearb');if(kb)kb.onclick=e=>{e.preventDefault();kEdit=true;home()};
+  const ka=$('#kalle');if(ka)ka.onclick=e=>{e.preventDefault();einst.kAus=[];einst.kSeiten=null;spar();home();toast('Alle Kacheln sichtbar')};
   const kf=$('#kfertig');if(kf)kf.onclick=()=>{kEdit=false;home()};
   let lt=null;
   if(!kEdit)$$('.tile').forEach(t=>{
@@ -1049,16 +1073,21 @@ async function naehe(neuOrten){
   if(ich!==lauf)return;
   await vzLaden();
   if(!pos&&einst.gebiet==='umkreis'){naeheAnzeigen();return}
-  if(navigator.onLine)await ladeOSM();else toast('Offline: Parks aus dem gespeicherten Verzeichnis.');
-  if(ich!==lauf)return;naeheAnzeigen();
+  if(!navigator.onLine){toast('Offline: Parks aus dem gespeicherten Verzeichnis.');naeheAnzeigen();return}
+  // Zuerst sofort zeigen, was schon da ist (Verzeichnis, letzte Suche); OpenStreetMap kommt im Hintergrund dazu
+  osmLaeuft=true;naeheAnzeigen();
+  await ladeOSM();osmLaeuft=false;
+  if(ich!==lauf||!/^#(naehe|liste)$/.test(location.hash))return;
+  const y=scrollY;naeheAnzeigen();scrollTo(0,y);
 }
+let osmLaeuft=false;   // true, solange Parks von OpenStreetMap nachgeladen werden
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
   const g=einst.gebiet;
   const l=sortiere(alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x)));
   const nOffen=l.filter(x=>offenJetzt(x.zeiten)?.offen).length;
   $('#view').innerHTML=`
-    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">📍 Hier</button></form>
+    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">🎯 Mein Standort</button></form>
     <div class="chips"><button class="chip ${g==='umkreis'?'on':''}" data-geb="umkreis">📍 Umkreis</button><button class="chip ${g==='laender'?'on':''}" data-geb="laender">🏳️ Länder</button><button class="chip ${g==='welt'?'on':''}" data-geb="welt">🌍 Weltweit</button></div>
     ${g==='umkreis'?`<div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>`:''}
     ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
@@ -1068,7 +1097,8 @@ function naeheAnzeigen(){
     <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
     ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
     ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · 🟢 '+nOffen+' jetzt offen':''} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
-    <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>
+    ${osmLaeuft?'<p class="muted" id="lade"><span class="spin"></span>Weitere Parks werden geladen …</p>':''}
+    <div class="list">${l.map(zeile).join('')||(osmLaeuft?'':'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>')}</div>
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
   $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
   const ga=$('#gpxalle');if(ga)ga.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
@@ -1235,7 +1265,7 @@ async function park(id){
       ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
       ${zl('✏️','#5b5e58','Angaben korrigieren / ergänzen','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
     </div>
-    ${x.quelle==='eigen'?'':'<p class="muted" style="font-size:13px">Parkdaten von OpenStreetMap.</p>'}`;
+    ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}</p>`}`;
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   vzLaden().then(d=>{if(!d)return;
     // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
@@ -1633,7 +1663,7 @@ async function bewerten(id){
     ${it.o.length?`<div class="chips" style="margin:6px 0 0">${it.o.map(o=>`<button class="chip ${(v.sel||[]).includes(o)?'on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
     <input class="notiz" placeholder="Notiz (optional)" value="${esc(v.notiz||'')}"></div>`};
   $('#view').innerHTML=`
-    <div class="box"><div class="score"><div class="big" id="ges">${de1(gesamt(id))}</div><div><span id="gst">${sterne(gesamt(id))}</span><div class="muted">wird automatisch berechnet</div></div></div></div>
+    <div class="box"><div class="score"><div class="big" id="ges">${de1(gesamt(id))}</div><div><span id="gst">${sterne(gesamt(id))}</span><div class="muted">wird automatisch berechnet</div><div class="muted" id="bfort" style="margin-top:4px"></div></div></div></div>
     <div class="box" id="vbox"></div>
     <label>Titelfoto</label>
     <div class="fotos">${titel?`<img src="${titel}" alt="Titelfoto">`:''}<button class="btn alt" id="tf">📷 ${titel?'Foto ersetzen':'Foto wählen'}</button></div>
@@ -1660,7 +1690,7 @@ async function bewerten(id){
     <div class="row"><button class="btn alt" id="kop">📋 Meinen Text kopieren</button><a class="btn blue" href="${gBew(x)}" target="_blank" rel="noopener">Bei Google öffnen</a></div>
     <p class="muted">Ablauf: Text kopieren → «Bei Google öffnen» → «Rezension schreiben» → einfügen. Im PDF steht dein eigener Text, sonst der Vorschlag.</p>
     <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>${famKnopf('bew',id)}`;
-  const upd=()=>{spar();const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
+  const upd=()=>{if(gesamt(id)!=null&&bewBesuchMerken)bewBesuchMerken();spar();bewFortschritt(id);const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
     K(id).forEach(gr=>{const e=$(`[data-gs="${gr.k}"]`);if(e)e.innerHTML=gsTxt(id,gr)});$('#rev').textContent=rezension(id)};
   $$('.item[data-it]').forEach(el=>{
     const k=el.dataset.it,it=K(id).flatMap(g=>g.items).find(i=>i.k===k);const v=()=>(b.p[k]??={n:0,sel:[],notiz:''});
@@ -1699,32 +1729,53 @@ async function bewerten(id){
   $('#uebern').onclick=()=>{if(b.rezension&&!$('#uebern').dataset.ok){$('#uebern').dataset.ok=1;$('#uebern').textContent='Eigenen Text ersetzen? Nochmals tippen';return}
     b.rezension=rezension(id);$('#mrev').value=b.rezension;spar();$('#uebern').textContent='✏️ In meinen Text übernehmen';delete $('#uebern').dataset.ok;toast('Übernommen, jetzt anpassen')};
   $('#tneu').onclick=()=>{b.tiere.push({id:'t'+Date.now(),name:'',herkunft:'',gruppe:'',n:0,groesse:'',notiz:'',foto:null});spar();tiereZeigen(id)};
-  tiereZeigen(id);upd();besuchBox(id,x);
+  tiereZeigen(id);upd();besuchBox(id,x);bewFortschritt(id);
+}
+// Nach einem Besuch: Park von der Wunschliste nehmen? (einmal pro Park und Sitzung fragen)
+const wunschGefragt=new Set();
+function wunschFrage(pid){
+  if(!wunsch.includes(pid)||wunschGefragt.has(pid))return;wunschGefragt.add(pid);
+  const x=finde(pid)||parks[pid];
+  const d=dialog(`<h3 style="margin-top:0">💚 Wunschliste</h3><p>Ihr wart im <b>${esc(x?.name||'Park')}</b>. Von der Wunschliste nehmen?</p>
+    <div class="row"><button class="btn" id="wfj">Ja, entfernen</button><button class="btn alt" id="wfn">Nein, bleibt drauf</button></div>`);
+  d.querySelector('#wfj').onclick=()=>{wunsch=wunsch.filter(w=>w!==pid);spar();d.remove();toast('Von der Wunschliste entfernt');if(location.hash==='#park-'+encodeURIComponent(pid))route()};
+  d.querySelector('#wfn').onclick=()=>d.remove();
 }
 // Datum, Zeit und Wetter des Besuchs: wird vorausgefüllt, kann jederzeit geändert werden
+let bewBesuchMerken=null;   // speichert den neuen Besuch beim ersten Bewerten
 async function besuchBox(id,x){
   const box=$('#vbox');if(!box)return;const b=B(id);
   let v=besuche.find(s=>s.id===b.besuch)||besuche.filter(s=>s.park===id).sort((p,q)=>q.datum.localeCompare(p.datum))[0];
-  if(!v){const j=new Date();v={id:'v'+Date.now(),park:id,datum:heute(),von:String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0'),bis:'',wetter:'',wetterAuto:true,ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};besuche.push(v)}
-  b.besuch=v.id;spar();
+  // Neuer Besuch: erst ins Logbuch, sobald etwas bewertet oder geändert wird (nur Anschauen zählt nicht)
+  if(!v){const j=new Date();v={id:'v'+Date.now(),park:id,datum:heute(),von:String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0'),bis:'',wetter:'',wetterAuto:true,ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};
+    bewBesuchMerken=()=>{if(besuche.includes(v))return;besuche.push(v);b.besuch=v.id;spar();toast('📓 Besuch im Logbuch gespeichert');const h=$('#vhin');if(h)h.textContent='Wird auch im Logbuch gespeichert.';wunschFrage(id)}}
+  else{bewBesuchMerken=null;b.besuch=v.id;spar()}
   const wtag=d=>d?new Date(d+'T12:00').toLocaleDateString('de-CH',{weekday:'long'}):'';
   const tagTyp=d=>{const w=new Date(d+'T12:00').getDay();return w===0||w===6?'Wochenende':'Werktag'};
   if(!v.tag&&v.datum)v.tag=tagTyp(v.datum);
-  box.innerHTML=`<h3>📅 Besuch</h3>
+  box.innerHTML=`<h3>📅 Besuch</h3><p class="muted" id="vhin" style="margin:-4px 0 8px">Wird auch im Logbuch gespeichert${besuche.includes(v)?'':', sobald du etwas bewertest'}.</p>
     <div class="grid2"><div><label>Datum</label><input type="date" id="vd" value="${v.datum}"></div><div><label>Tag</label><input id="vt" value="${esc(wtag(v.datum))}" readonly tabindex="-1" style="background:var(--bg)"></div>
     <div><label>Von</label><input type="time" id="vv" value="${v.von}"></div><div><label>Bis</label><input type="time" id="vb" value="${v.bis}"></div></div>
     <label>Wetter</label><div class="row" style="margin:0"><input id="vw" value="${esc(v.wetter)}" placeholder="z. B. sonnig, 18 °C" style="flex:3 1 170px"><button class="btn alt" id="vwa">☀️ Automatisch</button></div>
     <p class="muted" style="margin:8px 0 0">Wird automatisch ausgefüllt. Füllst du erst zu Hause aus, einfach Datum und Zeit ändern, das Wetter passt sich an. <a href="#besuch-${v.id}">Weitere Angaben (Ferien, Anreise, Fotos) …</a></p>`;
-  const holen=async()=>{$('#vwa').textContent='…';const w=await wetterHolen(x,v.datum);$('#vwa').textContent='☀️ Automatisch';
-    if(w){v.wetter=w;v.wetterAuto=true;$('#vw').value=w;spar()}else toast('Wetter für dieses Datum nicht gefunden.')};
-  $('#vd').onchange=e=>{v.datum=e.target.value;$('#vt').value=wtag(v.datum);v.tag=tagTyp(v.datum);spar();if(v.wetterAuto||!v.wetter)holen()};
-  $('#vv').onchange=e=>{v.von=e.target.value;spar()};
-  $('#vb').onchange=e=>{v.bis=e.target.value;spar()};
-  $('#vw').oninput=e=>{v.wetter=e.target.value;v.wetterAuto=false;spar()};
-  $('#vwa').onclick=holen;
-  if(!v.wetter)holen();
+  const holen=async(still)=>{$('#vwa').textContent='…';const w=await wetterHolen(x,v.datum);$('#vwa').textContent='☀️ Automatisch';
+    if(w){v.wetter=w;v.wetterAuto=true;$('#vw').value=w;bewBesuchMerken&&v.datum!==heute()&&bewBesuchMerken();if(!besuche.includes(v))return;spar()}
+    else if(still!==true)toast(navigator.onLine?'Wetter nicht gefunden. Du kannst es von Hand eintragen.':'Kein Internet: Wetter bitte von Hand eintragen.')};
+  $('#vd').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.datum=e.target.value;$('#vt').value=wtag(v.datum);v.tag=tagTyp(v.datum);spar();if(v.wetterAuto||!v.wetter)holen()};
+  $('#vv').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.von=e.target.value;spar()};
+  $('#vb').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.bis=e.target.value;spar()};
+  $('#vw').oninput=e=>{bewBesuchMerken&&bewBesuchMerken();v.wetter=e.target.value;v.wetterAuto=false;spar()};
+  $('#vwa').onclick=()=>holen();
+  if(!v.wetter)holen(true);
 }
-const gsTxt=(id,g)=>{const n=gruppenNote(id,g);return n==null?`<span class="muted">×${gw(g.k)}</span>`:`${de1(n)} ${sterne(n)}`};
+// Gewicht in Worten: 1 = einfach, 2 = doppelt …
+const gwTxt=k=>{const w=gw(k);return w===0?'zählt nicht':w===1?'zählt einfach':w===2?'zählt doppelt':'zählt '+w+'-fach'};
+// Wie viele Punkte (mit Sternen) sind bewertet?
+const bewZahl=(id,items)=>{const p=(bew[id]||{}).p||{},its=items.filter(i=>!i.nn);return [its.filter(i=>p[i.k]&&(p[i.k].na||p[i.k].n>0)).length,its.length]};
+const gsTxt=(id,g)=>{const n=gruppenNote(id,g),[z,t]=bewZahl(id,g.items);const offen=t-z?` · ${t-z} offen`:' · ✓';
+  return n==null?`<span class="muted" style="font-weight:600">${gwTxt(g.k)}${t?offen:''}</span>`:`${de1(n)} ${sterne(n)}<span class="muted" style="font-weight:600;font-size:12px;display:block;text-align:right">${gwTxt(g.k)}${offen}</span>`};
+function bewFortschritt(id){const e=$('#bfort');if(!e)return;const [z,t]=bewZahl(id,K(id).flatMap(g=>g.items));
+  e.innerHTML=`<b>${z} von ${t}</b> Punkten bewertet${z<t?' · tippe auf eine Gruppe, um sie zu öffnen':' 🎉'}`}
 
 // --- Tiere eines Parks ---
 async function tiereZeigen(id){
@@ -1806,8 +1857,18 @@ async function wetterHolen(x,datum){
   }
   return null;
 }
-async function besuch(vid,parkId){
+async function besuch(vid,parkId,trotzdem){
   let v=besuche.find(b=>b.id===vid);
+  const heuteDa=!v&&parkId&&!trotzdem?besuche.find(b=>b.park===parkId&&b.datum===heute()):null;
+  if(heuteDa){
+    const d=dialog(`<h3 style="margin-top:0">📓 Schon eingetragen</h3><p>Heute ist schon ein Besuch in diesem Park eingetragen${heuteDa.von?' (ab '+esc(heuteDa.von)+')':''}. Diesen öffnen?</p>
+      <div class="row"><button class="btn" id="hdo">Diesen Besuch öffnen</button><button class="btn alt" id="hdn">Neuen Besuch erfassen</button></div>`);
+    let gewaehlt=false;
+    d.querySelector('#hdo').onclick=()=>{gewaehlt=true;d.remove();location.replace('#besuch-'+heuteDa.id)};
+    d.querySelector('#hdn').onclick=()=>{gewaehlt=true;d.remove();besuch(null,parkId,true)};
+    d.addEventListener('click',e=>{if(e.target===d&&!gewaehlt)history.back()});
+    return;
+  }
   if(!v){v={id:'v'+Date.now(),park:parkId,datum:heute(),von:'',bis:'',wetter:'',ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};}
   const x=finde(v.park)||parks[v.park];if(!x){location.hash='';return}
   const neu=!besuche.includes(v);
@@ -1828,7 +1889,7 @@ async function besuch(vid,parkId){
     <label>Fotos</label><div class="fotos">${urls.map(u=>u?`<img src="${u}" alt="">`:'').join('')}<button class="btn alt" id="fa">📷 Foto hinzufügen</button></div>
     <div class="row"><button class="btn" id="sv">💾 Speichern</button>${neu?'':'<button class="btn alt" id="dl">🗑️ Löschen</button>'}</div>${neu?'':famKnopf('besuch',v.id)}
     <div class="row"><button class="btn sun" data-go="bewerten-${esc(v.park)}">⭐ Park bewerten</button></div>`;
-  const sichern=()=>{if(!besuche.includes(v)){besuche.push(v);merke(v.park)}spar()};
+  const sichern=()=>{if(!besuche.includes(v)){besuche.push(v);merke(v.park);wunschFrage(v.park)}spar()};
   $$('[data-f]').forEach(i=>i.oninput=()=>{v[i.dataset.f]=i.value;if(!neu)spar()});
   $$('[data-c]').forEach(c=>c.onclick=()=>{const f=c.dataset.c;v[f]=v[f]===c.dataset.v?'':c.dataset.v;$$(`[data-c="${f}"]`).forEach(d=>d.classList.toggle('on',d.dataset.v===v[f]));if(!neu)spar()});
   $('#wh').onclick=async()=>{$('#wh').textContent='…';const w=await wetterHolen(x,v.datum);$('#wh').textContent='☀️ Automatisch';
@@ -3872,12 +3933,18 @@ async function zooExport(){
 let VZ=null,vzLaedt=null;
 const VZTYP={F:['📋','Fachverzeichnis'],P:['🏷️','Betreiberporträt'],S:['📅','Stichtagsbestand'],W:['🔭','Wildbeobachtung'],I:['ℹ️','Tourismusinfo'],B:['🏠','Vom Betreiber']};
 const VZGI={'Haustierformen':'🐄','Noch nicht eingeordnet':'❔'};
+const GRTXT={'Haustierformen':'Haus- und Zuchtformen'};   // Anzeige-Namen für Gruppen
+// Symbol für ein Tier: eigenes Emoji aus dem Lexikon, sonst das Symbol seiner Gruppe
+const taEm=n=>{const e=lexFinde(n)?.e;if(e&&e!=='🐾')return e;const g=tierGruppe(n);return VZGI[g]||twIc(g)};
 function vzLaden(){
   if(VZ)return Promise.resolve(VZ);
   const holen=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
   vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json')]).then(([d,su])=>{
     if(!d)return null;
     if(su)vzDazu(d,su);
+    // Schweizer Schreibweise: ss statt ß (alter Name bleibt als Suchbegriff)
+    d.t.forEach(t=>{if(/ß/.test(t[0])){t[1]=[...(t[1]||[]),t[0]];t[0]=t[0].replace(/ß/g,'ss')}if(t[8]&&/ß/.test(t[8]))t[8]=t[8].replace(/ß/g,'ss')});
+    d.s.forEach(x=>{if(/ß/.test(x[1]))x[1]=x[1].replace(/ß/g,'ss')});
     d.proS=d.s.map(()=>[]);d.proT=d.t.map(()=>[]);
     d.n.forEach((n,i)=>{d.proS[n[0]].push(i);d.proT[n[1]].push(i)});
     d.key=new Map();d.t.forEach((t,i)=>[t[0],...t[1]].forEach(n=>{const k=tkey(n);if(!d.key.has(k))d.key.set(k,i)}));
@@ -3900,7 +3967,7 @@ function vzDazu(d,su){
 function vzArt(s){
   const t=s[4]||'',n=s[1]||'';
   if(/Aquarium/.test(t))return artVon({tourism:'aquarium',name:n});
-  if(/Vogel|Naturzentrum/.test(t))return 'vogel';
+  if(/Vogel|Naturzentrum/.test(t)||/voli[eè]re|vogel/i.test(n))return 'vogel';
   if(/Museum/.test(t))return /aquarium|vivarium/i.test(n)?'aquarium':'andere';
   const a=artVon({tourism:'zoo',name:n});
   return /Tierpark|Tierstandort/.test(t)&&a==='zoo'?'tierpark':a;
@@ -3912,7 +3979,7 @@ function vzParks(){
   const andere=[...osm,...Object.values(parks).filter(x=>x.quelle!=='vz')];
   const l=[];
   VZ.s.forEach(s=>{if(s[8]==null||!s[5])return;
-    const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:s[1],ort:s[2],adresse:s[2]+(s[3]==='DE'?', Deutschland':''),
+    const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:nameMitOrt(s[1],s[2]),ort:s[2],adresse:s[2]+(s[3]==='DE'?', Deutschland':''),
       zeiten:'',web:'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:''};
     // Gibt es den Park schon aus OpenStreetMap? Dann nicht doppelt zeigen, nur verknüpfen.
     const sw=vzWorte(s[1]);
@@ -3970,7 +4037,7 @@ function vzTierListe(ns){
   const pro=new Map();ns.forEach(n=>{if(!pro.has(n[1]))pro.set(n[1],new Set());pro.get(n[1]).add(n[2])});
   const l=[...pro.keys()].sort((a,b)=>(VZ.t[a][5]+'|'+VZ.t[a][6]+'|'+vzName(a)).localeCompare(VZ.t[b][5]+'|'+VZ.t[b][6]+'|'+vzName(b),'de'));
   let g='';
-  return l.map(i=>{const t=VZ.t[i];let h='';if(t[5]!==g){g=t[5];h=`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(g)} <small>${l.filter(j=>VZ.t[j][5]===g).length}</small></h3>`}
+  return l.map(i=>{const t=VZ.t[i];let h='';if(t[5]!==g){g=t[5];h=`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(GRTXT[g]||g)} <small>${l.filter(j=>VZ.t[j][5]===g).length}</small></h3>`}
     return h+`<div class="card" data-go="${vzLink(i)}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(vzName(i))}${t[3]==='Unterart'?' <span class="muted">(Unterart)</span>':''}</div>
       <div class="s">${[...pro.get(i)].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}${t[2]?' · <i>'+esc(t[2])+'</i>':''}</div></div><span class="muted">›</span></div>`}).join('');
 }
@@ -4168,8 +4235,11 @@ function lexikon(){
   const karte=t=>`<div class="lx" data-go="${t.vz!=null?'vz-'+t.vz:'lex-'+esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${t.vz!=null?`<span class="em">${t.e}</span>`:tierBild(t.n,t.g)}<b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
     +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
   // Kopf: Ansicht, Suche, Zoo, weitere Filter
-  let html=`<div class="chips" style="margin-bottom:6px">${[['ordner','🗂️ Ordner'],['liste','📋 Liste'],['az','🔤 A–Z']].map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}
-    <span style="width:10px"></span><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
+  const ANS={ordner:'🗂️ Ordner',liste:'📋 Liste',az:'🔤 A–Z'};
+  let html=`<details class="lfd" style="margin-bottom:6px"><summary>👁️ Ansicht: ${ANS[ansicht]||ANS.ordner} · ${vzM?'📚 Alle (Verzeichnis)':det?'🔬 Mit Arten':'📖 Einfach'}</summary>
+    <div class="chips" style="margin:8px 0 4px">${Object.entries(ANS).map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}</div>
+    <div class="chips" style="margin-bottom:4px"><button class="chip ${det||vzM?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
+    <p class="muted" style="margin:0 0 6px">Ordner = Schritt für Schritt nach Tiergruppen · Liste = alle mit Überschriften · A–Z = alphabetisch. «Mit Arten» zeigt auch Arten und Rassen, «Alle» auch Tiere aus dem Verzeichnis.</p></details>
     ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz und Süddeutschland (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
     <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen (auch «Katzen», «Adler» …)" style="flex:3 1 200px" autocomplete="off"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
@@ -4488,16 +4558,16 @@ async function tierAuswahl(box,pid,sel,geaendert){
   const liste=()=>{
     const pass=x=>!q||tkey(x.n).includes(q);
     const gr=new Map();d.halt.filter(pass).forEach(x=>{const g=tierGruppe(x.n);if(!gr.has(g))gr.set(g,[]);gr.get(g).push(x)});
-    const chip=(x,w)=>`<button type="button" class="chip ${sel.has(x.k)?'on':''}" ${w?'data-taw':'data-ta'}="${esc(x.k)}">${sel.has(x.k)?'✓ ':''}${tierEmoji(x.n)} ${esc(x.n)}</button>`;
+    const chip=(x,w)=>`<button type="button" class="chip ${sel.has(x.k)?'on':''}" ${w?'data-taw':'data-ta'}="${esc(x.k)}">${sel.has(x.k)?'✓ ':''}${taEm(x.n)} ${esc(x.n)}</button>`;
     const wild=d.wild.filter(pass);
-    return ([...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de')).map(g=>`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(g)} <small>${gr.get(g).length}</small></h3><div class="chips">${gr.get(g).map(x=>chip(x)).join('')}</div>`).join('')
+    return ([...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de')).map(g=>`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(GRTXT[g]||g)} <small>${gr.get(g).length}</small></h3><div class="chips">${gr.get(g).map(x=>chip(x)).join('')}</div>`).join('')
       ||(d.halt.length?'<p class="muted">Kein Tier passt zur Suche.</p>':`<div class="status">Für diesen Park sind noch keine Tiere gespeichert. Tipp: Auf der Park-Seite unter «Tiere in diesem Park» eine Tierliste anlegen. Einzelne Tiere kannst du auch nach dem Erstellen hinzufügen.</div>`))
       +(wild.length?`<h3 class="famkopf">🔭 Frei lebend in der Umgebung <small>${wild.length}</small></h3><p class="muted" style="margin:0 0 6px">Wildbeobachtungen: Diese Tiere leben frei, es sind keine Zootiere.</p>
-        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${tierEmoji(x.n)} ${esc(x.n)}</span>`).join('')}</div>`:'');
+        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${taEm(x.n)} ${esc(x.n)}</span>`).join('')}</div>`:'');
   };
   const binden=()=>{
     box.querySelectorAll('[data-ta],[data-taw]').forEach(c=>c.onclick=()=>{const k=c.dataset.ta||c.dataset.taw;sel.has(k)?sel.delete(k):sel.add(k);
-      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+tierEmoji(x.n)+' '+x.n;zahl();geaendert&&geaendert()});
+      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n;zahl();geaendert&&geaendert()});
   };
   const zahl=()=>{const z=box.querySelector('.tazahl');if(z)z.textContent=d.halt.filter(x=>sel.has(x.k)).length+' von '+d.halt.length+' gewählt'};
   const alles=()=>{box.innerHTML=kopf()+'<div class="taliste">'+liste()+'</div>';
@@ -5173,9 +5243,9 @@ function rangliste(){
   $('#view').innerHTML=l.length?`
     ${l.map((x,i)=>`<div class="card" data-park="${esc(x.id)}" style="margin-bottom:8px"><div class="dot" style="background:${['#d4a017','#9aa5ad','#b87333'][i]||'#1f5f4a'}">${i+1}</div>
       <div style="flex:1"><div class="t">${esc(x.name)}</div><div class="s">${sterne(x.g)} ${de1(x.g)}</div></div></div>`).join('')}
-    <h2>Zwei Parks vergleichen</h2>
-    <div class="grid2"><select id="v1">${opt(l[0]?.id)}</select><select id="v2">${opt(l[1]?.id||l[0]?.id)}</select></div>
-    <div id="vgl" style="margin-top:12px"></div>`
+    ${l.length>1?`<h2>Zwei Parks vergleichen</h2>
+    <div class="grid2"><select id="v1">${opt(l[0]?.id)}</select><select id="v2">${opt(l[1]?.id)}</select></div>
+    <div id="vgl" style="margin-top:12px"></div>`:'<p class="muted">Sobald du zwei Parks bewertet hast, kannst du sie hier vergleichen.</p>'}`
     :'<div class="status">Noch keine Bewertungen.</div>';
   const vgl=()=>{const a=$('#v1').value,b=$('#v2').value,pa=finde(a)||parks[a],pb=finde(b)||parks[b];
     const z=(t,fa,fb)=>`<tr><td>${t}</td><td>${fa}</td><td>${fb}</td></tr>`;
@@ -5185,7 +5255,7 @@ function rangliste(){
       ${z('Google',esc(bew[a]?.google||'–'),esc(bew[b]?.google||'–'))}
       ${z('Familie',esc(bew[a]?.preise?.fam||'–'),esc(bew[b]?.preise?.fam||'–'))}
       ${z('Besuche',besuche.filter(v=>v.park===a).length,besuche.filter(v=>v.park===b).length)}</table>`};
-  if(l.length){$('#v1').onchange=vgl;$('#v2').onchange=vgl;vgl()}
+  if(l.length>1){$('#v1').onchange=vgl;$('#v2').onchange=vgl;vgl()}
 }
 
 // --- PDF-Export (Auswahl) ---
@@ -5349,15 +5419,17 @@ function einstellungen(ber){
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
     </section>
     <section data-eb="online" ${ber==="online"?"":"hidden"}>
-    ${ONLINE_SICHTBAR?`<label>🌐 Online teilen (Familie)</label>
-    <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich. Fotos bleiben auf dem Gerät.</p>
-    ${techHier()?onlineTechHTML():`<p class="muted">🔐 Projekt-Adresse, Schlüssel, Familien-Passwort und SQL-Befehl sind ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
+    ${ONLINE_SICHTBAR?`<label>🌐 Mit der Familie teilen</label>
+    <p class="muted">Bewertungen, Besuche und Zoo-Tierlisten mit der Familie teilen. Fotos bleiben auf dem Gerät.</p>
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
     ${onlineAn()?nutzerHTML()
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
       <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>
       <div class="row" style="margin-top:0"><button class="btn" id="oqr">📷 QR-Code scannen</button></div>
       <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «📲 Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
+    ${techHier()?`<details class="lfd" style="margin-top:16px"><summary>🔧 Technik (nur für die Einrichtung)</summary>
+      <p class="muted">Die Daten liegen in einer kostenlosen Online-Datenbank (Supabase), geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich.</p>
+      ${onlineTechHTML()}</details>`:`<p class="muted" style="margin-top:14px">🔧 Die technische Einrichtung ist ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     </section>
     <section data-eb="gruppen" ${ber==="gruppen"?"":"hidden"}>${ber==='gruppen'?gruppenHTML():''}</section>
@@ -5370,7 +5442,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.10.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.11 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
@@ -5425,7 +5497,9 @@ function einstellungen(ber){
 // --- Hilfe ---
 function hilfe(){
   seite('hilfe','Hilfe');
+  setTimeout(()=>{const w=$('#willk');if(w)w.onclick=willkommen},0);
   $('#view').innerHTML=`
+    <div class="row" style="margin-top:0"><button class="btn sun" id="willk">👋 Willkommen nochmals zeigen</button></div>
     <div class="box"><h3>Als App auf den Home-Bildschirm</h3>iPhone/iPad: In Safari unten auf «Teilen» (Quadrat mit Pfeil) tippen, dann «Zum Home-Bildschirm».</div>
     <div class="box"><h3>Navigation</h3>«🧭 TomTom» startet die Route in TomTom GO (App muss installiert sein). «🗺️ Google Maps» öffnet die Route in Google Maps. «📥 GPX» speichert den Park als Navi-Datei, z. B. zum Importieren in TomTom MyDrive (mydrive.tomtom.com → «Meine Orte» → «Importieren»).</div>
     <div class="box"><h3>Bewerten</h3>Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «nicht vorhanden» = zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.</div>
@@ -5738,6 +5812,9 @@ document.addEventListener('click',e=>{
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();route();gemeinsamLaden();
+// Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
+Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
+if(!LS.get('willk',0)){if(!ERSTER_START)LS.set('willk',1);else if(!location.hash)setTimeout(willkommen,400)}
 // Verzeichnis im Hintergrund laden; danach Liste neu zeichnen (zeigt Parks auch offline)
 vzLaden().then(d=>{if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen()});
 // Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
