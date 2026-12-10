@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zoo &amp; Tierpark</title>
+<!-- Einstellungen für «Zum Home-Bildschirm» (iPhone/iPad und Android) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tierparks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f5f4a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Karte: Leaflet (freie Kartenbibliothek) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* ===== Farben und Grundaussehen: Natur, Savanne, Wald ===== */
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1d2a24;--mute:#66756d;--line:#e2ddd0;--green:#1f5f4a;--leaf:#3f8a4b;--sun:#f2a900;--red:#c9502c;--sky:#2f7fa6;
+  --safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);--tw:96px;--maxw:640px}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1f2723;--ink:#eef3ef;--mute:#a3b2aa;--line:#33403a}}
+/* Darstellung automatisch: Handy / Tablet / PC */
+@media(min-width:700px){:root{--tw:118px;--maxw:900px}}
+@media(min-width:1100px){:root{--tw:128px;--maxw:1200px}}
+/* Darstellung manuell (Einstellungen) */
+body.d-handy{--tw:96px;--maxw:640px}
+body.d-tablet{--tw:118px;--maxw:900px}
+body.d-pc{--tw:128px;--maxw:1200px}
+body.k-klein{--tw:78px} body.k-mittel{--tw:104px} body.k-gross{--tw:150px}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--sky)}
+.hidden{display:none!important}
+
+/* Kopfzeile */
+header{position:sticky;top:0;z-index:1000;background:var(--bg);padding:calc(var(--safe-t) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;font-weight:900;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{border:0;background:none;color:var(--green);font-weight:800;font-size:17px;padding:8px 4px;min-height:44px;cursor:pointer}
+main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0 auto}
+
+/* Startseite: Kacheln wie auf dem iPhone */
+.hero{border-radius:22px;padding:18px 20px;margin-bottom:22px;color:#fff;background:linear-gradient(135deg,#1f5f4a,#3f8a4b 60%,#c9a227);position:relative;overflow:hidden}
+.hero b{font-size:21px;font-weight:900;display:block}
+.hero span{opacity:.9;font-size:15px}
+.hero svg{position:absolute;right:-8px;bottom:-14px;width:120px;opacity:.18;fill:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw),1fr));gap:22px 14px}
+.tile{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px}
+.tile .ic{width:100%;max-width:calc(var(--tw) - 14px);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
+.tile:active .ic{transform:scale(.92)}
+.tile svg{width:50%;height:50%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile span{font-size:13px;font-weight:800;text-align:center;line-height:1.2}
+.status{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+
+/* Listen */
+.list{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:700px){body:not(.d-handy) .list{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){body:not(.d-handy):not(.d-tablet) .list{grid-template-columns:1fr 1fr 1fr}}
+body.d-tablet .list{grid-template-columns:1fr 1fr} body.d-pc .list{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.card .dot{width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;font-size:22px}
+.card .t{font-weight:800;line-height:1.25}
+.card .s{font-size:14px;color:var(--mute)}
+.card .d{margin-left:auto;font-weight:800;white-space:nowrap;color:var(--green);font-size:15px}
+.card img.th{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;min-height:40px;cursor:pointer;font-weight:700;font-size:14px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.na.on{background:#8a8f8c;border-color:#8a8f8c}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 16px;min-height:48px;font-weight:800;cursor:pointer;text-decoration:none;background:var(--green);color:#fff;text-align:center}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.red{background:var(--red)} .btn.blue{background:var(--sky)} .btn.sun{background:var(--sun);color:#2a2000}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row .btn{flex:1 1 130px}
+.muted{color:var(--mute);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+h2{font-size:19px;margin:22px 0 8px;font-weight:900}
+h3{font-size:16px;margin:0 0 4px;font-weight:800}
+#map{height:calc(100vh - 150px);min-height:380px;border-radius:16px;border:1px solid var(--line)}
+#pickmap{height:260px;border-radius:14px;border:1px solid var(--line)}
+label{display:block;font-weight:800;margin:14px 0 6px}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+textarea{min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+/* Sterne */
+.st{display:inline-flex;gap:1px;vertical-align:-2px}
+.st i{font-style:normal;color:#d3d8d4}.st i.on{color:var(--sun)}
+.st i.half{background:linear-gradient(90deg,var(--sun) 50%,#d3d8d4 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.stars button{border:0;background:none;font-size:32px;line-height:1;cursor:pointer;color:#cfd5d1;padding:3px;min-width:42px;min-height:44px}
+.stars button.on{color:var(--sun)}
+.stars button.chip{font-size:14px;color:inherit;min-width:0;min-height:40px;padding:7px 13px;border:1.5px solid var(--line);background:var(--card)}
+.stars button.chip.on{color:#fff}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scrollbar-width:none}
+.chips.scroll .chip{flex:none}
+/* Bewertungs-Gruppen */
+details.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:900;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(31,95,74,.10),transparent)}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary .sc{margin-left:auto;font-weight:800;color:var(--green);white-space:nowrap}
+.item{padding:10px 16px 14px;border-top:1px solid var(--line)}
+.item .nm{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
+.item .nm small{font-weight:700;color:var(--mute);font-size:12px}
+.item input.notiz{margin-top:6px;font-size:15px;padding:8px 10px}
+.big{font-size:40px;font-weight:900;color:var(--green);line-height:1}
+.score{display:flex;align-items:center;gap:14px}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-size:13px}
+.navi{display:flex;gap:8px;flex-wrap:wrap}
+.navi .btn{flex:1 1 100px;min-height:44px;padding:8px 10px;font-size:15px}
+.fotos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fotos img{width:84px;height:84px;object-fit:cover;border-radius:12px;cursor:pointer}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.album .a{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.album .a .ph{aspect-ratio:4/3;background:linear-gradient(160deg,#cfe6d3,#8fbf95);display:grid;place-items:center;font-size:40px}
+.album .a img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.album .a div.b{padding:8px 10px;font-size:14px}
+table.cmp{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:3000;font-weight:700;max-width:90vw}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.tile .ic{transition:none}}
+
+/* ===== Wertungsblatt (Druck / PDF) ===== */
+#druck{display:none}
+@media print{
+  @page{size:A4;margin:11mm 12mm}
+  body{background:#fff;color:#1d2b24}
+  header,main,.toast{display:none!important}
+  #druck{display:block}
+}
+.blatt{font-size:9.4pt;color:#1d2b24;background:#fff;line-height:1.35}
+.blatt+.blatt{break-before:page}
+.blatt .top{display:flex;gap:12px}
+.blatt .photo{flex:1.35;border-radius:10px;overflow:hidden;height:60mm;background:linear-gradient(160deg,#cfe6d3,#8fbf95);display:grid;place-items:center;color:#fff;font-size:10pt}
+.blatt .photo img{width:100%;height:100%;object-fit:cover}
+.blatt .side{flex:1;display:flex;flex-direction:column;gap:6px}
+.blatt .brand{font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:#3f7d4e;font-weight:800}
+.blatt h1{font-size:19pt;margin:0;line-height:1.1}
+.blatt .sub{color:#5b6b62;font-size:8.5pt}
+.blatt .sc{background:#eef6ef;border-radius:10px;padding:8px 11px;display:flex;align-items:center;gap:10px}
+.blatt .sc b{font-size:26pt;margin-right:4px;color:#1f5f4a;line-height:1}
+.blatt .st{font-size:9pt}.blatt .sc .st{font-size:15pt}
+.blatt .meta{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:8.4pt}.blatt .meta b{color:#5b6b62}
+.blatt .loc{display:flex;gap:12px;margin-top:9px;padding:8px 11px;border:1px solid #d9e4dc;border-radius:10px;align-items:center}
+.blatt .qr{width:24mm;height:24mm;flex:none}.blatt .qr svg{width:100%;height:100%}
+.blatt .fz{margin-top:7px;background:#fff8e3;border-radius:9px;padding:6px 10px}
+.blatt .cols{columns:2;column-gap:12px;margin-top:9px}
+.blatt .g{break-inside:avoid;margin-bottom:8px;border:1px solid #d9e4dc;border-radius:9px;overflow:hidden}
+.blatt .gh{background:#1f5f4a;color:#fff;padding:4px 9px;display:flex;gap:8px;align-items:center}
+.blatt .gh .n{flex:1;font-weight:800}.blatt .gh .w{font-size:7pt;opacity:.8}
+.blatt .gh .st{font-size:9pt}.blatt .gh .st i{color:rgba(255,255,255,.35)}.blatt .gh .st i.on{color:#ffd45c}
+.blatt .gh .st i.half{background:linear-gradient(90deg,#ffd45c 50%,rgba(255,255,255,.35) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.blatt table{width:100%;border-collapse:collapse}
+.blatt td{padding:3px 8px;border-top:1px solid #eef2ef;vertical-align:top}
+.blatt td.p{font-weight:700;width:34%}.blatt td.k{width:22%;white-space:nowrap}.blatt td.k .st{font-size:9pt}.blatt td.a{color:#45554c;font-size:8.2pt}
+.blatt .pill{font-size:6.8pt;background:#e3efe6;color:#1f5f4a;border-radius:9px;padding:1px 6px}
+.blatt .pill.g{background:#eee;color:#888}
+.blatt h2{font-size:12.5pt;color:#1f5f4a;margin:0 0 7px}
+.blatt .tiere{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.blatt .tier{border:1px solid #d9e4dc;border-radius:9px;overflow:hidden;break-inside:avoid}
+.blatt .tier .ph{height:25mm;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
+.blatt .tier img{width:100%;height:25mm;object-fit:cover;display:block}
+.blatt .tier div.b{padding:5px 7px;font-size:8.2pt}
+.blatt .rev{border:1px dashed #9cc3a6;border-radius:10px;padding:9px 11px;break-inside:avoid}
+.blatt .foot{margin-top:6px;font-size:7pt;color:#8a978f;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<header>
+  <button class="back hidden" id="back">‹ Zurück</button>
+  <h1 id="title">Zoo &amp; Tierpark</h1>
+</header>
+<main id="view"></main>
+<div id="druck"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ============================================================
+   Zoo & Tierpark – Version 1
+   Parks: OpenStreetMap (Overpass) + eigene Einträge
+   Speicher: localStorage (Texte) und IndexedDB (Fotos), nur auf diesem Gerät
+   ============================================================ */
+
+// ---------- Parkarten ----------
+const ART = {
+  zoo:      {name:'Zoo',               farbe:'#1f5f4a', ic:'🦁'},
+  tierpark: {name:'Tierpark / Wildpark',farbe:'#6b8e23', ic:'🦌'},
+  vogel:    {name:'Vogelpark / Birdlife',farbe:'#2f7fa6', ic:'🦉'},
+  streichel:{name:'Streichelzoo',      farbe:'#d07a2a', ic:'🐐'},
+  aquarium: {name:'Aquarium',          farbe:'#1b6fa8', ic:'🐠'},
+  safari:   {name:'Safari-Park',       farbe:'#b8862b', ic:'🦒'},
+  andere:   {name:'Anderes',           farbe:'#6d6f6c', ic:'🐾'}
+};
+
+// ---------- Bewertungskriterien ----------
+// m = Mehrfachauswahl, nn = keine Note (nur Auswahl)
+const KRIT = [
+ {k:'tiere',name:'Tiere und Gehege',items:[
+  {k:'gehege',name:'Gehegegrösse',o:['Riesig','Gross','Mittel','Ok','Klein','Zu klein']},
+  {k:'haltung',name:'Haltung',m:1,o:['Artgerecht','Naturnah','Tierfreundlich','Beschäftigung für Tiere','Rückzugsorte','Betonboden','Tiere wirken gestresst']},
+  {k:'arten',name:'Anzahl Arten',o:['Sehr klein (unter 25)','Klein (25–100)','Mittel (100–300)','Gross (300–600)','Sehr gross (über 600)']},
+  {k:'herkunft',name:'Herkunft',nn:1,m:1,o:['Einheimisch','Europa','Exotisch']},
+  {k:'gruppen',name:'Tiergruppen',nn:1,m:1,o:['Säugetiere','Vögel','Reptilien','Amphibien','Aquarium','Insekten','Streichelzoo']}]},
+ {k:'park',name:'Park und Anlage',items:[
+  {k:'groesse',name:'Grösse / Besuchsdauer',o:['Klein (1–2 Std.)','Mittel (halber Tag)','Gross (ganzer Tag)']},
+  {k:'wege',name:'Wege',m:1,o:['Asphalt','Kies','Naturweg','eben','hügelig','steil']},
+  {k:'kiwa',name:'Kinderwagentauglich',o:['Ja','Teilweise','Nein']},
+  {k:'rolli',name:'Rollstuhlgängig',o:['Ja','Teilweise','Nein']},
+  {k:'schilder',name:'Beschilderung',m:1,o:['Genug Infos','Teilweise Infos','Zu wenig Infos','Mehrsprachig','Nur eine Sprache','Übersichtsplan','Gut sichtbar']},
+  {k:'infos',name:'Informationen',m:1,o:['Tiertafeln','Führungen','Fütterungszeiten','App / Audioguide','Infozentrum']},
+  {k:'sauber',name:'Sauberkeit',m:1,o:['Anlage sauber','Toiletten sauber','Gehege sauber','Genug Abfalleimer']}]},
+ {k:'familie',name:'Familie und Freizeit',items:[
+  {k:'fam',name:'Familienfreundlichkeit',m:1,o:['Spielplatz','Wickelraum','Streichelzoo','Kinderprogramm','Kinder dürfen füttern']},
+  {k:'picknick',name:'Picknickplätze',m:1,o:['wenige','einige','viele','überdacht','Tische und Bänke']},
+  {k:'feuer',name:'Feuerstellen',m:1,o:['1–2 Stellen','3–5 Stellen','mehr als 5','Holz vorhanden','Rost vorhanden']}]},
+ {k:'essen',name:'Essen',items:[
+  {k:'resto',name:'Restaurant',m:1,o:['warme Küche','vegetarisch','Kindermenü','Terrasse','günstig','mittel','teuer']},
+  {k:'snacks',name:'Snacks / Kiosk',m:1,o:['Glace','Getränke','Snacks','Kaffee','günstig','mittel','teuer']}]},
+ {k:'anreise',name:'Anreise',items:[
+  {k:'auto',name:'Auto',m:1,o:['Parkplatz','gratis','kostenpflichtig','genug Plätze','oft voll']},
+  {k:'oev',name:'ÖV',o:['Haltestelle direkt','unter 10 Min. zu Fuss','10–20 Min. zu Fuss','weiter']},
+  {k:'velo',name:'Velo',m:1,o:['Veloparkplatz','Veloweg']}]},
+ {k:'preis',name:'Preis und Leistung',items:[
+  {k:'pl',name:'Preis-Leistung',o:[]}]}
+];
+const GEW_STD = {tiere:3,park:2,familie:2,essen:1,anreise:1,preis:2};
+
+// ---------- Speicher (localStorage) ----------
+const LS = {
+  get(k,d){try{return JSON.parse(localStorage.getItem('zt_'+k))??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('zt_'+k,JSON.stringify(v))}catch(e){toast('Speicher voll! Bitte Daten sichern.')}}
+};
+let parks  = LS.get('parks',{});     // gespeicherte Parks {id: park}
+let bew    = LS.get('bew',{});       // Bewertungen {parkId: {...}}
+let besuche= LS.get('besuche',[]);   // Logbuch
+let wunsch = LS.get('wunsch',[]);    // Wunschliste (Park-IDs)
+let einst  = Object.assign({pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+let pos    = LS.get('pos',null);
+let osm    = [];
+let filt   = LS.get('filt',[]);      // aktive Art-Filter
+const spar = () => {LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst)};
+
+// ---------- Fotos in IndexedDB (grosser Speicher im Browser) ----------
+const DB = (()=>{
+  let p=null;
+  const open=()=>p||(p=new Promise((ok,err)=>{const r=indexedDB.open('zt_fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)}));
+  const tx=async(m,fn)=>{const d=await open();return new Promise((ok,err)=>{const t=d.transaction('f',m);const r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>err(t.error)})};
+  return {
+    put:(k,v)=>tx('readwrite',s=>s.put(v,k)),
+    get:k=>tx('readonly',s=>s.get(k)),
+    del:k=>tx('readwrite',s=>s.delete(k)),
+    all:async()=>{const d=await open();return new Promise(ok=>{const o={};const t=d.transaction('f');t.objectStore('f').openCursor().onsuccess=e=>{const c=e.target.result;if(c){o[c.key]=c.value;c.continue()}else ok(o)}})}
+  };
+})();
+// Foto verkleinern (max. 1400 px) und als JPEG speichern
+function fotoWaehlen(){
+  return new Promise(ok=>{
+    const i=document.createElement('input');i.type='file';i.accept='image/*';
+    i.onchange=async()=>{
+      const f=i.files[0];if(!f)return ok(null);
+      const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+      const s=Math.min(1,1400/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      const id='f'+Date.now()+Math.random().toString(36).slice(2,6);
+      await DB.put(id,c.toDataURL('image/jpeg',.78));ok(id);
+    };
+    i.click();
+  });
+}
+async function fotoUrl(id){return id?await DB.get(id):null}
+
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const km = d => d<1 ? Math.round(d*1000)+' m' : (d<10?d.toFixed(1):Math.round(d))+' km';
+const de1 = v => v==null?'–':v.toFixed(1).replace('.',',');
+const istIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const heute = () => new Date().toISOString().slice(0,10);
+const datumCH = d => d?new Date(d+'T12:00').toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+// Sterne-Anzeige (mit halben Sternen)
+function sterne(v){if(v==null)return '<span class="muted">noch keine</span>';const r=Math.round(v*2)/2;let s='';
+  for(let i=1;i<=5;i++)s+=`<i class="${r>=i?'on':r>=i-.5?'half':''}">★</i>`;return `<span class="st">${s}</span>`}
+
+// ---------- OpenStreetMap: Art des Parks bestimmen ----------
+function artVon(t){
+  const z=t.zoo||'', n=(t.name||'').toLowerCase();
+  if(t.tourism==='aquarium'||/aquarium/.test(z))return 'aquarium';
+  if(/petting/.test(z)||/streichel/.test(n))return 'streichel';
+  if(/bird|aviary|falconry/.test(z)||/vogel|bird|storch|greif|falk|adler/.test(n))return 'vogel';
+  if(/safari/.test(z)||/safari/.test(n))return 'safari';
+  if(/wildlife|enclosure/.test(z)||/tierpark|wildpark|wildgehege|hirschpark|wildnis/.test(n))return 'tierpark';
+  if(t.tourism==='zoo')return 'zoo';
+  return 'andere';
+}
+function ausOSM(el){
+  const t=el.tags||{}, lat=el.lat??el.center?.lat, lon=el.lon??el.center?.lon;
+  const adr=[[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),[t['addr:postcode'],t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return {id:'osm-'+el.type+'-'+el.id,quelle:'osm',lat,lon,art:artVon(t),name:t.name||'Tierpark ohne Namen',
+    adresse:adr,ort:t['addr:city']||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',
+    beschr:t['description:de']||t.description||'',wiki:t.wikipedia||''};
+}
+async function ladeOSM(){
+  if(!pos)return false;
+  const a=`(around:${einst.radius*1000},${pos.lat},${pos.lon})`;
+  const q=`[out:json][timeout:60];(
+    nwr["tourism"="zoo"]${a};
+    nwr["tourism"="aquarium"]${a};
+    nwr["tourism"~"^(attraction|information|museum)$"]["name"~"Vogel|Bird|Storch|Greifvogel|Vogelwarte",i]${a};
+  );out center tags;`;
+  for(const s of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+    try{
+      const r=await fetch(s,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+      if(!r.ok)continue;
+      const j=await r.json();
+      osm=j.elements.map(ausOSM).filter(x=>x.lat&&!(x.quelle==='osm'&&x.name==='Tierpark ohne Namen'&&x.art==='andere'));
+      LS.set('osmcache',{pos,radius:einst.radius,osm});return true;
+    }catch(e){}
+  }
+  const c=LS.get('osmcache',null);if(c)osm=c.osm;
+  toast('Parks konnten nicht geladen werden. Bitte später nochmals versuchen.');return false;
+}
+// ---------- Standort ----------
+function ortung(){
+  return new Promise(ok=>{
+    if(!navigator.geolocation){toast('Ortung wird nicht unterstützt.');return ok(false)}
+    navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,name:'Mein Standort'};LS.set('pos',pos);ok(true)},
+      ()=>{toast('Ortung nicht erlaubt. Du kannst einen Ort suchen.');ok(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  });
+}
+async function ortSuchen(name){
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q='+encodeURIComponent(name));
+    const j=await r.json();if(!j[0]){toast('Ort nicht gefunden.');return false}
+    pos={lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',')[0]};LS.set('pos',pos);return true;
+  }catch(e){toast('Suche nicht möglich (keine Verbindung?).');return false}
+}
+
+// ---------- Alle Parks (gespeicherte + OSM) ----------
+function alle(){
+  const m=new Map();osm.forEach(x=>m.set(x.id,x));Object.values(parks).forEach(x=>m.set(x.id,{...m.get(x.id),...x}));
+  return [...m.values()].map(x=>({...x,km:pos?dist(pos,x):null})).sort((a,b)=>(a.km??1e9)-(b.km??1e9));
+}
+const finde = id => alle().find(x=>x.id===id);
+// Park dauerhaft speichern (sobald er bewertet, gewünscht oder besucht wird)
+function merke(id){const x=finde(id);if(x&&!parks[id]){const {km:_,...p}=x;parks[id]=p;LS.set('parks',parks)}}
+const B = id => (bew[id] ??= {p:{},tiere:[],fazit:'',google:'',preise:{},titel:null});
+
+// ---------- Noten berechnen ----------
+function gruppenNote(id,g){
+  const b=bew[id];if(!b)return null;
+  const n=g.items.filter(i=>!i.nn).map(i=>b.p[i.k]).filter(v=>v&&!v.na&&v.n>0).map(v=>v.n);
+  return n.length?n.reduce((a,c)=>a+c,0)/n.length:null;
+}
+function gesamt(id){
+  let s=0,w=0;KRIT.forEach(g=>{const n=gruppenNote(id,g),gw=+einst.gew[g.k]||0;if(n!=null&&gw>0){s+=n*gw;w+=gw}});
+  return w?s/w:null;
+}
+
+// ---------- Navigation ----------
+const gNav = x => `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lon}`;
+const tNav = x => istIOS?`tomtomgo://x-callback-url/navigate?destination=${x.lat},${x.lon}`:`geo:${x.lat},${x.lon}?q=${x.lat},${x.lon}(${encodeURIComponent(x.name)})`;
+const gOrt = x => `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`;
+const gBew = x => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+' '+(x.ort||x.adresse||''))}`;
+const naviKnoepfe = x => `<div class="navi"><a class="btn red" href="${tNav(x)}">🧭 TomTom</a><a class="btn blue" href="${gNav(x)}" target="_blank" rel="noopener">🗺️ Google Maps</a><button class="btn alt" data-gpx="${esc(x.id)}">📥 GPX</button></div>`;
+// GPX-Datei (Standardformat für Navis) erstellen und herunterladen
+function gpx(liste,datei){
+  const w=liste.map(x=>`  <wpt lat="${x.lat}" lon="${x.lon}"><name>${esc(x.name)}</name><desc>${esc((ART[x.art]||ART.andere).name+(x.adresse?', '+x.adresse:''))}</desc></wpt>`).join('\n');
+  const t=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Zoo-Tierpark-App" xmlns="http://www.topografix.com/GPX/1/1">\n${w}\n</gpx>`;
+  laden(new Blob([t],{type:'application/gpx+xml'}),datei);
+}
+function laden(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>a.remove(),500)}
+
+// ---------- Symbole für die Kacheln ----------
+const I = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
+const ICON = {
+  naehe:I('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>'),
+  karte:I('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  bew:I('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
+  log:I('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'),
+  wunsch:I('<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>'),
+  album:I('<circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/>'),
+  rang:I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'),
+  pdf:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>'),
+  neu:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'),
+  einst:I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+  hilfe:I('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/>')
+};
+const KACHELN = [
+  ['naehe','In der Nähe','#3f8a4b,#1f5f4a'],
+  ['karte','Karte','#4e95bb,#2a6687'],
+  ['bew','Meine Bewertungen','#f5c04a,#d38f12'],
+  ['log','Logbuch','#b88a5a,#7d5530'],
+  ['wunsch','Wunschliste','#ef7a8a,#c2405a'],
+  ['album','Tier-Album','#9b7bd0,#6a4aa8'],
+  ['rang','Rangliste','#e5934a,#b85f1d'],
+  ['pdf','PDF-Export','#e0634b,#a93522'],
+  ['neu','Park erfassen','#47b3a6,#1f7f74'],
+  ['einst','Einstellungen','#8d8f89,#5b5e58'],
+  ['hilfe','Hilfe','#6b9ad6,#3e66a3']
+];
+
+// ============================================================
+//   Seiten
+// ============================================================
+let karte=null;
+function seite(name,titel){
+  $('#title').textContent=titel;
+  $('#back').classList.toggle('hidden',name==='home');
+  if(karte){karte.remove();karte=null}
+  window.scrollTo(0,0);
+}
+function darstellung(){
+  document.body.classList.remove('d-handy','d-tablet','d-pc','k-klein','k-mittel','k-gross');
+  if(einst.darst!=='auto')document.body.classList.add('d-'+einst.darst);
+  if(einst.kachel!=='auto')document.body.classList.add('k-'+einst.kachel);
+}
+
+// --- Startseite ---
+function home(){
+  seite('home','Zoo & Tierpark');
+  const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
+  $('#view').innerHTML=`
+    <div class="hero"><b>Hallo! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
+    <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
+    <div class="tiles">${KACHELN.map(([k,n,g])=>`<button class="tile" data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>`).join('')}</div>
+    <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
+}
+
+// --- In der Nähe ---
+async function naehe(neuOrten){
+  seite('naehe','In der Nähe');
+  $('#view').innerHTML=`<p><span class="spin"></span>Standort und Parks werden gesucht …</p>`;
+  if(neuOrten)await ortung();
+  if(!pos){naeheAnzeigen();return}
+  await ladeOSM();naeheAnzeigen();
+}
+function naeheAnzeigen(){
+  seite('naehe','In der Nähe');
+  const l=alle().filter(x=>x.km!=null&&x.km<=einst.radius&&(!filt.length||filt.includes(x.art)));
+  $('#view').innerHTML=`
+    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe">📍 Hier</button></form>
+    <div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>
+    <div class="chips scroll">${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    ${pos?`<p class="muted">📍 ${esc(pos.name)} · ${l.length} ${l.length===1?'Park':'Parks'} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
+    <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>`;
+  $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();if(q&&await ortSuchen(q)){naehe(false)}};
+  const g=$('#gpxalle');if(g)g.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
+}
+function zeile(x){
+  const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id];
+  const info=[a.name,x.adresse||x.ort].filter(Boolean).join(' · ');
+  return `<div class="card" data-park="${esc(x.id)}"><div class="dot" style="background:${a.farbe}">${a.ic}</div>
+    <div style="flex:1"><div class="t">${esc(x.name)} ${wunsch.includes(x.id)?'💚':''}</div><div class="s">${esc(info)}</div>
+    ${x.beschr?`<div class="s">${esc(x.beschr.slice(0,90))}${x.beschr.length>90?' …':''}</div>`:''}
+    <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★':''}</div></div>
+    ${x.km!=null?`<div class="d">${km(x.km)}</div>`:''}</div>`;
+}
+
+// --- Karte ---
+async function zeigeKarte(){
+  seite('karte','Karte');
+  $('#view').innerHTML='<div id="map"></div><p class="muted">Farbiger Rand = von dir bewertet.</p>';
+  const c=pos?[pos.lat,pos.lon]:[47.0,8.3];
+  karte=L.map('map').setView(c,pos?10:7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(karte);
+  if(pos)L.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(karte).bindPopup('Du bist hier');
+  if(pos&&!osm.length)await ladeOSM();
+  if(!karte)return;
+  alle().forEach(x=>{
+    const a=ART[x.art]||ART.andere,g=gesamt(x.id);
+    L.circleMarker([x.lat,x.lon],{radius:g!=null?11:8,color:g!=null?'#f2a900':'#fff',weight:g!=null?4:2,fillColor:a.farbe,fillOpacity:1}).addTo(karte)
+     .bindPopup(`<b>${esc(x.name)}</b><br>${a.ic} ${a.name}${x.km!=null?' · '+km(x.km):''}${g!=null?'<br>Ich: '+de1(g)+' ★':''}<br><a href="#park-${encodeURIComponent(x.id)}">Details ansehen</a>`);
+  });
+}
+
+// --- Detailseite Park ---
+async function park(id){
+  const x=finde(id);if(!x){location.hash='';return}
+  seite('park',x.name);
+  const a=ART[x.art]||ART.andere,b=bew[id],g=gesamt(id),w=wunsch.includes(id);
+  const bs=besuche.filter(v=>v.park===id).sort((p,q)=>q.datum.localeCompare(p.datum));
+  const titel=await fotoUrl(b?.titel);
+  $('#view').innerHTML=`
+    ${titel?`<img src="${titel}" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px">`:''}
+    <p><span class="tag" style="background:${a.farbe};color:#fff;border:0">${a.ic} ${a.name}</span>${x.km!=null?` <b>${km(x.km)}</b> entfernt`:''}</p>
+    <div id="wiki">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
+    ${x.adresse?`<p>🏠 ${esc(x.adresse)}</p>`:''}
+    ${x.zeiten?`<p>🕒 ${esc(x.zeiten)}</p>`:''}
+    ${x.tel?`<p>📞 <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></p>`:''}
+    ${x.web?`<p>🌐 <a href="${esc(x.web)}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a></p>`:''}
+    ${b?.preise?.erw||b?.preise?.fam?`<p>🎟️ ${preisText(b.preise)}</p>`:''}
+    ${naviKnoepfe(x)}
+    <div class="box"><div class="score"><div class="big">${de1(g)}</div><div>${sterne(g)}<div class="muted">Meine Gesamtwertung</div></div></div>
+      <p style="margin:10px 0 0">Google: <b>${b?.google?esc(b.google)+' ★':'nicht eingetragen'}</b> · <a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div>
+    <div class="row">
+      <button class="btn sun" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
+      <button class="btn" data-go="besuch-neu-${esc(id)}">📓 Besuch eintragen</button>
+    </div>
+    <div class="row">
+      <button class="btn alt" id="wb">${w?'💚 Von Wunschliste entfernen':'🤍 Auf Wunschliste'}</button>
+      <button class="btn alt" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button>
+    </div>
+    ${bs.length?`<h2>Besuche</h2>${bs.map(v=>`<div class="card" data-go="besuch-${v.id}"><div class="dot" style="background:#7d5530">📓</div><div><div class="t">${datumCH(v.datum)}</div><div class="s">${esc([v.wetter,v.anreise,v.dabei].filter(Boolean).join(' · '))}</div></div></div>`).join('')}`:''}
+    <div class="row"><button class="btn alt" data-go="neu-${esc(id)}">✏️ Angaben korrigieren / ergänzen</button></div>
+    ${x.quelle==='eigen'?'':'<p class="muted">Parkdaten automatisch von OpenStreetMap. Fehlt etwas oder ist es falsch, tippe auf «Angaben korrigieren».</p>'}`;
+  $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
+  // Kurzbeschreibung aus Wikipedia nachladen (wenn im Park hinterlegt)
+  if(!x.beschr&&x.wiki){try{const [l,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
+    const r=await fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);const j=await r.json();
+    if(j.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="muted">Quelle: Wikipedia</p>`}catch(e){}}
+}
+const preisText = p => [p.erw&&'Erwachsene '+p.erw,p.kind&&'Kinder '+p.kind,p.fam&&'Familie '+p.fam,p.abo&&'Jahresabo '+p.abo].filter(Boolean).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
+
+// --- Bewerten ---
+async function bewerten(id){
+  const x=finde(id);if(!x){location.hash='';return}
+  merke(id);const b=B(id);spar();
+  seite('bew',x.name);
+  const titel=await fotoUrl(b.titel);
+  const itemHtml=it=>{const v=b.p[it.k]||{};return `<div class="item" data-it="${it.k}">
+    <div class="nm">${it.name}${it.nn?' <small>nur Auswahl</small>':''}</div>
+    ${it.nn?'':`<div class="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${!v.na&&n<=(v.n||0)?'on':''}" aria-label="${n} Sterne">★</button>`).join('')}
+      <button class="chip na ${v.na?'on':''}" data-na style="margin-left:6px">nicht vorhanden</button></div>`}
+    ${it.o.length?`<div class="chips" style="margin:6px 0 0">${it.o.map(o=>`<button class="chip ${(v.sel||[]).includes(o)?'on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
+    <input class="notiz" placeholder="Notiz (optional)" value="${esc(v.notiz||'')}"></div>`};
+  $('#view').innerHTML=`
+    <div class="box"><div class="score"><div class="big" id="ges">${de1(gesamt(id))}</div><div><span id="gst">${sterne(gesamt(id))}</span><div class="muted">wird automatisch berechnet</div></div></div></div>
+    <label>Titelfoto</label>
+    <div class="fotos">${titel?`<img src="${titel}" alt="Titelfoto">`:''}<button class="btn alt" id="tf">📷 ${titel?'Foto ersetzen':'Foto wählen'}</button></div>
+    ${KRIT.map(g=>`<details class="grp" ${g.k==='tiere'?'open':''}><summary>${g.name}<span class="sc" data-gs="${g.k}">${gsTxt(id,g)}</span></summary>${g.items.map(itemHtml).join('')}</details>`).join('')}
+    <details class="grp"><summary>Eintritt und Google</summary><div class="item">
+      <div class="grid2"><div><label>Erwachsene</label><input data-pr="erw" placeholder="CHF 14.–" value="${esc(b.preise.erw||'')}"></div>
+      <div><label>Kinder</label><input data-pr="kind" placeholder="CHF 7.–" value="${esc(b.preise.kind||'')}"></div>
+      <div><label>Familie</label><input data-pr="fam" placeholder="CHF 38.–" value="${esc(b.preise.fam||'')}"></div>
+      <div><label>Jahresabo</label><input data-pr="abo" value="${esc(b.preise.abo||'')}"></div></div>
+      <label>Google-Bewertung (abtippen)</label><input id="goo" inputmode="decimal" placeholder="z. B. 4,5" value="${esc(b.google)}">
+      <p class="muted"><a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div></details>
+    <h2>Tiere</h2><div id="tiere"></div>
+    <div class="row"><button class="btn alt" id="tneu">➕ Tier hinzufügen</button></div>
+    <label for="fz">Fazit in einem Satz</label><textarea id="fz" placeholder="z. B. Naturnaher Familienpark, Picknick mitnehmen!">${esc(b.fazit)}</textarea>
+    <h2>Vorschlag für Google-Rezension</h2>
+    <div class="box" id="rev"></div>
+    <div class="row"><button class="btn alt" id="kop">📋 Text kopieren</button><a class="btn blue" href="${gBew(x)}" target="_blank" rel="noopener">Bei Google öffnen</a></div>
+    <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>`;
+  const upd=()=>{spar();const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
+    KRIT.forEach(gr=>$(`[data-gs="${gr.k}"]`).innerHTML=gsTxt(id,gr));$('#rev').textContent=rezension(id)};
+  $$('.item[data-it]').forEach(el=>{
+    const k=el.dataset.it,it=KRIT.flatMap(g=>g.items).find(i=>i.k===k);const v=()=>(b.p[k]??={n:0,sel:[],notiz:''});
+    el.querySelectorAll('[data-n]').forEach(s=>s.onclick=()=>{const n=+s.dataset.n;v().n=v().n===n?0:n;v().na=false;
+      el.querySelectorAll('[data-n]').forEach(t=>t.classList.toggle('on',+t.dataset.n<=v().n));el.querySelector('[data-na]')?.classList.remove('on');upd()});
+    const na=el.querySelector('[data-na]');if(na)na.onclick=()=>{v().na=!v().na;na.classList.toggle('on',v().na);if(v().na){v().n=0;el.querySelectorAll('[data-n]').forEach(t=>t.classList.remove('on'))}upd()};
+    el.querySelectorAll('[data-o]').forEach(c=>c.onclick=()=>{const o=c.dataset.o,s=v().sel||(v().sel=[]);
+      if(it.m){const i=s.indexOf(o);i<0?s.push(o):s.splice(i,1)}else{const on=s[0]===o;s.length=0;if(!on)s.push(o);el.querySelectorAll('[data-o]').forEach(t=>t.classList.remove('on'))}
+      c.classList.toggle('on',s.includes(o));upd()});
+    el.querySelector('.notiz').oninput=e=>{v().notiz=e.target.value;upd()};
+  });
+  $$('[data-pr]').forEach(i=>i.oninput=()=>{b.preise[i.dataset.pr]=i.value;b.preise.stand=heute();upd()});
+  $('#goo').oninput=e=>{b.google=e.target.value.replace('.',',');upd()};
+  $('#fz').oninput=e=>{b.fazit=e.target.value;upd()};
+  $('#tf').onclick=async()=>{const f=await fotoWaehlen();if(f){if(b.titel)DB.del(b.titel);b.titel=f;spar();bewerten(id)}};
+  $('#kop').onclick=()=>{navigator.clipboard?.writeText(rezension(id)).then(()=>toast('Text kopiert'),()=>toast('Kopieren nicht möglich'))};
+  $('#tneu').onclick=()=>{b.tiere.push({id:'t'+Date.now(),name:'',herkunft:'',gruppe:'',n:0,groesse:'',notiz:'',foto:null});spar();tiereZeigen(id)};
+  tiereZeigen(id);upd();
+}
+const gsTxt=(id,g)=>{const n=gruppenNote(id,g);return n==null?`<span class="muted">×${einst.gew[g.k]}</span>`:`${de1(n)} ${sterne(n)}`};
+
+// --- Tiere eines Parks ---
+async function tiereZeigen(id){
+  const b=B(id),box=$('#tiere');if(!box)return;
+  const urls=await Promise.all(b.tiere.map(t=>fotoUrl(t.foto)));
+  box.innerHTML=b.tiere.length?b.tiere.map((t,i)=>`<div class="box" data-ti="${i}">
+    <div style="display:flex;gap:12px;align-items:center">${urls[i]?`<img src="${urls[i]}" style="width:70px;height:70px;object-fit:cover;border-radius:12px">`:''}
+    <input data-f="name" placeholder="Tierart, z. B. Luchs" value="${esc(t.name)}" list="tierliste" style="font-weight:800"></div>
+    <div class="chips" style="margin-top:8px">${['Einheimisch','Europa','Exotisch'].map(o=>`<button class="chip ${t.herkunft===o?'on':''}" data-h="${o}">${o}</button>`).join('')}</div>
+    <div class="chips">${['Säugetier','Vogel','Reptil','Amphibie','Fisch','Insekt'].map(o=>`<button class="chip ${t.gruppe===o?'on':''}" data-gr="${o}">${o}</button>`).join('')}</div>
+    <div class="muted" style="font-weight:800">Gehege</div>
+    <div class="stars">${[1,2,3,4,5].map(n=>`<button data-tn="${n}" class="${n<=t.n?'on':''}">★</button>`).join('')}</div>
+    <div class="chips">${['Riesig','Gross','Mittel','Ok','Klein','Zu klein'].map(o=>`<button class="chip ${t.groesse===o?'on':''}" data-gg="${o}">${o}</button>`).join('')}</div>
+    <input data-f="notiz" placeholder="Notiz, z. B. Fütterung 14 Uhr" value="${esc(t.notiz)}">
+    <div class="row"><button class="btn alt" data-tf>📷 Foto</button><button class="btn alt" data-tdel>🗑️ Entfernen</button></div></div>`).join('')
+    :'<p class="muted">Noch keine Tiere erfasst.</p>';
+  const namen=[...new Set(Object.values(bew).flatMap(x=>x.tiere.map(t=>t.name)).filter(Boolean))];
+  box.insertAdjacentHTML('beforeend',`<datalist id="tierliste">${namen.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`);
+  box.querySelectorAll('[data-ti]').forEach(el=>{
+    const t=b.tiere[+el.dataset.ti];
+    el.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{t[i.dataset.f]=i.value;spar()});
+    const wahl=(attr,feld)=>el.querySelectorAll(`[${attr}]`).forEach(c=>c.onclick=()=>{t[feld]=t[feld]===c.getAttribute(attr)?'':c.getAttribute(attr);spar();
+      el.querySelectorAll(`[${attr}]`).forEach(d=>d.classList.toggle('on',d.getAttribute(attr)===t[feld]))});
+    wahl('data-h','herkunft');wahl('data-gr','gruppe');wahl('data-gg','groesse');
+    el.querySelectorAll('[data-tn]').forEach(s=>s.onclick=()=>{const n=+s.dataset.tn;t.n=t.n===n?0:n;spar();el.querySelectorAll('[data-tn]').forEach(d=>d.classList.toggle('on',+d.dataset.tn<=t.n))});
+    el.querySelector('[data-tf]').onclick=async()=>{const f=await fotoWaehlen();if(f){if(t.foto)DB.del(t.foto);t.foto=f;spar();tiereZeigen(id)}};
+    const d=el.querySelector('[data-tdel]');d.onclick=()=>{if(d.dataset.ok){if(t.foto)DB.del(t.foto);b.tiere.splice(+el.dataset.ti,1);spar();tiereZeigen(id)}else{d.dataset.ok=1;d.textContent='Sicher? Nochmals tippen'}};
+  });
+}
+
+// --- Google-Rezension automatisch schreiben ---
+function rezension(id){
+  const x=finde(id)||parks[id],b=bew[id];if(!b)return '';
+  const g=gesamt(id),p=k=>b.p[k]||{},sel=k=>p(k).sel||[],items=KRIT.flatMap(gr=>gr.items).filter(i=>!i.nn);
+  const t=[];
+  if(g!=null)t.push(g>=4.5?'Ein grossartiger Ausflug!':g>=3.75?'Ein sehr schöner Ausflug.':g>=2.75?'Insgesamt ein guter Besuch.':g>=1.75?'Gemischte Eindrücke.':'Leider eher enttäuschend.');
+  const gr=sel('groesse')[0];if(gr)t.push(`${x?.name||'Der Park'} ist ${gr.startsWith('Klein')?'eher klein, ideal für 1–2 Stunden':gr.startsWith('Mittel')?'ideal für einen halben Tag':'gross genug für einen ganzen Tag'}.`);
+  const h=sel('haltung').filter(s=>!/Beton|gestresst/.test(s));if(h.length)t.push(`Die Tierhaltung wirkt ${h.map(s=>s.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' und $1')}.`);
+  if(sel('haltung').some(s=>/Beton|gestresst/.test(s)))t.push('Bei einigen Gehegen sehe ich noch Verbesserungsbedarf.');
+  const gut=items.filter(i=>p(i.k).n>=4.5&&!p(i.k).na).map(i=>i.name),schw=items.filter(i=>p(i.k).n>0&&p(i.k).n<=2&&!p(i.k).na).map(i=>i.name);
+  const liste=a=>a.join(', ').replace(/, ([^,]*)$/,' und $1');
+  if(gut.length)t.push(`Besonders gut: ${liste(gut)}.`);
+  if(schw.length)t.push(`Weniger gut: ${liste(schw)}.`);
+  const fam=sel('fam');if(fam.length)t.push(`Für Familien gibt es ${liste(fam.map(s=>s==='Kinder dürfen füttern'?'Fütterung durch Kinder':s))}.`);
+  const pf=[];if(p('picknick').n||sel('picknick').length)pf.push('Picknickplätze');if(p('feuer').n||sel('feuer').length)pf.push('Feuerstellen'+(sel('feuer').includes('Holz vorhanden')?' mit Holz':''));
+  if(pf.length)t.push(`Es hat ${pf.join(' und ')}.`);
+  if(p('resto').na)t.push(p('snacks').na?'Es gibt kein Restaurant, also Verpflegung mitnehmen.':'Kein Restaurant, aber ein Kiosk.');
+  const kw=sel('kiwa')[0];if(kw)t.push(kw==='Ja'?'Mit dem Kinderwagen gut machbar.':kw==='Teilweise'?'Mit dem Kinderwagen teilweise machbar.':'Für Kinderwagen nicht geeignet.');
+  if(sel('schilder').includes('Nur eine Sprache'))t.push('Die Beschilderung ist nur einsprachig.');
+  if(b.preise.fam||b.preise.erw)t.push(`Eintritt: ${b.preise.fam?'Familie '+b.preise.fam:'Erwachsene '+b.preise.erw}${p('pl').n?(p('pl').n>=4?', Preis-Leistung stimmt.':p('pl').n<=2?', eher teuer für das Gebotene.':'.'):'.'}`);
+  if(b.fazit)t.push(b.fazit.trim().replace(/([^.!?])$/,'$1.'));
+  if(g!=null&&g>=4)t.push('Wir kommen gerne wieder!');
+  return t.join(' ');
+}
+
+// --- Meine Bewertungen ---
+function meineBew(){
+  seite('bew','Meine Bewertungen');
+  const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
+  $('#view').innerHTML=l.length?`<div class="list">${l.map(zeile).join('')}</div>`:'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>';
+}
+
+// --- Logbuch ---
+function logbuch(){
+  seite('log','Logbuch');
+  const l=[...besuche].sort((a,b)=>b.datum.localeCompare(a.datum));
+  $('#view').innerHTML=`<p class="muted">${l.length} Besuche · neuer Besuch: Park öffnen und «Besuch eintragen» tippen.</p>`+
+    (l.length?`<div class="list">${l.map(v=>{const x=finde(v.park)||parks[v.park]||{name:'?'};return `<div class="card" data-go="besuch-${v.id}"><div class="dot" style="background:#7d5530">📓</div>
+      <div><div class="t">${esc(x.name)}</div><div class="s">${datumCH(v.datum)}${v.von?' · '+v.von+(v.bis?'–'+v.bis:''):''}</div><div class="s">${esc([v.wetter,v.ferien,v.anreise].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}</div>`
+    :'<div class="status">Noch keine Besuche eingetragen.</div>');
+}
+const WETTER={0:'sonnig',1:'meist sonnig',2:'teilweise bewölkt',3:'bewölkt',45:'Nebel',48:'Nebel',51:'Nieselregen',53:'Nieselregen',55:'Nieselregen',61:'leichter Regen',63:'Regen',65:'starker Regen',71:'leichter Schnee',73:'Schnee',75:'starker Schnee',80:'Regenschauer',81:'Regenschauer',82:'heftige Schauer',95:'Gewitter',96:'Gewitter',99:'Gewitter'};
+// Wetter automatisch holen (Open-Meteo, gratis, ohne Anmeldung)
+async function wetterHolen(x,datum){
+  const q=`latitude=${x.lat}&longitude=${x.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&start_date=${datum}&end_date=${datum}`;
+  for(const u of ['https://api.open-meteo.com/v1/forecast?','https://archive-api.open-meteo.com/v1/archive?']){
+    try{const r=await fetch(u+q);if(!r.ok)continue;const j=await r.json();const d=j.daily;if(!d||d.weather_code[0]==null)continue;
+      return `${WETTER[d.weather_code[0]]||'Wetter'}, ${Math.round(d.temperature_2m_min[0])}–${Math.round(d.temperature_2m_max[0])} °C`}catch(e){}
+  }
+  return null;
+}
+async function besuch(vid,parkId){
+  let v=besuche.find(b=>b.id===vid);
+  if(!v){v={id:'v'+Date.now(),park:parkId,datum:heute(),von:'',bis:'',wetter:'',ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};}
+  const x=finde(v.park)||parks[v.park];if(!x){location.hash='';return}
+  const neu=!besuche.includes(v);
+  seite('besuch',neu?'Neuer Besuch':'Besuch');
+  const urls=await Promise.all(v.fotos.map(fotoUrl));
+  const chips=(f,opts)=>`<div class="chips">${opts.map(o=>`<button class="chip ${v[f]===o?'on':''}" data-c="${f}" data-v="${o}">${o}</button>`).join('')}</div>`;
+  $('#view').innerHTML=`
+    <h3>${esc(x.name)}</h3>
+    <div class="grid2"><div><label>Datum</label><input type="date" data-f="datum" value="${v.datum}"></div><div></div>
+    <div><label>Von</label><input type="time" data-f="von" value="${v.von}"></div><div><label>Bis</label><input type="time" data-f="bis" value="${v.bis}"></div></div>
+    <label>Wetter</label><div class="row" style="margin:0"><input data-f="wetter" id="wet" placeholder="z. B. sonnig, 18 °C" value="${esc(v.wetter)}" style="flex:3 1 180px"><button class="btn alt" id="wh">☀️ Automatisch</button></div>
+    <label>Ferienzeit</label>${chips('ferien',['Ferien','keine Ferien'])}${chips('tag',['Werktag','Wochenende','Feiertag'])}
+    <label>Andrang</label>${chips('andrang',['wenig','mittel','viel'])}
+    <label>Anreise</label>${chips('anreise',['Auto','ÖV','Velo','zu Fuss','Wohnmobil'])}
+    <input data-f="dauer" placeholder="Reisezeit, z. B. 35 Min." value="${esc(v.dauer)}">
+    <label>Wer war dabei?</label><input data-f="dabei" placeholder="z. B. 2 Erwachsene, 2 Kinder" value="${esc(v.dabei)}">
+    <label>Notiz</label><textarea data-f="notiz">${esc(v.notiz)}</textarea>
+    <label>Fotos</label><div class="fotos">${urls.map(u=>u?`<img src="${u}" alt="">`:'').join('')}<button class="btn alt" id="fa">📷 Foto hinzufügen</button></div>
+    <div class="row"><button class="btn" id="sv">💾 Speichern</button>${neu?'':'<button class="btn alt" id="dl">🗑️ Löschen</button>'}</div>
+    <div class="row"><button class="btn sun" data-go="bewerten-${esc(v.park)}">⭐ Park bewerten</button></div>`;
+  const sichern=()=>{if(!besuche.includes(v)){besuche.push(v);merke(v.park)}spar()};
+  $$('[data-f]').forEach(i=>i.oninput=()=>{v[i.dataset.f]=i.value;if(!neu)spar()});
+  $$('[data-c]').forEach(c=>c.onclick=()=>{const f=c.dataset.c;v[f]=v[f]===c.dataset.v?'':c.dataset.v;$$(`[data-c="${f}"]`).forEach(d=>d.classList.toggle('on',d.dataset.v===v[f]));if(!neu)spar()});
+  $('#wh').onclick=async()=>{$('#wh').textContent='…';const w=await wetterHolen(x,v.datum);$('#wh').textContent='☀️ Automatisch';
+    if(w){v.wetter=w;$('#wet').value=w;if(!neu)spar()}else toast('Wetter nicht gefunden (Datum zu alt oder keine Verbindung).')};
+  $('#fa').onclick=async()=>{const f=await fotoWaehlen();if(f){v.fotos.push(f);sichern();if(location.hash==='#besuch-'+v.id)besuch(v.id);else location.hash='besuch-'+v.id}};
+  $('#sv').onclick=()=>{sichern();toast('Besuch gespeichert');location.hash='park-'+encodeURIComponent(v.park)};
+  const d=$('#dl');if(d)d.onclick=()=>{if(d.dataset.ok){v.fotos.forEach(f=>DB.del(f));besuche=besuche.filter(b=>b!==v);spar();location.hash='log'}else{d.dataset.ok=1;d.textContent='Sicher? Nochmals tippen'}};
+  // Neuer Besuch: Wetter gleich automatisch holen
+  if(neu&&!v.wetter){const w=await wetterHolen(x,v.datum);if(w&&$('#wet')){v.wetter=w;$('#wet').value=w}}
+}
+
+// --- Wunschliste ---
+function wunschliste(){
+  seite('wunsch','Wunschliste');
+  const l=wunsch.map(id=>finde(id)||parks[id]).filter(Boolean);
+  $('#view').innerHTML=l.length?`<div class="row"><button class="btn alt" id="g">📥 Alle als GPX (fürs Navi)</button></div><div class="list">${l.map(x=>zeile({...x,km:pos?dist(pos,x):null})).join('')}</div>`
+    :'<div class="status">Noch leer. Öffne einen Park und tippe auf «🤍 Auf Wunschliste».</div>';
+  const g=$('#g');if(g)g.onclick=()=>gpx(l,'wunschliste.gpx');
+}
+
+// --- Tier-Sammelalbum ---
+async function album(){
+  seite('album','Tier-Album');
+  const m={};
+  Object.entries(bew).forEach(([pid,b])=>b.tiere.forEach(t=>{if(!t.name)return;const k=t.name.trim().toLowerCase();
+    (m[k]??={name:t.name.trim(),parks:new Set(),foto:null,herkunft:t.herkunft,gruppe:t.gruppe}).parks.add(pid);if(!m[k].foto&&t.foto)m[k].foto=t.foto}));
+  const l=Object.values(m).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  const urls=await Promise.all(l.map(t=>fotoUrl(t.foto)));
+  const ic={Säugetier:'🦁',Vogel:'🦉',Reptil:'🦎',Amphibie:'🐸',Fisch:'🐠',Insekt:'🦋'};
+  $('#view').innerHTML=`<p class="muted">${l.length} verschiedene Tierarten gesehen. Tiere fügst du beim Bewerten eines Parks hinzu.</p>
+    <div class="album">${l.map((t,i)=>`<div class="a">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${ic[t.gruppe]||'🐾'}</div>`}
+      <div class="b"><b>${esc(t.name)}</b><br><span class="muted">${esc(t.herkunft||'')} · in ${t.parks.size} Park${t.parks.size>1?'s':''}</span></div></div>`).join('')}</div>`;
+}
+
+// --- Rangliste und Vergleich ---
+function rangliste(){
+  seite('rang','Rangliste');
+  const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
+  const opt=s=>l.map(x=>`<option value="${esc(x.id)}" ${x.id===s?'selected':''}>${esc(x.name)}</option>`).join('');
+  $('#view').innerHTML=l.length?`
+    ${l.map((x,i)=>`<div class="card" data-park="${esc(x.id)}" style="margin-bottom:8px"><div class="dot" style="background:${['#d4a017','#9aa5ad','#b87333'][i]||'#1f5f4a'}">${i+1}</div>
+      <div style="flex:1"><div class="t">${esc(x.name)}</div><div class="s">${sterne(x.g)} ${de1(x.g)}</div></div></div>`).join('')}
+    <h2>Zwei Parks vergleichen</h2>
+    <div class="grid2"><select id="v1">${opt(l[0]?.id)}</select><select id="v2">${opt(l[1]?.id||l[0]?.id)}</select></div>
+    <div id="vgl" style="margin-top:12px"></div>`
+    :'<div class="status">Noch keine Bewertungen.</div>';
+  const vgl=()=>{const a=$('#v1').value,b=$('#v2').value,pa=finde(a)||parks[a],pb=finde(b)||parks[b];
+    const z=(t,fa,fb)=>`<tr><td>${t}</td><td>${fa}</td><td>${fb}</td></tr>`;
+    $('#vgl').innerHTML=`<table class="cmp"><tr><th></th><th>${esc(pa.name)}</th><th>${esc(pb.name)}</th></tr>
+      ${z('<b>Gesamt</b>','<b>'+de1(gesamt(a))+'</b>','<b>'+de1(gesamt(b))+'</b>')}
+      ${KRIT.map(g=>z(g.name,de1(gruppenNote(a,g)),de1(gruppenNote(b,g)))).join('')}
+      ${z('Google',esc(bew[a]?.google||'–'),esc(bew[b]?.google||'–'))}
+      ${z('Familie',esc(bew[a]?.preise?.fam||'–'),esc(bew[b]?.preise?.fam||'–'))}
+      ${z('Besuche',besuche.filter(v=>v.park===a).length,besuche.filter(v=>v.park===b).length)}</table>`};
+  if(l.length){$('#v1').onchange=vgl;$('#v2').onchange=vgl;vgl()}
+}
+
+// --- PDF-Export (Auswahl) ---
+function pdfSeite(){
+  seite('pdf','PDF-Export');
+  const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  $('#view').innerHTML=l.length?`<p>Wähle die Parks aus. Danach öffnet sich das Drucken-Fenster.</p>
+    <p class="muted"><b>iPhone/iPad:</b> im Drucken-Fenster oben auf «Teilen» (Quadrat mit Pfeil) tippen, dann «In Dateien sichern». <b>PC:</b> als Drucker «Als PDF speichern» wählen.</p>
+    ${l.map(x=>`<label class="card" style="cursor:pointer;margin:0 0 8px;font-weight:700"><input type="checkbox" value="${esc(x.id)}" checked style="width:24px;height:24px;flex:none"> <span style="flex:1">${esc(x.name)}</span> ${sterne(x.g)}</label>`).join('')}
+    <label>Fotos im PDF</label><div class="chips">${[['tiere','Titelfoto + Tierfotos'],['titel','Nur Titelfoto'],['galerie','Titelfoto + Galerie (bis 6 Besuchsfotos)']].map(([v,t])=>`<button class="chip ${einst.pdffoto===v?'on':''}" data-pf="${v}">${t}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="go">📄 PDF erstellen</button></div>`
+    :'<div class="status">Noch keine bewerteten Parks.</div>';
+  $$('[data-pf]').forEach(c=>c.onclick=()=>{einst.pdffoto=c.dataset.pf;spar();$$('[data-pf]').forEach(d=>d.classList.toggle('on',d===c))});
+  const go=$('#go');if(go)go.onclick=()=>drucken($$('#view input:checked').map(i=>i.value));
+}
+// Wertungsblatt als HTML (wird gedruckt / als PDF gespeichert)
+async function blatt(id){
+  const x=finde(id)||parks[id],b=B(id),g=gesamt(id),a=ART[x.art]||ART.andere;
+  const v=besuche.filter(s=>s.park===id).sort((p,q)=>q.datum.localeCompare(p.datum))[0];
+  const titel=await fotoUrl(b.titel||v?.fotos?.[0]);
+  let qr='';try{const q=qrcode(0,'M');q.addData(gOrt(x));q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
+  const modus=einst.pdffoto;
+  const tf=modus==='titel'?[]:await Promise.all(b.tiere.map(t=>fotoUrl(t.foto)));
+  const gal=modus==='galerie'?(await Promise.all(besuche.filter(s=>s.park===id).flatMap(s=>s.fotos).filter(f=>f!==b.titel).slice(0,6).map(fotoUrl))).filter(Boolean):[];
+  const meta=[['Datum',v&&datumCH(v.datum)],['Zeit',v?.von&&(v.von+(v.bis?' – '+v.bis:'')+' Uhr')],['Wetter',v?.wetter],
+    ['Ferien',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['Dabei',v?.dabei],['Typ',a.name]].filter(m=>m[1]);
+  return `<div class="blatt">
+   <div class="top"><div class="photo">${titel?`<img src="${titel}" alt="">`:'kein Foto'}</div>
+    <div class="side"><div><div class="brand">Wertungsblatt · Zoo &amp; Tierpark</div><h1>${esc(x.name)}</h1></div>
+     <div class="sc"><b>${de1(g)}</b><div>${sterne(g)}<div class="sub">Gesamtwertung${g!=null?' · für Google: '+Math.round(g)+' Sterne':''}${b.google?' · Google-Schnitt '+esc(b.google):''}</div></div></div>
+     <div class="meta">${meta.map(m=>`<b>${m[0]}</b><span>${esc(m[1])}</span>`).join('')}</div></div></div>
+   <div class="loc"><div class="qr">${qr}</div><div><b>Standort</b><br>${esc(x.adresse||'')}<br>Koordinaten: ${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}${x.web?'<br>'+esc(x.web):''}${b.preise.erw||b.preise.fam?'<br>Eintritt: '+esc(preisText(b.preise)):''}<br><span class="sub">QR-Code scannen → Standort in Google Maps</span></div></div>
+   ${b.fazit?`<div class="fz"><b>Fazit:</b> ${esc(b.fazit)}</div>`:''}
+   <div class="cols">${KRIT.map(gr=>{const n=gruppenNote(id,gr);return `<div class="g"><div class="gh"><span class="n">${gr.name}</span><span class="w">×${einst.gew[gr.k]}</span><b>${de1(n)}</b> ${n!=null?sterne(n):''}</div><table>
+     ${gr.items.map(it=>{const p=b.p[it.k]||{};const k=it.nn?'<span class="pill">nur Auswahl</span>':p.na?'<span class="pill g">nicht vorhanden</span>':p.n?sterne(p.n):'<span class="pill g">–</span>';
+      return `<tr><td class="p">${it.name}</td><td class="k">${k}</td><td class="a">${esc([...(p.sel||[]),p.notiz].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</table></div>`}).join('')}</div>
+   ${b.tiere.length||gal.length?'<div style="break-before:page"></div>':''}
+   ${gal.length?`<h2>Fotos vom Besuch</h2><div class="tiere">${gal.map(u=>`<div class="tier"><img src="${u}" alt="" style="height:38mm"></div>`).join('')}</div>`:''}
+   ${b.tiere.length?`<h2>Tiere im Park</h2><div class="tiere">${b.tiere.map((t,i)=>`<div class="tier">${modus==='titel'?'':tf[i]?`<img src="${tf[i]}" alt="">`:'<div class="ph"></div>'}<div class="b"><b>${esc(t.name)}</b> ${t.herkunft?`<span class="pill">${esc(t.herkunft)}</span>`:''}<br>Gehege: ${esc(t.groesse||'')} ${t.n?sterne(t.n):''}<br><span class="sub">${esc(t.notiz)}</span></div></div>`).join('')}</div>`:''}
+   <div class="rev"><b>Vorlage für Google-Rezension${g!=null?' ('+Math.round(g)+' ★)':''}</b><p style="margin:4px 0 0">${esc(rezension(id))}</p></div>
+   <div class="foot"><span>Erstellt am ${new Date().toLocaleDateString('de-CH')}</span><span>Gewichtung: ${KRIT.map(k=>k.name.split(' ')[0]+' ×'+einst.gew[k.k]).join(', ')}</span></div></div>`;
+}
+async function drucken(ids){
+  if(!ids.length){toast('Bitte mindestens einen Park wählen.');return}
+  if(typeof qrcode==='undefined')toast('QR-Code nicht verfügbar (keine Verbindung beim Start).');
+  $('#druck').innerHTML=(await Promise.all(ids.map(blatt))).join('');
+  // kurz warten, bis die Bilder geladen sind
+  await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
+  window.print();
+}
+
+// --- Park selbst erfassen / bearbeiten ---
+function neuPark(id){
+  const x=id?(parks[id]||finde(id)):null;
+  seite('neu',x?'Angaben korrigieren':'Park erfassen');
+  $('#view').innerHTML=`
+    <label for="n">Name *</label><input id="n" placeholder="z. B. Vogelpark Sonnenhalde" value="${esc(x?.name||'')}">
+    <label for="k">Art</label><select id="k">${Object.entries(ART).map(([k,v])=>`<option value="${k}" ${x?.art===k?'selected':''}>${v.ic} ${v.name}</option>`).join('')}</select>
+    <label for="a">Adresse</label><input id="a" placeholder="Strasse, PLZ Ort" value="${esc(x?.adresse||'')}">
+    <label for="z">Öffnungszeiten</label><input id="z" value="${esc(x?.zeiten||'')}">
+    <label for="t">Telefon</label><input id="t" type="tel" value="${esc(x?.tel||'')}">
+    <label for="w">Website</label><input id="w" type="url" placeholder="https://" value="${esc(x?.web||'')}">
+    <label for="i">Kurzbeschreibung</label><textarea id="i">${esc(x?.beschr||'')}</textarea>
+    <label>Position: Karte verschieben, bis der rote Punkt auf dem Eingang ist</label><div id="pickmap"></div>
+    <div class="row"><button class="btn" id="save">💾 Speichern</button>${x?.quelle==='eigen'?'<button class="btn alt" id="del">🗑️ Löschen</button>':''}</div>`;
+  const c=x?[x.lat,x.lon]:pos?[pos.lat,pos.lon]:[47.0,8.3];
+  karte=L.map('pickmap').setView(c,x||pos?15:7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(karte);
+  const m=L.circleMarker(c,{radius:10,color:'#fff',weight:3,fillColor:'#c9502c',fillOpacity:1}).addTo(karte);
+  karte.on('move',()=>m.setLatLng(karte.getCenter()));
+  $('#save').onclick=()=>{
+    const name=$('#n').value.trim();if(!name){toast('Bitte einen Namen eingeben.');return}
+    const ce=karte.getCenter(),nid=x?.id||'eigen-'+Date.now();
+    parks[nid]={...(x||{}),id:nid,quelle:x?.quelle||'eigen',name,art:$('#k').value,adresse:$('#a').value.trim(),ort:x?.ort||'',zeiten:$('#z').value.trim(),web:$('#w').value.trim(),beschr:$('#i').value.trim(),tel:$('#t').value.trim(),lat:ce.lat,lon:ce.lng};
+    delete parks[nid].km;
+    spar();toast('Gespeichert');location.hash='park-'+encodeURIComponent(nid);
+  };
+  const d=$('#del');if(d)d.onclick=()=>{if(d.dataset.ok){delete parks[id];delete bew[id];wunsch=wunsch.filter(w=>w!==id);besuche=besuche.filter(v=>v.park!==id);spar();location.hash=''}else{d.dataset.ok=1;d.textContent='Sicher? Nochmals tippen'}};
+}
+
+// --- Einstellungen ---
+function einstellungen(){
+  seite('einst','Einstellungen');
+  const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  $('#view').innerHTML=`
+    <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
+    <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
+    <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
+    ${KRIT.map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:90px">${[0,1,2,3,4,5].map(n=>`<option ${+einst.gew[g.k]===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+    <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
+    <label>Daten sichern und teilen</label>
+    <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
+    <div class="row"><button class="btn" id="exp">💾 Sichern (Datei)</button><button class="btn alt" id="imp">📂 Einlesen</button></div>
+    <input type="file" id="file" accept=".json,application/json" class="hidden">
+    <p class="muted" style="margin-top:28px">Version 1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
+  $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
+  $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
+  $('#std').onclick=()=>{einst.gew={...GEW_STD};spar();einstellungen()};
+  $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');const fotos=await DB.all();
+    laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,parks,bew,besuche,wunsch,einst,fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
+  $('#imp').onclick=()=>$('#file').click();
+  $('#file').onchange=async e=>{
+    try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='zoo-tierpark')throw 0;
+      Object.assign(parks,d.parks||{});
+      Object.entries(d.bew||{}).forEach(([k,v])=>{if(!bew[k])bew[k]=v});   // eigene Bewertungen bleiben, neue kommen dazu
+      (d.besuche||[]).forEach(v=>{if(!besuche.some(b=>b.id===v.id))besuche.push(v)});
+      wunsch=[...new Set([...wunsch,...(d.wunsch||[])])];
+      for(const [k,v] of Object.entries(d.fotos||{}))await DB.put(k,v);
+      spar();toast('Daten eingelesen');
+    }catch(err){toast('Datei konnte nicht gelesen werden.')}
+  };
+}
+
+// --- Hilfe ---
+function hilfe(){
+  seite('hilfe','Hilfe');
+  $('#view').innerHTML=`
+    <div class="box"><h3>Als App auf den Home-Bildschirm</h3>iPhone/iPad: In Safari unten auf «Teilen» (Quadrat mit Pfeil) tippen, dann «Zum Home-Bildschirm».</div>
+    <div class="box"><h3>Navigation</h3>«🧭 TomTom» startet die Route in TomTom GO (App muss installiert sein). «🗺️ Google Maps» öffnet die Route in Google Maps. «📥 GPX» speichert den Park als Navi-Datei, z. B. zum Importieren in TomTom MyDrive (mydrive.tomtom.com → «Meine Orte» → «Importieren»).</div>
+    <div class="box"><h3>Bewerten</h3>Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «nicht vorhanden» = zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.</div>
+    <div class="box"><h3>PDF</h3>«📄 Wertungsblatt» oder Kachel «PDF-Export». Im Drucken-Fenster «Teilen» → «In Dateien sichern» (iPhone) oder «Als PDF speichern» (PC).</div>
+    <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>`;
+}
+
+// ============================================================
+//   Steuerung (welche Seite wird angezeigt)
+// ============================================================
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('park-'))return park(h.slice(5));
+  if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
+  if(h.startsWith('besuch-neu-'))return besuch(null,h.slice(11));
+  if(h.startsWith('besuch-'))return besuch(h.slice(7));
+  if(h.startsWith('neu-'))return neuPark(h.slice(4));
+  ({naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,rang:rangliste,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
+}
+window.addEventListener('hashchange',route);
+$('#back').onclick=()=>history.length>1?history.back():(location.hash='');
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(location.hash==='#'+z)route();else location.hash=z;return}
+  const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
+  const r=e.target.closest('[data-rad]');if(r){einst.radius=+r.dataset.rad;spar();naehe(false);return}
+  const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
+  const x=e.target.closest('[data-gpx]');if(x){const pk=finde(x.dataset.gpx);if(pk)gpx([pk],pk.name.replace(/[^\wäöüÄÖÜ-]+/g,'-')+'.gpx');return}
+  const bl=e.target.closest('[data-blatt]');if(bl){drucken([bl.dataset.blatt]);return}
+});
+// Beim Start: letzte Parks aus dem Speicher holen
+const c=LS.get('osmcache',null);if(c&&pos&&c.pos?.lat===pos.lat)osm=c.osm;
+darstellung();route();
+}
+</script>
+</body>
+</html>
