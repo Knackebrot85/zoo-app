@@ -1793,30 +1793,62 @@ function wunschFrage(pid){
   d.querySelector('#wfn').onclick=()=>d.remove();
 }
 // Datum, Zeit und Wetter des Besuchs: wird vorausgefüllt, kann jederzeit geändert werden
-let bewBesuchMerken=null;   // speichert den neuen Besuch beim ersten Bewerten
+// Bei einem neuen Besuch wählt man: Heute / Anderes Datum / Kein Besuch (z. B. Bewertung nachholen)
+let bewBesuchMerken=null;   // speichert den neuen Besuch beim ersten Bewerten (falls gewünscht)
 async function besuchBox(id,x){
   const box=$('#vbox');if(!box)return;const b=B(id);
   let v=besuche.find(s=>s.id===b.besuch)||besuche.filter(s=>s.park===id).sort((p,q)=>q.datum.localeCompare(p.datum))[0];
+  const jetzt=()=>{const j=new Date();return String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0')};
   // Neuer Besuch: erst ins Logbuch, sobald etwas bewertet oder geändert wird (nur Anschauen zählt nicht)
-  if(!v){const j=new Date();v={id:'v'+Date.now(),park:id,datum:heute(),von:String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0'),bis:'',wetter:'',wetterAuto:true,ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};
-    bewBesuchMerken=()=>{if(besuche.includes(v))return;besuche.push(v);b.besuch=v.id;spar();toast('📓 Besuch im Logbuch gespeichert');const h=$('#vhin');if(h)h.textContent='Wird auch im Logbuch gespeichert.';wunschFrage(id)}}
-  else{bewBesuchMerken=null;b.besuch=v.id;spar()}
+  const neu=!v;
+  if(neu){v={id:'v'+Date.now(),park:id,datum:heute(),von:jetzt(),bis:'',wetter:'',wetterAuto:true,ferien:'',tag:'',andrang:'',anreise:'',dauer:'',dabei:'',notiz:'',fotos:[]};
+    if(b.besuchArt==='datum'){v.datum='';v.von=''}}
+  else{b.besuch=v.id;spar()}
+  // Art: heute | datum | kein (nur bei neuem Besuch wählbar)
+  let art=neu?(b.besuchArt||'heute'):'ok';
+  const gespeichert=()=>besuche.includes(v);
+  const merken=()=>{if(art==='kein'||!v.datum||gespeichert())return;besuche.push(v);b.besuch=v.id;spar();toast('📓 Besuch im Logbuch gespeichert');zeigen();wunschFrage(id)};
+  bewBesuchMerken=neu?merken:null;
+  // Besuch wieder aus dem Logbuch nehmen (nur der eben hier angelegte, ohne Fotos)
+  const entfernen=()=>{if(!gespeichert())return true;if(v.fotos.length){toast('Der Besuch hat Fotos. Bitte im Logbuch löschen.');return false}
+    besuche=besuche.filter(s=>s!==v);delete b.besuch;spar();toast('Besuch aus dem Logbuch entfernt');return true};
   const wtag=d=>d?new Date(d+'T12:00').toLocaleDateString('de-CH',{weekday:'long'}):'';
   const tagTyp=d=>{const w=new Date(d+'T12:00').getDay();return w===0||w===6?'Wochenende':'Werktag'};
   if(!v.tag&&v.datum)v.tag=tagTyp(v.datum);
-  box.innerHTML=`<h3>📅 Besuch</h3><p class="muted" id="vhin" style="margin:-4px 0 8px">Wird auch im Logbuch gespeichert${besuche.includes(v)?'':', sobald du etwas bewertest'}.</p>
-    <div class="grid2"><div><label>Datum</label><input type="date" id="vd" value="${v.datum}"></div><div><label>Tag</label><input id="vt" value="${esc(wtag(v.datum))}" readonly tabindex="-1" style="background:var(--bg)"></div>
+  const hinweis=()=>art==='kein'?'Nur die Bewertung wird gespeichert, kein Besuch im Logbuch.'
+    :gespeichert()?'Ist im Logbuch gespeichert.'
+    :art==='datum'&&!v.datum?'Wähle das Datum deines Besuchs. Erst dann kommt er ins Logbuch.'
+    :'Kommt ins Logbuch, sobald du etwas bewertest.';
+  const wahl=()=>neu?`<div class="chips" id="vart" style="margin:0 0 10px">${[['heute','📅 Heute'],['datum','🗓️ Anderes Datum'],['kein','🚫 Kein Besuch']].map(([k,t])=>`<button class="chip ${art===k?'on':''}" data-bart="${k}">${t}</button>`).join('')}</div>`:'';
+  function zeigen(){
+    box.innerHTML=`<h3>📅 Besuch</h3>${wahl()}<p class="muted" id="vhin" style="margin:-4px 0 8px">${hinweis()}</p>
+    ${art==='kein'?'':`<div class="grid2"><div><label>Datum</label><input type="date" id="vd" value="${v.datum}" max="${heute()}"></div><div><label>Tag</label><input id="vt" value="${esc(wtag(v.datum))}" readonly tabindex="-1" style="background:var(--bg)"></div>
     <div><label>Von</label><input type="time" id="vv" value="${v.von}"></div><div><label>Bis</label><input type="time" id="vb" value="${v.bis}"></div></div>
     <label>Wetter</label><div class="row" style="margin:0"><input id="vw" value="${esc(v.wetter)}" placeholder="z. B. sonnig, 18 °C" style="flex:3 1 170px"><button class="btn alt" id="vwa">☀️ Automatisch</button></div>
-    <p class="muted" style="margin:8px 0 0">Wird automatisch ausgefüllt. Füllst du erst zu Hause aus, einfach Datum und Zeit ändern, das Wetter passt sich an. <a href="#besuch-${v.id}">Weitere Angaben (Ferien, Anreise, Fotos) …</a></p>`;
-  const holen=async(still)=>{$('#vwa').textContent='…';const w=await wetterHolen(x,v.datum);$('#vwa').textContent='☀️ Automatisch';
-    if(w){v.wetter=w;v.wetterAuto=true;$('#vw').value=w;bewBesuchMerken&&v.datum!==heute()&&bewBesuchMerken();if(!besuche.includes(v))return;spar()}
+    <p class="muted" style="margin:8px 0 0">${neu&&!gespeichert()?'Bewertung nachholen? Tippe «Anderes Datum» oder «Kein Besuch».':neu?'':'Füllst du erst zu Hause aus, einfach Datum und Zeit ändern, das Wetter passt sich an.'} ${gespeichert()?`<a href="#besuch-${v.id}">Weitere Angaben (Ferien, Anreise, Fotos) …</a>`:''}</p>`}`;
+    box.querySelectorAll('#vart [data-bart]').forEach(c=>c.onclick=()=>waehlen(c.dataset.bart));
+    if(art==='kein')return;
+    $('#vd').onchange=e=>{v.datum=e.target.value;$('#vt').value=wtag(v.datum);v.tag=v.datum?tagTyp(v.datum):'';
+      if(art==='datum')merken();else bewBesuchMerken&&bewBesuchMerken();spar();if(v.datum&&(v.wetterAuto||!v.wetter))holen()};
+    $('#vv').onchange=e=>{v.von=e.target.value;bewBesuchMerken&&art==='heute'&&bewBesuchMerken();spar()};
+    $('#vb').onchange=e=>{v.bis=e.target.value;bewBesuchMerken&&art==='heute'&&bewBesuchMerken();spar()};
+    $('#vw').oninput=e=>{v.wetter=e.target.value;v.wetterAuto=false;bewBesuchMerken&&art==='heute'&&bewBesuchMerken();spar()};
+    $('#vwa').onclick=()=>holen();
+  }
+  // Auswahl Heute / Anderes Datum / Kein Besuch
+  function waehlen(k){
+    if(k===art)return;
+    if(k==='kein'){if(!entfernen())return;art='kein';b.besuchArt='kein';spar();zeigen();return}
+    if(k==='datum'){if(!entfernen())return;art='datum';b.besuchArt='datum';v.datum='';v.von='';v.tag='';v.wetter='';v.wetterAuto=true;spar();zeigen();setTimeout(()=>{const d=$('#vd');d&&d.focus()},50);return}
+    // heute
+    if(gespeichert()&&!entfernen())return;
+    art='heute';delete b.besuchArt;v.datum=heute();v.von=jetzt();v.tag=tagTyp(v.datum);v.wetter='';v.wetterAuto=true;
+    if(gesamt(id)!=null)merken();spar();zeigen();holen(true);
+  }
+  const holen=async(still)=>{if(!v.datum||art==='kein')return;const k=$('#vwa');if(k)k.textContent='…';const w=await wetterHolen(x,v.datum);if($('#vwa'))$('#vwa').textContent='☀️ Automatisch';
+    if(w){v.wetter=w;v.wetterAuto=true;if($('#vw'))$('#vw').value=w;if(!gespeichert())return;spar()}
     else if(still!==true)toast(navigator.onLine?'Wetter nicht gefunden. Du kannst es von Hand eintragen.':'Kein Internet: Wetter bitte von Hand eintragen.')};
-  $('#vd').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.datum=e.target.value;$('#vt').value=wtag(v.datum);v.tag=tagTyp(v.datum);spar();if(v.wetterAuto||!v.wetter)holen()};
-  $('#vv').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.von=e.target.value;spar()};
-  $('#vb').onchange=e=>{bewBesuchMerken&&bewBesuchMerken();v.bis=e.target.value;spar()};
-  $('#vw').oninput=e=>{bewBesuchMerken&&bewBesuchMerken();v.wetter=e.target.value;v.wetterAuto=false;spar()};
-  $('#vwa').onclick=()=>holen();
+  zeigen();
   if(!v.wetter)holen(true);
 }
 // Gewicht in Worten: 1 = einfach, 2 = doppelt …
@@ -5960,7 +5992,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.17 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.18 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
