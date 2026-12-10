@@ -284,6 +284,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .ep .eph2 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
 .ep .eph2 .vl{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.45) 30%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.1) 100%)}
 .ep .eph2 .fig{position:relative;width:38mm;height:38mm;aspect-ratio:1/1;flex:none;border-radius:50%;filter:drop-shadow(0 1mm 2mm rgba(0,0,0,.35))}
+.ep .eph2 .fig.q{border-radius:0;object-fit:contain;width:40mm;height:40mm}
 .ep .eph2 .k,.ep .eph2 h1,.ep .eph2 div{text-shadow:0 .4mm 1.5mm rgba(0,0,0,.6)}.ep .eph2 .nm{position:relative;text-shadow:none}
 .ep .eph .k{font-weight:900;font-size:11pt}.ep .eph h1{margin:1mm 0;font-size:22pt;color:#fff}
 .ep .nm{background:#fff;color:#1d2b24;border-radius:10px;padding:2mm 3mm;font-weight:800;min-width:55mm}.ep .nm span{display:inline-block;width:40mm;border-bottom:1.5px dotted #888;margin-left:2mm}
@@ -5397,7 +5398,19 @@ function entdeckerBild(art){
 //   Entdecker-Pass mit Romans Bildern (3 Stile, 10 Welten, Entdecker/Entdeckerinnen)
 //   Bilder liegen in pass-bilder-A.js / -B.js / -C.js und werden erst bei Bedarf geladen
 // ============================================================
-const PSTILE=[['A','✏️ Klarer Cartoon'],['B','📖 Bilderbuch'],['C','⭐ Abenteuer-Sticker']];
+// 2.19: 4 neue Stile (Realistisch, Hyperrealistisch, Anime, Cartoon) aus Romans Erweiterung, A/B/C bleiben
+const PSTILE=[['R','📷 Realistisch'],['H','✨ Hyperrealistisch'],['N','🌸 Anime'],['T','🎨 Cartoon'],['A','✏️ Klarer Cartoon'],['B','📖 Bilderbuch'],['C','⭐ Abenteuer-Sticker']];
+const PNEU={R:1,H:1,N:1,T:1}; // neue Stile: Figuren quadratisch mit durchsichtigen Ecken
+// Kleines Vorschaubild für Stil + Welt (A/B/C: Startbalken-Bilder, neue Stile: Ordner pass-vorschau)
+function passVorschau(st,welt){return PNEU[st]?`pass-vorschau/${st}-${welt}.webp`:`balken-${st}-${welt}.webp`}
+// Dropdown mit Bildvorschau (gleiches Aussehen wie in den Einstellungen). opts = [Wert, Text, Bild-URL, Zusatz, Gruppentitel]
+function bwDrop(feld,opts,cur,breit){const c=opts.find(o=>o[0]===cur)||opts[0];
+  const z=o=>`<span class="bwb"><img src="${o[2]}" alt="" loading="lazy" onerror="this.outerHTML='<span class=em>🖼️</span>'"></span><span class="bwt">${o[1]}${o[3]?`<small>${o[3]}</small>`:''}</span>`;
+  return `<div class="bw ${breit?'breit':''}"><button type="button" class="bwk" aria-expanded="false">${z(c)}<span class="bwp">▾</span></button>
+  <div class="bwl" hidden>${opts.map(o=>(o[4]?`<div class="bwg">${o[4]}</div>`:'')+`<button type="button" class="bwo ${o[0]===c[0]?'on':''}" data-pw2="${feld}" data-pv="${esc(o[0])}">${z(o)}${o[0]===c[0]?'<span class="bwh">✓</span>':''}</button>`).join('')}</div></div>`}
+function bwAuf(root){root.querySelectorAll('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;
+  root.querySelectorAll('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
+  l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})})}
 const PWELTEN=[['wald','🌲 Wald'],['berge','⛰️ Berge'],['see-und-fluss','🏞️ See und Fluss'],['meer','🌊 Meer'],['dschungel','🌴 Dschungel'],['savanne','🦒 Savanne'],['wueste','🏜️ Wüste'],['polarwelt','🧊 Polarwelt'],['streichelzoo','🐐 Streichelzoo'],['weltall','🚀 Weltall']];
 function passBilderLaden(stil){
   if(window.PASSBILD?.[stil])return Promise.resolve(true);
@@ -5406,11 +5419,11 @@ function passBilderLaden(stil){
 // Auswahl-Dialog für den Pass: Stil, Welt, Entdeckerin/Entdecker, Figur
 function passDialog(l){
   const vor=LS.get('passwahl',{});
-  const w={stil:vor.stil||'A',welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
+  const w={stil:PSTILE.some(p=>p[0]===vor.stil)?vor.stil:'R',welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
   const d=dialog('<p><span class="spin"></span> Bilder werden geladen …</p>');
   const zeichne=async()=>{
     const ok=await passBilderLaden(w.stil);
-    if(!ok){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass</h3><p>Die Pass-Bilder sind noch nicht online (Dateien «pass-bilder-A/B/C.js» hochladen). Ich nehme solange das gezeichnete Bild.</p>
+    if(!ok){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass</h3><p>Die Pass-Bilder für diesen Stil konnten nicht geladen werden (ohne Internet oder Datei «pass-bilder-${w.stil}.js» fehlt). Ich nehme solange das gezeichnete Bild.</p>
       <div class="row"><button class="btn" data-eb="m">👧 Entdeckerin</button><button class="btn" data-eb="j">👦 Entdecker</button></div>
       <label>Ausgabe</label><select id="emod"><option value="pdf">📄 PDF-Datei</option><option value="jpg">🖼️ Bild (JPG)</option><option value="druck">🖨️ Direkt drucken</option></select>`;
       d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{const m=d.querySelector('#emod').value;entdeckerDruck(l,b.dataset.eb,null,m,d)});return}
@@ -5421,22 +5434,23 @@ function passDialog(l){
     const chip=(feld,v,t)=>`<button class="chip ${w[feld]===v?'on':''}" data-pw2="${feld}" data-pv="${v}">${t}</button>`;
     d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass gestalten</h3>
       <div style="position:relative;height:90px;border-radius:12px;overflow:hidden;margin-bottom:8px"><img src="${P.balken[w.welt]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center" class="nofit"></div>
-      <label>Stil</label><div class="chips scroll">${PSTILE.map(([v,t])=>chip('stil',v,t)).join('')}</div>
-      <label>Welt</label><div class="chips scroll">${PWELTEN.map(([v,t])=>chip('welt',v,t)).join('')}</div>
+      <label>Stil</label>${bwDrop('stil',PSTILE.map(([v,t],i)=>[v,t,passVorschau(v,w.welt),'',i===0?'Neue Stile':i===4?'Ältere Stile':'']),w.stil,true)}
+      <label>Welt</label>${bwDrop('welt',PWELTEN.map(([v,t])=>[v,t,passVorschau(w.stil,v)]),w.welt,true)}
       <label>Wer?</label><div class="chips">${chip('art','m','👧 Entdeckerin')}${chip('art','j','👦 Entdecker')}${chip('art','','Alle')}</div>
       <label>Figur</label><div style="display:flex;flex-wrap:wrap;gap:8px">
         <button class="chip ${w.figur?'':'on'}" data-fig="" style="width:64px;height:64px;font-size:26px">🎲</button>
-        ${liste.map(([a,k])=>`<img src="${P[a][k]}" data-fig="${a}/${k}" alt="" style="width:64px;height:64px;aspect-ratio:1;border-radius:50%;cursor:pointer;outline:${w.figur===a+'/'+k?'4px solid var(--acc,#3f8a2a)':'none'}">`).join('')}</div>
+        ${liste.map(([a,k])=>`<img src="${P[a][k]}" data-fig="${a}/${k}" alt="" style="width:64px;height:64px;aspect-ratio:1;border-radius:${PNEU[w.stil]?'12px':'50%'};cursor:pointer;background:${PNEU[w.stil]?'var(--line)':'none'};object-fit:contain;outline:${w.figur===a+'/'+k?'4px solid var(--acc,#3f8a2a)':'none'}">`).join('')}</div>
       <p class="muted">🎲 = jedes Mal eine andere passende Figur.</p>
       <div class="row"><button class="btn" data-pm="pdf">📄 PDF-Datei</button><button class="btn" data-pm="jpg">🖼️ Bild (JPG)</button><button class="btn alt" data-pm="druck">🖨️ Drucken</button><button class="btn alt" id="pab2">Abbrechen</button></div>
       <p class="muted">${IOS?'iPhone/iPad: «PDF-Datei» oder «Bild» wählen, danach «Teilen» → «In Dateien sichern» oder «Drucken».':'PDF/Bild: wird als Datei gespeichert. Drucken: öffnet das Drucken-Fenster.'}</p>`;
+    bwAuf(d);
     d.querySelectorAll('[data-pw2]').forEach(b=>b.onclick=()=>{w[b.dataset.pw2]=b.dataset.pv;zeichne()});
     d.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{w.figur=b.dataset.fig;zeichne()});
     d.querySelector('#pab2').onclick=()=>d.remove();
     const los=modus=>{
       const [a,k]=(w.figur||(liste[Math.floor(Math.random()*liste.length)]||[]).join('/')).split('/');
       LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});
-      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''},modus,d)};
+      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:'',quadrat:!!PNEU[w.stil]},modus,d)};
     d.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>los(b.dataset.pm));
   };
   zeichne();
@@ -5451,7 +5465,7 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
   if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
   const html=`<div class="dp ep">
-    ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
+    ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig${bilder.quadrat?' q':''}" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
     <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
     <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'druck')}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
@@ -5992,7 +6006,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.18 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.19 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
