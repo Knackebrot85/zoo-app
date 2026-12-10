@@ -122,6 +122,21 @@ select option{font-weight:400}
 .sortz select{flex:1;max-width:320px}
 /* Beschriftung in Chip-Reihen nie zusammendrücken (iPhone) */
 .chips.scroll>span{flex:none}
+/* Tier-Auswahl: Gruppen zum Auf-/Zuklappen */
+.tagr{border:1.5px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 8px;overflow:hidden}
+.tagr>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;min-height:48px;font-weight:800;font-size:16px}
+.tagr>summary::-webkit-details-marker{display:none}
+.tagr>summary .tgn{flex:1;min-width:0}
+.tagr>summary .tgz{font-weight:700;font-size:13px;opacity:.7;white-space:nowrap}
+.tagr>summary .tgz.voll{opacity:1;color:#3f8a2a}
+.tagr>summary .tgp{font-size:20px;transition:transform .15s;opacity:.6}
+.tagr[open]>summary .tgp{transform:rotate(90deg)}
+.tagr>.tgi{padding:0 12px 4px}
+.tagr>.tgi .row{margin:0 0 8px}
+.tagr>.tgi .row .btn{min-height:40px;padding:6px 12px;font-size:14px}
+/* Knopf «Liste erstellen» oben über den Tieren */
+.lokbar{margin:16px 0 4px}
+.lokbar .btn{width:100%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 /* Sterne */
 .st{display:inline-flex;gap:1px;vertical-align:-2px}
@@ -4559,6 +4574,7 @@ async function tierAuswahl(box,pid,sel,geaendert){
   box.innerHTML='<p class="muted"><span class="spin"></span> Tiere werden gesammelt …</p>';
   await vzLaden();
   let d=zooAlleTiere(pid),q='';
+  const offen=new Set();   // welche Gruppen aufgeklappt sind (bleibt beim Neuzeichnen)
   const QN={'📋':'Zoo-Tierliste','⭐':'Bewertung','📷':'Sichtungen','🗺️':'OpenStreetMap','📚':'Tierverzeichnis'};
   const gi=g=>{const i=GRUPPE_ORD.indexOf(g);return i<0?50:i};
   const kopf=()=>{const n=d.halt.filter(x=>sel.has(x.k)).length,qs={};d.halt.forEach(x=>x.q.forEach(c=>qs[c]=(qs[c]||0)+1));
@@ -4566,26 +4582,46 @@ async function tierAuswahl(box,pid,sel,geaendert){
       ${d.vz&&!d.halt.some(x=>x.q.has('📚'))&&d.vz[10]?`<p class="muted" style="margin:0 0 6px">📚 Im Verzeichnis ist die Tierliste noch offen (rund ${d.vz[10]} Arten).</p>`:''}
       ${d.halt.length?`<div class="row" style="margin:0 0 6px;align-items:center"><button type="button" class="btn alt" data-taa="1">☑️ Alle wählen</button><button type="button" class="btn alt" data-taa="0">◻️ Keine</button></div>
       <p style="font-weight:900;margin:4px 0" class="tazahl">${n} von ${d.halt.length} gewählt</p>
-      <input class="taq" placeholder="🔍 In der Liste suchen, z. B. Affe" autocomplete="off" value="${esc(q)}">`:''}`};
+      <input class="taq" placeholder="🔍 In der Liste suchen, z. B. Affe" autocomplete="off" value="${esc(q)}">
+      ${d.halt.length>15?'<p class="muted" style="margin:6px 0">Tippe auf eine Gruppe, um ihre Tiere zu sehen.</p>':''}`:''}`};
   const liste=()=>{
     const pass=x=>!q||tkey(x.n).includes(q);
     const gr=new Map();d.halt.filter(pass).forEach(x=>{const g=tierGruppe(x.n);if(!gr.has(g))gr.set(g,[]);gr.get(g).push(x)});
     const chip=(x,w)=>`<button type="button" class="chip ${sel.has(x.k)?'on':''}" ${w?'data-taw':'data-ta'}="${esc(x.k)}">${sel.has(x.k)?'✓ ':''}${taEm(x.n)} ${esc(x.n)}</button>`;
     const wild=d.wild.filter(pass);
-    return ([...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de')).map(g=>`<h3 class="famkopf">${VZGI[g]||twIc(g)} ${esc(GRTXT[g]||g)} <small>${gr.get(g).length}</small></h3><div class="chips">${gr.get(g).map(x=>chip(x)).join('')}</div>`).join('')
+    const gks=[...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de'));
+    // Eine Gruppe als aufklappbarer Kasten: Kopf mit Zahl, innen «Ganze Gruppe» und die Tiere
+    const kasten=(g,l)=>{const n=l.filter(x=>sel.has(x.k)).length,auf=q||offen.has(g)||gks.length===1;
+      return `<details class="tagr" data-tg="${esc(g)}" ${auf?'open':''}><summary><span>${VZGI[g]||twIc(g)}</span><span class="tgn">${esc(GRTXT[g]||g)}</span>
+        <span class="tgz ${n&&n===l.length?'voll':''}">${n} von ${l.length}</span><span class="tgp">›</span></summary>
+        <div class="tgi"><div class="row"><button type="button" class="btn alt" data-tgv="1">☑️ Ganze Gruppe</button><button type="button" class="btn alt" data-tgv="0">◻️ Keine</button></div>
+        <div class="chips">${l.map(x=>chip(x)).join('')}</div></div></details>`};
+    return (gks.map(g=>kasten(g,gr.get(g))).join('')
       ||(d.halt.length?'<p class="muted">Kein Tier passt zur Suche.</p>':`<div class="status">Für diesen Park sind noch keine Tiere gespeichert. Tipp: Auf der Park-Seite unter «Tiere in diesem Park» eine Tierliste anlegen. Einzelne Tiere kannst du auch nach dem Erstellen hinzufügen.</div>`))
-      +(wild.length?`<h3 class="famkopf">🔭 Frei lebend in der Umgebung <small>${wild.length}</small></h3><p class="muted" style="margin:0 0 6px">Wildbeobachtungen: Diese Tiere leben frei, es sind keine Zootiere.</p>
-        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${taEm(x.n)} ${esc(x.n)}</span>`).join('')}</div>`:'');
+      +(wild.length?`<details class="tagr" ${q?'open':''}><summary><span>🔭</span><span class="tgn">Frei lebend in der Umgebung</span><span class="tgz">${wild.length}</span><span class="tgp">›</span></summary>
+        <div class="tgi"><p class="muted" style="margin:0 0 6px">Wildbeobachtungen: Diese Tiere leben frei, es sind keine Zootiere.</p>
+        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${taEm(x.n)} ${esc(x.n)}</span>`).join('')}</div></div></details>`:'');
   };
   const binden=()=>{
     box.querySelectorAll('[data-ta],[data-taw]').forEach(c=>c.onclick=()=>{const k=c.dataset.ta||c.dataset.taw;sel.has(k)?sel.delete(k):sel.add(k);
-      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n;zahl();geaendert&&geaendert()});
+      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n;grZahl(c.closest('.tagr'));zahl();geaendert&&geaendert()});
+    box.querySelectorAll('.tagr').forEach(det=>{
+      det.ontoggle=()=>{if(q)return;det.open?offen.add(det.dataset.tg):offen.delete(det.dataset.tg)};
+      det.querySelectorAll('[data-tgv]').forEach(b=>b.onclick=()=>{
+        // alle sichtbaren Tiere dieser Gruppe wählen bzw. abwählen
+        det.querySelectorAll('[data-ta]').forEach(c=>{const k=c.dataset.ta;b.dataset.tgv==='1'?sel.add(k):sel.delete(k);
+          const x=d.halt.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n});
+        grZahl(det);zahl();geaendert&&geaendert()})});
   };
+  // Zahl im Kopf einer Gruppe neu berechnen
+  const grZahl=det=>{if(!det)return;const cs=[...det.querySelectorAll('[data-ta]')],n=cs.filter(c=>sel.has(c.dataset.ta)).length,z=det.querySelector('.tgz');
+    if(z){z.textContent=n+' von '+cs.length;z.classList.toggle('voll',!!n&&n===cs.length)}};
   const zahl=()=>{const z=box.querySelector('.tazahl');if(z)z.textContent=d.halt.filter(x=>sel.has(x.k)).length+' von '+d.halt.length+' gewählt'};
   const alles=()=>{box.innerHTML=kopf()+'<div class="taliste">'+liste()+'</div>';
     box.querySelectorAll('[data-taa]').forEach(b=>b.onclick=()=>{d.halt.forEach(x=>b.dataset.taa==='1'?sel.add(x.k):sel.delete(x.k));box.querySelector('.taliste').innerHTML=liste();binden();zahl();geaendert&&geaendert()});
     const qi=box.querySelector('.taq');if(qi)qi.oninput=()=>{q=tkey(qi.value);box.querySelector('.taliste').innerHTML=liste();binden()};
     binden()};
+  if(d.halt.length<=15)new Set(d.halt.map(x=>tierGruppe(x.n))).forEach(g=>offen.add(g));
   alles();
   // Gehege aus OpenStreetMap im Hintergrund nachladen, danach neu zeichnen
   if(!bew[pid]?.osmStand&&navigator.onLine&&(finde(pid)||parks[pid]))parkTiereOSM(pid).then(r=>{if(r&&r.length&&box.isConnected){d=zooAlleTiere(pid);alles()}});
@@ -4620,6 +4656,8 @@ function listeNeu(){
   seite('entd','Neue Liste');
   const vt=LS.get('neuesTier',null);LS.set('neuesTier',null);
   const o={art:'park',park:'',datum:heute(),fuer:person?[person]:[],sel:new Set(),q:''};
+  // Text des Knopfs mit Anzahl der gewählten Tiere
+  const lokTxt=()=>'✓ Liste erstellen'+(o.art!=='dauer'&&o.park&&o.sel.size?` (${o.sel.size} ${o.sel.size===1?'Tier':'Tiere'})`:'');
   const zeichne=()=>{$('#view').innerHTML=`
     <label>Art der Liste</label><div class="chips">${[['dauer','⭐ Dauerliste'],['park','🏞️ Für einen Park'],['tag','📅 Für einen Tag']].map(([k,t])=>`<button class="chip ${o.art===k?'on':''}" data-la="${k}">${t}</button>`).join('')}</div>
     <p class="muted" style="margin-top:-4px">${o.art==='dauer'?'Tiere, die ihr irgendwann einmal sehen wollt, egal wo.':o.art==='park'?'Tiere, die ihr in einem bestimmten Park sehen wollt.':'Für einen Ausflugstag, z. B. mit den Kindern.'}</p>
@@ -4628,8 +4666,9 @@ function listeNeu(){
     ${o.art==='tag'?`<label>Datum</label><input type="date" id="ld" value="${o.datum}">`:''}
     <label>Name der Liste</label><input id="ln" placeholder="z. B. Zoo-Ausflug mit den Kindern" value="${esc(o.name||'')}">
     ${personen.length?`<label>Für wen? (mehrere möglich: jede Person bekommt ihre eigene Liste)</label><div class="chips">${personen.map(p=>`<button class="chip ${o.fuer.includes(p.id)?'on':''}" data-lfu="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}
+    ${o.art!=='dauer'&&o.park?`<div class="lokbar"><button class="btn" id="lok">${lokTxt()}</button></div>`:''}
     ${o.art!=='dauer'&&o.park?'<h3>Welche Tiere sollen auf die Liste?</h3><p class="muted" style="margin-top:-6px">Tippe die Tiere an. Später kannst du jederzeit weitere hinzufügen.</p><div id="law"></div>':''}
-    <div class="row"><button class="btn" id="lok">✓ Liste erstellen</button></div>`;
+    ${o.art!=='dauer'&&o.park?'':'<div class="row"><button class="btn" id="lok">✓ Liste erstellen</button></div>'}`;
     $$('[data-lfu]').forEach(c=>c.onclick=()=>{const v=c.dataset.lfu;o.fuer=o.fuer.includes(v)?o.fuer.filter(x=>x!==v):[...o.fuer,v];c.classList.toggle('on')});
     $$('[data-la]').forEach(c=>c.onclick=()=>{o.name=$('#ln').value;o.art=c.dataset.la;zeichne()});
     // Zoo suchen: Treffer antippen wählt den Park
@@ -4638,7 +4677,7 @@ function listeNeu(){
     const lq=$('#lq');if(lq){lq.oninput=()=>{o.q=lq.value;$('#lr').innerHTML=parkSucheHTML(o.q);bindTreffer()};bindTreffer();
       if(!VZ)vzLaden().then(v=>{if(v&&$('#lr')){$('#lr').innerHTML=parkSucheHTML(o.q);bindTreffer()}})}
     const lpw=$('#lpw');if(lpw)lpw.onclick=()=>{o.name=$('#ln').value;o.park='';zeichne();$('#lq')?.focus()};
-    if($('#law'))tierAuswahl($('#law'),o.park,o.sel).then(g=>o.daten=g);
+    if($('#law'))tierAuswahl($('#law'),o.park,o.sel,()=>{const b=$('#lok');if(b)b.textContent=lokTxt()}).then(g=>o.daten=g);
     const ld=$('#ld');if(ld)ld.onchange=()=>o.datum=ld.value;
     $('#lok').onclick=()=>{
       if(o.art!=='dauer'&&!o.park){toast('Bitte einen Park wählen.');return}
@@ -5454,7 +5493,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.12 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.13 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
