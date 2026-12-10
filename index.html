@@ -311,8 +311,10 @@ function ausOSM(el){
     adresse:adr,ort:t['addr:city']||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',
     beschr:t['description:de']||t.description||'',wiki:t.wikipedia||''};
 }
+let fehler=[];   // Fehlermeldungen der Kartendienste (für die Fehlersuche)
 async function ladeOSM(){
   if(!pos)return false;
+  fehler=[];
   const a=`(around:${einst.radius*1000},${pos.lat},${pos.lon})`;
   // Schnelle Abfrage: nur klar markierte Tierparks (ohne langsame Namenssuche über alles)
   const q=`[out:json][timeout:25];(
@@ -326,17 +328,46 @@ async function ladeOSM(){
     try{
       lade('Parks werden geladen …');
       // Zeitlimit: nach 25 Sekunden nächsten Server versuchen
-      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
+      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
       const r=await fetch(s,{method:'POST',signal:ab.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
       clearTimeout(tm);
-      if(!r.ok)continue;
+      if(!r.ok){fehler.push(s.split('/')[2]+': Antwort '+r.status);continue}
       const j=await r.json();
       osm=j.elements.map(ausOSM).filter(x=>x.lat&&!(x.quelle==='osm'&&x.name==='Tierpark ohne Namen'&&x.art==='andere'));
-      LS.set('osmcache',{pos,radius:einst.radius,osm});return true;
-    }catch(e){}
+      LS.set('osmcache',{pos,radius:einst.radius,osm});fehler=[];return true;
+    }catch(e){fehler.push(s.split('/')[2]+': '+(e.name==='AbortError'?'keine Antwort (Zeitlimit)':e.message))}
   }
+  // Ersatzweg: Ortssuche von OpenStreetMap (Nominatim) nach Stichwörtern
+  if(await ladeNominatim())return true;
   const c=LS.get('osmcache',null);if(c)osm=c.osm;
   toast('Parks konnten nicht geladen werden. Bitte später nochmals versuchen.');return false;
+}
+async function ladeNominatim(){
+  const d=einst.radius/111,dl=d/Math.cos(pos.lat*Math.PI/180);
+  const box=[pos.lon-dl,pos.lat+d,pos.lon+dl,pos.lat-d].join(',');
+  const m=new Map();
+  for(const w of ['zoo','tierpark','wildpark','vogelpark','aquarium','streichelzoo']){
+    lade('Ersatzsuche: '+w+' …');
+    try{
+      const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
+      const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=40&extratags=1&addressdetails=1&accept-language=de&bounded=1&viewbox=${box}&q=${w}`,{signal:ab.signal});
+      clearTimeout(tm);
+      if(!r.ok){fehler.push('nominatim: Antwort '+r.status);continue}
+      for(const e of await r.json()){
+        const t={...(e.extratags||{}),name:e.name||e.display_name.split(',')[0]};
+        if(e.type==='zoo'||e.type==='aquarium')t.tourism=e.type;
+        if(!t.tourism&&!t.zoo&&!/zoo|tierpark|wildpark|vogel|aquarium|streichel/i.test(t.name))continue;
+        const a=e.address||{};
+        m.set(e.osm_type+e.osm_id,{id:'osm-'+e.osm_type+'-'+e.osm_id,quelle:'osm',lat:+e.lat,lon:+e.lon,art:artVon(t),name:t.name,
+          adresse:[[a.road,a.house_number].filter(Boolean).join(' '),[a.postcode,a.village||a.town||a.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+          ort:a.village||a.town||a.city||'',zeiten:t.opening_hours||'',web:t.website||'',tel:t.phone||'',beschr:t.description||'',wiki:t.wikipedia||''});
+      }
+    }catch(e){fehler.push('nominatim: '+(e.name==='AbortError'?'keine Antwort':e.message))}
+    await new Promise(z=>setTimeout(z,1100));   // Nominatim erlaubt nur 1 Anfrage pro Sekunde
+  }
+  if(!m.size)return false;
+  osm=[...m.values()];LS.set('osmcache',{pos,radius:einst.radius,osm});
+  toast('Parks über Ersatzsuche geladen (evtl. unvollständig).');return true;
 }
 // Ladetext anzeigen (zeigt, wo die App gerade ist)
 function lade(t){const e=$('#lade');if(e)e.innerHTML=`<span class="spin"></span>${t}`}
@@ -348,7 +379,7 @@ function ortung(){
     setTimeout(()=>{if(!fertig){toast(pos?'Ortung dauert zu lange, letzter Standort wird verwendet.':'Ortung dauert zu lange. Bitte einen Ort suchen.');ok(false)}},20000);
     if(!navigator.geolocation){toast('Ortung wird nicht unterstützt.');return ok(false)}
     navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,name:'Mein Standort'};LS.set('pos',pos);ok(true)},
-      ()=>{toast('Ortung nicht erlaubt. Du kannst einen Ort suchen.');ok(false)},{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+      ()=>{toast('Ortung nicht erlaubt. Du kannst einen Ort suchen.');ok(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
   });
 }
 async function ortSuchen(name){
@@ -464,12 +495,14 @@ function naeheAnzeigen(){
   seite('naehe','In der Nähe');
   const l=alle().filter(x=>x.km!=null&&x.km<=einst.radius&&(!filt.length||filt.includes(x.art)));
   $('#view').innerHTML=`
-    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe">📍 Hier</button></form>
+    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">📍 Hier</button></form>
     <div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>
-    <div class="chips scroll">${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
     ${pos?`<p class="muted">📍 ${esc(pos.name)} · ${l.length} ${l.length===1?'Park':'Parks'} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
-    <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>`;
-  $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();if(q&&await ortSuchen(q)){naehe(false)}};
+    <div class="list">${l.map(zeile).join('')||'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>'}</div>
+    ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
+  $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
   const g=$('#gpxalle');if(g)g.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
 }
 function zeile(x){
@@ -890,7 +923,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(location.hash==='#'+z)route();else location.hash=z;return}
   const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
   const r=e.target.closest('[data-rad]');if(r){einst.radius=+r.dataset.rad;spar();naehe(false);return}
-  const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
+  const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=k==='alle'?[]:filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
   const x=e.target.closest('[data-gpx]');if(x){const pk=finde(x.dataset.gpx);if(pk)gpx([pk],pk.name.replace(/[^\wäöüÄÖÜ-]+/g,'-')+'.gpx');return}
   const bl=e.target.closest('[data-blatt]');if(bl){drucken([bl.dataset.blatt]);return}
 });
