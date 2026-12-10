@@ -1,4 +1,4 @@
-// Offline-Modus für «Zoo & Tierpark»
+// Offline-Modus für «Zoo & Tierpark» (Version 2.22)
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
 const CACHE='zoo-app-v32';
 const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierbilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
