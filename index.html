@@ -125,6 +125,15 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}.tile .ic{transition:none}}
 
+/* Info-Seite: Bildergalerie, Karte, Kennzahlen */
+.galerie{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 6px;scroll-snap-type:x mandatory}
+.galerie img{height:200px;max-width:85vw;object-fit:cover;border-radius:16px;scroll-snap-align:start;flex:none;background:var(--line)}
+.gmap{width:100%;height:280px;border:0;border-radius:16px;display:block}
+.fakten{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.fakten div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fakten b{display:block;font-size:20px;color:var(--green)}
+.fakten span{font-size:13px;color:var(--mute)}
+.zeiten{white-space:pre-line}
 /* ===== Wertungsblatt (Druck / PDF) ===== */
 #druck{display:none}
 @media print{
@@ -313,7 +322,7 @@ function ausOSM(el){
   const adr=[[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),[t['addr:postcode'],t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return {id:'osm-'+el.type+'-'+el.id,quelle:'osm',lat,lon,art:artVon(t),name:t.name||'Tierpark ohne Namen',
     adresse:adr,ort:t['addr:city']||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',
-    beschr:t['description:de']||t.description||'',wiki:t.wikipedia||''};
+    beschr:t['description:de']||t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''};
 }
 let fehler=[];   // Fehlermeldungen der Kartendienste (für die Fehlersuche)
 async function ladeOSM(){
@@ -372,7 +381,7 @@ async function ladeNominatim(){
         const a=e.address||{};
         m.set(e.osm_type+e.osm_id,{id:'osm-'+e.osm_type+'-'+e.osm_id,quelle:'osm',lat:+e.lat,lon:+e.lon,art:artVon(t),name:t.name,
           adresse:[[a.road,a.house_number].filter(Boolean).join(' '),[a.postcode,a.village||a.town||a.city].filter(Boolean).join(' ')].filter(Boolean).join(', '),
-          ort:a.village||a.town||a.city||'',zeiten:t.opening_hours||'',web:t.website||'',tel:t.phone||'',beschr:t.description||'',wiki:t.wikipedia||''});
+          ort:a.village||a.town||a.city||'',zeiten:t.opening_hours||'',web:t.website||'',tel:t.phone||'',beschr:t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''});
       }
     }catch(e){fehler.push('nominatim: '+(e.name==='AbortError'?'keine Antwort':e.message))}
     await new Promise(z=>setTimeout(z,1100));   // Nominatim erlaubt nur 1 Anfrage pro Sekunde
@@ -565,6 +574,7 @@ async function park(id){
     ${x.tel?`<p>📞 <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></p>`:''}
     <p>🌐 ${x.web?`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a>`:`<a href="${webLink(x)}" target="_blank" rel="noopener">Website suchen (Google)</a> · <a href="#neu-${encodeURIComponent(x.id)}">selbst eintragen</a>`}</p>
     ${b?.preise?.erw||b?.preise?.fam?`<p>🎟️ ${preisText(b.preise)}</p>`:''}
+    <div class="row" style="margin-top:0"><button class="btn sun" data-go="info-${esc(id)}">ℹ️ Park-Infos: Bilder, Karte, Zeiten, Preise</button></div>
     ${naviKnoepfe(x)}
     <div class="box"><div class="score"><div class="big">${de1(g)}</div><div>${sterne(g)}<div class="muted">Meine Gesamtwertung</div></div></div>
       <p style="margin:10px 0 0">Google: <b>${b?.google?esc(b.google)+' ★':'nicht eingetragen'}</b> · <a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div>
@@ -588,6 +598,98 @@ async function park(id){
 // Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
 const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
 const preisText = p => [p.erw&&'Erwachsene '+p.erw,p.kind&&'Kinder '+p.kind,p.fam&&'Familie '+p.fam,p.abo&&'Jahresabo '+p.abo].filter(Boolean).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
+
+// --- Info-Seite eines Parks (Daten aus OpenStreetMap, Wikidata, Wikipedia, Wikimedia Commons) ---
+// Öffnungszeiten von OpenStreetMap lesbar machen (Mo-Su 09:00-18:00 -> Mo–So 09:00–18:00)
+function zeitenDE(z){
+  if(!z)return '';
+  const T={Mo:'Mo',Tu:'Di',We:'Mi',Th:'Do',Fr:'Fr',Sa:'Sa',Su:'So',PH:'Feiertage',off:'geschlossen',Jan:'Jan',Feb:'Feb',Mar:'März',Apr:'Apr',May:'Mai',Jun:'Jun',Jul:'Jul',Aug:'Aug',Sep:'Sep',Oct:'Okt',Nov:'Nov',Dec:'Dez'};
+  if(z.trim()==='24/7')return 'immer offen';
+  return z.split(';').map(t=>t.trim().replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g,m=>T[m]).replace(/-/g,'–').replace(/,/g,', ')).join('\n');
+}
+// kleine Hilfe: JSON holen mit Zeitlimit
+async function holeJSON(u,ms=12000){
+  const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),ms);
+  try{const r=await fetch(u,{signal:ab.signal});clearTimeout(tm);return r.ok?await r.json():null}catch(e){clearTimeout(tm);return null}
+}
+const commonsBild = (datei,w=900) => 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(datei.replace(/^File:|^Datei:/,''))+'?width='+w;
+// Wikidata-Nummer (z. B. Q123) finden: aus OSM, aus Wikipedia-Link oder per Suche
+async function findeWikidata(x){
+  if(x.wikidata)return x.wikidata;
+  let [l,t]=x.wiki?(x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki]):['',''];
+  if(t){const j=await holeJSON(`https://${l}.wikipedia.org/w/api.php?action=query&prop=pageprops&titles=${encodeURIComponent(t)}&format=json&origin=*`);
+    const pg=j&&Object.values(j.query.pages)[0];if(pg?.pageprops?.wikibase_item)return pg.pageprops.wikibase_item}
+  // Suche nach Name: nur nehmen, wenn das Ergebnis ein Zoo/Tierpark ist und nahe liegt
+  const j=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(x.name)}&language=de&uselang=de&limit=5&format=json&origin=*`);
+  for(const e of j?.search||[]){
+    if(!/zoo|tier|park|vogel|aquar|wild|bird|animal/i.test((e.description||'')+' '+e.label))continue;
+    const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${e.id}.json`);
+    const c=d?.entities?.[e.id]?.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
+    if(c&&dist({lat:c.latitude,lon:c.longitude},x)<3)return e.id;
+  }
+  return null;
+}
+async function info(id){
+  const x=finde(id);if(!x){location.hash='';return}
+  seite('info',x.name);
+  const a=ART[x.art]||ART.andere,b=bew[id];
+  $('#view').innerHTML=`
+    <div class="galerie" id="gal">${x.bild?`<img src="${esc(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild))}" alt="">`:''}<p class="muted" id="galtxt"><span class="spin"></span>Bilder werden gesucht …</p></div>
+    <p><span class="tag" style="background:${a.farbe};color:#fff;border:0">${a.ic} ${a.name}</span>${x.km!=null?` <b>${km(x.km)}</b> entfernt`:''}</p>
+    <div id="beschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
+    <div class="fakten" id="fakten"></div>
+    <h2>🕒 Öffnungszeiten</h2>
+    <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):'<span class="muted">Nicht hinterlegt.</span>'}
+      <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>
+    <h2>🎟️ Eintrittspreise</h2>
+    <div class="box">${b?.preise?.erw||b?.preise?.fam?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise eingetragen. Preise stehen auf der Website des Parks, du kannst sie beim Bewerten unter «Eintritt und Google» eintragen.</span>'}</div>
+    <h2>📍 Standort und Google-Bewertung</h2>
+    <iframe class="gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(x.name+' '+(x.ort||x.adresse||''))}&ll=${x.lat},${x.lon}&z=14&hl=de&output=embed" title="Karte mit Google-Bewertung"></iframe>
+    <p class="muted">Oben links in der Karte zeigt Google den Park mit Sternen und Anzahl Bewertungen. Antippen öffnet alle Google-Rezensionen.</p>
+    <p>${esc(x.adresse||'')}</p>
+    ${naviKnoepfe(x)}
+    <h2>🌐 Kontakt und Links</h2>
+    <div class="row" style="margin-top:0"><a class="btn" href="${webLink(x)}" target="_blank" rel="noopener">🌐 ${x.web?'Website öffnen':'Website suchen'}</a>
+      ${x.tel?`<a class="btn alt" href="tel:${esc(x.tel)}">📞 Anrufen</a>`:''}
+      <a class="btn alt" href="${gBew(x)}" target="_blank" rel="noopener">⭐ Google-Bewertungen</a></div>
+    <div id="wlinks"></div>
+    <div class="row"><button class="btn alt" data-go="neu-${esc(id)}">✏️ Angaben korrigieren / ergänzen</button></div>
+    <p class="muted" id="quelle">Daten: OpenStreetMap-Mitwirkende</p>`;
+  // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
+  const q=await findeWikidata(x);
+  const gal=$('#gal'),gtxt=$('#galtxt');if(!gal)return;
+  const bilder=[];
+  let ent=null;
+  if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);ent=d?.entities?.[q]}
+  const cl=k=>ent?.claims?.[k]?.[0]?.mainsnak?.datavalue?.value;
+  if(ent){
+    if(cl('P18'))bilder.push(commonsBild(cl('P18')));
+    // weitere Bilder aus der Commons-Kategorie
+    const kat=cl('P373');
+    if(kat){const j=await holeJSON(`https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent('Category:'+kat)}&gcmtype=file&gcmlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`);
+      Object.values(j?.query?.pages||{}).forEach(pg=>{const u=pg.imageinfo?.[0]?.thumburl;if(u&&/\.(jpe?g|png)/i.test(pg.title)&&bilder.length<8)bilder.push(u)})}
+    // Kennzahlen
+    const f=[];const zahl=v=>v?Math.round(+String(v.amount).replace('+','')).toLocaleString('de-CH'):null;
+    const flaeche=cl('P2046');if(flaeche){let v=+String(flaeche.amount).replace('+','');const u=flaeche.unit||'';
+      if(/Q35852/.test(u))v=v*10000;else if(/Q712226/.test(u))v=v*1e6;else if(/Q25343/.test(u))v=v;f.push([v>=10000?(v/10000).toLocaleString('de-CH',{maximumFractionDigits:1})+' ha':Math.round(v).toLocaleString('de-CH')+' m²','Fläche'])}
+    const arten=cl('P1436');if(arten)f.push([zahl(arten),'Tiere / Arten (Sammlung)']);
+    const bes=cl('P1174');if(bes)f.push([zahl(bes),'Besucher pro Jahr']);
+    const seit=cl('P571');if(seit?.time)f.push([seit.time.slice(1,5),'eröffnet']);
+    if(f.length)$('#fakten').innerHTML=f.map(([w,t])=>`<div><b>${esc(w)}</b><span>${t}</span></div>`).join('');
+    // Website aus Wikidata, falls OSM keine hat
+    const web=cl('P856');if(web&&!x.web)$('#wlinks').innerHTML=`<p>🌐 Offizielle Website (Wikidata): <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></p>`;
+  }
+  // Beschreibung aus Wikipedia (deutsch, sonst englisch)
+  const sl=ent?.sitelinks;const wp=sl?.dewiki?['de',sl.dewiki.title]:sl?.enwiki?['en',sl.enwiki.title]:x.wiki?(x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki]):null;
+  if(wp){const j=await holeJSON(`https://${wp[0]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wp[1])}`);
+    if(j?.extract&&$('#beschr')){$('#beschr').innerHTML=`<p>${esc(j.extract)}</p><p class="muted"><a href="${esc(j.content_urls?.mobile?.page||'#')}" target="_blank" rel="noopener">Mehr auf Wikipedia</a></p>`}
+    if(j?.originalimage?.source&&!bilder.length)bilder.push(j.thumbnail?.source||j.originalimage.source)}
+  if(!$('#gal'))return;
+  if(bilder.length)gal.insertAdjacentHTML('beforeend',bilder.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join(''));
+  gtxt?.remove();
+  if(!gal.querySelector('img'))gal.innerHTML='<p class="muted">Keine freien Bilder gefunden. Eigene Fotos kannst du beim Bewerten hinzufügen.</p>';
+  if(q)$('#quelle').innerHTML='Daten: OpenStreetMap, Wikidata, Wikipedia, Bilder: Wikimedia Commons (freie Lizenzen)';
+}
 
 // --- Bewerten ---
 async function bewerten(id){
@@ -931,6 +1033,7 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
   if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
+  if(h.startsWith('info-'))return info(h.slice(5));
   if(h.startsWith('besuch-neu-'))return besuch(null,h.slice(11));
   if(h.startsWith('besuch-'))return besuch(h.slice(7));
   if(h.startsWith('neu-'))return neuPark(h.slice(4));
