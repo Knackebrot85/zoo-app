@@ -186,17 +186,28 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .entd{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .et{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;user-select:none}
 .et .em{font-size:54px;line-height:1.1}.et img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
-.et b{font-size:17px}.et small{color:var(--muted);font-size:12px}
+.et b{font-size:17px}.et small{color:var(--mute);font-size:12px}
 .et .hk{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 .et.ok{border-color:#3f8a2a;background:#eef8ea}.et.ok .hk{background:#3f8a2a;border-color:#3f8a2a}
-.et .x{display:none;position:absolute;top:8px;left:8px;border:0;background:#c2405a;color:#fff;border-radius:50%;width:30px;height:30px;font-weight:900}
-.entd.edit .x{display:block}
+.et .x{position:absolute;top:8px;left:8px;border:0;background:#f1e3e5;color:#a33131;border-radius:50%;width:32px;height:32px;font-weight:900;font-size:15px;cursor:pointer}
+.et.ok .x{display:none}.entd.edit .et .x{display:block;background:#c2405a;color:#fff}
+.et.unbek{background:#f1f1ee;border-style:dashed}.et.unbek .em,.et.unbek img{opacity:.45;filter:grayscale(1)}
+.et.nein{background:#f6eaea;border-color:#e3b9b9}.et.nein .em,.et.nein img{opacity:.35;filter:grayscale(1)}
+.et .hinw{font-size:11px;font-weight:800;color:#8a6d1e}.et.nein .hinw{color:#a33131}
+.chip.unbek{opacity:.55;border-style:dashed}.chip.bek{background:#e2f4e5;border-color:#9fd1a8}
+.ptstat{border-radius:14px;padding:10px 12px;margin:8px 0 12px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.lfr{display:flex;align-items:center;gap:8px}.lfr>span{font-weight:800;font-size:13px;color:var(--mute);min-width:62px}.lfr .chips{margin:4px 0;flex:1;min-width:0}
+.lfd summary{cursor:pointer;font-weight:800;margin:4px 0 6px}
 .lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
 .lx{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
 .lx .em{font-size:40px}.lx .ok{position:absolute;top:6px;right:8px;color:#3f8a2a;font-weight:900}
-.lexkopf img,.lexkopf .em{width:100%;max-height:300px;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:grid;place-items:center;font-size:110px;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
+.lexkopf .em{width:100%;aspect-ratio:16/10;max-height:300px;border-radius:18px;display:grid;place-items:center;font-size:110px;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
+.lexkopf img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:18px;background:#eef3ef}
 .steck{width:100%;border-collapse:collapse;margin:6px 0 12px}.steck td{padding:7px 4px;border-bottom:1px solid var(--line)}.steck td:first-child{width:38%}
-.wuss{background:#fff6dc;border-color:#f1dc9a}
+.wuss{background:#fff6dc;border-color:#f1dc9a;color:#1d2b24}
+/* helle Kästen: immer dunkle Schrift (auch im Dunkelmodus) */
+.qgut,.qfalsch,.et.ok,.et.unbek,.et.nein,.chip.bek{color:#1d2b24}.et.ok small,.et.unbek small,.et.nein small{color:#4d5a52}
+.et .hk{color:#fff}
 .qkopf{display:flex;justify-content:space-between;font-weight:900}
 .qgross{font-size:96px;text-align:center;margin:8px 0 0}.qfoto{width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin-top:8px}
 .qf{text-align:center;margin:10px 0}
@@ -208,10 +219,10 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .jr .jh .k{font-weight:800;opacity:.85;letter-spacing:.08em;text-transform:uppercase;font-size:13px}.jr .jh h1{margin:4px 0 0;font-size:26px;color:#fff}
 .jks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .jk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column}
-.jk span{font-size:24px}.jk b{font-size:28px;line-height:1.1}.jk small{color:var(--muted);font-size:12px}
+.jk span{font-size:24px}.jk b{font-size:28px;line-height:1.1}.jk small{color:var(--mute);font-size:12px}
 .jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .jb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
-.jb i{font-style:normal;font-size:13px;color:var(--muted);font-weight:800}.jb b{font-size:17px}.jb span{color:var(--muted);font-size:13px}
+.jb i{font-style:normal;font-size:13px;color:var(--mute);font-weight:800}.jb b{font-size:17px}.jb span{color:var(--mute);font-size:13px}
 .jt{display:flex;flex-wrap:wrap;gap:6px}.jt span{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-weight:700}
 .jf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.jf img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 /* Druckseiten (Entdecker-Pass, Album, Jahresrückblick) */
@@ -219,7 +230,13 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .dp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .dp+.dp{break-before:page}
 .dp h2{color:#1f5f4a}.dp .sub,.dp .muted{color:#5b6b62;font-size:8.5pt}
-.ep .eph{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;background:linear-gradient(135deg,#7cc26a,#3f8a2a);color:#fff;border-radius:14px;padding:5mm 6mm}
+.ep .eph .ebild{width:44mm;height:44mm;flex:none;margin:-2mm 0 -2mm -1mm;filter:drop-shadow(0 1mm 2mm rgba(0,0,0,.25))}
+.ep .eph{display:flex;justify-content:space-between;align-items:center;gap:6mm;background:linear-gradient(135deg,#7cc26a,#3f8a2a);color:#fff;border-radius:14px;padding:5mm 6mm}
+.ep .eph2{position:relative;overflow:hidden;background:#3f8a2a;min-height:44mm}
+.ep .eph2 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .eph2 .vl{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.45) 30%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.1) 100%)}
+.ep .eph2 .fig{position:relative;width:38mm;height:38mm;aspect-ratio:1/1;flex:none;border-radius:50%;filter:drop-shadow(0 1mm 2mm rgba(0,0,0,.35))}
+.ep .eph2 .k,.ep .eph2 h1,.ep .eph2 div{text-shadow:0 .4mm 1.5mm rgba(0,0,0,.6)}.ep .eph2 .nm{position:relative;text-shadow:none}
 .ep .eph .k{font-weight:900;font-size:11pt}.ep .eph h1{margin:1mm 0;font-size:22pt;color:#fff}
 .ep .nm{background:#fff;color:#1d2b24;border-radius:10px;padding:2mm 3mm;font-weight:800;min-width:55mm}.ep .nm span{display:inline-block;width:40mm;border-bottom:1.5px dotted #888;margin-left:2mm}
 .ep .anl{font-size:12pt;font-weight:800;margin:4mm 0}
@@ -915,7 +932,7 @@ async function park(id){
     ${x.tel?`<p>📞 <a href="tel:${esc(x.tel)}">${esc(x.tel)}</a></p>`:''}
     <p>🌐 ${x.web?`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">${esc(x.web.replace(/^https?:\/\//,''))}</a>`:`<a href="${webLink(x)}" target="_blank" rel="noopener">Website suchen (Google)</a> · <a href="#neu-${encodeURIComponent(x.id)}">selbst eintragen</a>`}</p>
     ${hatPreis(b?.preise)?`<p>🎟️ ${esc(preisText(b.preise))}</p>`:''}
-    <div class="row" style="margin-top:0"><button class="btn sun" data-go="info-${esc(id)}">ℹ️ Park-Infos: Bilder, Karte, Zeiten, Preise</button></div>
+    <div class="row" style="margin-top:0"><button class="btn sun" data-go="info-${esc(id)}">ℹ️ Park-Infos: Bilder, Karte, Zeiten, Preise</button><button class="btn alt" data-go="zt-${esc(id)}">🐾 Tiere in diesem Zoo (${zooTiere(id).length})</button></div>
     ${naviKnoepfe(x)}
     <div class="box"><div class="score"><div class="big">${de1(g)}</div><div>${sterne(g)}<div class="muted">Meine Gesamtwertung</div></div></div>
       <p style="margin:10px 0 0">Google: <b>${b?.google?esc(b.google)+' ★':'nicht eingetragen'}</b> · <a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div>
@@ -1497,14 +1514,14 @@ const TIERDATEN=[
  {n:'Koala',e:'🐨',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Koala',fakt:'Er frisst fast nur Eukalyptusblätter und schläft bis zu 20 Stunden am Tag.'},
  {n:'Roter Panda',e:'🐾',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Kleiner Panda',a:['kleiner panda'],fakt:'Er frisst vor allem Bambus, obwohl er zu den Raubtieren gehört.'},
  {n:'Kamel',e:'🐫',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Trampeltier',a:['trampeltier'],fakt:'In den Höckern ist Fett gespeichert, kein Wasser.'},
- {n:'Alpaka',e:'🦙',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Alpaka',a:['lama'],fakt:'Wenn es sich ärgert, spuckt es. Meistens aber nur auf Artgenossen.'},
+ {n:'Alpaka',e:'🦙',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Alpaka',fakt:'Wenn es sich ärgert, spuckt es. Meistens aber nur auf Artgenossen.'},
  {n:'Erdmännchen',e:'🐾',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Insekten',w:'Erdmännchen',fakt:'Einige halten Wache auf den Hinterbeinen und warnen die Gruppe mit Rufen.'},
  {n:'Waschbär',e:'🦝',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Waschbär',fakt:'Er tastet sein Futter im Wasser ab. Richtig waschen tut er es nicht.'},
  {n:'Seehund',e:'🦭',g:'Säugetier',k:['Europa','Nordamerika'],h:'Europa',nah:'Fisch',w:'Seehund',fakt:'Er kann bis etwa 30 Minuten tauchen.'},
  {n:'Uhu',e:'🦉',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Fleisch',w:'Uhu',fakt:'Er ist die grösste Eule Europas und kann den Kopf sehr weit nach hinten drehen.'},
  {n:'Steinadler',e:'🦅',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Steinadler',a:['adler'],fakt:'Er sieht viel schärfer als ein Mensch und entdeckt ein Murmeltier aus grosser Höhe.'},
  {n:'Weissstorch',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Fleisch',w:'Weißstorch',a:['storch','weißstorch'],fakt:'Im Herbst fliegt er nach Afrika oder Spanien und kommt im Frühling zurück zu seinem Nest.'},
- {n:'Pinguin',e:'🐧',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Humboldt-Pinguin',a:['humboldtpinguin','humboldt-pinguin','humboldt pinguin'],fakt:'Er lebt nicht im Eis, sondern an den Küsten von Peru und Chile.'},
+ {n:'Pinguin',e:'🐧',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Humboldt-Pinguin',a:['humboldt-pinguin','humboldt pinguin'],fakt:'Er lebt nicht im Eis, sondern an den Küsten von Peru und Chile.'},
  {n:'Flamingo',e:'🦩',g:'Vogel',k:['Afrika','Europa','Asien'],h:'Exotisch',nah:'Kleintiere',w:'Rosaflamingo',fakt:'Er ist rosa wegen der Farbstoffe in seiner Nahrung, kleinen Krebschen und Algen.'},
  {n:'Ara',e:'🦜',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Hellroter Ara',a:['papagei'],fakt:'Er knackt harte Nüsse mit seinem kräftigen Schnabel und kann über 50 Jahre alt werden.'},
  {n:'Strauss',e:'🐦',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Afrikanischer Strauß',a:['strauß','vogel strauss'],fakt:'Er ist der grösste Vogel, legt die grössten Eier und rennt bis 70 km/h schnell.'},
@@ -1519,6 +1536,415 @@ const TIERDATEN=[
  {n:'Tagpfauenauge',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Tagpfauenauge',a:['schmetterling'],fakt:'Die grossen Augenflecken auf den Flügeln erschrecken Vögel.'},
  {n:'Honigbiene',e:'🐝',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Westliche Honigbiene',a:['biene'],fakt:'Mit einem Tanz zeigen sie einander, wo es Blüten mit Futter gibt.'}
 ];
+// --- Lexikon erweitert: weitere Tiere (Säugetiere, Vögel, Reptilien, Amphibien, Fische, Insekten, Wirbellose) ---
+TIERIC.Wirbellose='🐙';
+TIERDATEN.push(
+ // Säugetiere
+ {n:'Leopard',e:'🐆',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Fleisch',w:'Leopard',fakt:'Er schleppt seine Beute oft auf einen Baum, damit andere Raubtiere sie nicht stehlen.'},
+ {n:'Gepard',e:'🐆',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Gepard',fakt:'Er ist das schnellste Landtier und erreicht kurz über 90 km/h.'},
+ {n:'Schneeleopard',e:'🐆',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Schneeleopard',fakt:'Mit seinem dicken, langen Schwanz hält er beim Springen das Gleichgewicht und wärmt sich beim Schlafen.'},
+ {n:'Jaguar',e:'🐆',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Jaguar',fakt:'Er ist die grösste Katze Amerikas und schwimmt sehr gut.'},
+ {n:'Puma',e:'🐈',g:'Säugetier',k:['Nordamerika','Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Puma',fakt:'Er kann nicht brüllen wie ein Löwe, dafür aber schnurren und fauchen.'},
+ {n:'Tüpfelhyäne',e:'🐾',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Tüpfelhyäne',a:['hyäne'],fakt:'Ihre Rufe klingen wie ein Lachen. Sie jagt meist selbst und frisst nicht nur Reste.'},
+ {n:'Afrikanischer Wildhund',e:'🐕',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Afrikanischer Wildhund',a:['wildhund','hyänenhund'],fakt:'Jeder hat ein eigenes Fellmuster aus Flecken in Schwarz, Braun und Weiss.'},
+ {n:'Nashorn',e:'🦏',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Breitmaulnashorn',a:['breitmaulnashorn','spitzmaulnashorn'],fakt:'Sein Horn besteht aus Keratin, dem gleichen Stoff wie unsere Fingernägel.'},
+ {n:'Panzernashorn',e:'🦏',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Panzernashorn',a:['indisches nashorn'],fakt:'Seine dicke Haut liegt in Falten und sieht aus wie eine Ritterrüstung.'},
+ {n:'Okapi',e:'🦒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Okapi',fakt:'Es ist mit der Giraffe verwandt, hat aber gestreifte Beine wie ein Zebra.'},
+ {n:'Tapir',e:'🐾',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Flachlandtapir',a:['flachlandtapir','schabrackentapir'],fakt:'Mit seiner kurzen Rüsselnase greift er nach Blättern und Früchten.'},
+ {n:'Gnu',e:'🐃',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Streifengnu',a:['streifengnu'],fakt:'Riesige Herden wandern jedes Jahr auf der Suche nach frischem Gras durch die Savanne.'},
+ {n:'Kaffernbüffel',e:'🐃',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Kaffernbüffel',a:['afrikanischer büffel'],fakt:'Er lebt in grossen Herden, die sich gemeinsam gegen Löwen verteidigen.'},
+ {n:'Warzenschwein',e:'🐗',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Warzenschwein',fakt:'Beim Fressen kniet es oft auf seinen Vorderbeinen.'},
+ {n:'Lama',e:'🦙',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Lama (Kamel)',fakt:'In den Anden wird es seit langer Zeit als Lasttier genutzt.'},
+ {n:'Dromedar',e:'🐪',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Pflanzen',w:'Dromedar',fakt:'Es hat nur einen Höcker. Sein Verwandter aus Asien hat zwei.'},
+ {n:'Rentier',e:'🦌',g:'Säugetier',k:['Arktis','Europa'],h:'Europa',nah:'Pflanzen',w:'Ren',a:['ren'],fakt:'Bei ihm tragen auch die Weibchen ein Geweih.'},
+ {n:'Elch',e:'🫎',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Europa',nah:'Pflanzen',w:'Elch',fakt:'Er ist die grösste Hirschart der Welt und ein guter Schwimmer.'},
+ {n:'Damhirsch',e:'🦌',g:'Säugetier',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Damhirsch',fakt:'Sein Geweih ist breit wie eine Schaufel, und sein Fell hat oft weisse Tupfen.'},
+ {n:'Mufflon',e:'🐏',g:'Säugetier',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Mufflon',fakt:'Die Männchen tragen grosse, schneckenförmig gebogene Hörner.'},
+ {n:'Wildkatze',e:'🐈',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Europäische Wildkatze',fakt:'Sie sieht aus wie eine getigerte Hauskatze, hat aber einen buschigen Schwanz mit stumpfem Ende.'},
+ {n:'Dachs',e:'🦡',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Europäischer Dachs',fakt:'Er gräbt grosse unterirdische Baue, die oft über viele Generationen genutzt werden.'},
+ {n:'Fischotter',e:'🦦',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Fisch',w:'Eurasischer Fischotter',a:['otter'],fakt:'Sein sehr dichtes Fell hält ihn im kalten Wasser warm.'},
+ {n:'Hermelin',e:'🐾',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Hermelin',fakt:'Im Winter wird sein Fell weiss, nur die Schwanzspitze bleibt schwarz.'},
+ {n:'Feldhase',e:'🐇',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Feldhase',a:['hase'],fakt:'Er baut keinen Bau, sondern ruht in einer flachen Mulde, der Sasse.'},
+ {n:'Wildkaninchen',e:'🐇',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Wildkaninchen',a:['kaninchen'],fakt:'Es lebt in Gruppen in einem Netz aus unterirdischen Gängen.'},
+ {n:'Siebenschläfer',e:'🐭',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Siebenschläfer',fakt:'Er hält rund sieben Monate Winterschlaf, daher sein Name.'},
+ {n:'Maulwurf',e:'🐾',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Europäischer Maulwurf',fakt:'Mit seinen schaufelartigen Vorderpfoten gräbt er lange Gänge und frisst vor allem Regenwürmer.'},
+ {n:'Fledermaus',e:'🦇',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Zwergfledermaus',a:['zwergfledermaus'],fakt:'Sie findet ihre Beute im Dunkeln mit Ultraschall-Rufen und deren Echo.'},
+ {n:'Polarfuchs',e:'🦊',g:'Säugetier',k:['Arktis'],h:'Exotisch',nah:'Fleisch',w:'Polarfuchs',a:['eisfuchs'],fakt:'Im Winter ist sein Fell weiss, im Sommer braun-grau.'},
+ {n:'Fennek',e:'🦊',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Fennek',a:['wüstenfuchs'],fakt:'Über seine riesigen Ohren gibt er in der Wüste Wärme ab und hört Beute im Sand.'},
+ {n:'Grosser Panda',e:'🐼',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Großer Panda',a:['panda','pandabär','riesenpanda'],fakt:'Er frisst fast nur Bambus und ist dafür oft über 12 Stunden am Tag beschäftigt.'},
+ {n:'Malaienbär',e:'🐻',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Malaienbär',fakt:'Er ist der kleinste Bär und hat eine sehr lange Zunge für Honig und Insekten.'},
+ {n:'Brillenbär',e:'🐻',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Brillenbär',fakt:'Die hellen Ringe um seine Augen sehen aus wie eine Brille.'},
+ {n:'Katta',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Katta',a:['lemur'],fakt:'Er lebt nur auf Madagaskar und hält beim Laufen seinen geringelten Schwanz hoch.'},
+ {n:'Totenkopfäffchen',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Totenkopfaffen',a:['totenkopfaffe'],fakt:'Es lebt in grossen Gruppen im Regenwald und frisst Insekten und Früchte.'},
+ {n:'Pavian',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Mantelpavian',a:['mantelpavian'],fakt:'Die Männchen haben eine grosse silbergraue Mähne wie einen Mantel.'},
+ {n:'Bonobo',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Bonobo',fakt:'Er ist eng mit dem Schimpansen verwandt und lebt nur in der Demokratischen Republik Kongo.'},
+ {n:'Gibbon',e:'🐒',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Weißhandgibbon',a:['weisshandgibbon'],fakt:'Er schwingt sich mit langen Armen blitzschnell von Ast zu Ast und singt laut am Morgen.'},
+ {n:'Faultier',e:'🦥',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Zweifinger-Faultiere',a:['zweifingerfaultier'],fakt:'Es hängt fast immer kopfüber im Baum und bewegt sich sehr langsam.'},
+ {n:'Ameisenbär',e:'🐾',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Insekten',w:'Großer Ameisenbär',a:['grosser ameisenbär'],fakt:'Seine klebrige Zunge ist bis zu 60 cm lang.'},
+ {n:'Gürteltier',e:'🐾',g:'Säugetier',k:['Nordamerika','Südamerika'],h:'Exotisch',nah:'Insekten',w:'Neunbinden-Gürteltier',fakt:'Sein Körper ist mit einem Panzer aus Knochenplatten geschützt.'},
+ {n:'Capybara',e:'🐾',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Capybara',a:['wasserschwein'],fakt:'Es ist das grösste Nagetier der Welt und schwimmt gerne.'},
+ {n:'Meerschweinchen',e:'🐹',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Hausmeerschweinchen',fakt:'Es stammt ursprünglich aus den Anden in Südamerika und quiekt gerne.'},
+ {n:'Stachelschwein',e:'🦔',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Gewöhnliches Stachelschwein',fakt:'Bei Gefahr stellt es seine langen Stacheln auf und rasselt damit.'},
+ {n:'Präriehund',e:'🐿️',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Pflanzen',w:'Schwarzschwanz-Präriehund',fakt:'Er lebt in grossen unterirdischen «Städten» und warnt die anderen mit Pfiffen.'},
+ {n:'Wallaby',e:'🦘',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Bennettwallaby',a:['bennettwallaby'],fakt:'Es sieht aus wie ein kleines Känguru und trägt sein Junges im Beutel.'},
+ {n:'Schnabeltier',e:'🐾',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Kleintiere',w:'Schnabeltier',fakt:'Es ist ein Säugetier, legt aber Eier und hat einen Schnabel wie eine Ente.'},
+ {n:'Delfin',e:'🐬',g:'Säugetier',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Großer Tümmler',a:['delphin','tümmler','grosser tümmler'],fakt:'Er atmet Luft durch ein Loch oben auf dem Kopf und verständigt sich mit Pfiffen.'},
+ {n:'Seelöwe',e:'🦭',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Fisch',w:'Kalifornischer Seelöwe',fakt:'Anders als Robben kann er die Hinterflossen nach vorne drehen und damit an Land laufen.'},
+ {n:'Walross',e:'🦭',g:'Säugetier',k:['Arktis'],h:'Exotisch',nah:'Kleintiere',w:'Walross',fakt:'Mit seinen langen Stosszähnen zieht es sich aufs Eis.'},
+ {n:'Yak',e:'🐂',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Hausyak',fakt:'Sein langes, dichtes Fell schützt es in den kalten Bergen des Himalaya.'},
+ {n:'Wasserbüffel',e:'🐃',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Wasserbüffel',fakt:'Er liebt Wasser und Schlamm, das kühlt ihn an heissen Tagen.'},
+ {n:'Bison',e:'🦬',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Pflanzen',w:'Amerikanischer Bison',a:['amerikanischer bison','büffel'],fakt:'Er ist das grösste Landtier Nordamerikas.'},
+ {n:'Esel',e:'🫏',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Hausesel',fakt:'Sein lautes «I-ah» hört man sehr weit.'},
+ {n:'Pferd',e:'🐴',g:'Säugetier',k:['Europa','Asien'],h:'Europa',nah:'Pflanzen',w:'Hauspferd',a:['pony'],fakt:'Es kann im Stehen dösen, weil es seine Beine «einrasten» kann.'},
+ {n:'Ziege',e:'🐐',g:'Säugetier',k:['Asien'],h:'Europa',nah:'Pflanzen',w:'Hausziege',a:['zwergziege','geiss'],fakt:'Sie klettert sehr gerne und knabbert fast alles an.'},
+ {n:'Schaf',e:'🐑',g:'Säugetier',k:['Europa','Asien'],h:'Europa',nah:'Pflanzen',w:'Hausschaf',fakt:'Seine Wolle wächst immer weiter und wird jedes Jahr geschoren.'},
+ {n:'Schwein',e:'🐖',g:'Säugetier',k:['Europa','Asien'],h:'Europa',nah:'Allesfresser',w:'Hausschwein',a:['hausschwein'],fakt:'Es ist sehr schlau und hat eine ausgezeichnete Nase.'},
+ {n:'Kuh',e:'🐄',g:'Säugetier',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Hausrind',a:['rind'],fakt:'Ihr Magen hat vier Teile, und sie kaut ihr Futter ein zweites Mal wieder.'},
+ // Vögel
+ {n:'Kaiserpinguin',e:'🐧',g:'Vogel',k:['Antarktis'],h:'Exotisch',nah:'Fisch',w:'Kaiserpinguin',fakt:'Das Männchen hält das Ei im eisigen Winter wochenlang auf seinen Füssen warm.'},
+ {n:'Königspinguin',e:'🐧',g:'Vogel',k:['Antarktis'],h:'Exotisch',nah:'Fisch',w:'Königspinguin',fakt:'Er ist der zweitgrösste Pinguin und hat leuchtend orange Flecken am Hals.'},
+ {n:'Eselspinguin',e:'🐧',g:'Vogel',k:['Antarktis'],h:'Exotisch',nah:'Fisch',w:'Eselspinguin',fakt:'Er gilt als schnellster Schwimmer unter den Pinguinen.'},
+ {n:'Pelikan',e:'🐦',g:'Vogel',k:['Afrika','Europa','Asien'],h:'Exotisch',nah:'Fisch',w:'Rosapelikan',a:['rosapelikan'],fakt:'Mit seinem dehnbaren Kehlsack fischt er wie mit einem Kescher.'},
+ {n:'Höckerschwan',e:'🦢',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Höckerschwan',a:['schwan'],fakt:'Er gehört zu den schwersten Vögeln, die noch fliegen können.'},
+ {n:'Stockente',e:'🦆',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Allesfresser',w:'Stockente',a:['ente'],fakt:'Das Männchen hat einen grün schillernden Kopf, das Weibchen ist braun gesprenkelt.'},
+ {n:'Graureiher',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Fisch',w:'Graureiher',a:['reiher','fischreiher'],fakt:'Er steht oft lange still im Wasser und wartet auf Fische.'},
+ {n:'Eisvogel',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Fisch',w:'Eisvogel',fakt:'Er stürzt sich kopfüber ins Wasser, um kleine Fische zu fangen.'},
+ {n:'Waldkauz',e:'🦉',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Waldkauz',a:['kauz'],fakt:'Sein «Hu-hu-huu» hört man nachts im Wald.'},
+ {n:'Schleiereule',e:'🦉',g:'Vogel',k:['Europa','Afrika','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Schleiereule',fakt:'Ihr herzförmiges Gesicht leitet Geräusche zu den Ohren. So hört sie Mäuse im Dunkeln.'},
+ {n:'Schneeeule',e:'🦉',g:'Vogel',k:['Arktis'],h:'Exotisch',nah:'Fleisch',w:'Schnee-Eule',fakt:'Anders als viele Eulen jagt sie auch am Tag.'},
+ {n:'Bartgeier',e:'🦅',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Fleisch',w:'Bartgeier',fakt:'Er frisst vor allem Knochen. Grosse Knochen lässt er auf Felsen fallen, bis sie zerbrechen.'},
+ {n:'Gänsegeier',e:'🦅',g:'Vogel',k:['Europa','Afrika','Asien'],h:'Europa',nah:'Fleisch',w:'Gänsegeier',a:['geier'],fakt:'Er segelt stundenlang fast ohne Flügelschlag und sucht nach toten Tieren.'},
+ {n:'Weisskopfseeadler',e:'🦅',g:'Vogel',k:['Nordamerika'],h:'Exotisch',nah:'Fisch',w:'Weißkopfseeadler',a:['weißkopfseeadler'],fakt:'Er ist das Wappentier der USA.'},
+ {n:'Wanderfalke',e:'🦅',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Wanderfalke',a:['falke'],fakt:'Im Sturzflug ist er das schnellste Tier der Welt, mit über 300 km/h.'},
+ {n:'Turmfalke',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Fleisch',w:'Turmfalke',fakt:'Er «steht» im Rüttelflug still in der Luft und späht nach Mäusen.'},
+ {n:'Mäusebussard',e:'🦅',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Mäusebussard',a:['bussard'],fakt:'Er sitzt oft auf Zaunpfählen am Feldrand und wartet auf Mäuse.'},
+ {n:'Rotmilan',e:'🦅',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Rotmilan',a:['milan'],fakt:'Man erkennt ihn am rotbraunen, tief gegabelten Schwanz.'},
+ {n:'Kolkrabe',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Allesfresser',w:'Kolkrabe',a:['rabe'],fakt:'Er gehört zu den klügsten Vögeln und kann Geräusche nachahmen.'},
+ {n:'Elster',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Elster',fakt:'Sie gehört zu den wenigen Tieren, die sich selbst im Spiegel erkennen.'},
+ {n:'Buntspecht',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Buntspecht',a:['specht'],fakt:'Er trommelt mit dem Schnabel sehr schnell gegen Holz, um sein Revier zu markieren.'},
+ {n:'Rotkehlchen',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Rotkehlchen',fakt:'Es singt sogar im Winter und verteidigt mutig sein Revier.'},
+ {n:'Blaumeise',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Blaumeise',a:['meise'],fakt:'Sie turnt geschickt kopfüber an dünnen Zweigen.'},
+ {n:'Amsel',e:'🐦‍⬛',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Allesfresser',w:'Amsel',fakt:'Das Männchen ist schwarz mit gelbem Schnabel, das Weibchen braun.'},
+ {n:'Spatz',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Haussperling',a:['haussperling','sperling'],fakt:'Er lebt gerne in der Nähe von Menschen und badet im Staub.'},
+ {n:'Rauchschwalbe',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Rauchschwalbe',a:['schwalbe'],fakt:'Sie fängt Insekten im Flug und überwintert in Afrika.'},
+ {n:'Kuckuck',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Kuckuck',fakt:'Er legt seine Eier in die Nester anderer Vögel.'},
+ {n:'Auerhuhn',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Auerhuhn',fakt:'Der Hahn balzt im Frühling mit aufgefächertem Schwanz und klickenden Lauten.'},
+ {n:'Alpendohle',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Alpendohle',fakt:'Mit gelbem Schnabel und roten Füssen besucht sie gerne Bergwanderer beim Picknick.'},
+ {n:'Bienenfresser',e:'🐦',g:'Vogel',k:['Europa','Afrika','Asien'],h:'Europa',nah:'Insekten',w:'Bienenfresser',fakt:'Er fängt Bienen und Wespen im Flug und reibt den Stachel an einem Ast ab.'},
+ {n:'Wiedehopf',e:'🐦',g:'Vogel',k:['Europa','Afrika','Asien'],h:'Einheimisch',nah:'Insekten',w:'Wiedehopf',fakt:'Er hat eine auffällige Federhaube, die er wie einen Fächer aufstellen kann.'},
+ {n:'Kranich',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Europa',nah:'Allesfresser',w:'Kranich',fakt:'Im Frühling tanzen die Paare mit Sprüngen und Flügelschlagen.'},
+ {n:'Tukan',e:'🐦',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Riesentukan',a:['riesentukan'],fakt:'Sein riesiger Schnabel ist leicht, weil er innen wie ein Schwamm aufgebaut ist.'},
+ {n:'Kakadu',e:'🦜',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Gelbhaubenkakadu',a:['gelbhaubenkakadu'],fakt:'Er stellt seine gelbe Federhaube auf, wenn er aufgeregt ist.'},
+ {n:'Wellensittich',e:'🦜',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Wellensittich',fakt:'In Australien fliegen riesige Schwärme durch das Grasland.'},
+ {n:'Graupapagei',e:'🦜',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Graupapagei',fakt:'Er kann besonders gut Wörter und Geräusche nachahmen.'},
+ {n:'Kolibri',e:'🐦',g:'Vogel',k:['Südamerika','Nordamerika'],h:'Exotisch',nah:'Pflanzen',w:'Kolibris',fakt:'Er kann in der Luft stehen und sogar rückwärts fliegen.'},
+ {n:'Emu',e:'🐦',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Allesfresser',w:'Großer Emu',fakt:'Er kann nicht fliegen, rennt aber bis etwa 50 km/h schnell.'},
+ {n:'Nandu',e:'🐦',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Nandu',fakt:'Bei ihm brütet der Vater die Eier aus und kümmert sich um die Küken.'},
+ {n:'Kasuar',e:'🐦',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Helmkasuar',a:['helmkasuar'],fakt:'Auf dem Kopf trägt er einen harten Helm.'},
+ {n:'Marabu',e:'🐦',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Marabu',fakt:'Er hat einen kahlen Kopf und einen grossen, rosa Kehlsack.'},
+ {n:'Waldrapp',e:'🐦‍⬛',g:'Vogel',k:['Europa','Afrika'],h:'Europa',nah:'Insekten',w:'Waldrapp',fakt:'Er war in Europa ausgestorben und wird heute wieder angesiedelt.'},
+ {n:'Papageitaucher',e:'🐦',g:'Vogel',k:['Europa','Nordamerika'],h:'Europa',nah:'Fisch',w:'Papageitaucher',fakt:'Mit seinem bunten Schnabel kann er mehrere Fische auf einmal tragen.'},
+ {n:'Truthuhn',e:'🦃',g:'Vogel',k:['Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Truthuhn',a:['truthahn','pute'],fakt:'Die Männchen plustern sich auf, schlagen ein Rad und kollern laut.'},
+ {n:'Fasan',e:'🐦',g:'Vogel',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Jagdfasan',fakt:'Der Hahn hat ein buntes Gefieder und einen langen Schwanz.'},
+ {n:'Huhn',e:'🐔',g:'Vogel',k:['Asien'],h:'Europa',nah:'Allesfresser',w:'Haushuhn',a:['haushuhn','henne'],fakt:'Seine wilden Vorfahren leben noch heute in den Wäldern Südostasiens.'},
+ {n:'Gans',e:'🪿',g:'Vogel',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Hausgans',a:['hausgans'],fakt:'Sie passt gut auf und schnattert laut, wenn Fremde kommen.'},
+ // Reptilien
+ {n:'Grüner Leguan',e:'🦎',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Grüner Leguan',a:['leguan'],fakt:'Bei Gefahr lässt er sich von einem Ast ins Wasser fallen und schwimmt davon.'},
+ {n:'Komodowaran',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Komodowaran',a:['waran'],fakt:'Er ist die grösste Echse der Welt.'},
+ {n:'Bartagame',e:'🦎',g:'Reptil',k:['Australien'],h:'Exotisch',nah:'Allesfresser',w:'Streifenköpfige Bartagame',fakt:'Bei Gefahr bläht sie ihren stacheligen «Bart» auf.'},
+ {n:'Gecko',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Insekten',w:'Leopardgecko',fakt:'Er kann seinen Schwanz abwerfen, um Feinden zu entkommen. Der Schwanz wächst nach.'},
+ {n:'Zauneidechse',e:'🦎',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Zauneidechse',a:['eidechse'],fakt:'Die Männchen sind im Frühling an den Seiten leuchtend grün.'},
+ {n:'Blindschleiche',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Blindschleiche',fakt:'Sie sieht aus wie eine Schlange, ist aber eine Echse ohne Beine.'},
+ {n:'Ringelnatter',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Ringelnatter',a:['natter'],fakt:'Man erkennt sie an den gelben Flecken am Hinterkopf. Sie ist harmlos.'},
+ {n:'Kreuzotter',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Kreuzotter',a:['otter (schlange)','viper'],fakt:'Sie hat ein Zickzackband auf dem Rücken und ist giftig.'},
+ {n:'Königskobra',e:'🐍',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Königskobra',a:['kobra'],fakt:'Sie ist die längste Giftschlange der Welt.'},
+ {n:'Anakonda',e:'🐍',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Große Anakonda',fakt:'Sie gehört zu den schwersten Schlangen der Welt und lebt viel im Wasser.'},
+ {n:'Boa',e:'🐍',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Abgottschlange',a:['abgottschlange'],fakt:'Sie umschlingt ihre Beute. Giftig ist sie nicht.'},
+ {n:'Alligator',e:'🐊',g:'Reptil',k:['Nordamerika'],h:'Exotisch',nah:'Fleisch',w:'Mississippi-Alligator',fakt:'Seine Schnauze ist breiter und runder als die eines Krokodils.'},
+ {n:'Galápagos-Riesenschildkröte',e:'🐢',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Galápagos-Riesenschildkröte',a:['galapagos-riesenschildkröte'],fakt:'Sie lebt nur auf den Galápagos-Inseln und kann über 100 Jahre alt werden.'},
+ {n:'Landschildkröte',e:'🐢',g:'Reptil',k:['Europa'],h:'Europa',nah:'Pflanzen',w:'Griechische Landschildkröte',a:['griechische landschildkröte'],fakt:'Im Winter vergräbt sie sich in der Erde und hält Winterstarre.'},
+ {n:'Sumpfschildkröte',e:'🐢',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Europäische Sumpfschildkröte',fakt:'Sie ist die einzige einheimische Schildkröte der Schweiz.'},
+ {n:'Meeresschildkröte',e:'🐢',g:'Reptil',k:['Meer'],h:'Exotisch',nah:'Pflanzen',w:'Suppenschildkröte',a:['grüne meeresschildkröte','suppenschildkröte'],fakt:'Sie legt ihre Eier an Sandstränden ab, oft am Strand, an dem sie selbst geschlüpft ist.'},
+ // Amphibien
+ {n:'Grasfrosch',e:'🐸',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Grasfrosch',fakt:'Im Frühling legt er grosse Laichballen in Teiche.'},
+ {n:'Erdkröte',e:'🐸',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Erdkröte',a:['kröte'],fakt:'Jedes Frühjahr wandert sie zu dem Teich zurück, in dem sie geboren wurde.'},
+ {n:'Bergmolch',e:'🦎',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Bergmolch',a:['molch'],fakt:'Das Männchen hat zur Paarungszeit einen orangen Bauch und blaue Seiten.'},
+ {n:'Alpensalamander',e:'🦎',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Alpensalamander',fakt:'Er ist ganz schwarz und bringt fertige kleine Salamander zur Welt, ohne Larven im Wasser.'},
+ {n:'Gelbbauchunke',e:'🐸',g:'Amphibie',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Gelbbauchunke',a:['unke'],fakt:'Bei Gefahr zeigt sie ihren gelb-schwarzen Bauch als Warnung.'},
+ {n:'Axolotl',e:'🦎',g:'Amphibie',k:['Nordamerika'],h:'Exotisch',nah:'Kleintiere',w:'Axolotl',fakt:'Er bleibt sein Leben lang wie eine Larve und kann verlorene Beine nachwachsen lassen.'},
+ {n:'Pfeilgiftfrosch',e:'🐸',g:'Amphibie',k:['Südamerika'],h:'Exotisch',nah:'Insekten',w:'Färberfrosch',a:['färberfrosch','baumsteiger'],fakt:'Seine knalligen Farben warnen: In der Natur ist er giftig.'},
+ // Fische
+ {n:'Riffhai',e:'🦈',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Schwarzspitzen-Riffhai',a:['hai','schwarzspitzen-riffhai'],fakt:'Man erkennt ihn an den schwarzen Spitzen seiner Flossen.'},
+ {n:'Rochen',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Stechrochen',a:['stechrochen'],fakt:'Er ist flach wie ein Teller und gleitet mit seinen Flossen wie mit Flügeln.'},
+ {n:'Seepferdchen',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Seepferdchen',fakt:'Bei ihm trägt das Männchen die Jungen in einer Bauchtasche aus.'},
+ {n:'Piranha',e:'🐟',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Roter Piranha',fakt:'Er hat sehr scharfe Zähne, ist aber eher scheu.'},
+ {n:'Goldfisch',e:'🐠',g:'Fisch',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Goldfisch',fakt:'Er stammt aus China und wird dort seit über 1000 Jahren gezüchtet.'},
+ {n:'Koi',e:'🐟',g:'Fisch',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Koi',fakt:'Er ist ein bunt gezüchteter Karpfen aus Japan.'},
+ {n:'Bachforelle',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Bachforelle',a:['forelle'],fakt:'Sie braucht kaltes, sauberes Wasser mit viel Sauerstoff.'},
+ {n:'Hecht',e:'🐟',g:'Fisch',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fisch',w:'Hecht',fakt:'Er lauert gut getarnt im Schilf und schnappt blitzschnell zu.'},
+ {n:'Wels',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Fisch',w:'Europäischer Wels',a:['waller'],fakt:'Er ist der grösste Süsswasserfisch Europas.'},
+ {n:'Lachs',e:'🐟',g:'Fisch',k:['Europa','Nordamerika'],h:'Europa',nah:'Fisch',w:'Atlantischer Lachs',fakt:'Zum Laichen schwimmt er weit flussaufwärts zurück zu seinem Geburtsort.'},
+ {n:'Doktorfisch',e:'🐠',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Pflanzen',w:'Paletten-Doktorfisch',fakt:'Neben dem Schwanz hat er eine scharfe Klinge wie ein Skalpell.'},
+ {n:'Kugelfisch',e:'🐡',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Kugelfische',fakt:'Bei Gefahr pumpt er sich mit Wasser zu einer Kugel auf.'},
+ {n:'Muräne',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Muränen',fakt:'Sie versteckt sich in Felsspalten und öffnet und schliesst ständig ihr Maul zum Atmen.'},
+ // Insekten
+ {n:'Marienkäfer',e:'🐞',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Siebenpunkt-Marienkäfer',fakt:'Er frisst viele Blattläuse und ist darum bei Gärtnern beliebt.'},
+ {n:'Hirschkäfer',e:'🪲',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Hirschkäfer',fakt:'Er ist einer der grössten Käfer Europas. Die Männchen haben Zangen wie ein Geweih.'},
+ {n:'Waldameise',e:'🐜',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Allesfresser',w:'Rote Waldameise',a:['ameise'],fakt:'Sie baut grosse Hügel aus Nadeln, in denen Tausende Ameisen leben.'},
+ {n:'Hummel',e:'🐝',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Dunkle Erdhummel',a:['erdhummel'],fakt:'Sie fliegt auch bei kühlem Wetter, weil sie sich mit ihren Flugmuskeln aufwärmt.'},
+ {n:'Libelle',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Blaugrüne Mosaikjungfer',fakt:'Ihre Larven leben oft mehrere Jahre im Wasser, bevor sie fliegen.'},
+ {n:'Heuschrecke',e:'🦗',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Grünes Heupferd',a:['grashüpfer','heupferd'],fakt:'Sie zirpt, indem sie ihre Flügel aneinander reibt.'},
+ {n:'Schwalbenschwanz',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Schwalbenschwanz (Schmetterling)',fakt:'Er hat lange Zipfel an den Hinterflügeln, wie der Schwanz einer Schwalbe.'},
+ {n:'Zitronenfalter',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Zitronenfalter',fakt:'Er überwintert als Falter draussen und ist oft der erste Schmetterling im Frühling.'},
+ {n:'Monarchfalter',e:'🦋',g:'Insekt',k:['Nordamerika'],h:'Exotisch',nah:'Pflanzen',w:'Monarchfalter',fakt:'Jedes Jahr wandern Millionen von ihnen von Kanada und den USA bis nach Mexiko.'},
+ {n:'Gottesanbeterin',e:'🦗',g:'Insekt',k:['Europa','Afrika','Asien'],h:'Europa',nah:'Insekten',w:'Europäische Gottesanbeterin',fakt:'Sie lauert mit gefalteten Fangbeinen und packt Insekten blitzschnell.'},
+ {n:'Stabheuschrecke',e:'🦗',g:'Insekt',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Gespenstschrecken',a:['stabschrecke'],fakt:'Sie sieht aus wie ein kleiner Ast und ist so perfekt getarnt.'},
+ {n:'Blattschneiderameise',e:'🐜',g:'Insekt',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Blattschneiderameisen',fakt:'Sie schneidet Blätter und züchtet darauf im Bau einen Pilz als Nahrung.'},
+ {n:'Glühwürmchen',e:'🪲',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Großer Leuchtkäfer',a:['leuchtkäfer'],fakt:'Die Weibchen leuchten in Sommernächten, um Männchen anzulocken.'},
+ // Wirbellose (Spinnen, Schnecken, Krebse, Quallen …)
+ {n:'Vogelspinne',e:'🕷️',g:'Wirbellose',k:['Nordamerika'],h:'Exotisch',nah:'Insekten',w:'Mexikanische Rotknie-Vogelspinne',a:['rotknie-vogelspinne'],fakt:'Sie ist gross und haarig, für Menschen aber kaum gefährlich.'},
+ {n:'Kreuzspinne',e:'🕷️',g:'Wirbellose',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Gartenkreuzspinne',a:['spinne','gartenkreuzspinne'],fakt:'Sie baut grosse Radnetze und hat ein helles Kreuz auf dem Rücken.'},
+ {n:'Skorpion',e:'🦂',g:'Wirbellose',k:['Afrika'],h:'Exotisch',nah:'Insekten',w:'Kaiserskorpion',a:['kaiserskorpion'],fakt:'Unter UV-Licht leuchtet er bläulich-grün.'},
+ {n:'Weinbergschnecke',e:'🐌',g:'Wirbellose',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Weinbergschnecke',a:['schnecke'],fakt:'Im Winter verschliesst sie ihr Haus mit einem Kalkdeckel.'},
+ {n:'Oktopus',e:'🐙',g:'Wirbellose',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Gemeiner Krake',a:['krake','tintenfisch','krake'],fakt:'Er hat drei Herzen und blaues Blut.'},
+ {n:'Qualle',e:'🪼',g:'Wirbellose',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Ohrenqualle',a:['ohrenqualle'],fakt:'Sie besteht fast nur aus Wasser und hat kein Gehirn.'},
+ {n:'Seestern',e:'⭐',g:'Wirbellose',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Gemeiner Seestern',fakt:'Verliert er einen Arm, wächst dieser wieder nach.'},
+ {n:'Einsiedlerkrebs',e:'🦀',g:'Wirbellose',k:['Meer'],h:'Exotisch',nah:'Allesfresser',w:'Einsiedlerkrebse',fakt:'Er wohnt in leeren Schneckenhäusern und zieht in ein grösseres um, wenn er wächst.'},
+ {n:'Edelkrebs',e:'🦞',g:'Wirbellose',k:['Europa'],h:'Einheimisch',nah:'Allesfresser',w:'Edelkrebs',a:['flusskrebs','krebs'],fakt:'Er lebt in sauberen Bächen und versteckt sich tagsüber unter Steinen.'}
+);
+// --- Lexikon erweitert 2: Vögel (Vogelwarte, BirdLife, Schlär) und Reptilien (karch, Klexikon, Kindernetz) ---
+TIERDATEN.push(
+ // Vögel der Schweiz
+ {n:'Kohlmeise',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Kohlmeise',fakt:'Sie ist die grösste Meise bei uns. Ihr Ruf klingt wie «zi-zi-bä».'},
+ {n:'Buchfink',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Buchfink',a:['fink'],fakt:'Er gehört zu den häufigsten Brutvögeln der Schweiz. Das Männchen schmettert im Frühling ein kurzes, lautes Lied.'},
+ {n:'Star',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Star (Vogel)',fakt:'Er ahmt gern andere Geräusche nach, sogar Handyklingeln. Im Herbst fliegen riesige Schwärme wie eine Wolke.'},
+ {n:'Rabenkrähe',e:'🐦‍⬛',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Allesfresser',w:'Rabenkrähe',a:['krähe'],fakt:'Sie ist sehr klug. Manche legen Nüsse auf die Strasse, damit Autos sie knacken.'},
+ {n:'Dohle',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Dohle',fakt:'Sie hat hellgraue Augen und bleibt oft ein Leben lang mit dem gleichen Partner zusammen.'},
+ {n:'Eichelhäher',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Eichelhäher',fakt:'Im Herbst versteckt er tausende Eicheln. Die vergessenen wachsen zu neuen Bäumen, darum heisst er «Gärtner des Waldes».'},
+ {n:'Grünspecht',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Grünspecht',fakt:'Er sucht seine Nahrung meist am Boden und holt mit seiner langen, klebrigen Zunge Ameisen aus dem Nest.'},
+ {n:'Schwarzspecht',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Schwarzspecht',fakt:'Er ist der grösste Specht Europas. Seine alten Bruthöhlen nutzen später Eulen, Fledermäuse und Siebenschläfer.'},
+ {n:'Mauersegler',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Mauersegler',fakt:'Er verbringt fast sein ganzes Leben in der Luft und schläft sogar im Flug. Nur zum Brüten landet er.'},
+ {n:'Alpensegler',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Alpensegler',fakt:'Forscher der Vogelwarte Sempach fanden heraus: Er kann über 200 Tage am Stück fliegen, ohne zu landen.'},
+ {n:'Mehlschwalbe',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Mehlschwalbe',fakt:'Sie baut ihr Nest aus kleinen Lehmkügelchen direkt unter das Dach von Häusern. Ihr Bürzel ist weiss.'},
+ {n:'Bachstelze',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Bachstelze',fakt:'Sie wippt beim Laufen ständig mit ihrem langen Schwanz und trippelt schnell über Wiesen und Plätze.'},
+ {n:'Hausrotschwanz',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Hausrotschwanz',fakt:'Er zittert mit seinem roten Schwanz und singt schon in der Dämmerung, oft vom Dachfirst aus.'},
+ {n:'Zaunkönig',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Zaunkönig',fakt:'Er ist winzig, singt aber erstaunlich laut. Das Männchen baut mehrere Nester, das Weibchen sucht eines aus.'},
+ {n:'Wasseramsel',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Wasseramsel',fakt:'Als einziger Singvogel taucht sie und läuft unter Wasser über den Bachgrund, um Larven zu fangen.'},
+ {n:'Singdrossel',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Singdrossel',a:['drossel'],fakt:'Sie schlägt Schnecken gegen einen Stein, bis das Haus zerbricht. Ihr Lied wiederholt jede Strophe mehrmals.'},
+ {n:'Mönchsgrasmücke',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Allesfresser',w:'Mönchsgrasmücke',fakt:'Das Männchen trägt eine schwarze Kappe, das Weibchen eine braune.'},
+ {n:'Goldammer',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Allesfresser',w:'Goldammer',fakt:'Das Männchen hat einen leuchtend gelben Kopf. Sein Lied klingt wie «wie wie wie hab ich dich lieb».'},
+ {n:'Stieglitz',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Stieglitz',a:['distelfink'],fakt:'Er hat ein rotes Gesicht und gelbe Flügelstreifen. Mit dem spitzen Schnabel pickt er Samen aus Disteln.'},
+ {n:'Gimpel',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Gimpel',a:['dompfaff'],fakt:'Das Männchen hat eine rosarote Brust und eine schwarze Kappe. Er frisst gern Knospen.'},
+ {n:'Kernbeisser',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Kernbeißer',fakt:'Mit seinem dicken Schnabel knackt er sogar Kirschsteine.'},
+ {n:'Grünfink',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Grünfink',fakt:'Im Winter kommt er gern ans Futterhaus und frisst dort vor allem Sonnenblumenkerne.'},
+ {n:'Erlenzeisig',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Erlenzeisig',a:['zeisig'],fakt:'Er turnt kopfüber an dünnen Zweigen und holt Samen aus den Zapfen von Erlen und Birken.'},
+ {n:'Feldlerche',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Feldlerche',a:['lerche'],fakt:'Sie steigt singend senkrecht in die Luft und trillert dort minutenlang. Sie brütet am Boden in Wiesen und Feldern.'},
+ {n:'Kleiber',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Kleiber',fakt:'Er klettert als einer der wenigen Vögel kopfvoran am Stamm hinunter. Den Eingang seiner Höhle verkleinert er mit Lehm.'},
+ {n:'Schwanzmeise',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Schwanzmeise',fakt:'Ihr Körper ist rund wie ein Wattebausch, der Schwanz länger als der Körper. Im Winter schlafen alle eng aneinander.'},
+ {n:'Haubenmeise',e:'🐦',g:'Vogel',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Haubenmeise',fakt:'Sie trägt eine spitze, schwarz-weiss gemusterte Federhaube und lebt in Nadelwäldern.'},
+ {n:'Wintergoldhähnchen',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Wintergoldhähnchen',a:['goldhähnchen'],fakt:'Es wiegt nur etwa 5 Gramm und ist zusammen mit einem nahen Verwandten der kleinste Vogel Europas.'},
+ {n:'Neuntöter',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Kleintiere',w:'Neuntöter',fakt:'Er spiesst gefangene Käfer und Mäuse auf Dornen auf, wie in einer Vorratskammer.'},
+ {n:'Pirol',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Allesfresser',w:'Pirol',fakt:'Das Männchen ist leuchtend gelb, versteckt sich aber gut in den Baumkronen. Man hört eher seinen flötenden Ruf.'},
+ {n:'Braunkehlchen',e:'🐦',g:'Vogel',k:['Europa','Afrika'],h:'Einheimisch',nah:'Insekten',w:'Braunkehlchen',fakt:'Es brütet am Boden in Bergwiesen. Wird zu früh gemäht, gehen die Nester verloren, darum ist es selten geworden.'},
+ {n:'Kiebitz',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Kiebitz',fakt:'Er trägt eine lange Federtolle und zeigt im Frühling wilde Gaukelflüge. In der Schweiz ist er stark bedroht.'},
+ {n:'Bekassine',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Bekassine',fakt:'Im Sturzflug brummen ihre Schwanzfedern wie ein Meckern, darum nennt man sie auch «Himmelsziege».'},
+ {n:'Austernfischer',e:'🐦',g:'Vogel',k:['Europa'],h:'Europa',nah:'Kleintiere',w:'Austernfischer',fakt:'Er ist schwarz-weiss mit leuchtend orangem Schnabel und öffnet damit Muscheln an der Küste.'},
+ {n:'Lachmöwe',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Lachmöwe',a:['möwe'],fakt:'Im Sommer ist ihr Kopf schokoladenbraun, im Winter bleibt nur ein dunkler Fleck hinter dem Auge.'},
+ {n:'Kormoran',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Fisch',w:'Kormoran',fakt:'Sein Gefieder wird beim Tauchen nass. Danach sitzt er mit ausgebreiteten Flügeln da, um sie zu trocknen.'},
+ {n:'Haubentaucher',e:'🦆',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Fisch',w:'Haubentaucher',fakt:'Bei der Balz tanzen die Partner mit Wasserpflanzen im Schnabel. Die Küken reiten auf dem Rücken der Eltern.'},
+ {n:'Zwergtaucher',e:'🦆',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Kleintiere',w:'Zwergtaucher',fakt:'Er ist der kleinste Lappentaucher und verschwindet blitzschnell unter Wasser, wenn er sich gestört fühlt.'},
+ {n:'Blässhuhn',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Blässhuhn',a:['blesshuhn','taucherli'],fakt:'Es ist schwarz mit weisser Stirnplatte. Statt Schwimmhäuten hat es Lappen an den Zehen.'},
+ {n:'Teichhuhn',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Allesfresser',w:'Teichhuhn',fakt:'Es hat einen roten Schnabel mit gelber Spitze und zuckt beim Schwimmen ständig mit dem Schwanz.'},
+ {n:'Reiherente',e:'🦆',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Reiherente',fakt:'Das Männchen hat einen kleinen Federzopf am Hinterkopf. Sie taucht nach Muscheln am Seegrund.'},
+ {n:'Gänsesäger',e:'🦆',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fisch',w:'Gänsesäger',a:['säger'],fakt:'Sein Schnabel hat feine Zacken wie eine Säge. Die Küken springen kurz nach dem Schlüpfen aus der Baumhöhle.'},
+ {n:'Schwarzmilan',e:'🦅',g:'Vogel',k:['Europa','Afrika','Asien'],h:'Einheimisch',nah:'Fleisch',w:'Schwarzmilan',fakt:'Er ist dunkler als sein roter Verwandter, und sein Schwanz ist nur leicht gegabelt. Den Winter verbringt er in Afrika.'},
+ {n:'Sperber',e:'🦅',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Fleisch',w:'Sperber',fakt:'Er jagt kleine Vögel im schnellen Überraschungsflug, oft auch in Gärten am Futterhaus.'},
+ {n:'Habicht',e:'🦅',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Habicht',fakt:'Er ist ein kräftiger Waldjäger mit orangen Augen. Früher wurde er für die Beizjagd abgerichtet.'},
+ {n:'Fischadler',e:'🦅',g:'Vogel',k:['Europa','Asien','Afrika','Nordamerika','Australien'],h:'Europa',nah:'Fisch',w:'Fischadler',fakt:'Er stürzt sich mit den Füssen voraus ins Wasser und packt Fische mit rauen Zehen.'},
+ {n:'Steinkauz',e:'🦉',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Kleintiere',w:'Steinkauz',fakt:'Diese kleine Eule nickt neugierig mit dem Kopf. Sie wohnt gern in alten Obstbäumen und ist selten geworden.'},
+ {n:'Sperlingskauz',e:'🦉',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Sperlingskauz',fakt:'Er ist die kleinste Eule Europas, kaum grösser als ein Spatz, und jagt auch am Tag.'},
+ {n:'Waldohreule',e:'🦉',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Kleintiere',w:'Waldohreule',fakt:'Die «Ohren» auf dem Kopf sind nur Federbüschel. Die echten Ohren liegen versteckt seitlich am Kopf.'},
+ {n:'Alpenschneehuhn',e:'🐦',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Pflanzen',w:'Alpenschneehuhn',a:['schneehuhn'],fakt:'Im Winter ist es schneeweiss, im Sommer gesprenkelt. Seine befiederten Füsse wirken wie Schneeschuhe.'},
+ {n:'Birkhuhn',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Birkhuhn',fakt:'Im Frühling treffen sich die Hähne früh am Morgen auf einem Balzplatz und zeigen ihren weissen, gefächerten Schwanz.'},
+ {n:'Mauerläufer',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Mauerläufer',fakt:'Er klettert an steilen Felswänden und öffnet dabei seine roten Flügel wie ein Schmetterling.'},
+ {n:'Alpenkrähe',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Alpenkrähe',fakt:'Sie hat einen roten, gebogenen Schnabel und rote Beine. In der Schweiz ist sie sehr selten.'},
+ {n:'Tannenhäher',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Tannenhäher',fakt:'Er versteckt im Herbst tausende Arvennüsse und findet die meisten im Schnee wieder. Aus den übrigen wachsen neue Arven.'},
+ {n:'Ringeltaube',e:'🕊️',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Ringeltaube',fakt:'Sie ist die grösste Taube bei uns und hat einen weissen Fleck seitlich am Hals.'},
+ {n:'Türkentaube',e:'🕊️',g:'Vogel',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Türkentaube',fakt:'Sie kam erst im 20. Jahrhundert vom Balkan nach Mitteleuropa. Ihr Ruf klingt wie «gu-guu-gu».'},
+ {n:'Strassentaube',e:'🕊️',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Pflanzen',w:'Straßentaube',a:['taube','stadttaube','brieftaube'],fakt:'Sie stammt von der Felsentaube ab. Ihre Verwandten, die Brieftauben, finden über hunderte Kilometer nach Hause.'},
+ {n:'Grosser Brachvogel',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Europa',nah:'Kleintiere',w:'Großer Brachvogel',a:['brachvogel'],fakt:'Sein langer, nach unten gebogener Schnabel holt Würmer tief aus dem weichen Boden.'},
+ {n:'Seidenschwanz',e:'🐦',g:'Vogel',k:['Europa','Asien','Nordamerika'],h:'Europa',nah:'Pflanzen',w:'Seidenschwanz',fakt:'Er kommt in manchen Wintern aus dem hohen Norden zu uns und frisst Beeren. Er trägt eine elegante Federhaube.'},
+ {n:'Bergfink',e:'🐦',g:'Vogel',k:['Europa','Asien'],h:'Europa',nah:'Pflanzen',w:'Bergfink',fakt:'In Buchenmast-Wintern übernachten manchmal Millionen dieser Wintergäste gemeinsam in einem Wald.'},
+ {n:'Silberreiher',e:'🐦',g:'Vogel',k:['Europa','Asien','Afrika','Nordamerika','Südamerika','Australien'],h:'Europa',nah:'Fisch',w:'Silberreiher',fakt:'Er ist ganz weiss und so gross wie ein Graureiher. Früher wurde er für Hutfedern fast ausgerottet.'},
+ {n:'Schwarzstorch',e:'🐦‍⬛',g:'Vogel',k:['Europa','Asien','Afrika'],h:'Europa',nah:'Fisch',w:'Schwarzstorch',fakt:'Anders als sein weisser Verwandter ist er scheu und brütet versteckt in ruhigen Wäldern.'},
+ // Exotische Vögel aus Zoos
+ {n:'Kronenkranich',e:'🐦',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Kronenkraniche',fakt:'Auf dem Kopf trägt er eine goldene Federkrone. Er kann als einer der wenigen Kraniche auf Bäumen sitzen.'},
+ {n:'Nashornvogel',e:'🐦',g:'Vogel',k:['Afrika','Asien'],h:'Exotisch',nah:'Allesfresser',w:'Nashornvögel',a:['hornvogel','hornrabe'],fakt:'Das Weibchen mauert sich zum Brüten in eine Baumhöhle ein. Das Männchen füttert es durch einen schmalen Spalt.'},
+ {n:'Sekretär',e:'🦅',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Sekretär (Vogel)',a:['sekretärvogel'],fakt:'Er jagt zu Fuss in der Savanne und tötet Schlangen mit kräftigen Fusstritten.'},
+ {n:'Schuhschnabel',e:'🐦',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Fisch',w:'Schuhschnabel',fakt:'Sein riesiger Schnabel sieht aus wie ein Holzschuh. Er steht oft stundenlang regungslos im Sumpf.'},
+ {n:'Andenkondor',e:'🦅',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Andenkondor',a:['kondor'],fakt:'Mit rund drei Metern Flügelspannweite gehört er zu den grössten Flugvögeln der Welt.'},
+ {n:'Humboldtpinguin',e:'🐧',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Humboldtpinguin',fakt:'Er lebt an der warmen Küste von Peru und Chile und brütet in Höhlen, die er in den Boden gräbt.'},
+ {n:'Brillenpinguin',e:'🐧',g:'Vogel',k:['Afrika'],h:'Exotisch',nah:'Fisch',w:'Brillenpinguin',a:['afrikanischer pinguin'],fakt:'Er lebt in Südafrika und ruft so laut wie ein Esel.'},
+ {n:'Kea',e:'🦜',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Allesfresser',w:'Kea',fakt:'Dieser Bergpapagei aus Neuseeland ist sehr neugierig und knabbert gern an Autos und Rucksäcken.'},
+ {n:'Allfarblori',e:'🦜',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Allfarblori',a:['lori'],fakt:'Seine Zunge hat an der Spitze feine Borsten wie ein Pinsel. Damit schleckt er Nektar aus Blüten.'},
+ {n:'Mandarinente',e:'🦆',g:'Vogel',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Mandarinente',fakt:'Das Männchen ist sehr bunt und hat zwei orange Federn, die wie Segel nach oben stehen.'},
+ {n:'Jägerliest',e:'🐦',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Kleintiere',w:'Jägerliest',a:['lachender hans','kookaburra'],fakt:'Sein lauter Ruf klingt wie schallendes Gelächter. Er ist ein grosser Verwandter des Eisvogels.'},
+ {n:'Kiwi',e:'🐦',g:'Vogel',k:['Australien'],h:'Exotisch',nah:'Kleintiere',w:'Kiwis (Vögel)',fakt:'Er kann nicht fliegen und hat die Nasenlöcher vorne an der Schnabelspitze. Sein Ei ist im Verhältnis riesig.'},
+ {n:'Nilgans',e:'🦆',g:'Vogel',k:['Afrika','Europa'],h:'Exotisch',nah:'Pflanzen',w:'Nilgans',fakt:'Sie stammt aus Afrika, ist aus Parks entkommen und brütet heute auch in Europa, manchmal sogar auf Bäumen.'},
+ {n:'Scharlachsichler',e:'🐦',g:'Vogel',k:['Südamerika'],h:'Exotisch',nah:'Kleintiere',w:'Scharlachsichler',a:['roter sichler','roter ibis'],fakt:'Seine leuchtend rote Farbe stammt aus kleinen Krebsen, die er frisst.'},
+ // Reptilien der Schweiz (karch)
+ {n:'Waldeidechse',e:'🦎',g:'Reptil',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Waldeidechse',a:['bergeidechse'],fakt:'Sie lebt bis hoch in die Berge und bringt meist lebende Junge zur Welt statt Eier zu legen.'},
+ {n:'Mauereidechse',e:'🦎',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Mauereidechse',fakt:'Sie sonnt sich gern auf warmen Steinmauern und flitzt blitzschnell in eine Ritze, wenn man näher kommt.'},
+ {n:'Smaragdeidechse',e:'🦎',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Östliche Smaragdeidechse',fakt:'Sie ist leuchtend grün. Die Männchen haben im Frühling eine himmelblaue Kehle.'},
+ {n:'Würfelnatter',e:'🐍',g:'Reptil',k:['Europa','Asien'],h:'Einheimisch',nah:'Fisch',w:'Würfelnatter',fakt:'Sie lebt im und am Wasser, taucht nach Fischen und hat ein Muster wie ein Schachbrett. Sie ist ungiftig.'},
+ {n:'Schlingnatter',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Schlingnatter',a:['glattnatter'],fakt:'Sie ist harmlos, wird aber oft mit der giftigen Kreuzotter verwechselt. Ihre Beute umschlingt sie.'},
+ {n:'Äskulapnatter',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Äskulapnatter',fakt:'Sie klettert sehr gut auf Bäume. Eine Schlange wie sie ziert den Äskulapstab, das Zeichen der Medizin.'},
+ {n:'Zornnatter',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Gelbgrüne Zornnatter',fakt:'Sie ist sehr schnell und beisst, wenn man sie bedrängt, ist aber ungiftig. In der Schweiz lebt sie im Tessin.'},
+ {n:'Aspisviper',e:'🐍',g:'Reptil',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Aspisviper',fakt:'Sie ist giftig und lebt im Jura, in den Alpen und im Tessin. Man erkennt sie an der leicht aufgestülpten Schnauze.'},
+ // Exotische Reptilien
+ {n:'Schwarze Mamba',e:'🐍',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Kleintiere',w:'Schwarze Mamba',fakt:'Sie ist eine der schnellsten Schlangen. Ihren Namen hat sie vom tintenschwarzen Inneren des Mauls.'},
+ {n:'Grüne Mamba',e:'🐍',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Kleintiere',w:'Gewöhnliche Mamba',a:['gewöhnliche mamba'],fakt:'Diese giftige Baumschlange aus dem Osten Afrikas ist leuchtend grün und kaum zwischen Blättern zu sehen.'},
+ {n:'Brillenkaiman',e:'🐊',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Fleisch',w:'Brillenkaiman',a:['kaiman'],fakt:'Zwischen den Augen hat er einen Knochenwulst, der aussieht wie der Steg einer Brille.'},
+ {n:'Gangesgavial',e:'🐊',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Fisch',w:'Gangesgavial',a:['gavial'],fakt:'Seine Schnauze ist sehr lang und schmal, ideal zum Fischefangen. Alte Männchen haben einen Knubbel an der Nase.'},
+ {n:'Oliv-Bastardschildkröte',e:'🐢',g:'Reptil',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Oliv-Bastardschildkröte',fakt:'Tausende Weibchen kommen in derselben Nacht an Land, um ihre Eier in den Sand zu legen.'},
+ {n:'Lederschildkröte',e:'🐢',g:'Reptil',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Lederschildkröte',fakt:'Sie ist die grösste Schildkröte der Welt. Ihr Panzer ist weich und ledrig, und sie frisst vor allem Quallen.'},
+ {n:'Strahlenschildkröte',e:'🐢',g:'Reptil',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Strahlenschildkröte',fakt:'Sie stammt aus Madagaskar. Auf jedem Panzerschild leuchtet ein gelbes Sternmuster.'},
+ {n:'Geierschildkröte',e:'🐢',g:'Reptil',k:['Nordamerika'],h:'Exotisch',nah:'Fisch',w:'Geierschildkröte',a:['alligatorschildkröte'],fakt:'Sie liegt mit offenem Maul am Grund und lockt Fische mit einem wurmartigen Zipfel auf der Zunge an.'},
+ {n:'Schmuckschildkröte',e:'🐢',g:'Reptil',k:['Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Buchstaben-Schmuckschildkröte',a:['rotwangen-schmuckschildkröte','rotwangenschildkröte'],fakt:'Viele wurden als Haustiere ausgesetzt und machen heute in Europa einheimischen Tieren Konkurrenz.'},
+ {n:'Blutsaugeragame',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Insekten',w:'Blutsaugeragame',fakt:'Sie trinkt kein Blut. Ihr Name kommt vom roten Kopf, den die Männchen in der Paarungszeit bekommen.'},
+ {n:'Meerechse',e:'🦎',g:'Reptil',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Meerechse',a:['meerechse galapagos'],fakt:'Sie lebt auf den Galápagos-Inseln, taucht nach Algen und niest überschüssiges Salz aus der Nase.'},
+ {n:'Basilisk',e:'🦎',g:'Reptil',k:['Südamerika','Nordamerika'],h:'Exotisch',nah:'Insekten',w:'Stirnlappenbasilisk',a:['stirnlappenbasilisk'],fakt:'Auf der Flucht rennt er auf den Hinterbeinen ein Stück weit über das Wasser.'},
+ {n:'Kragenechse',e:'🦎',g:'Reptil',k:['Australien'],h:'Exotisch',nah:'Insekten',w:'Kragenechse',fakt:'Bei Gefahr spreizt sie einen grossen Hautkragen um den Kopf auf und faucht.'},
+ {n:'Dornteufel',e:'🦎',g:'Reptil',k:['Australien'],h:'Exotisch',nah:'Insekten',w:'Dornteufel',fakt:'Er ist voller Stacheln und frisst fast nur Ameisen. Wasser leiten feine Rillen in der Haut bis zum Maul.'},
+ {n:'Blauzungenskink',e:'🦎',g:'Reptil',k:['Australien'],h:'Exotisch',nah:'Allesfresser',w:'Blauzungenskinke',a:['skink'],fakt:'Bei Gefahr reisst er das Maul auf und zeigt seine knallblaue Zunge, um Feinde zu erschrecken.'},
+ {n:'Gila-Krustenechse',e:'🦎',g:'Reptil',k:['Nordamerika'],h:'Exotisch',nah:'Kleintiere',w:'Gila-Krustenechse',a:['gila'],fakt:'Sie ist eine der wenigen giftigen Echsen. Im dicken Schwanz speichert sie Fett für schlechte Zeiten.'},
+ {n:'Tokeh',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Insekten',w:'Tokeh',a:['tokee'],fakt:'Dieser grosse, blau-orange gepunktete Gecko ist nach seinem lauten Ruf benannt.'},
+ {n:'Leopardgecko',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Insekten',w:'Leopardgecko',fakt:'Anders als viele Verwandte kann er nicht an Glas hochlaufen, dafür hat er Augenlider und kann blinzeln.'},
+ {n:'Brückenechse',e:'🦎',g:'Reptil',k:['Australien'],h:'Exotisch',nah:'Kleintiere',w:'Brückenechsen',a:['tuatara'],fakt:'Sie lebt nur in Neuseeland und ist keine echte Echse, sondern der letzte Rest einer uralten Tiergruppe.'},
+ {n:'Bindenwaran',e:'🦎',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Bindenwaran',fakt:'Er schwimmt hervorragend und kann lange unter Wasser bleiben. Er wird über zwei Meter lang.'},
+ {n:'Netzpython',e:'🐍',g:'Reptil',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Netzpython',fakt:'Sie ist die längste Schlange der Welt und kann über sechs Meter lang werden.'},
+ {n:'Grüner Baumpython',e:'🐍',g:'Reptil',k:['Australien','Asien'],h:'Exotisch',nah:'Kleintiere',w:'Grüner Baumpython',fakt:'Die Jungen sind gelb oder rot und werden erst später grün. Er ruht zusammengerollt auf einem Ast.'},
+ {n:'Klapperschlange',e:'🐍',g:'Reptil',k:['Nordamerika','Südamerika'],h:'Exotisch',nah:'Kleintiere',w:'Klapperschlangen',fakt:'Am Schwanzende hat sie eine Rassel aus Hornringen. Bei jeder Häutung kommt ein neuer Ring dazu.'},
+ {n:'Kornnatter',e:'🐍',g:'Reptil',k:['Nordamerika'],h:'Exotisch',nah:'Kleintiere',w:'Kornnatter',fakt:'Sie ist ungiftig und ruhig. Ihren Namen hat sie, weil sie Mäuse in Maisspeichern jagt.'}
+);
+
+// --- Lexikon erweitert 3: Fische und Säugetiere (aus Romans Quellen, Fakten in eigenen Worten) ---
+TIERDATEN.push(
+ // Fische Schweiz/Europa
+ {n:'Egli',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Flussbarsch',a:['flussbarsch','barsch'],fakt:'Er hat dunkle Querstreifen und eine stachelige Rückenflosse. Als Filet ist er einer der beliebtesten Speisefische der Schweiz.'},
+ {n:'Felchen',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Coregonen',a:['renke','coregone'],fakt:'Er lebt im Freiwasser grosser Seen und frisst winziges Plankton. Fast jeder Schweizer See hat eigene Formen.'},
+ {n:'Karpfen',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Europa',nah:'Allesfresser',w:'Karpfen',fakt:'Er gründelt mit seinen vier Barteln im Schlamm nach Nahrung und kann über 40 Jahre alt werden.'},
+ {n:'Äsche',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Äsche',fakt:'Sie hat eine grosse, fahnenartige Rückenflosse und braucht kühles, sauberes Wasser. Warme Sommer setzen ihr zu.'},
+ {n:'Barbe',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Barbe (Fisch)',fakt:'Sie sucht mit vier Bartfäden am Maul den Flussgrund nach Larven ab. Ihre Eier sind giftig.'},
+ {n:'Schleie',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Schleie',fakt:'Sie hat winzige Schuppen, eine schleimige Haut und rote Augen. Sie mag ruhige, pflanzenreiche Teiche.'},
+ {n:'Aal',e:'🐍',g:'Fisch',k:['Europa','Meer'],h:'Einheimisch',nah:'Kleintiere',w:'Europäischer Aal',fakt:'Er schwimmt zum Laichen tausende Kilometer bis in die Sargassosee im Atlantik. Die Jungen wandern zurück.'},
+ {n:'Groppe',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Groppe',fakt:'Sie hat keine Schwimmblase, liegt am Bachgrund unter Steinen und hüpft eher, als dass sie schwimmt. Das Männchen bewacht die Eier.'},
+ {n:'Zander',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Europa',nah:'Fisch',w:'Zander',fakt:'Er jagt in trübem Wasser und in der Dämmerung. Seine grossen Augen sehen auch bei wenig Licht gut.'},
+ {n:'Stör',e:'🐟',g:'Fisch',k:['Europa','Asien','Nordamerika'],h:'Exotisch',nah:'Kleintiere',w:'Störe',fakt:'Seine Vorfahren lebten schon zur Zeit der Dinosaurier. Statt Schuppen tragen sie Knochenplatten. Aus ihren Eiern macht man Kaviar.'},
+ {n:'Elritze',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Einheimisch',nah:'Kleintiere',w:'Elritze',fakt:'Dieser kleine Schwarmfisch lebt in klaren Bächen. Im Frühling bekommen die Männchen einen roten Bauch.'},
+ {n:'Bitterling',e:'🐟',g:'Fisch',k:['Europa'],h:'Einheimisch',nah:'Kleintiere',w:'Bitterling',fakt:'Das Weibchen legt seine Eier mit einer langen Legeröhre in eine lebende Muschel, wo die Jungen geschützt aufwachsen.'},
+ {n:'Rotauge',e:'🐟',g:'Fisch',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Plötze',a:['plötze'],fakt:'Er ist einer der häufigsten Fische in Seen und an seiner roten Iris gut zu erkennen.'},
+ // Meeresfische
+ {n:'Weisser Hai',e:'🦈',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fleisch',w:'Weißer Hai',a:['weißer hai','weisshai'],fakt:'Er riecht einen Tropfen Blut auf grosse Entfernung. Menschen gehören nicht zu seiner normalen Beute.'},
+ {n:'Walhai',e:'🦈',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Walhai',fakt:'Er ist der grösste Fisch der Welt, über 12 Meter lang, und frisst trotzdem nur Plankton und kleine Fische.'},
+ {n:'Hammerhai',e:'🦈',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Hammerhaie',fakt:'Sein Kopf ist breit wie ein Hammer. Mit den weit auseinander liegenden Augen und Sinnesorganen findet er Rochen im Sand.'},
+ {n:'Mantarochen',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Mantarochen',a:['manta'],fakt:'Er gleitet mit bis zu sieben Metern Spannweite durchs Meer und springt manchmal hoch aus dem Wasser.'},
+ {n:'Mondfisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Mondfisch',fakt:'Er ist der schwerste Knochenfisch und sieht aus wie ein riesiger schwimmender Kopf. Er frisst vor allem Quallen.'},
+ {n:'Thunfisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Roter Thun',a:['thun','roter thun'],fakt:'Er schwimmt ohne Pause und ist warmblütiger als die meisten Fische. Viele Bestände sind überfischt.'},
+ {n:'Kabeljau',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Kabeljau',a:['dorsch'],fakt:'Ein grosses Weibchen legt Millionen Eier. Als junger Fisch oder in der Ostsee nennt man ihn Dorsch.'},
+ {n:'Hering',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Atlantischer Hering',fakt:'Er lebt in riesigen Schwärmen mit Millionen Tieren, die sich wie ein einziges Wesen bewegen.'},
+ {n:'Anglerfisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Tiefseeanglerfische',a:['tiefseeanglerfisch'],fakt:'In der dunklen Tiefsee lockt er Beute mit einem leuchtenden Köder an einer Art Angel auf dem Kopf an.'},
+ {n:'Feuerfisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Pazifischer Rotfeuerfisch',a:['rotfeuerfisch'],fakt:'Seine langen, gestreiften Flossenstrahlen tragen giftige Stacheln. Er treibt kleine Fische in eine Ecke.'},
+ {n:'Kaiserfisch',e:'🐠',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Kaiserfische',fakt:'Diese bunten Korallenfische ändern ihre Farbe stark, wenn sie vom Jungtier zum erwachsenen Fisch werden.'},
+ {n:'Steinfisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Echter Steinfisch',fakt:'Er sieht aus wie ein bewachsener Stein und gilt als giftigster Fisch der Welt. Seine Rückenstacheln sind sehr gefährlich.'},
+ {n:'Fliegender Fisch',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Fliegende Fische',fakt:'Er schiesst aus dem Wasser und segelt mit flügelartigen Brustflossen über 50 Meter weit, um Räubern zu entkommen.'},
+ {n:'Quastenflosser',e:'🐟',g:'Fisch',k:['Meer'],h:'Exotisch',nah:'Fisch',w:'Quastenflosser',fakt:'Man hielt ihn für längst ausgestorben, bis 1938 ein lebendes Tier gefangen wurde. Seine Flossen erinnern an Beine.'},
+ // Süsswasserfische aus aller Welt
+ {n:'Arapaima',e:'🐟',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Arapaima',fakt:'Er gehört zu den grössten Süsswasserfischen und muss regelmässig an die Oberfläche, um Luft zu schnappen.'},
+ {n:'Zitteraal',e:'🐟',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Zitteraal',fakt:'Er ist kein echter Aal. Mit Stromschlägen von mehreren hundert Volt betäubt er seine Beute.'},
+ {n:'Lungenfisch',e:'🐟',g:'Fisch',k:['Afrika','Südamerika','Australien'],h:'Exotisch',nah:'Allesfresser',w:'Lungenfische',fakt:'Er atmet Luft mit einer Lunge. Trocknet sein Tümpel aus, überdauert er eingegraben im Schlamm.'},
+ {n:'Schützenfisch',e:'🐟',g:'Fisch',k:['Asien','Australien'],h:'Exotisch',nah:'Insekten',w:'Schützenfische',fakt:'Er spuckt einen gezielten Wasserstrahl auf Insekten über dem Wasser und holt sie so herunter.'},
+ {n:'Schlammspringer',e:'🐟',g:'Fisch',k:['Asien','Afrika','Australien'],h:'Exotisch',nah:'Kleintiere',w:'Schlammspringer',fakt:'Er hüpft mit seinen Brustflossen über den Schlick und kann lange ausserhalb des Wassers bleiben.'},
+ {n:'Guppy',e:'🐠',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Guppy',fakt:'Die Weibchen bringen lebende Junge zur Welt. Die Männchen sind kleiner und viel bunter.'},
+ {n:'Neonsalmler',e:'🐠',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Kleintiere',w:'Neonsalmler',a:['neon'],fakt:'Sein blau leuchtender Streifen hilft dem Schwarm, im dunklen Wasser des Amazonas zusammenzubleiben.'},
+ {n:'Kampffisch',e:'🐠',g:'Fisch',k:['Asien'],h:'Exotisch',nah:'Kleintiere',w:'Siamesischer Kampffisch',fakt:'Die Männchen kämpfen gegeneinander und bauen für die Eier ein Nest aus Schaumbläschen.'},
+ {n:'Diskus',e:'🐠',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Kleintiere',w:'Diskusfische',fakt:'Er ist rund und flach wie eine Scheibe. Die Jungen fressen in den ersten Tagen einen Schleim von der Haut der Eltern.'},
+ {n:'Skalar',e:'🐠',g:'Fisch',k:['Südamerika'],h:'Exotisch',nah:'Kleintiere',w:'Skalare',fakt:'Er hat einen hohen, dreieckigen Körper mit langen Flossen und versteckt sich gern zwischen Wasserpflanzen.'},
+ // Säugetiere Schweiz/Europa
+ {n:'Steinmarder',e:'🐾',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Steinmarder',a:['marder','automarder'],fakt:'Er lebt gern in Dörfern und Städten und knabbert manchmal Kabel in Automotoren an.'},
+ {n:'Baummarder',e:'🐾',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Allesfresser',w:'Baummarder',a:['edelmarder'],fakt:'Er klettert geschickt durch die Baumkronen und jagt dort sogar Eichhörnchen. Er hat einen gelben Kehlfleck.'},
+ {n:'Iltis',e:'🐾',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Fleisch',w:'Europäischer Iltis',fakt:'Er hat eine helle Gesichtsmaske und jagt oft Frösche. Das Frettchen stammt von ihm ab.'},
+ {n:'Mauswiesel',e:'🐾',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Einheimisch',nah:'Fleisch',w:'Mauswiesel',a:['wiesel'],fakt:'Es ist das kleinste Raubtier der Welt und so schlank, dass es Mäusen in ihre Gänge folgen kann.'},
+ {n:'Goldschakal',e:'🐕',g:'Säugetier',k:['Europa','Asien','Afrika'],h:'Einheimisch',nah:'Allesfresser',w:'Goldschakal',a:['schakal'],fakt:'Er breitet sich von Südosteuropa aus und wurde 2011 erstmals in der Schweiz nachgewiesen.'},
+ {n:'Schneehase',e:'🐇',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Pflanzen',w:'Schneehase',a:['alpenschneehase'],fakt:'Im Winter wird sein Fell weiss, nur die Ohrspitzen bleiben schwarz. Breite, behaarte Pfoten tragen ihn im Schnee.'},
+ {n:'Haselmaus',e:'🐭',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Haselmaus',fakt:'Sie hält von Herbst bis Frühling Winterschlaf in einem Nest am Boden und rollt sich dabei zu einer Kugel.'},
+ {n:'Spitzmaus',e:'🐭',g:'Säugetier',k:['Europa','Asien'],h:'Einheimisch',nah:'Insekten',w:'Waldspitzmaus',a:['waldspitzmaus'],fakt:'Sie ist keine Maus, sondern mit dem Igel verwandt. Sie muss fast ständig fressen, sonst verhungert sie.'},
+ {n:'Hausmaus',e:'🐭',g:'Säugetier',k:['Europa','Asien','Afrika','Nordamerika','Südamerika','Australien'],h:'Einheimisch',nah:'Allesfresser',w:'Hausmaus',a:['maus'],fakt:'Sie lebt fast überall, wo Menschen wohnen, und kann durch Löcher schlüpfen, die kaum grösser als ein Bleistift sind.'},
+ {n:'Kegelrobbe',e:'🦭',g:'Säugetier',k:['Europa','Meer'],h:'Europa',nah:'Fisch',w:'Kegelrobbe',fakt:'Ihre Jungen haben ein weisses Babyfell. Ihr Kopf ist länglich wie ein Kegel, daher der Name.'},
+ {n:'Fledermaus Mausohr',e:'🦇',g:'Säugetier',k:['Europa'],h:'Einheimisch',nah:'Insekten',w:'Großes Mausohr',a:['grosses mausohr','mausohr'],fakt:'Diese grosse Fledermaus bildet im Sommer Wochenstuben mit hunderten Weibchen in Kirchendächern.'},
+ // Säugetiere aus Zoos
+ {n:'Zwergflusspferd',e:'🦛',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Zwergflusspferd',fakt:'Es lebt versteckt in westafrikanischen Wäldern. Seine Haut gibt eine Flüssigkeit ab, die vor Sonne schützt.'},
+ {n:'Erdferkel',e:'🐾',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Insekten',w:'Erdferkel',fakt:'Es gräbt blitzschnell Höhlen und schleckt mit seiner langen Zunge in einer Nacht zehntausende Termiten.'},
+ {n:'Mähnenwolf',e:'🐕',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Mähnenwolf',fakt:'Er sieht aus wie ein Fuchs auf Stelzen. Mit den langen Beinen schaut er über das hohe Gras. Er frisst auch viele Früchte.'},
+ {n:'Ozelot',e:'🐆',g:'Säugetier',k:['Südamerika','Nordamerika'],h:'Exotisch',nah:'Fleisch',w:'Ozelot',fakt:'Diese mittelgrosse Katze hat ein Fell mit schwarz umrandeten Flecken und jagt vor allem nachts.'},
+ {n:'Serval',e:'🐆',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Serval',fakt:'Mit seinen riesigen Ohren hört er Mäuse im Gras und springt sie in einem hohen Bogen an.'},
+ {n:'Karakal',e:'🐈',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Fleisch',w:'Karakal',a:['wüstenluchs'],fakt:'Er hat lange schwarze Haarpinsel an den Ohren und kann Vögel im Sprung aus der Luft fangen.'},
+ {n:'Manul',e:'🐈',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Manul',a:['pallaskatze'],fakt:'Diese Wildkatze aus kalten Steppen hat das dichteste Fell aller Katzen und runde Pupillen.'},
+ {n:'Nebelparder',e:'🐆',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Fleisch',w:'Nebelparder',fakt:'Im Verhältnis zu seiner Grösse hat er die längsten Eckzähne aller heutigen Katzen und klettert kopfüber.'},
+ {n:'Lippenbär',e:'🐻',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Insekten',w:'Lippenbär',fakt:'Er saugt Termiten wie ein Staubsauger durch seine beweglichen Lippen und eine Zahnlücke ein.'},
+ {n:'Schwarzbär',e:'🐻',g:'Säugetier',k:['Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Amerikanischer Schwarzbär',a:['baribal'],fakt:'Trotz seines Namens kann sein Fell auch braun, zimtfarben oder sogar fast weiss sein.'},
+ {n:'Vielfrass',e:'🐾',g:'Säugetier',k:['Europa','Asien','Nordamerika'],h:'Europa',nah:'Fleisch',w:'Vielfraß',a:['vielfraß','järv'],fakt:'Er ist der grösste Marder an Land und erstaunlich stark. Er wandert in einem Tag viele Kilometer durch den Schnee.'},
+ {n:'Nasenbär',e:'🐾',g:'Säugetier',k:['Südamerika','Nordamerika'],h:'Exotisch',nah:'Allesfresser',w:'Südamerikanischer Nasenbär',a:['coati'],fakt:'Mit seiner beweglichen Rüsselnase stöbert er im Laub. Den geringelten Schwanz trägt er beim Laufen hoch.'},
+ {n:'Binturong',e:'🐾',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Binturong',a:['marderbär'],fakt:'Er riecht nach Popcorn und hält sich mit seinem Greifschwanz an Ästen fest.'},
+ {n:'Fossa',e:'🐾',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Fleisch',w:'Fossa',fakt:'Sie ist das grösste Raubtier Madagaskars und jagt Lemuren geschickt in den Bäumen.'},
+ {n:'Zwergotter',e:'🦦',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Kleintiere',w:'Zwergotter',a:['kurzkrallenotter'],fakt:'Er ist der kleinste Otter der Welt und lebt in lauten Familiengruppen. Mit seinen Pfoten tastet er nach Krebsen.'},
+ {n:'Riesenotter',e:'🦦',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Fisch',w:'Riesenotter',fakt:'Er wird fast zwei Meter lang. Jedes Tier hat einen eigenen hellen Fleck an der Kehle.'},
+ {n:'Seeotter',e:'🦦',g:'Säugetier',k:['Meer','Nordamerika','Asien'],h:'Exotisch',nah:'Kleintiere',w:'Seeotter',fakt:'Er knackt Muscheln mit einem Stein auf dem Bauch und hält beim Schlafen Pfötchen mit anderen, um nicht abzutreiben.'},
+ {n:'Klippschliefer',e:'🐾',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Pflanzen',w:'Klippschliefer',fakt:'Er sieht aus wie ein grosses Meerschweinchen, ist aber mit Elefanten verwandt.'},
+ {n:'Ameisenigel',e:'🦔',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Insekten',w:'Kurzschnabeligel',a:['schnabeligel'],fakt:'Er legt Eier wie ein Vogel, hat Stacheln wie ein Igel und fängt Ameisen mit einer klebrigen Zunge.'},
+ {n:'Wombat',e:'🐾',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Pflanzen',w:'Nacktnasenwombat',fakt:'Sein Beutel öffnet sich nach hinten, damit beim Graben keine Erde hineinfällt. Sein Kot ist würfelförmig.'},
+ {n:'Beutelteufel',e:'🐾',g:'Säugetier',k:['Australien'],h:'Exotisch',nah:'Fleisch',w:'Beutelteufel',a:['tasmanischer teufel'],fakt:'Er lebt nur auf Tasmanien, kreischt laut beim Fressen und hat für seine Grösse einen sehr starken Biss.'},
+ {n:'Zwergseidenäffchen',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Zwergseidenäffchen',fakt:'Es ist einer der kleinsten Affen der Welt und passt in eine Hand. Es knabbert Löcher in Bäume und schleckt den Saft.'},
+ {n:'Kapuzineraffe',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Kapuzineraffen',fakt:'Er ist sehr schlau und knackt harte Nüsse mit Steinen als Werkzeug.'},
+ {n:'Brüllaffe',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Brüllaffen',fakt:'Sein Ruf ist kilometerweit zu hören. Er gehört zu den lautesten Landtieren.'},
+ {n:'Klammeraffe',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Klammeraffen',fakt:'Er hat lange Arme und einen Greifschwanz, der wie eine fünfte Hand funktioniert.'},
+ {n:'Mandrill',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Allesfresser',w:'Mandrill',fakt:'Das Männchen hat ein knallbuntes Gesicht in Rot und Blau. Je kräftiger die Farben, desto ranghöher ist es.'},
+ {n:'Berberaffe',e:'🐒',g:'Säugetier',k:['Afrika','Europa'],h:'Exotisch',nah:'Allesfresser',w:'Berberaffe',a:['magot'],fakt:'Er ist der einzige frei lebende Affe Europas: Eine Gruppe lebt auf dem Felsen von Gibraltar.'},
+ {n:'Rotgesichtsmakak',e:'🐒',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Japanmakak',a:['japanmakak','schneeaffe'],fakt:'In Japan wärmen sich diese Affen im Winter in heissen Quellen auf.'},
+ {n:'Dschelada',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Dschelada',a:['gelada'],fakt:'Er lebt im Hochland von Äthiopien, frisst fast nur Gras und hat einen roten, nackten Fleck auf der Brust.'},
+ {n:'Vari',e:'🐒',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Varis',fakt:'Dieser schwarz-weisse Lemur aus Madagaskar hat einen der lautesten Rufe aller Primaten.'},
+ {n:'Löwenäffchen',e:'🐒',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Allesfresser',w:'Goldgelbes Löwenäffchen',a:['goldgelbes löwenäffchen'],fakt:'Es hat eine goldene Mähne. Zoos haben geholfen, es vor dem Aussterben zu retten.'},
+ {n:'Nasenaffe',e:'🐒',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Nasenaffe',fakt:'Die Männchen auf Borneo haben eine riesige, hängende Nase, die ihre Rufe verstärkt. Er schwimmt sehr gut.'},
+ {n:'Plumplori',e:'🐒',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Plumploris',fakt:'Er bewegt sich langsam und hat grosse Augen für die Nacht. Als einer der wenigen Primaten ist er giftig.'},
+ {n:'Flughund',e:'🦇',g:'Säugetier',k:['Asien','Afrika','Australien'],h:'Exotisch',nah:'Pflanzen',w:'Flughunde',fakt:'Er frisst Früchte und Nektar und findet sie mit den Augen und der Nase statt mit Ultraschall.'},
+ {n:'Nacktmull',e:'🐭',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Nacktmull',fakt:'Er lebt unterirdisch in Kolonien mit einer Königin wie bei Bienen und kann über 30 Jahre alt werden.'},
+ {n:'Chinchilla',e:'🐭',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Chinchillas',fakt:'Sein Fell ist extrem dicht. Statt zu baden wälzt es sich in feinem Sand, um sich zu putzen.'},
+ {n:'Hamster',e:'🐹',g:'Säugetier',k:['Asien','Europa'],h:'Europa',nah:'Allesfresser',w:'Feldhamster',a:['feldhamster','goldhamster'],fakt:'Er transportiert Vorräte in dehnbaren Backentaschen in seinen Bau.'},
+ {n:'Elenantilope',e:'🦌',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Elenantilope',fakt:'Sie ist die grösste Antilope der Welt und springt trotzdem aus dem Stand über zwei Meter hoch.'},
+ {n:'Springbock',e:'🦌',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Springbock',fakt:'Er macht hohe Sprünge mit steifen Beinen und rundem Rücken, das nennt man «Pronking».'},
+ {n:'Impala',e:'🦌',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Impala',a:['schwarzfersenantilope'],fakt:'Auf der Flucht springt sie bis zehn Meter weit. Nur die Männchen tragen geschwungene Hörner.'},
+ {n:'Oryx',e:'🦌',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Pflanzen',w:'Arabische Oryx',a:['arabische oryx','spiessbock'],fakt:'Sie kommt lange ohne Trinken aus. Die arabische Art war in der Wildnis ausgestorben und wurde aus Zoos zurückgebracht.'},
+ {n:'Kudu',e:'🦌',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Großer Kudu',a:['grosser kudu'],fakt:'Die Männchen tragen lange, korkenzieherartig gedrehte Hörner. Weisse Streifen tarnen ihn im Busch.'},
+ {n:'Bongo',e:'🦌',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Bongo (Antilope)',fakt:'Diese scheue Waldantilope hat ein rotbraunes Fell mit weissen Streifen. Beide Geschlechter tragen Hörner.'},
+ {n:'Watussirind',e:'🐂',g:'Säugetier',k:['Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Watussirind',a:['watussi'],fakt:'Seine Hörner sind riesig und gut durchblutet. Sie helfen dem Rind, überschüssige Wärme abzugeben.'},
+ {n:'Moschusochse',e:'🐂',g:'Säugetier',k:['Arktis','Nordamerika'],h:'Exotisch',nah:'Pflanzen',w:'Moschusochse',fakt:'Bei Gefahr stellt sich die Herde im Kreis auf, die Jungen in der Mitte, die Hörner nach aussen.'},
+ {n:'Takin',e:'🐂',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Takin',fakt:'Er lebt im Himalaya und hat eine dicke, ölige Haut, die Regen und Nebel abhält.'},
+ {n:'Guanako',e:'🦙',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Guanako',fakt:'Er ist die wilde Stammform des Lamas und lebt in den Anden und in Patagonien.'},
+ {n:'Przewalski-Pferd',e:'🐎',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Przewalski-Pferd',a:['przewalskipferd','urwildpferd'],fakt:'In der Wildnis war es ausgestorben. Dank Zoos lebt es heute wieder frei in der Mongolei.'},
+ {n:'Davidshirsch',e:'🦌',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Davidshirsch',a:['milu'],fakt:'Er überlebte nur in Gehegen ausserhalb Chinas. Heute gibt es wieder wilde Herden in seiner Heimat.'},
+ {n:'Sikahirsch',e:'🦌',g:'Säugetier',k:['Asien','Europa'],h:'Exotisch',nah:'Pflanzen',w:'Sikahirsch',fakt:'Sein Sommerfell hat helle Tupfen. Er wurde aus Ostasien auch in Europa eingeführt.'},
+ {n:'Muntjak',e:'🦌',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Pflanzen',w:'Chinesischer Muntjak',a:['bellhirsch'],fakt:'Dieser kleine Hirsch bellt wie ein Hund, wenn er Gefahr spürt. Die Männchen haben kleine Hauer.'},
+ {n:'Pudu',e:'🦌',g:'Säugetier',k:['Südamerika'],h:'Exotisch',nah:'Pflanzen',w:'Südpudu',fakt:'Er ist einer der kleinsten Hirsche der Welt, kaum grösser als ein Fuchs.'},
+ {n:'Hirscheber',e:'🐗',g:'Säugetier',k:['Asien'],h:'Exotisch',nah:'Allesfresser',w:'Hirscheber',a:['babirusa'],fakt:'Die oberen Eckzähne der Männchen wachsen durch die Schnauze nach oben und biegen sich zur Stirn.'},
+ {n:'Seekuh',e:'🐋',g:'Säugetier',k:['Meer','Nordamerika','Südamerika','Afrika'],h:'Exotisch',nah:'Pflanzen',w:'Rundschwanzseekühe',a:['manati','rundschwanzseekuh'],fakt:'Sie weidet friedlich Wasserpflanzen ab und ist mit dem Elefanten verwandt.'},
+ {n:'Orca',e:'🐋',g:'Säugetier',k:['Meer'],h:'Exotisch',nah:'Fleisch',w:'Schwertwal',a:['schwertwal','killerwal'],fakt:'Er ist eigentlich ein grosser Delfin. Jede Gruppe hat eigene Jagdtechniken und Rufe, wie einen Dialekt.'},
+ {n:'Blauwal',e:'🐋',g:'Säugetier',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Blauwal',fakt:'Er ist das grösste Tier, das je gelebt hat, bis 30 Meter lang. Er frisst winzige Krebschen, den Krill.'},
+ {n:'Buckelwal',e:'🐋',g:'Säugetier',k:['Meer'],h:'Exotisch',nah:'Kleintiere',w:'Buckelwal',fakt:'Die Männchen singen lange, komplizierte Lieder. Er springt oft ganz aus dem Wasser.'},
+ {n:'Pottwal',e:'🐋',g:'Säugetier',k:['Meer'],h:'Exotisch',nah:'Fleisch',w:'Pottwal',fakt:'Er taucht über 1000 Meter tief, um Riesenkalmare zu jagen. Er hat das grösste Gehirn aller Tiere.'},
+ {n:'Narwal',e:'🐋',g:'Säugetier',k:['Arktis','Meer'],h:'Exotisch',nah:'Fisch',w:'Narwal',fakt:'Sein «Horn» ist ein langer, gedrehter Zahn. Früher hielt man ihn für das Horn eines Einhorns.'},
+ {n:'Beluga',e:'🐋',g:'Säugetier',k:['Arktis','Meer'],h:'Exotisch',nah:'Fisch',w:'Weißwal',a:['weisswal','weißwal'],fakt:'Er ist ganz weiss und macht so viele Pfeif- und Zwitscherlaute, dass man ihn «Kanarienvogel des Meeres» nennt.'}
+);
+
 const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
 const tierEmoji=(n,g)=>lexFinde(n)?.e||TIERIC[g]||'🐾';
 const NAHRUNG={Fleisch:'Fleisch (jagt andere Tiere)',Pflanzen:'Pflanzen',Allesfresser:'Allesfresser',Insekten:'Insekten und Würmer',Fisch:'Fisch',Kleintiere:'kleine Tiere'};
@@ -1683,21 +2109,151 @@ function parkOptionen(sel){
 const alleTiernamen=()=>[...new Set([...TIERDATEN.map(t=>t.n),...Object.values(tierSammlung()).map(t=>t.name)])].sort((a,b)=>a.localeCompare(b,'de'));
 
 // ============================================================
+//   Zoo-Tierlisten: Welche Tiere leben in welchem Zoo?
+//   Eigene Liste: bew[pid].zooTiere · Gemeinsame Liste für alle: Datei «zoo-tiere.json» im App-Ordner auf GitHub
+// ============================================================
+let GEM=LS.get('gemzoo',{parks:{}});
+// Gemeinsame Liste beim Start laden (fehlt die Datei, passiert nichts)
+async function gemeinsamLaden(){
+  try{const r=await fetch('zoo-tiere.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&j.parks){GEM=j;LS.set('gemzoo',j);if(location.hash==='#lex')lexikon()}}}catch(e){}
+}
+// Alle Tiere eines Zoos (eigene + gemeinsame), ohne «gibt es hier nicht»
+function zooTiere(pid){
+  const b=bew[pid]||{},nicht=b.nichtDa||[];
+  return [...new Set([...(b.zooTiere||[]),...(GEM.parks?.[pid]?.tiere||[])])].filter(n=>!nicht.some(x=>tkey(x)===tkey(n)));
+}
+const zooName=pid=>parkName(pid)||GEM.parks?.[pid]?.name||'Park';
+// Parks, für die es eine Tierliste gibt
+const zooMitListe=()=>[...new Set([...Object.keys(bew).filter(p=>zooTiere(p).length),...Object.keys(GEM.parks||{})])].sort((a,b)=>zooName(a).localeCompare(zooName(b),'de'));
+// Lexikon-Tiere in einem Text finden (Webseite, Foto-Text). Kurze Namen nur als ganzes Wort.
+function tiereImText(text){
+  const t=' '+tkey(text).replace(/[^a-zäöüß0-9]+/g,' ')+' ';
+  const treffer=new Set();
+  TIERDATEN.forEach(d=>{
+    const w=[tkey(d.n),...(d.a||[])].map(x=>tkey(x).replace(/[^a-zäöüß0-9]+/g,' ').trim()).filter(x=>x.length>=3);
+    if(w.some(x=>{const s=x.replace(/(en|e|n)$/,'');
+      // lange Namen dürfen Wortanfang sein (Elefantenhaus), kurze müssen ganz stehen (Star, Aal, Kea)
+      return x.length>=6?new RegExp(' '+(s.length>=5?s:x)).test(t):new RegExp(' '+x+'(e|en|n|s|es)? ').test(t)}))treffer.add(d.n)});
+  return [...treffer].sort((a,b)=>a.localeCompare(b,'de'));
+}
+// Vorschläge anzeigen: Roman/Familie hakt ab, was stimmt (halbautomatisch)
+function zooVorschlag(pid,namen,quelle){
+  const schon=zooTiere(pid).map(tkey);
+  const neu=namen.filter(n=>!schon.includes(tkey(n)));
+  if(!neu.length){toast(namen.length?'Alle gefundenen Tiere sind schon auf der Liste.':'Keine Tiere aus dem Lexikon gefunden.');return}
+  const d=dialog(`<h3>${neu.length} Tiere gefunden</h3><p class="muted">Quelle: ${esc(quelle)}. Bitte prüfen: Häkchen weg bei allem, was nicht stimmt.</p>
+    <div style="max-height:50vh;overflow:auto">${neu.map((n,i)=>`<label class="chk" style="display:flex;gap:8px;padding:6px 0"><input type="checkbox" checked data-zv="${i}"> ${lexFinde(n)?.e||'🐾'} ${esc(n)}</label>`).join('')}</div>
+    <div class="row"><button class="btn" id="zvok">✓ Übernehmen</button><button class="btn alt" id="zvx">Abbrechen</button></div>`);
+  d.querySelector('#zvx').onclick=()=>d.remove();
+  d.querySelector('#zvok').onclick=()=>{const b=B(pid);const w=neu.filter((n,i)=>d.querySelector(`[data-zv="${i}"]`).checked);
+    b.zooTiere=[...new Set([...(b.zooTiere||[]),...w])];b.nichtDa=(b.nichtDa||[]).filter(x=>!w.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();spar();d.remove();toast(w.length+' Tiere übernommen');zooListe(pid)};
+}
+// Texterkennung (OCR) für Foto vom Parkplan oder Screenshot: Tesseract.js wird erst bei Bedarf geladen
+function ocrLaden(){return window.Tesseract?Promise.resolve():new Promise((ok,nein)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=nein;document.head.append(s)})}
+async function zooFoto(pid,files,info){
+  try{info.textContent='⏳ Texterkennung wird geladen …';await ocrLaden()}catch(e){info.textContent='Texterkennung konnte nicht geladen werden (Internet?).';return}
+  let text='';
+  for(const [i,f] of [...files].entries()){
+    info.textContent=`⏳ Lese Bild ${i+1} von ${files.length} … (kann 10–30 Sekunden dauern)`;
+    try{const r=await Tesseract.recognize(f,'deu');text+='\n'+r.data.text}catch(e){}
+  }
+  info.textContent='';zooVorschlag(pid,tiereImText(text),'Foto / Screenshot');
+}
+async function zooWeb(pid,url,info){
+  if(!url){toast('Bitte eine Webadresse eintragen.');return}
+  if(!/^https?:/i.test(url))url='https://'+url;
+  info.textContent='⏳ Webseite wird gelesen …';
+  const h=await seiteLaden(url);info.textContent='';
+  if(!h){toast('Webseite konnte nicht gelesen werden. Tipp: Screenshot machen und «Foto» nutzen.');return}
+  zooVorschlag(pid,tiereImText(htmlText(h)),'Webseite');
+}
+// Gemeinsame Datei für alle erstellen: gemeinsame Liste + alle eigenen Listen zusammen
+function zooExport(){
+  const out={version:1,stand:new Date().toISOString(),parks:{}};
+  Object.entries(GEM.parks||{}).forEach(([p,v])=>out.parks[p]={...v});
+  Object.keys(bew).forEach(p=>{const t=zooTiere(p);if(!t.length&&!out.parks[p])return;const x=finde(p)||parks[p];
+    out.parks[p]={name:zooName(p),lat:x?.lat??out.parks[p]?.lat??null,lon:x?.lon??out.parks[p]?.lon??null,tiere:t.sort((a,b)=>a.localeCompare(b,'de')),stand:new Date().toISOString().slice(0,10)}});
+  laden(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}),'zoo-tiere.json');
+  dialog(`<h3>📤 Datei «zoo-tiere.json» erstellt</h3><p>So wird sie für alle sichtbar:</p><ol>
+    <li>Auf github.com dein Repo <b>zoo-app</b> öffnen.</li><li>«Add file» → «Upload files» tippen.</li>
+    <li>Die Datei «zoo-tiere.json» aus «Downloads» wählen (gleicher Name, sie ersetzt die alte).</li>
+    <li>Unten «Commit changes» tippen.</li></ol><p class="muted">Nach 1–2 Minuten laden alle Geräte die neue Liste beim nächsten Öffnen der App.</p>
+    <div class="row"><button class="btn" onclick="this.closest('.dlg').remove()">OK</button></div>`);
+}
+// Seite «Tiere in diesem Zoo»
+function zooListe(pid){
+  seite('lex','Tiere: '+zooName(pid));
+  const b=bew[pid]||{},x=finde(pid)||parks[pid];
+  const eig=(b.zooTiere||[]).map(tkey),gem=(GEM.parks?.[pid]?.tiere||[]).map(tkey);
+  const liste=zooTiere(pid).sort((a,c)=>a.localeCompare(c,'de'));
+  const nicht=b.nichtDa||[];
+  $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter) und die Entdecker-Listen. 👥 = gemeinsame Liste für alle, 📱 = nur auf diesem Gerät.</p>
+    <h2>Tiere hinzufügen</h2>
+    <div class="row" style="margin-top:0"><label class="btn sun" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
+      <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
+    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tierliste (z. B. Tiere A–Z)" value="${esc(x?.web||'')}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
+    <form id="zaf" class="row"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">➕</button></form>
+    <p id="zinfo" class="muted"></p>
+    <details class="lfd"><summary>✅ Aus dem Lexikon abhaken (${TIERDATEN.length} Tiere)</summary>
+      <input id="zls" placeholder="Filtern …" style="width:100%;margin:8px 0">
+      <div id="zlg" style="max-height:55vh;overflow:auto">${[...TIERDATEN].sort((a,c)=>a.n.localeCompare(c.n,'de')).map(t=>`<label class="chk" data-zn="${esc(tkey(t.n))}" style="display:flex;gap:8px;padding:5px 0"><input type="checkbox" data-zk="${esc(t.n)}" ${liste.some(n=>tkey(n)===tkey(t.n))?'checked':''}> ${t.e} ${esc(t.n)} <span class="muted">${esc(t.g)}</span></label>`).join('')}</div></details>
+    <h2>${liste.length} Tiere auf der Liste</h2>
+    <div class="chips" style="flex-wrap:wrap">${liste.map(n=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${lexFinde(n)?.e||'🐾'} ${esc(n)} ${gem.includes(tkey(n))?'👥':'📱'}<button class="chip" data-zdel="${esc(n)}" title="entfernen" style="padding:0 8px">✕</button></span>`).join('')||'<p class="muted">Noch keine Tiere. Nutze oben Foto, Webseite, OpenStreetMap oder Abhaken.</p>'}</div>
+    ${nicht.length?`<p class="muted">Gibt es hier nicht: ${nicht.map(esc).join(', ')}</p>`:''}
+    <h2>Für alle teilen</h2>
+    <p class="muted">Erstellt die Datei «zoo-tiere.json» mit allen Zoo-Listen. Hochgeladen auf GitHub, sehen sie alle, die die App nutzen.</p>
+    <div class="row" style="margin-top:0"><button class="btn" id="zexp">📤 Für alle exportieren</button><button class="btn alt" data-go="lex">📖 Zum Lexikon</button></div>`;
+  const info=$('#zinfo');
+  $('#zfo').onchange=e=>{if(e.target.files.length)zooFoto(pid,e.target.files,info)};
+  $('#zwf').onsubmit=e=>{e.preventDefault();zooWeb(pid,$('#zwu').value.trim(),info)};
+  $('#zosm').onclick=async()=>{info.textContent='⏳ OpenStreetMap wird abgefragt …';const o=await parkTiereOSM(pid);info.textContent='';
+    if(!o){toast('OpenStreetMap hat nicht geantwortet.');return}zooVorschlag(pid,tiereImText(o.join('\n')),'OpenStreetMap')};
+  $('#zaf').onsubmit=e=>{e.preventDefault();const n=$('#zan').value.trim();if(!n)return;const bb=B(pid);const lt=lexFinde(n);const name=lt?lt.n:n;
+    bb.zooTiere=[...new Set([...(bb.zooTiere||[]),name])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(name));spar();zooListe(pid)};
+  $('#zls').oninput=e=>{const q=tkey(e.target.value);$$('#zlg [data-zn]').forEach(l=>l.style.display=l.dataset.zn.includes(q)?'flex':'none')};
+  $$('[data-zk]').forEach(c=>c.onchange=()=>{const bb=B(pid),n=c.dataset.zk;
+    if(c.checked){bb.zooTiere=[...new Set([...(bb.zooTiere||[]),n])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(n))}
+    else{bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])]}
+    spar()});
+  $$('[data-zdel]').forEach(k=>k.onclick=()=>{const bb=B(pid),n=k.dataset.zdel;bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));
+    if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])];spar();zooListe(pid)});
+  $('#zexp').onclick=zooExport;
+  // Beim Schliessen des Abhak-Bereichs Liste neu zeichnen
+  $('details.lfd').ontoggle=e=>{if(!e.target.open)zooListe(pid)};
+}
+
+// ============================================================
 //   Tierlexikon
 // ============================================================
 function lexikon(){
   seite('lex','Tierlexikon');
   const samml=tierSammlung();
-  const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g}));
-  Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe})});
-  const gf=LS.get('lexfilt','');
-  const l=[...namen.values()].filter(t=>!gf||t.g===gf).sort((a,b)=>a.n.localeCompare(b.n,'de'));
-  const gesehen=k=>samml[k]||Object.values(samml).some(s=>lexFinde(s.name)===lexFinde(k));
-  $('#view').innerHTML=`<p class="muted">${namen.size} Tiere · ✓ = schon gesehen (im Tier-Album). Infos aus dem Lexikon und von Wikipedia.</p>
-    <div class="chips"><button class="chip ${gf?'':'on'}" data-lf="">Alle</button>${Object.keys(TIERIC).map(g=>`<button class="chip ${gf===g?'on':''}" data-lf="${g}">${TIERIC[g]} ${g}</button>`).join('')}</div>
-    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
-    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`).join('')}</div>`;
-  $$('[data-lf]').forEach(c=>c.onclick=()=>{LS.set('lexfilt',c.dataset.lf);lexikon()});
+  const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g,d:t}));
+  Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe,d:{h:t.herkunft}})});
+  const gesehen=k=>!!samml[k]||Object.values(samml).some(s=>lexFinde(s.name)&&lexFinde(s.name)===lexFinde(k));
+  // Filter (werden gespeichert): Gruppe, Kontinent, Herkunft, Nahrung, gesehen
+  let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={g:LS.get('lexfilt','')||'',k:'',h:'',nah:'',s:'',z:''};
+  const zst=f.z?parkTierStatus(f.z):null;
+  const KONT=['Europa','Afrika','Asien','Nordamerika','Südamerika','Australien','Arktis','Antarktis','Meer'];
+  const l=[...namen.values()].filter(t=>(!f.g||t.g===f.g)&&(!f.k||t.d?.k?.includes(f.k))&&(!f.h||t.d?.h===f.h)&&(!f.nah||t.d?.nah===f.nah)
+    &&(!f.s||(f.s==='ja')===gesehen(tkey(t.n)))&&(!zst||zst.status(t.n)==='ja')).sort((a,b)=>a.n.localeCompare(b.n,'de'));
+  const reihe=(feld,titel,opts)=>`<div class="lfr"><span>${titel}</span><div class="chips scroll">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div></div>`;
+  const aktiv=['g','k','h','nah','s','z'].filter(k=>f[k]).length;
+  const zl=zooMitListe();if(f.z&&!zl.includes(f.z))zl.unshift(f.z);
+  $('#view').innerHTML=`<form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
+    <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
+    ${reihe('g','Gruppe',Object.keys(TIERIC).map(g=>[g,TIERIC[g]+' '+g]))}
+    <details ${aktiv>(f.g?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
+    ${reihe('k','Lebt in',KONT.map(k=>[k,k]))}
+    ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
+    ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
+    ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
+    ${!zl.length?'<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>':''}<p class="muted">${l.length} von ${namen.size} Tieren${aktiv?' · <a href="#" id="lfreset">Filter zurücksetzen</a>':''} · ✓ = schon gesehen</p>
+    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+  $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;LS.set('lexfilter',f);lexikon()});
+  const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{g:'',k:'',h:'',nah:'',s:'',z:''});lexikon()};
+  $('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
   $('#lxs').oninput=e=>{const q=tkey(e.target.value);$$('.lexgrid .lx').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none')};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(q)location.hash='lex-'+encodeURIComponent(tkey(q))};
 }
@@ -1761,10 +2317,12 @@ function personDialog(p,nachher){
   const d=dialog(`<h3 style="margin-top:0">${neu?'Neue Person':'Person ändern'}</h3>
     <label>Name</label><input id="pn" value="${esc(p.name)}" placeholder="z. B. Lea">
     <label>Symbol</label><div class="chips">${PSYM.map(x=>`<button class="chip ${x===p.sym?'on':''}" data-ps="${x}" style="font-size:22px">${x}</button>`).join('')}</div>
+    <label>Bild auf dem Entdecker-Pass</label><div class="chips">${[['m','👧 Mädchen'],['j','👦 Junge'],['','🎲 Zufällig']].map(([k,t])=>`<button class="chip ${(p.bild||'')===k?'on':''}" data-pb="${k}">${t}</button>`).join('')}</div>
     <label>Farbe</label><div class="chips">${PFARBE.map(x=>`<button class="chip ${x===p.farbe?'on':''}" data-pf2="${x}" style="background:${x};width:44px;height:44px;border:3px solid ${x===p.farbe?'#222':'#fff'}"></button>`).join('')}</div>
     <div class="row"><button class="btn" id="pok">✓ Speichern</button><button class="btn alt" id="pab">Abbrechen</button></div>`);
   d.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{p.sym=b.dataset.ps;d.querySelectorAll('[data-ps]').forEach(x=>x.classList.toggle('on',x===b))});
   d.querySelectorAll('[data-pf2]').forEach(b=>b.onclick=()=>{p.farbe=b.dataset.pf2;d.querySelectorAll('[data-pf2]').forEach(x=>x.style.borderColor=x===b?'#222':'#fff')});
+  d.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>{p.bild=b.dataset.pb;d.querySelectorAll('[data-pb]').forEach(x=>x.classList.toggle('on',x===b))});
   d.querySelector('#pab').onclick=()=>d.remove();
   d.querySelector('#pok').onclick=()=>{const n=d.querySelector('#pn').value.trim();if(!n){toast('Bitte einen Namen eingeben.');return}
     p.name=n;if(neu)personen.push(p);person=p.id;spar();d.remove();nachher&&nachher()};
@@ -1830,18 +2388,26 @@ async function liste(id){
   const samml=tierSammlung();
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   const n=l.tiere.filter(t=>t.ok).length;
-  // Vorschläge: Tiere des Parks und aus dem Lexikon
-  const vor=[...new Set([...(l.park?(bew[l.park]?.tiere||[]).map(t=>t.name).filter(Boolean):[]),...TIERDATEN.map(t=>t.n)])].filter(v=>!l.tiere.some(t=>tkey(t.n)===tkey(v)));
+  // Welche Tiere gibt es im Park? (nur bei Listen mit Park)
+  const ps=l.park?parkTierStatus(l.park):null;
+  const st=v=>ps&&ps.hatDaten?ps.status(v):ps?ps.status(v)||'?':'';
+  // Vorschläge: zuerst Tiere, die im Park bekannt sind, dann das Lexikon
+  let vor=[...new Set([...(l.park?(bew[l.park]?.tiere||[]).map(t=>t.name).filter(Boolean):[]),...(ps?ps.extra:[]),...TIERDATEN.map(t=>t.n)])].filter(v=>!l.tiere.some(t=>tkey(t.n)===tkey(v)));
+  if(ps)vor=vor.filter(v=>st(v)!=='nein').sort((a,b)=>(st(b)==='ja')-(st(a)==='ja'));
+  const web=l.park&&(finde(l.park)||parks[l.park]);
   $('#view').innerHTML=`<p class="muted" style="margin-top:0">${listeIc(l)} ${esc(listeInfo(l))}</p>
     <div class="prog big"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div>
     <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
-    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<span class="em">${tierEmoji(t.n)}</span>`}
-      <b>${esc(t.n)}</b>${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
+    ${ps?`<div class="ptstat" id="ptstat">${ps.hatDaten?`🔍 <b>Im Park bekannt:</b> ${l.tiere.filter(t=>st(t.n)==='ja').length} von ${l.tiere.length} Tieren auf der Liste. Grau = nicht bestätigt, bitte prüfen.`:'🔍 Für diesen Park ist noch keine Tierliste bekannt. Ob es die Tiere dort gibt, bitte auf der Website prüfen.'}
+      ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
+    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<span class="em">${tierEmoji(t.n)}</span>`}
+      <b>${esc(t.n)}</b>${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
       <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
     <h3>Tier hinzufügen</h3>
     <form id="ef" class="row" style="margin-top:0"><input id="ei" list="eil" placeholder="Tierart, z. B. Pinguin" style="flex:3 1 180px"><button class="btn alt">➕</button></form>
     <datalist id="eil">${alleTiernamen().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
-    <div class="chips scroll">${vor.slice(0,40).map(v=>`<button class="chip" data-ev="${esc(v)}">${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
+    ${ps&&ps.hatDaten?'<p class="muted" style="margin:0 0 4px">Grün = im Park bekannt · gestrichelt = nicht bestätigt</p>':''}
+    <div class="chips scroll">${vor.slice(0,50).map(v=>`<button class="chip ${st(v)==='ja'?'bek':ps&&ps.hatDaten?'unbek':''}" data-ev="${esc(v)}">${st(v)==='ja'?'✓ ':''}${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
     <div class="row"><button class="btn" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button></div>
     <div class="row"><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
     ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
@@ -1851,10 +2417,16 @@ async function liste(id){
       <button class="btn" style="width:100%;margin-top:8px" data-kp="*">Für alle anderen</button>`);
     d.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const ids=b.dataset.kp==='*'?personen.filter(p=>p.id!==l.person).map(p=>p.id):[b.dataset.kp];
       ids.forEach(pid=>listeKopieren(l,pid));spar();d.remove();toast(ids.length===1?'Kopie für '+pers(ids[0]).name+' erstellt':ids.length+' Kopien erstellt')})};
-  const add=name=>{name=name.trim();if(!name||l.tiere.some(t=>tkey(t.n)===tkey(name)))return;l.tiere.push({n:name,ok:false});spar();liste(id)};
+  const add=name=>{name=name.trim();if(!name||l.tiere.some(t=>tkey(t.n)===tkey(name)))return;
+    if(ps&&st(name)==='nein'){toast('Bei diesem Park als «gibt es hier nicht» markiert.');return}
+    l.tiere.push({n:name,ok:false});spar();
+    if(ps&&ps.hatDaten&&st(name)!=='ja')toast('Hinweis: Ob es '+name+' hier gibt, ist nicht bestätigt. Bitte prüfen.');
+    liste(id)};
   $('#ef').onsubmit=e=>{e.preventDefault();add($('#ei').value)};
   $$('[data-ev]').forEach(c=>c.onclick=()=>add(c.dataset.ev));
-  $$('[data-ex]').forEach(b=>b.onclick=e=>{e.stopPropagation();l.tiere.splice(+b.dataset.ex,1);spar();liste(id)});
+  $$('[data-ex]').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=l.tiere.splice(+b.dataset.ex,1)[0];spar();liste(id);toast(w.n+' entfernt')});
+  // Gehege aus OpenStreetMap im Hintergrund holen, danach Seite neu zeichnen
+  if(ps&&!ps.osmGeprueft&&!liste.laeuft){liste.laeuft=1;parkTiereOSM(l.park).then(o=>{liste.laeuft=0;if(location.hash==='#liste-'+id)liste(id)})}
   $$('[data-et]').forEach(el=>el.onclick=()=>{const t=l.tiere[+el.dataset.et];t.ok?zuruecksetzenDialog(l,t):abhakenDialog(l,t)});
   $('#ebe').onclick=()=>{$('.entd').classList.toggle('edit');
     const nn=$('#ebe').dataset.on?null:1;$('#ebe').dataset.on=nn||'';$('#ebe').textContent=nn?'✓ Fertig':'✏️ Bearbeiten';
@@ -1863,7 +2435,48 @@ async function liste(id){
     l.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am});spar();liste(id)};
   $('#edl').onclick=()=>{const b=$('#edl');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
     listen=listen.filter(x=>x!==l);spar();location.hash='entd'};
-  $('#edr').onclick=()=>entdeckerDruck(l);
+  $('#edr').onclick=()=>passDialog(l);
+}
+// --- Welche Tiere leben in diesem Park? ---
+// Quellen: eigene Einträge (Bewertung, Album) und Gehege aus OpenStreetMap (attraction=animal, species:de)
+async function parkTiereOSM(pid){
+  const b=bew[pid];if(b?.osmTiere&&Date.now()-new Date(b.osmStand||0)<30*864e5)return b.osmTiere;
+  const x=finde(pid)||parks[pid];if(!x)return null;
+  const m=pid.match(/^osm-(node|way|relation)-(\d+)$/);
+  const bereich=m&&m[1]!=='node'?`${m[1]==='way'?'way':'rel'}(${m[2]});map_to_area->.a;`:'';
+  const wo=bereich?'(area.a)':`(around:500,${x.lat},${x.lon})`;
+  const q=`[out:json][timeout:20];${bereich}(nwr["attraction"="animal"]${wo};nwr["species:de"]${wo};nwr["zoo:species"]${wo};);out tags;`;
+  for(const sv of ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),18000);
+      const r=await fetch(sv,{method:'POST',signal:ab.signal,body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});clearTimeout(tm);
+      if(!r.ok)continue;const j=await r.json();
+      const namen=[];j.elements.forEach(e=>{const t=e.tags||{};['name','name:de','species:de','species','zoo:species','description'].forEach(k=>{if(t[k])namen.push(...String(t[k]).split(';'))})});
+      const bb=B(pid);bb.osmTiere=[...new Set(namen.map(n=>n.trim()).filter(Boolean))];bb.osmStand=new Date().toISOString();spar();return bb.osmTiere;
+    }catch(e){}
+  }
+  return null;
+}
+// Passt ein Tiername zu einem Text (z. B. «Elefant» zu «Elefantenpark»)?
+function tierInText(name,text){
+  const t=tkey(text),lt=lexFinde(name);
+  const woerter=[tkey(name),...(lt?.a||[]),lt?tkey(lt.w):''].filter(w=>w&&w.length>=3);
+  // Wortstamm: Endungen wie -e, -en, -n weglassen (Löwe → löw, Pinguine → pinguin)
+  const rx=w=>new RegExp('(^|[\\s\\-(/,«"])'+w.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&'));
+  return woerter.some(w=>rx(w).test(t)||(w.length>4&&rx(w.replace(/(en|e|n)$/,'')).test(t)));
+}
+function parkTierStatus(pid){
+  const b=bew[pid]||{};
+  const eigene=[...(b.tiere||[]).map(t=>t.name),...sicht.filter(v=>v.park===pid).map(v=>v.tier),...zooTiere(pid)].filter(Boolean);
+  const osmT=b.osmTiere||[];
+  const nicht=(b.nichtDa||[]);
+  return {
+    hatDaten:eigene.length>0||osmT.length>0,
+    osmGeprueft:!!b.osmStand,anzOSM:osmT.length,
+    // 'ja' = bekannt, 'nein' = gibt es hier nicht (selbst markiert), '' = unbekannt
+    status:n=>nicht.some(x=>tkey(x)===tkey(n))?'nein':eigene.some(e=>tkey(e)===tkey(n)||tierInText(n,e))||osmT.some(o=>tierInText(n,o))?'ja':'',
+    // Arten aus OpenStreetMap, die nicht im Lexikon sind (z. B. «Schneeleopard»)
+    extra:osmT.filter(o=>!/(haus|anlage|gehege|park|stall|voliere|halle|welt|land|insel|weg|platz|teich)/i.test(o)&&!TIERDATEN.some(t=>tierInText(t.n,o)))
+  };
 }
 // Abhaken: wo und wann gesehen, auf Wunsch ins Tier-Album übernehmen
 function abhakenDialog(l,t){
@@ -1873,7 +2486,9 @@ function abhakenDialog(l,t){
     <label>Wann?</label><div class="grid2"><input type="date" id="dd" value="${l.datum&&l.datum<=heute()?l.datum:heute()}"><input type="time" id="dz" value="${String(j.getHours()).padStart(2,'0')}:${String(j.getMinutes()).padStart(2,'0')}"></div>
     <label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px"><input type="checkbox" id="da" checked style="width:24px;height:24px"> Ins Tier-Album übernehmen</label>
     <div class="row"><button class="btn" id="dok">✓ Gesehen</button><button class="btn alt" id="dfo">📷 Mit Foto</button></div>
-    <div class="row" style="margin-top:0"><button class="btn alt" id="dab">Abbrechen</button></div>`);
+    <div class="row" style="margin-top:0"><button class="btn alt" id="dab">Abbrechen</button></div>
+    ${l.park&&parkTierStatus(l.park).status(t.n)!=='ja'?`<p class="muted" style="margin-bottom:4px">Nicht gefunden, weil es dieses Tier im Park gar nicht gibt?</p><div class="row" style="margin-top:0"><button class="btn alt" id="dnd">✗ Gibt es hier nicht (entfernen)</button></div>`:''}`);
+  const dnd=d.querySelector('#dnd');if(dnd)dnd.onclick=()=>{const b=B(l.park);b.nichtDa=[...new Set([...(b.nichtDa||[]),t.n])];l.tiere=l.tiere.filter(x=>x!==t);spar();d.remove();liste(l.id);toast(t.n+' als «gibt es hier nicht» gemerkt')};
   const fertig=foto=>{
     t.ok=true;t.wo=$('#dw').value;t.woName=t.wo?parkName(t.wo):'';t.am=$('#dd').value;
     if($('#da').checked){const lt=lexFinde(t.n);
@@ -1905,14 +2520,117 @@ function fertigDialog(l){
   d.querySelector('#fl').onclick=()=>d.remove();
   d.querySelector('#fr').onclick=()=>{l.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am});spar();d.remove();liste(l.id)};
 }
+// --- Kindgerechtes Entdecker-Bild (gezeichnet, jedes Mal etwas anders) ---
+// art: 'm' = Mädchen, 'j' = Junge
+function entdeckerBild(art){
+  const z=a=>a[Math.floor(Math.random()*a.length)];
+  const haut=z(['#f8d9bd','#f1c7a1','#e2a978','#c68a5c','#9a6440']);
+  const haar=z(['#3b2a1e','#6b4226','#d9a441','#b5502d','#1f1f1f','#8a5a2b']);
+  const hemd=z(['#3f8a2a','#e8743b','#2f6fa8','#c2405a','#6a4aa8','#d0a21e','#1f8a70']);
+  const hut=z(['#d9b36c','#c9a15a','#a9c46a','#e3c27d']);
+  const tuch=z(['#e8433b','#f0b429','#3aa0d8','#ff7eb6','#7cc26a']);
+  const himmel=z([['#cfeefe','#fff3d6'],['#d9f2e6','#fff7e0'],['#e6e0ff','#fff1e0'],['#ffe9d6','#fffbe8']]);
+  const tier=z(['🦋','🐞','🐸','🦔','🐿️','🦉','🐢','🐌','🐝','🦊','🐰','🐥']);
+  const werkzeug=z(['fernglas','lupe','netz']);
+  const id='g'+Math.random().toString(36).slice(2,7);
+  // Haare
+  const haareHinten=art==='m'?z([
+    `<circle cx="58" cy="112" r="15" fill="${haar}"/><circle cx="142" cy="112" r="15" fill="${haar}"/><circle cx="52" cy="128" r="11" fill="${haar}"/><circle cx="148" cy="128" r="11" fill="${haar}"/><circle cx="64" cy="100" r="5" fill="${tuch}"/><circle cx="136" cy="100" r="5" fill="${tuch}"/>`,
+    `<path d="M62 92 Q58 140 74 150 L126 150 Q142 140 138 92 Z" fill="${haar}"/>`,
+    `<path d="M138 96 Q160 110 150 140 Q146 120 134 112 Z" fill="${haar}"/><circle cx="140" cy="100" r="5" fill="${tuch}"/>`]):'';
+  const haareVorne=art==='m'?`<path d="M64 92 Q70 66 100 64 Q130 66 136 92 Q122 80 100 82 Q80 80 64 92 Z" fill="${haar}"/>`
+    :z([`<path d="M63 94 Q64 64 100 62 Q136 64 137 94 Q128 78 114 84 Q106 74 96 82 Q84 74 74 86 Q68 86 63 94 Z" fill="${haar}"/>`,
+        `<path d="M64 92 Q66 66 100 64 Q134 66 136 92 Q118 76 100 80 Q82 76 64 92 Z" fill="${haar}"/><circle cx="72" cy="86" r="6" fill="${haar}"/><circle cx="128" cy="86" r="6" fill="${haar}"/>`]);
+  const wimpern=art==='m'?`<path d="M80 92 l-4 -4 M120 92 l4 -4" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/>`:'';
+  const werk={
+    fernglas:`<g><rect x="80" y="146" width="16" height="22" rx="7" fill="#2f3b45"/><rect x="104" y="146" width="16" height="22" rx="7" fill="#2f3b45"/><rect x="94" y="152" width="12" height="7" fill="#2f3b45"/>
+      <circle cx="88" cy="168" r="6" fill="#8fd3ff"/><circle cx="112" cy="168" r="6" fill="#8fd3ff"/><circle cx="78" cy="160" r="7" fill="${haut}"/><circle cx="122" cy="160" r="7" fill="${haut}"/>
+      <path d="M80 146 Q100 128 120 146" stroke="#7d5530" stroke-width="2.5" fill="none"/></g>`,
+    lupe:`<g><line x1="150" y1="175" x2="136" y2="155" stroke="#7d5530" stroke-width="7" stroke-linecap="round"/><circle cx="128" cy="143" r="15" fill="#d8f1ff" fill-opacity=".85" stroke="#2f3b45" stroke-width="5"/>
+      <path d="M121 137 q4 -5 10 -4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="148" cy="170" r="8" fill="${haut}"/></g>`,
+    netz:`<g><line x1="150" y1="190" x2="168" y2="110" stroke="#9b6a3c" stroke-width="5" stroke-linecap="round"/><ellipse cx="170" cy="100" rx="18" ry="13" fill="#fff" fill-opacity=".55" stroke="#9b6a3c" stroke-width="3"/>
+      <path d="M156 104 q14 26 26 0" fill="#fff" fill-opacity=".6" stroke="#cfcfcf" stroke-width="1.5"/><circle cx="152" cy="176" r="8" fill="${haut}"/></g>`
+  }[werkzeug];
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="ebild">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${himmel[0]}"/><stop offset="1" stop-color="${himmel[1]}"/></linearGradient><clipPath id="${id}c"><circle cx="100" cy="100" r="98"/></clipPath></defs>
+  <g clip-path="url(#${id}c)">
+  <rect width="200" height="200" fill="url(#${id})"/>
+  <circle cx="162" cy="38" r="17" fill="#ffd45c"/>
+  <path d="M0 150 Q50 120 100 140 Q150 160 200 130 L200 200 L0 200 Z" fill="#9fd17f"/>
+  <path d="M0 172 Q60 150 120 168 Q170 182 200 166 L200 200 L0 200 Z" fill="#6fb35a"/>
+  <path d="M14 60 q16 -22 30 -4 q-16 20 -30 4 Z" fill="#7cc26a"/><path d="M22 64 l14 -10" stroke="#3f8a2a" stroke-width="1.5"/>
+  ${haareHinten}
+  <path d="M56 200 Q58 150 100 146 Q142 150 144 200 Z" fill="${hemd}"/>
+  <path d="M84 146 L100 166 L116 146 Z" fill="${tuch}"/>
+  <rect x="91" y="128" width="18" height="16" rx="6" fill="${haut}"/>
+  <circle cx="100" cy="100" r="38" fill="${haut}"/>
+  <circle cx="62" cy="104" r="7" fill="${haut}"/><circle cx="138" cy="104" r="7" fill="${haut}"/>
+  ${haareVorne}
+  <ellipse cx="86" cy="100" rx="5.5" ry="7" fill="#2b2b2b"/><ellipse cx="114" cy="100" rx="5.5" ry="7" fill="#2b2b2b"/>
+  <circle cx="88" cy="97" r="2" fill="#fff"/><circle cx="116" cy="97" r="2" fill="#fff"/>${wimpern}
+  <circle cx="76" cy="114" r="6" fill="#ff8fa3" fill-opacity=".55"/><circle cx="124" cy="114" r="6" fill="#ff8fa3" fill-opacity=".55"/>
+  <path d="M90 116 Q100 126 110 116" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="72" rx="56" ry="11" fill="${hut}"/><path d="M68 72 Q70 40 100 40 Q130 40 132 72 Z" fill="${hut}"/>
+  <rect x="69" y="62" width="62" height="7" fill="#7d5530" opacity=".55"/>
+  ${werk}
+  <text x="${werkzeug==='lupe'?'42':'40'}" y="${werkzeug==='netz'?'168':'166'}" font-size="28" text-anchor="middle">${tier}</text>
+  </g><circle cx="100" cy="100" r="97" fill="none" stroke="#fff" stroke-width="4"/></svg>`;
+}
+
+// ============================================================
+//   Entdecker-Pass mit Romans Bildern (3 Stile, 10 Welten, Entdecker/Entdeckerinnen)
+//   Bilder liegen in pass-bilder-A.js / -B.js / -C.js und werden erst bei Bedarf geladen
+// ============================================================
+const PSTILE=[['A','✏️ Klarer Cartoon'],['B','📖 Bilderbuch'],['C','⭐ Abenteuer-Sticker']];
+const PWELTEN=[['wald','🌲 Wald'],['berge','⛰️ Berge'],['see-und-fluss','🏞️ See und Fluss'],['meer','🌊 Meer'],['dschungel','🌴 Dschungel'],['savanne','🦒 Savanne'],['wueste','🏜️ Wüste'],['polarwelt','🧊 Polarwelt'],['streichelzoo','🐐 Streichelzoo'],['weltall','🚀 Weltall']];
+function passBilderLaden(stil){
+  if(window.PASSBILD?.[stil])return Promise.resolve(true);
+  return new Promise(ok=>{const s=document.createElement('script');s.src='pass-bilder-'+stil+'.js';s.onload=()=>ok(!!window.PASSBILD?.[stil]);s.onerror=()=>ok(false);document.head.append(s)});
+}
+// Auswahl-Dialog für den Pass: Stil, Welt, Entdeckerin/Entdecker, Figur
+function passDialog(l){
+  const vor=LS.get('passwahl',{});
+  const w={stil:vor.stil||'A',welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
+  const d=dialog('<p><span class="spin"></span> Bilder werden geladen …</p>');
+  const zeichne=async()=>{
+    const ok=await passBilderLaden(w.stil);
+    if(!ok){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass</h3><p>Die Pass-Bilder sind noch nicht online (Dateien «pass-bilder-A/B/C.js» hochladen). Ich nehme solange das gezeichnete Bild.</p>
+      <div class="row"><button class="btn" data-eb="m">👧 Entdeckerin</button><button class="btn" data-eb="j">👦 Entdecker</button></div>`;
+      d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{d.remove();entdeckerDruck(l,b.dataset.eb)});return}
+    const P=PASSBILD[w.stil];
+    const figs=a=>Object.keys(P[a]).filter(k=>k.startsWith(w.welt+'-')).map(k=>[a,k]);
+    const liste=w.art?figs(w.art):[...figs('m'),...figs('j')];
+    if(w.figur&&!liste.some(([a,k])=>a+'/'+k===w.figur))w.figur='';
+    const chip=(feld,v,t)=>`<button class="chip ${w[feld]===v?'on':''}" data-pw2="${feld}" data-pv="${v}">${t}</button>`;
+    d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass gestalten</h3>
+      <div style="position:relative;height:90px;border-radius:12px;overflow:hidden;margin-bottom:8px"><img src="${P.balken[w.welt]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
+      <label>Stil</label><div class="chips scroll">${PSTILE.map(([v,t])=>chip('stil',v,t)).join('')}</div>
+      <label>Welt</label><div class="chips scroll">${PWELTEN.map(([v,t])=>chip('welt',v,t)).join('')}</div>
+      <label>Wer?</label><div class="chips">${chip('art','m','👧 Entdeckerin')}${chip('art','j','👦 Entdecker')}${chip('art','','Alle')}</div>
+      <label>Figur</label><div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="chip ${w.figur?'':'on'}" data-fig="" style="width:64px;height:64px;font-size:26px">🎲</button>
+        ${liste.map(([a,k])=>`<img src="${P[a][k]}" data-fig="${a}/${k}" alt="" style="width:64px;height:64px;aspect-ratio:1;border-radius:50%;cursor:pointer;outline:${w.figur===a+'/'+k?'4px solid var(--acc,#3f8a2a)':'none'}">`).join('')}</div>
+      <p class="muted">🎲 = jedes Mal eine andere passende Figur.</p>
+      <div class="row"><button class="btn" id="pdr">🖨️ Drucken</button><button class="btn alt" id="pab2">Abbrechen</button></div>`;
+    d.querySelectorAll('[data-pw2]').forEach(b=>b.onclick=()=>{w[b.dataset.pw2]=b.dataset.pv;zeichne()});
+    d.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{w.figur=b.dataset.fig;zeichne()});
+    d.querySelector('#pab2').onclick=()=>d.remove();
+    d.querySelector('#pdr').onclick=()=>{
+      const [a,k]=(w.figur||(liste[Math.floor(Math.random()*liste.length)]||[]).join('/')).split('/');
+      LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});d.remove();
+      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''})};
+  };
+  zeichne();
+}
 // Entdecker-Pass für Kinder (A4): Tiere zum Abhaken, Parkplan wenn vorhanden
-async function entdeckerDruck(l){
+async function entdeckerDruck(l,art='m',bilder=null){
   const samml=tierSammlung();
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
   if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
   await druckeHTML(`<div class="dp ep">
-    <div class="eph"><div><div class="k">🔍 Entdecker-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>
+    ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
+    :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
     <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
     <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<div class="em">${tierEmoji(t.n)}</div>`}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
     <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
@@ -2012,7 +2730,7 @@ function quizFragen(stufe){
   const T=TIERDATEN,F=[];
   const art=t=>t.n;
   const opts=(richtig,pool)=>mische([richtig,...mische(pool.filter(x=>x!==richtig)).slice(0,3)]);
-  const GR=Object.keys(TIERIC),KO=['Afrika','Asien','Europa','Nordamerika','Südamerika','Australien','Arktis'],NA=['Fleisch','Pflanzen','Insekten','Fisch','Allesfresser'];
+  const GR=Object.keys(TIERIC),KO=['Afrika','Asien','Europa','Nordamerika','Südamerika','Australien','Arktis','Antarktis'],NA=['Fleisch','Pflanzen','Insekten','Fisch','Allesfresser'];
   mische(T).forEach(t=>{
     // Welches Tier ist das? (Symbol)
     if(t.e!=='🐾'&&t.e!=='🐦'&&!T.some(o=>o!==t&&o.e===t.e))F.push({typ:'kind',f:'Welches Tier ist das?',gross:t.e,o:opts(t.n,T.map(art)),r:t.n,info:t.fakt});
@@ -2328,6 +3046,7 @@ function route(){
   if(h==='liste-neu')return listeNeu();
   if(h.startsWith('liste-'))return liste(h.slice(6));
   if(h.startsWith('lex-'))return lexSeite(h.slice(4));
+  if(h.startsWith('zt-'))return zooListe(h.slice(3));
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
@@ -2349,7 +3068,7 @@ document.addEventListener('click',e=>{
 });
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
-darstellung();route();
+darstellung();route();gemeinsamLaden();
 // Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Hinweis, wenn kein Netz da ist
