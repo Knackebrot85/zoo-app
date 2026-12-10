@@ -199,6 +199,13 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .lfr{display:flex;align-items:center;gap:8px}.lfr>span{font-weight:800;font-size:13px;color:var(--mute);min-width:62px}.lfr .chips{margin:4px 0;flex:1;min-width:0}
 .lfd summary{cursor:pointer;font-weight:800;margin:4px 0 6px}
 .qstufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.qstufen .btn{flex-direction:column;display:flex;align-items:center;gap:2px;padding:12px 8px;height:auto}.qstufen small{font-weight:400;opacity:.85;font-size:12px}
+.twpfad{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:15px}.twpfad a{font-weight:700}
+.twgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.twk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
+.twk .em{font-size:38px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
+.lexgrid .twkopf{grid-column:1/-1;margin:18px 0 0;font-size:1.25rem}
+.lx img.tbc{width:52px;height:52px}.lx img.tbf{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+.et img.tbc{width:70px;height:70px;aspect-ratio:auto;object-fit:contain}.epc img.tbc{width:24mm;height:24mm;object-fit:contain}
 .lexgrid .famkopf{grid-column:1/-1;margin:14px 0 0;font-size:1.05rem}.lexgrid .famkopf small{font-weight:400;opacity:.6}
 .tiles.edit [data-kw]{touch-action:none;cursor:grab}
 .kgeist{position:fixed;z-index:80;pointer-events:none;transform:scale(1.1);opacity:.9;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
@@ -752,7 +759,7 @@ const KACHELN = [
   ['album','Tier-Album','#9b7bd0,#6a4aa8'],
   ['sichtl','Sichtungen','#8a6fd0,#4f3a98'],
   ['entd','Entdecker','#7cc26a,#3f8a2a'],
-  ['lex','Tierlexikon','#d9a05b,#a8692a'],
+  ['lex','Tierwelt','#d9a05b,#a8692a'],
   ['quiz','Tier-Quiz','#e86fb0,#b03c7e'],
   ['jahr','Jahresrückblick','#6f8fe0,#3a4fa3'],
   ['rang','Rangliste','#e5934a,#b85f1d'],
@@ -792,7 +799,7 @@ function home(){
   seite('home','Zoo & Tierpark');
   const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
   $('#view').innerHTML=`
-    <div class="hero${startBalken()?' bild':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
+    <div class="hero${startBalken()?' bild':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen, z. B. Zoo Zürich" autocomplete="off"></div><button class="btn">Suchen</button></form>
     ${kEdit?'<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>':''}
@@ -2056,80 +2063,112 @@ TIERDATEN.push(
 
 const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
 // ============================================================
-//   Feinere Gruppen im Lexikon («Tierfamilie»): ordnen und filtern
-//   Aufbau: 'Gruppe': ['Symbol', [Tiere …]]  (Tiere ohne Eintrag kommen unter «Weitere …»)
+//   Tierwelt (nach Romans Struktur): Tiergruppe → Untergruppe → Kategorie → Tierart
+//   Aufbau: [Tiergruppe, Symbol, Stamm, Klasse=Untergruppe?, [[Untergruppe, Symbol, [[Kategorie, Symbol, 'Tier, Tier, …'], …]], …]]
+//   Leere Kategorien sind vorbereitet (für spätere Tiere) und werden nicht angezeigt.
 // ============================================================
-const FAMILIEN={
- // Säugetiere
- 'Katzen':['🐈',['Löwe','Tiger','Leopard','Gepard','Schneeleopard','Jaguar','Puma','Luchs','Wildkatze','Ozelot','Serval','Karakal','Manul','Nebelparder']],
- 'Hunde und Füchse':['🐺',['Wolf','Fuchs','Polarfuchs','Fennek','Afrikanischer Wildhund','Goldschakal','Mähnenwolf']],
- 'Bären':['🐻',['Eisbär','Braunbär','Grosser Panda','Malaienbär','Brillenbär','Lippenbär','Schwarzbär']],
- 'Marder, Otter, Kleinbären':['🦦',['Dachs','Fischotter','Hermelin','Steinmarder','Baummarder','Iltis','Mauswiesel','Vielfrass','Zwergotter','Riesenotter','Seeotter','Waschbär','Nasenbär','Roter Panda']],
- 'Hyänen, Mangusten und Verwandte':['🦡',['Tüpfelhyäne','Erdmännchen','Binturong','Fossa']],
- 'Robben':['🦭',['Seehund','Seelöwe','Walross','Kegelrobbe']],
- 'Wale und Delfine':['🐋',['Delfin','Orca','Blauwal','Buckelwal','Pottwal','Narwal','Beluga']],
- 'Menschenaffen':['🦍',['Gorilla','Schimpanse','Bonobo','Orang-Utan','Gibbon']],
- 'Affen':['🐒',['Totenkopfäffchen','Pavian','Zwergseidenäffchen','Kapuzineraffe','Brüllaffe','Klammeraffe','Mandrill','Berberaffe','Rotgesichtsmakak','Dschelada','Löwenäffchen','Nasenaffe']],
- 'Lemuren und Loris':['🐾',['Katta','Vari','Plumplori']],
- 'Elefanten und Seekühe':['🐘',['Elefant','Seekuh','Klippschliefer']],
- 'Pferde, Nashörner, Tapire':['🐎',['Zebra','Pferd','Esel','Przewalski-Pferd','Nashorn','Panzernashorn','Tapir']],
- 'Rinder, Antilopen, Ziegen':['🐂',['Wisent','Bison','Yak','Wasserbüffel','Kuh','Kaffernbüffel','Watussirind','Gnu','Elenantilope','Springbock','Impala','Oryx','Kudu','Bongo','Moschusochse','Takin','Steinbock','Gämse','Mufflon','Ziege','Schaf']],
- 'Hirsche':['🦌',['Reh','Rothirsch','Damhirsch','Elch','Rentier','Davidshirsch','Sikahirsch','Muntjak','Pudu']],
- 'Giraffen':['🦒',['Giraffe','Okapi']],
- 'Kamele':['🐪',['Kamel','Dromedar','Lama','Alpaka','Guanako']],
- 'Schweine und Flusspferde':['🐗',['Wildschwein','Warzenschwein','Schwein','Hirscheber','Flusspferd','Zwergflusspferd']],
- 'Nagetiere':['🐿️',['Murmeltier','Biber','Eichhörnchen','Siebenschläfer','Capybara','Meerschweinchen','Stachelschwein','Präriehund','Haselmaus','Hausmaus','Nacktmull','Chinchilla','Hamster']],
- 'Hasen':['🐇',['Feldhase','Wildkaninchen','Schneehase']],
- 'Igel, Maulwürfe, Spitzmäuse':['🦔',['Igel','Maulwurf','Spitzmaus']],
- 'Fledertiere':['🦇',['Fledermaus','Fledermaus Mausohr','Flughund']],
- 'Beuteltiere':['🦘',['Känguru','Wallaby','Koala','Wombat','Beutelteufel']],
- 'Ameisenbären, Faultiere, Gürteltiere':['🦥',['Ameisenbär','Faultier','Gürteltier','Erdferkel']],
- 'Kloakentiere':['🦫',['Schnabeltier','Ameisenigel']],
- // Vögel
- 'Pinguine':['🐧',['Pinguin','Kaiserpinguin','Königspinguin','Eselspinguin','Humboldtpinguin','Brillenpinguin']],
- 'Greifvögel':['🦅',['Steinadler','Bartgeier','Gänsegeier','Weisskopfseeadler','Wanderfalke','Turmfalke','Mäusebussard','Rotmilan','Schwarzmilan','Sperber','Habicht','Fischadler','Sekretär','Andenkondor']],
- 'Eulen':['🦉',['Uhu','Waldkauz','Schleiereule','Schneeeule','Steinkauz','Sperlingskauz','Waldohreule']],
- 'Papageien':['🦜',['Ara','Kakadu','Wellensittich','Graupapagei','Kea','Allfarblori']],
- 'Laufvögel':['🐦',['Strauss','Emu','Nandu','Kasuar','Kiwi']],
- 'Hühnervögel':['🐓',['Pfau','Auerhuhn','Truthuhn','Fasan','Huhn','Alpenschneehuhn','Birkhuhn']],
- 'Enten, Gänse, Schwäne':['🦆',['Höckerschwan','Stockente','Gans','Reiherente','Gänsesäger','Mandarinente','Nilgans']],
- 'Störche, Reiher, Ibisse':['🪶',['Weissstorch','Schwarzstorch','Graureiher','Silberreiher','Marabu','Waldrapp','Scharlachsichler','Schuhschnabel','Pelikan','Flamingo','Kormoran']],
- 'Kraniche und Rallen':['🪶',['Kranich','Kronenkranich','Blässhuhn','Teichhuhn']],
- 'Wat- und Seevögel':['🌊',['Kiebitz','Bekassine','Austernfischer','Lachmöwe','Grosser Brachvogel','Papageitaucher','Haubentaucher','Zwergtaucher']],
- 'Rabenvögel':['🐦‍⬛',['Kolkrabe','Elster','Alpendohle','Rabenkrähe','Dohle','Eichelhäher','Alpenkrähe','Tannenhäher']],
- 'Spechte':['🐦',['Buntspecht','Grünspecht','Schwarzspecht']],
- 'Tauben und Kuckucke':['🕊️',['Ringeltaube','Türkentaube','Strassentaube','Kuckuck']],
- 'Segler und Kolibris':['🐦',['Mauersegler','Alpensegler','Kolibri']],
- 'Bunte Exoten':['🌈',['Eisvogel','Bienenfresser','Wiedehopf','Tukan','Nashornvogel','Jägerliest']],
- 'Singvögel':['🎶',['Rotkehlchen','Blaumeise','Amsel','Spatz','Rauchschwalbe','Kohlmeise','Buchfink','Star','Mehlschwalbe','Bachstelze','Hausrotschwanz','Zaunkönig','Wasseramsel','Singdrossel','Mönchsgrasmücke','Goldammer','Stieglitz','Gimpel','Kernbeisser','Grünfink','Erlenzeisig','Feldlerche','Kleiber','Schwanzmeise','Haubenmeise','Wintergoldhähnchen','Neuntöter','Pirol','Braunkehlchen','Mauerläufer','Seidenschwanz','Bergfink']],
- // Reptilien
- 'Krokodile':['🐊',['Krokodil','Alligator','Brillenkaiman','Gangesgavial']],
- 'Schildkröten':['🐢',['Riesenschildkröte','Galápagos-Riesenschildkröte','Landschildkröte','Sumpfschildkröte','Meeresschildkröte','Oliv-Bastardschildkröte','Lederschildkröte','Strahlenschildkröte','Geierschildkröte','Schmuckschildkröte']],
- 'Schlangen':['🐍',['Königspython','Ringelnatter','Kreuzotter','Königskobra','Anakonda','Boa','Würfelnatter','Schlingnatter','Äskulapnatter','Zornnatter','Aspisviper','Schwarze Mamba','Grüne Mamba','Netzpython','Grüner Baumpython','Klapperschlange','Kornnatter']],
- 'Echsen':['🦎',['Chamäleon','Grüner Leguan','Komodowaran','Bartagame','Gecko','Zauneidechse','Blindschleiche','Waldeidechse','Mauereidechse','Smaragdeidechse','Blutsaugeragame','Meerechse','Basilisk','Kragenechse','Dornteufel','Blauzungenskink','Gila-Krustenechse','Tokeh','Leopardgecko','Bindenwaran','Brückenechse']],
- // Amphibien
- 'Frösche und Kröten':['🐸',['Laubfrosch','Grasfrosch','Erdkröte','Gelbbauchunke','Pfeilgiftfrosch']],
- 'Molche und Salamander':['🦎',['Feuersalamander','Bergmolch','Alpensalamander','Axolotl']],
- // Fische
- 'Haie und Rochen':['🦈',['Riffhai','Rochen','Weisser Hai','Walhai','Hammerhai','Mantarochen']],
- 'Fische bei uns (Süsswasser)':['🐟',['Bachforelle','Hecht','Wels','Lachs','Egli','Felchen','Karpfen','Äsche','Barbe','Schleie','Aal','Groppe','Zander','Stör','Elritze','Bitterling','Rotauge']],
- 'Meeresfische':['🐠',['Clownfisch','Seepferdchen','Doktorfisch','Kugelfisch','Muräne','Mondfisch','Thunfisch','Kabeljau','Hering','Anglerfisch','Feuerfisch','Kaiserfisch','Steinfisch','Fliegender Fisch','Quastenflosser','Schlammspringer']],
- 'Aquarien- und Flussfische der Tropen':['🐡',['Piranha','Goldfisch','Koi','Arapaima','Zitteraal','Lungenfisch','Schützenfisch','Guppy','Neonsalmler','Kampffisch','Diskus','Skalar']],
- // Insekten
- 'Schmetterlinge':['🦋',['Tagpfauenauge','Schwalbenschwanz','Zitronenfalter','Monarchfalter']],
- 'Bienen und Ameisen':['🐝',['Honigbiene','Hummel','Waldameise','Blattschneiderameise']],
- 'Käfer':['🐞',['Marienkäfer','Hirschkäfer','Glühwürmchen']],
- 'Heuschrecken, Libellen und Co.':['🦗',['Libelle','Heuschrecke','Gottesanbeterin','Stabheuschrecke']],
- // Wirbellose
- 'Spinnen und Skorpione':['🕷️',['Vogelspinne','Kreuzspinne','Skorpion']],
- 'Krebse':['🦀',['Einsiedlerkrebs','Edelkrebs']],
- 'Weichtiere':['🐙',['Weinbergschnecke','Oktopus']],
- 'Quallen und Seesterne':['🪼',['Qualle','Seestern']]
-};
-// Tierfamilie eines Tiers (Name → Familie), Tiere ohne Eintrag: «Weitere Säugetiere» usw.
-const FAMVON={};Object.entries(FAMILIEN).forEach(([f,[,l]])=>l.forEach(n=>FAMVON[tkey(n)]=f));
-const famVon=t=>FAMVON[tkey(t.n)]||('Weitere '+({Säugetier:'Säugetiere',Vogel:'Vögel',Reptil:'Reptilien',Amphibie:'Amphibien',Fisch:'Fische',Insekt:'Insekten'}[t.g]||t.g));
-const famIc=f=>FAMILIEN[f]?.[0]||'🐾';
+const TIERWELT=[
+ ['Säugetiere','🦁','Chordatiere (Wirbeltiere)',false,[
+  ['Raubtiere','🦁',[['Katzen','🐈','Löwe,Tiger,Luchs,Leopard,Gepard,Schneeleopard,Jaguar,Puma,Wildkatze,Ozelot,Serval,Karakal,Manul,Nebelparder'],
+    ['Hunde','🐺','Wolf,Fuchs,Afrikanischer Wildhund,Polarfuchs,Fennek,Goldschakal,Mähnenwolf'],['Bären','🐻','Eisbär,Braunbär,Grosser Panda,Malaienbär,Brillenbär,Lippenbär,Schwarzbär'],
+    ['Marder','🦦','Dachs,Fischotter,Hermelin,Steinmarder,Baummarder,Iltis,Mauswiesel,Vielfrass,Zwergotter,Riesenotter,Seeotter'],['Robben','🦭','Seehund,Seelöwe,Walross,Kegelrobbe'],
+    ['Mangusten','🦡','Erdmännchen'],['Hyänen','🐾','Tüpfelhyäne'],['Kleinbären','🦝','Waschbär,Nasenbär,Roter Panda'],['Schleichkatzen und Verwandte','🐾','Binturong,Fossa']]],
+  ['Paarhufer an Land','🦌',[['Hirsche','🦌','Reh,Rothirsch,Rentier,Elch,Damhirsch,Davidshirsch,Sikahirsch,Muntjak,Pudu'],
+    ['Hornträger','🐐','Steinbock,Gämse,Wisent,Gnu,Kaffernbüffel,Mufflon,Yak,Wasserbüffel,Bison,Ziege,Schaf,Kuh,Elenantilope,Springbock,Impala,Oryx,Kudu,Bongo,Watussirind,Moschusochse,Takin'],
+    ['Giraffenartige','🦒','Giraffe,Okapi'],['Schweine','🐗','Wildschwein,Warzenschwein,Schwein,Hirscheber'],['Kamele','🐪','Kamel,Alpaka,Lama,Dromedar,Guanako'],
+    ['Flusspferde','🦛','Flusspferd,Zwergflusspferd'],['Nabelschweine','🐗','']]],
+  ['Unpaarhufer','🦓',[['Pferde','🐎','Zebra,Esel,Pferd,Przewalski-Pferd'],['Nashörner','🦏','Nashorn,Panzernashorn'],['Tapire','🐾','Tapir']]],
+  ['Wale und Delfine','🐋',[['Bartenwale','🐋','Blauwal,Buckelwal'],['Zahnwale','🐬','Delfin,Orca,Pottwal,Narwal,Beluga']]],
+  ['Primaten','🐒',[['Menschenaffen','🦍','Gorilla,Schimpanse,Orang-Utan,Bonobo,Gibbon'],['Altweltaffen','🐒','Pavian,Mandrill,Berberaffe,Rotgesichtsmakak,Dschelada,Nasenaffe'],
+    ['Neuweltaffen','🐒','Totenkopfäffchen,Zwergseidenäffchen,Kapuzineraffe,Brüllaffe,Klammeraffe,Löwenäffchen'],['Lemuren','🐾','Katta,Vari'],['Loris','🐾','Plumplori'],['Koboldmakis','🐾','']]],
+  ['Nagetiere','🐿️',[['Hörnchen','🐿️','Murmeltier,Eichhörnchen,Präriehund'],['Biber','🦫','Biber'],['Mäuse und Ratten','🐭','Hausmaus,Hamster'],
+    ['Meerschweinchenverwandte','🐹','Capybara,Meerschweinchen,Chinchilla'],['Stachelschweine','🦔','Stachelschwein'],['Schläfer','🐭','Siebenschläfer,Haselmaus'],['Sandgräber','🐭','Nacktmull']]],
+  ['Hasenartige','🐇',[['Hasen und Kaninchen','🐇','Feldhase,Wildkaninchen,Schneehase'],['Pfeifhasen','🐇','']]],
+  ['Fledertiere','🦇',[['Fledermäuse','🦇','Fledermaus,Fledermaus Mausohr'],['Flughunde','🦇','Flughund']]],
+  ['Beuteltiere','🦘',[['Kängurus','🦘','Känguru,Wallaby'],['Koalas und Wombats','🐨','Koala,Wombat'],['Opossums','🐾',''],['Raubbeutler','🐾','Beutelteufel']]],
+  ['Kloakentiere','🦫',[['Schnabeltiere','🦫','Schnabeltier'],['Ameisenigel','🦔','Ameisenigel']]],
+  ['Elefanten','🐘',[['Elefanten','🐘','Elefant']]],
+  ['Seekühe','🦭',[['Manatis','🦭','Seekuh'],['Dugongs','🦭','']]],
+  ['Insektenfresser','🦔',[['Igel','🦔','Igel'],['Maulwürfe','🐾','Maulwurf'],['Spitzmäuse','🐭','Spitzmaus']]],
+  ['Zahnlose und Gürteltiere','🦥',[['Faultiere','🦥','Faultier'],['Ameisenbären','🐾','Ameisenbär'],['Gürteltiere','🐾','Gürteltier']]],
+  ['Weitere Säugetiere','🐾',[['Schuppentiere','🐾',''],['Klippschliefer','🐾','Klippschliefer'],['Erdferkel','🐾','Erdferkel']]]]],
+ ['Vögel','🦅','Chordatiere (Wirbeltiere)',false,[
+  ['Greifvögel','🦅',[['Adler','🦅','Steinadler,Weisskopfseeadler'],['Bussarde','🦅','Mäusebussard'],['Milane','🦅','Rotmilan,Schwarzmilan'],['Habichte und Sperber','🦅','Sperber,Habicht'],
+    ['Weihen','🦅',''],['Altweltgeier','🦅','Bartgeier,Gänsegeier'],['Fischadler','🦅','Fischadler'],['Sekretäre','🦅','Sekretär']]],
+  ['Falken','🦅',[['Falken','🦅','Wanderfalke,Turmfalke'],['Karakara','🦅','']]],
+  ['Eulen','🦉',[['Eigentliche Eulen','🦉','Uhu,Waldkauz,Schneeeule,Steinkauz,Sperlingskauz,Waldohreule'],['Schleiereulen','🦉','Schleiereule']]],
+  ['Singvögel','🐦',[['Rabenvögel','🐦‍⬛','Kolkrabe,Elster,Alpendohle,Rabenkrähe,Dohle,Eichelhäher,Alpenkrähe,Tannenhäher'],['Drosseln','🐦','Amsel,Singdrossel'],
+    ['Meisen','🐦','Blaumeise,Kohlmeise,Haubenmeise'],['Finken','🐦','Buchfink,Stieglitz,Gimpel,Kernbeisser,Grünfink,Erlenzeisig,Bergfink'],['Sperlinge','🐦','Spatz'],
+    ['Schwalben','🐦','Rauchschwalbe,Mehlschwalbe'],['Stare','🐦','Star'],
+    ['Weitere Singvögel','🐦','Rotkehlchen,Bachstelze,Hausrotschwanz,Zaunkönig,Wasseramsel,Mönchsgrasmücke,Goldammer,Feldlerche,Kleiber,Schwanzmeise,Wintergoldhähnchen,Neuntöter,Pirol,Braunkehlchen,Mauerläufer,Seidenschwanz']]],
+  ['Entenvögel','🦆',[['Enten','🦆','Stockente,Reiherente,Gänsesäger,Mandarinente'],['Gänse','🪿','Gans,Nilgans'],['Schwäne','🦢','Höckerschwan']]],
+  ['Hühnervögel','🐓',[['Fasane und Pfauen','🦚','Pfau,Fasan,Huhn'],['Raufusshühner','🐓','Auerhuhn,Alpenschneehuhn,Birkhuhn'],['Perlhühner','🐓',''],['Weitere Hühnervögel','🦃','Truthuhn']]],
+  ['Wasser- und Küstenvögel','🌊',[['Möwen und Seeschwalben','🐦','Lachmöwe'],['Watvögel','🐦','Kiebitz,Bekassine,Austernfischer,Grosser Brachvogel'],['Alken','🐦','Papageitaucher'],
+    ['Rallen','🐦','Blässhuhn,Teichhuhn'],['Taucher','🐦','Haubentaucher,Zwergtaucher'],['Kormorane','🐦','Kormoran'],['Pelikane','🐦','Pelikan,Schuhschnabel'],
+    ['Reiher','🐦','Graureiher,Silberreiher'],['Störche','🐦','Weissstorch,Schwarzstorch,Marabu'],['Ibisse','🐦','Waldrapp,Scharlachsichler'],['Flamingos','🦩','Flamingo'],
+    ['Pinguine','🐧','Pinguin,Kaiserpinguin,Königspinguin,Eselspinguin,Humboldtpinguin,Brillenpinguin'],['Albatrosse','🐦','']]],
+  ['Weitere Vögel','🦜',[['Papageien','🦜','Ara,Kakadu,Wellensittich,Graupapagei,Kea,Allfarblori'],['Spechte','🐦','Buntspecht,Grünspecht,Schwarzspecht'],['Tukane','🐦','Tukan'],
+    ['Eisvögel','🐦','Eisvogel,Jägerliest'],['Rackenvögel','🐦','Bienenfresser'],['Hornvögel und Wiedehopfe','🐦','Wiedehopf,Nashornvogel'],['Tauben','🕊️','Ringeltaube,Türkentaube,Strassentaube'],
+    ['Kuckucke','🐦','Kuckuck'],['Segler','🐦','Mauersegler,Alpensegler'],['Kolibris','🐦','Kolibri'],['Kraniche','🐦','Kranich,Kronenkranich'],
+    ['Laufvögel','🐦','Strauss,Emu,Nandu,Kasuar,Kiwi'],['Neuweltgeier','🦅','Andenkondor']]]]],
+ ['Reptilien','🦎','Chordatiere (Wirbeltiere)',false,[
+  ['Schildkröten','🐢',[['Landschildkröten','🐢','Riesenschildkröte,Galápagos-Riesenschildkröte,Landschildkröte,Strahlenschildkröte'],['Süsswasserschildkröten','🐢','Sumpfschildkröte,Geierschildkröte,Schmuckschildkröte'],
+    ['Meeresschildkröten','🐢','Meeresschildkröte,Oliv-Bastardschildkröte,Lederschildkröte']]],
+  ['Echsen','🦎',[['Eidechsen','🦎','Zauneidechse,Waldeidechse,Mauereidechse,Smaragdeidechse'],['Geckos','🦎','Gecko,Tokeh,Leopardgecko'],['Leguane','🦎','Grüner Leguan,Meerechse,Basilisk'],
+    ['Warane','🦎','Komodowaran,Bindenwaran'],['Chamäleons','🦎','Chamäleon'],['Skinke','🦎','Blauzungenskink'],['Schleichen','🦎','Blindschleiche'],
+    ['Agamen','🦎','Bartagame,Blutsaugeragame,Kragenechse,Dornteufel'],['Krustenechsen','🦎','Gila-Krustenechse']]],
+  ['Schlangen','🐍',[['Nattern','🐍','Ringelnatter,Würfelnatter,Schlingnatter,Äskulapnatter,Zornnatter,Kornnatter'],['Vipern','🐍','Kreuzotter,Aspisviper,Klapperschlange'],
+    ['Pythons','🐍','Königspython,Netzpython,Grüner Baumpython'],['Boas','🐍','Anakonda,Boa'],['Giftnattern','🐍','Königskobra,Schwarze Mamba,Grüne Mamba']]],
+  ['Krokodile','🐊',[['Echte Krokodile','🐊','Krokodil'],['Alligatoren und Kaimane','🐊','Alligator,Brillenkaiman'],['Gaviale','🐊','Gangesgavial']]],
+  ['Weitere Reptilien','🦎',[['Brückenechsen','🦎','Brückenechse'],['Doppelschleichen','🦎','']]]]],
+ ['Amphibien','🐸','Chordatiere (Wirbeltiere)',false,[
+  ['Froschlurche','🐸',[['Frösche','🐸','Laubfrosch,Grasfrosch,Pfeilgiftfrosch'],['Kröten','🐸','Erdkröte'],['Unken','🐸','Gelbbauchunke']]],
+  ['Schwanzlurche','🦎',[['Salamander','🦎','Feuersalamander,Alpensalamander'],['Molche','🦎','Bergmolch'],['Querzahnmolche','🦎','Axolotl'],['Olme','🦎','']]],
+  ['Blindwühlen','🪱',[['Ringelwühlen','🪱','']]]]],
+ ['Fische','🐟','Chordatiere (Wirbeltiere)',false,[
+  ['Knochenfische','🐟',[['Lachsfische','🐟','Bachforelle,Lachs,Felchen,Äsche'],['Karpfenfische','🐟','Goldfisch,Koi,Karpfen,Barbe,Schleie,Elritze,Bitterling,Rotauge'],
+    ['Barschverwandte','🐠','Egli,Zander,Groppe,Doktorfisch,Kaiserfisch,Feuerfisch,Steinfisch,Thunfisch,Diskus,Skalar,Kampffisch,Schützenfisch,Schlammspringer'],
+    ['Hechte','🐟','Hecht'],['Welse','🐟','Wels'],['Aale','🐟','Aal,Muräne'],['Heringe','🐟','Hering'],['Dorsche','🐟','Kabeljau'],['Plattfische','🐟',''],
+    ['Seenadeln und Seepferdchen','🐠','Seepferdchen'],['Riffbarsche','🐠','Clownfisch'],['Salmler','🐟','Piranha,Neonsalmler'],['Kugelfischverwandte','🐡','Kugelfisch,Mondfisch'],
+    ['Anglerfische','🐟','Anglerfisch'],['Lebendgebärende Zahnkarpfen','🐟','Guppy'],['Knochenzüngler','🐟','Arapaima'],['Messeraale','🐟','Zitteraal'],['Hornhechtverwandte','🐟','Fliegender Fisch'],
+    ['Störe','🐟','Stör'],['Lungenfische','🐟','Lungenfisch'],['Quastenflosser','🐟','Quastenflosser']]],
+  ['Knorpelfische','🦈',[['Haie','🦈','Riffhai,Weisser Hai,Walhai,Hammerhai'],['Rochen','🐟','Rochen,Mantarochen'],['Seekatzen','🐟','']]],
+  ['Kieferlose Fische','🐟',[['Neunaugen','🐟',''],['Schleimaale','🐟','']]]]],
+ ['Gliederfüsser','🦋','Gliederfüsser',true,[
+  ['Insekten','🐞',[['Käfer','🐞','Marienkäfer,Hirschkäfer,Glühwürmchen'],['Schmetterlinge','🦋','Tagpfauenauge,Schwalbenschwanz,Zitronenfalter,Monarchfalter'],
+    ['Hautflügler','🐝','Honigbiene,Waldameise,Hummel,Blattschneiderameise'],['Zweiflügler','🪰',''],['Libellen','🐾','Libelle'],['Heuschrecken','🦗','Heuschrecke'],
+    ['Wanzen und Zikaden','🐞',''],['Weitere Insekten','🦗','Gottesanbeterin,Stabheuschrecke']]],
+  ['Spinnentiere','🕷️',[['Spinnen','🕷️','Vogelspinne,Kreuzspinne'],['Skorpione','🦂','Skorpion'],['Weberknechte','🕷️',''],['Milben und Zecken','🕷️','']]],
+  ['Krebstiere','🦀',[['Krabben','🦀',''],['Einsiedlerkrebse','🦀','Einsiedlerkrebs'],['Flusskrebse und Hummer','🦞','Edelkrebs'],['Garnelen','🦐',''],['Asseln','🐾','']]],
+  ['Tausendfüsser','🐛',[['Doppelfüsser','🐛',''],['Hundertfüsser','🐛','']]]]],
+ ['Weichtiere','🐌','Weichtiere',true,[
+  ['Schnecken','🐌',[['Landschnecken','🐌','Weinbergschnecke'],['Süsswasserschnecken','🐌',''],['Meeresschnecken','🐌','']]],
+  ['Muscheln','🦪',[['Miesmuscheln','🦪',''],['Austern','🦪',''],['Süsswassermuscheln','🦪','']]],
+  ['Kopffüsser','🐙',[['Kraken','🐙','Oktopus'],['Kalmare','🦑',''],['Sepien','🦑',''],['Nautilusse','🐚','']]]]],
+ ['Stachelhäuter','⭐','Stachelhäuter',true,[
+  ['Seesterne','⭐',[['Seesterne','⭐','Seestern']]],['Seeigel','🦔',[['Seeigel','🦔','']]]]],
+ ['Nesseltiere und Rippenquallen','🪼','Nesseltiere',true,[
+  ['Nesseltiere','🪼',[['Schirmquallen','🪼','Qualle'],['Hydrozoen','🪼',''],['Blumentiere','🪸','']]],['Rippenquallen','🪼',[['Rippenquallen','🪼','']]]]],
+ ['Schwämme und Plattentiere','🧽','Schwämme',true,[['Schwämme','🧽',[['Hornkieselschwämme','🧽','']]]]],
+ ['Würmer und wurmförmige Tiere','🪱','Würmer',true,[['Ringelwürmer','🪱',[['Regenwürmer','🪱',''],['Egel','🪱','']]],['Plattwürmer','🪱',[['Frei lebende Plattwürmer','🪱','']]]]],
+ ['Weitere Wirbellose','🔬','verschiedene Stämme',true,[['Bärtierchen und Stummelfüsser','🔬',[['Bärtierchen','🔬','']]]]]
+];
+// Nachschlagen: Tier → Pfad {g:Tiergruppe, u:Untergruppe, k:Kategorie, ...}; Reihenfolge für Sortierung
+const TWPFAD={},TWORD={};let twNr=0;
+TIERWELT.forEach(([g,gi,stamm,klU,ul])=>ul.forEach(([u,ui,kl])=>kl.forEach(([k,ki,tiere])=>{const nr=twNr++;
+  String(tiere).split(',').map(s=>s.trim()).filter(Boolean).forEach(n=>{TWPFAD[tkey(n)]={g,gi,u,ui,k,ki,stamm,klasse:klU?u:g,nr}})})));
+// Tiere ohne Eintrag (z. B. selbst erfasste) landen bei ihrer bisherigen Gruppe unter «Weitere»
+const TWALT={Säugetier:'Säugetiere',Vogel:'Vögel',Reptil:'Reptilien',Amphibie:'Amphibien',Fisch:'Fische',Insekt:'Gliederfüsser',Wirbellose:'Weitere Wirbellose'};
+function twPfad(t){
+  const p=TWPFAD[tkey(t.n||t.name||'')]||(lexFinde(t.n||t.name||'')&&TWPFAD[tkey(lexFinde(t.n||t.name).n)]);if(p)return p;
+  const g=TWALT[t.g||t.gruppe]||'Weitere Wirbellose',G=TIERWELT.find(x=>x[0]===g);
+  return {g,gi:G?.[1]||'🐾',u:'Noch nicht eingeordnet',ui:'❔',k:'Noch nicht eingeordnet',ki:'❔',stamm:G?.[2]||'',klasse:g,nr:9999};
+}
+const twGruppen=()=>TIERWELT.map(x=>x[0]);
+const twIc=g=>TIERWELT.find(x=>x[0]===g)?.[1]||'🐾';
+// Kompatibel zu Version 2.2 (Filter/Experten-Quiz nutzen die Kategorie als «Familie»)
+const famVon=t=>{const p=twPfad(t);return p.k};
+const famIc=f=>{for(const [,,,,ul] of TIERWELT)for(const [,,kl] of ul)for(const [k,ki] of kl)if(k===f)return ki;return '🐾'};
 const tierEmoji=(n,g)=>lexFinde(n)?.e||TIERIC[g]||'🐾';
 // ============================================================
 //   Tierlexikon «Detailliert»: Arten, Unterarten, Rassen und Farbformen
@@ -2627,6 +2666,28 @@ async function druckeHTML(html){
   $('#druck').innerHTML=html;
   await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
   window.print();
+}
+// Echte PDF-Datei erstellen (Hilfsprogramm html2pdf wird erst bei Bedarf geladen, braucht Internet)
+function pdfHilfeLaden(){
+  if(window.html2pdf)return Promise.resolve(true);
+  return new Promise(ok=>{const s=document.createElement('script');s.src='https://unpkg.com/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';s.onload=()=>ok(!!window.html2pdf);s.onerror=()=>ok(false);document.head.append(s)});
+}
+async function pdfSpeichern(html,name){
+  name=name.replace(/[\\/:*?"<>|]/g,'-');
+  toast('📄 PDF wird erstellt …');
+  if(!await pdfHilfeLaden()){toast('PDF geht nur mit Internet. Sonst: Drucken → «Als PDF sichern».');return}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm;background:#fff;color:#1d2b24';box.innerHTML=html;document.body.append(box);
+  await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  try{
+    const blob=await html2pdf().set({margin:[11,12,11,12],filename:name,image:{type:'jpeg',quality:.92},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+      jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:['css','legacy']}}).from(box).outputPdf('blob');
+    const f=new File([blob],name,{type:'application/pdf'});
+    let geteilt=false;
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});geteilt=true}catch(e){if(e.name==='AbortError')geteilt=true}}
+    if(!geteilt)laden(blob,name);
+    toast('✓ PDF erstellt: '+name);
+  }catch(e){toast('Das PDF ging nicht: '+(e.message||e))}
+  box.remove();
 }
 const parkName=id=>(finde(id)||parks[id])?.name||'';
 // Park-Auswahl (nächste Parks zuerst, dann gespeicherte)
@@ -3181,57 +3242,129 @@ function zooListe(pid){
 // ============================================================
 //   Tierlexikon
 // ============================================================
+// --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | cartoon | foto ---
+const OPENMOJI='https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/';
+const omUrl=e=>OPENMOJI+[...e].map(c=>c.codePointAt(0).toString(16).toUpperCase()).filter(x=>x!=='FE0F').join('-')+'.svg';
+function tierBild(n,g){
+  const st=einst.tierBild||'emoji',t=lexFinde(n),e=t?.e||TIERIC[g]||'🐾';
+  if(st==='gruppe'){const p=twPfad({n,g});return `<span class="em">${p.ki!=='❔'?p.ki:p.gi}</span>`}
+  if(st==='cartoon')return `<img class="tbc" src="${omUrl(e)}" alt="${e}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
+  if(st==='foto'){const w=t?.w||n,c=LS.get('lexcache',{})[w];
+    if(c?.bild)return `<img class="tbf" src="${esc(c.bild)}" alt="${e}" loading="lazy">`;
+    if(c)return `<span class="em">${e}</span>`;
+    return `<img class="tbf" data-wb="${esc(w)}" data-e="${e}" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">`}
+  return `<span class="em">${e}</span>`;
+}
+// Fotos von Wikipedia erst holen, wenn das Bild sichtbar wird (spart Daten)
+let tbBeob=null;
+function tierFotosLaden(){
+  if(!('IntersectionObserver' in window))return;
+  tbBeob??=new IntersectionObserver(es=>es.forEach(async en=>{if(!en.isIntersecting)return;const i=en.target;tbBeob.unobserve(i);
+    const d=navigator.onLine?await wikiKurz(i.dataset.wb):null;
+    if(d?.bild)i.src=d.bild;else i.outerHTML=`<span class="em">${i.dataset.e}</span>`}),{rootMargin:'200px'});
+  $$('img[data-wb]').forEach(i=>tbBeob.observe(i));
+}
+
+// --- Tierwelt (Lexikon): Ordner wie auf dem Computer, Liste mit Überschriften oder A–Z ---
 function lexikon(){
-  seite('lex','Tierlexikon');
+  seite('lex','Tierwelt');
   const samml=tierSammlung();
   const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g,d:t}));
   Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe,d:{h:t.herkunft}})});
+  namen.forEach(t=>t.p=twPfad(t));
   const gesehen=k=>!!samml[k]||Object.values(samml).some(s=>lexFinde(s.name)&&lexFinde(s.name)===lexFinde(k));
-  // Filter (werden gespeichert): Gruppe, Kontinent, Herkunft, Nahrung, gesehen
-  let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={g:LS.get('lexfilt','')||'',k:'',h:'',nah:'',s:'',z:''};
+  // Filter (werden gespeichert). tg/tu/tk = Tierwelt-Pfad für Liste und A–Z
+  let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={};
+  ['tg','tu','tk','k','h','nah','s','z'].forEach(k=>f[k]??='');delete f.g;delete f.fa;
+  const ansicht=LS.get('lexansicht','ordner');
   const zst=f.z?parkTierStatus(f.z):null;
   const KONT=['Europa','Afrika','Asien','Nordamerika','Südamerika','Australien','Arktis','Antarktis','Meer'];
-  f.fa??='';
-  const ordnen=LS.get('lexordnen','familie')==='familie';
-  const GORD=Object.keys(TIERIC),FORD=Object.keys(FAMILIEN);
-  const famGr={};[...namen.values()].forEach(t=>{famGr[famVon(t)]??=t.g});
-  const famAlle=Object.keys(famGr).sort((a,b)=>(GORD.indexOf(famGr[a])-GORD.indexOf(famGr[b]))||((FORD.indexOf(a)+1||999)-(FORD.indexOf(b)+1||999)));
-  const l=[...namen.values()].filter(t=>(!f.g||t.g===f.g)&&(!f.fa||famVon(t)===f.fa)&&(!f.k||t.d?.k?.includes(f.k))&&(!f.h||t.d?.h===f.h)&&(!f.nah||t.d?.nah===f.nah)
-    &&(!f.s||(f.s==='ja')===gesehen(tkey(t.n)))&&(!zst||zst.status(t.n)==='ja')).sort((a,b)=>ordnen?(famAlle.indexOf(famVon(a))-famAlle.indexOf(famVon(b)))||a.n.localeCompare(b.n,'de'):a.n.localeCompare(b.n,'de'));
-  // Überschrift vor jeder neuen Tierfamilie
-  let famVor='';const kopf=t=>{if(!ordnen)return '';const fa=famVon(t);if(fa===famVor)return '';famVor=fa;
-    return `<h3 class="famkopf">${famIc(fa)} ${esc(fa)} <small>${l.filter(x=>famVon(x)===fa).length}</small></h3>`};
+  const basis=[...namen.values()].filter(t=>(!f.k||t.d?.k?.includes(f.k))&&(!f.h||t.d?.h===f.h)&&(!f.nah||t.d?.nah===f.nah)
+    &&(!f.s||(f.s==='ja')===gesehen(tkey(t.n)))&&(!zst||zst.status(t.n)==='ja'));
+  const sortTW=(a,b)=>(a.p.nr-b.p.nr)||a.n.localeCompare(b.n,'de');
   const reihe=(feld,titel,opts)=>`<div class="lfr"><span>${titel}</span><div class="chips scroll">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div></div>`;
-  const aktiv=['g','fa','k','h','nah','s','z'].filter(k=>f[k]).length;
+  const aktiv=['k','h','nah','s','z'].filter(k=>f[k]).length;
   const zl=zooMitListe();if(f.z&&!zl.includes(f.z))zl.unshift(f.z);
-  // Ansicht: Einfach (Standard) oder Detailliert (zeigt zusätzlich Arten, Unterarten und Rassen)
+  // Detailliert: zusätzlich Arten, Unterarten und Rassen
   const det=LS.get('lexmodus','einfach')==='detail';
   const artenZu=t=>det&&ARTEN[t.n]?ARTEN[t.n].filter(a=>!lexFinde(a[0])):[];
-  const nArten=l.reduce((s,t)=>s+artenZu(t).length,0);
-  $('#view').innerHTML=`<div class="chips" style="margin-bottom:10px"><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Detailliert (mit Arten)</button><span style="width:10px"></span><button class="chip ${ordnen?'on':''}" data-lo="familie">👪 Nach Familie</button><button class="chip ${ordnen?'':'on'}" data-lo="az">🔤 A–Z</button></div>
-    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
+  const sn=t=>esc([tkey(t.n),...(t.d?.a||[]),tkey(t.p.k),tkey(t.p.u)].join(' '));
+  const karte=t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${tierBild(t.n,t.g)}<b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
+    +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
+  // Kopf: Ansicht, Suche, Zoo, weitere Filter
+  let html=`<div class="chips" style="margin-bottom:6px">${[['ordner','🗂️ Ordner'],['liste','📋 Liste'],['az','🔤 A–Z']].map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}
+    <span style="width:10px"></span><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button></div>
+    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen (auch «Katzen», «Adler» …)" style="flex:3 1 200px" autocomplete="off"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
-    ${reihe('g','Gruppe',Object.keys(TIERIC).map(g=>[g,TIERIC[g]+' '+g]))}
-    <div class="lfr"><span>👪 Familie</span><select id="lffa" style="flex:1"><option value="">Alle Familien${f.g?' ('+esc(f.g)+')':''}</option>${GORD.filter(g=>!f.g||g===f.g).map(g=>{const fs=famAlle.filter(x=>famGr[x]===g);return fs.length?`<optgroup label="${TIERIC[g]} ${esc(g)}">${fs.map(x=>`<option value="${esc(x)}" ${x===f.fa?'selected':''}>${famIc(x)} ${esc(x)}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>
-    <details ${aktiv>(f.g?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
+    <details ${aktiv>(f.z?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
     ${reihe('k','Lebt in',KONT.map(k=>[k,k]))}
     ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
     ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
     ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
-    ${!zl.length?'<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>':''}<p class="muted">${l.length} von ${namen.size} Tieren${det&&nArten?' + '+nArten+' Arten/Unterarten':''}${aktiv?' · <a href="#" id="lfreset">Filter zurücksetzen</a>':''} · ✓ = schon gesehen</p>
-    <div class="lexgrid">${l.map(t=>kopf(t)+`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}<span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
-      +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('')).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+    ${aktiv?'<p class="muted" style="margin:4px 0"><a href="#" id="lfreset">Filter zurücksetzen</a></p>':''}<div id="lxhaupt">`;
+  // Zählen pro Ebene
+  const zahl=(g,u,k)=>basis.filter(t=>t.p.g===g&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
+  const kinder=(g,u)=>{const G=TIERWELT.find(x=>x[0]===g);
+    if(!g)return TIERWELT.map(([n,ic])=>[n,ic,zahl(n)]);
+    const extra=basis.some(t=>t.p.g===g&&t.p.u==='Noch nicht eingeordnet');
+    if(!u)return [...(G?.[4]||[]).map(([n,ic])=>[n,ic,zahl(g,n)]),...(extra?[['Noch nicht eingeordnet','❔',zahl(g,'Noch nicht eingeordnet')]]:[])];
+    const U=G?.[4].find(x=>x[0]===u);return (U?.[2]||[['Noch nicht eingeordnet','❔']]).map(([n,ic])=>[n,ic,zahl(g,u,n)]);
+  };
+  if(ansicht==='ordner'){
+    let P=LS.get('twpfad',[]);if(!Array.isArray(P))P=[];
+    // leere Ebenen überspringen: nur ein Unterordner mit Tieren → direkt hinein
+    while(P.length<3){const k=kinder(P[0],P[1]).filter(x=>x[2]>0);if(P.length>0&&k.length===1)P=[...P,k[0][0]];else break}
+    // gleiche Namen hintereinander (z. B. Elefanten › Elefanten) nur einmal zeigen
+    const pfadL=[['🌍 Tierwelt',0],...P.map((p,i)=>[p,i+1])].filter((x,j,a)=>!j||x[0]!==a[j-1][0]||j===a.length-1&&false);
+    const pfadTxt=pfadL.filter((x,j,a)=>j===a.length-1||x[0]!==a[j+1][0]).map(([n,i],j,a)=>j<a.length-1?`<a href="#" data-tw="${i}">${esc(n)}</a>`:`<b>${esc(n)}</b>`).join(' › ');
+    html+=`<div class="twpfad">${P.length?'<button class="chip" data-tw="'+(P.length-1)+'">⬆️</button> ':''}${pfadTxt}</div>`;
+    if(P.length<3){
+      const k=kinder(P[0],P[1]).filter(x=>x[2]>0);
+      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}"><span class="em">${ic}</span><b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+      if(P.length)html+=`<p style="text-align:center"><a href="#" id="twalle">Alle ${zahl(P[0],P[1])} Tiere dieser Gruppe als Liste zeigen</a></p>`;
+    }else{
+      const l=basis.filter(t=>t.p.g===P[0]&&t.p.u===P[1]&&t.p.k===P[2]).sort(sortTW);
+      html+=`<div class="lexgrid">${l.map(karte).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+    }
+    html+=`</div><div id="lxtreffer" class="lexgrid" hidden>${[...basis].sort((a,b)=>a.n.localeCompare(b.n,'de')).map(karte).join('')}</div>`;
+  }else{
+    // Liste mit Überschriften oder A–Z, gefiltert nach Tiergruppe / Untergruppe / Kategorie
+    const G=TIERWELT.find(x=>x[0]===f.tg);
+    html+=reihe('tg','Tiergruppe',TIERWELT.filter(([n])=>zahl(n)).map(([n,ic])=>[n,ic+' '+n]));
+    if(G)html+=`<div class="lfr"><span>Untergruppe</span><select id="lftu" style="flex:1"><option value="">Alle ${esc(f.tg)}</option>${G[4].filter(([u])=>zahl(f.tg,u)).map(([u,ui,kl])=>{const ks=kl.filter(([k])=>zahl(f.tg,u,k));
+      return `<optgroup label="${ui} ${esc(u)}"><option value="${esc(u)}|" ${f.tu===u&&!f.tk?'selected':''}>Alle ${esc(u)} (${zahl(f.tg,u)})</option>${ks.length>1?ks.map(([k,ki])=>`<option value="${esc(u)}|${esc(k)}" ${f.tu===u&&f.tk===k?'selected':''}>${ki} ${esc(k)} (${zahl(f.tg,u,k)})</option>`).join(''):''}</optgroup>`}).join('')}</select></div>`;
+    const l=basis.filter(t=>(!f.tg||t.p.g===f.tg)&&(!f.tu||t.p.u===f.tu)&&(!f.tk||t.p.k===f.tk)).sort(ansicht==='az'?(a,b)=>a.n.localeCompare(b.n,'de'):sortTW);
+    let gv='',kv='';
+    html+=`<p class="muted">${l.length} von ${namen.size} Tieren · ✓ = schon gesehen</p><div class="lexgrid">${l.map(t=>{let h='';
+      if(ansicht==='liste'){if(t.p.g!==gv&&!f.tg){gv=t.p.g;h+=`<h2 class="twkopf">${t.p.gi} ${esc(t.p.g)}</h2>`}
+        if(t.p.u+'|'+t.p.k!==kv){kv=t.p.u+'|'+t.p.k;h+=`<h3 class="famkopf">${t.p.ki} ${esc(t.p.k)} <small>${t.p.u!==t.p.k?esc(t.p.u)+' · ':''}${l.filter(x=>x.p.u===t.p.u&&x.p.k===t.p.k).length}</small></h3>`}}
+      return h+karte(t)}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div></div>`;
+  }
+  if(!zl.length)html+='<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>';
+  $('#view').innerHTML=html;
+  // Ereignisse
+  $$('[data-la]').forEach(c=>c.onclick=()=>{LS.set('lexansicht',c.dataset.la);lexikon()});
   $$('[data-lm]').forEach(c=>c.onclick=()=>{LS.set('lexmodus',c.dataset.lm);lexikon()});
-  $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;if(c.dataset.lff==='g')f.fa='';LS.set('lexfilter',f);lexikon()});
-  $$('[data-lo]').forEach(c=>c.onclick=()=>{LS.set('lexordnen',c.dataset.lo);lexikon()});
-  $('#lffa').onchange=e=>{f.fa=e.target.value;LS.set('lexfilter',f);lexikon()};
-  const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{g:'',fa:'',k:'',h:'',nah:'',s:'',z:''});lexikon()};
+  $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;if(c.dataset.lff==='tg'){f.tu='';f.tk=''}LS.set('lexfilter',f);lexikon()});
+  const tu=$('#lftu');if(tu)tu.onchange=e=>{const [u,k]=e.target.value.split('|');f.tu=u||'';f.tk=k||'';LS.set('lexfilter',f);lexikon()};
+  $$('[data-twg]').forEach(b=>b.onclick=()=>{const P=LS.get('twpfad',[]);let Q=Array.isArray(P)?P:[];
+    while(Q.length<3){const k=kinder(Q[0],Q[1]).filter(x=>x[2]>0);if(Q.length>0&&k.length===1)Q=[...Q,k[0][0]];else break}
+    LS.set('twpfad',[...Q,b.dataset.twg]);lexikon();window.scrollTo(0,0)});
+  $$('[data-tw]').forEach(a=>a.onclick=e=>{e.preventDefault();const P=LS.get('twpfad',[]);let n=+a.dataset.tw;
+    // beim Zurückgehen übersprungene Ebenen ebenfalls verlassen
+    let Q=P.slice(0,n);while(Q.length>0){const k=kinder(Q[0],Q[1]);if(Q.length<3&&k.filter(x=>x[2]>0).length===1&&Q.length===n&&n<P.length)Q=Q.slice(0,-1);else break}
+    LS.set('twpfad',Q);lexikon()});
+  const wa=$('#twalle');if(wa)wa.onclick=e=>{e.preventDefault();const P=LS.get('twpfad',[]);f.tg=P[0]||'';f.tu=P[1]||'';f.tk='';LS.set('lexfilter',f);LS.set('lexansicht','liste');lexikon()};
+  const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{});lexikon()};
   $('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
-  $('#lxs').oninput=e=>{const q=tkey(e.target.value);$$('.lexgrid .lx').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none');
+  $('#lxs').oninput=e=>{const q=tkey(e.target.value);
+    const tr=$('#lxtreffer');if(tr){tr.hidden=!q;$('#lxhaupt').hidden=!!q;if(q)tierFotosLaden()}
+    $$(tr&&q?'#lxtreffer .lx':'.lexgrid .lx').forEach(d=>d.style.display=!q||d.dataset.n.includes(q)?'':'none');
     // Überschriften ohne sichtbare Tiere ausblenden
-    let h=null,n=0;const fertig=()=>{if(h)h.style.display=n?'':'none'};
-    [...$('.lexgrid').children].forEach(d=>{if(d.classList.contains('famkopf')){fertig();h=d;n=0}else if(d.style.display!=='none')n++});fertig()};
+    let h=[],n=0;const fertig=()=>{h.forEach(x=>x.style.display=n?'':'none')};
+    $$('#lxhaupt .lexgrid > *').forEach(d=>{if(d.classList.contains('twkopf')){fertig();h=[d];n=0}else if(d.classList.contains('famkopf')){if(h.length&&h[h.length-1].classList.contains('famkopf')){fertig();h=h.filter(x=>x.classList.contains('twkopf'));}h.push(d);n=0}else if(d.style.display!=='none')n++});fertig()};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(q)location.hash='lex-'+encodeURIComponent(tkey(q))};
+  tierFotosLaden();
 }
 // Links zu anderen Apps: KI fragen, Tier bestimmen, mehr lesen (öffnet die App oder Webseite)
 function appLinks(name,wiki,gruppe){
@@ -3264,7 +3397,7 @@ async function lexSeite(k){
   $('#view').innerHTML=`
     <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||TIERIC[s?.gruppe]||'🐾'}</div>`}</div>
     <h2 style="margin:12px 0 4px">${t?.e||''} ${esc(name)}</h2>
-    <table class="steck">${zeile('Tiergruppe',t?.g||s?.gruppe)}${zeile('Tierfamilie',(t||s?.gruppe)?famVon({n:name,g:t?.g||s?.gruppe}):'')}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
+    <table class="steck">${(()=>{const p=twPfad({n:name,g:t?.g||s?.gruppe});return zeile('Tierwelt',[p.g,p.u,p.k].filter((x,i,a)=>a.indexOf(x)===i).join(' › '))+zeile('Stamm',p.stamm)+zeile('Klasse',p.klasse)})()}${zeile('Auch genannt',(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase())).join(', '))}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
     ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
     ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
     <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
@@ -3436,7 +3569,7 @@ async function liste(id){
     <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
     ${ps?`<div class="ptstat" id="ptstat">${ps.hatDaten?`🔍 <b>Im Park bekannt:</b> ${l.tiere.filter(t=>st(t.n)==='ja').length} von ${l.tiere.length} Tieren auf der Liste. Grau = nicht bestätigt, bitte prüfen.`:'🔍 Für diesen Park ist noch keine Tierliste bekannt. Ob es die Tiere dort gibt, bitte auf der Website prüfen.'}
       ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
-    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<span class="em">${tierEmoji(t.n)}</span>`}
+    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}
       <b>${esc(t.n)}</b>${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
       <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
     <h3>Tier hinzufügen</h3>
@@ -3631,8 +3764,9 @@ function passDialog(l){
   const zeichne=async()=>{
     const ok=await passBilderLaden(w.stil);
     if(!ok){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">🖨️ Entdecker-Pass</h3><p>Die Pass-Bilder sind noch nicht online (Dateien «pass-bilder-A/B/C.js» hochladen). Ich nehme solange das gezeichnete Bild.</p>
-      <div class="row"><button class="btn" data-eb="m">👧 Entdeckerin</button><button class="btn" data-eb="j">👦 Entdecker</button></div>`;
-      d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{d.remove();entdeckerDruck(l,b.dataset.eb)});return}
+      <div class="row"><button class="btn" data-eb="m">👧 Entdeckerin</button><button class="btn" data-eb="j">👦 Entdecker</button></div>
+      <label><input type="checkbox" id="epdf" style="width:auto"> 📄 Als PDF-Datei speichern (statt drucken)</label>`;
+      d.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{const p=d.querySelector('#epdf').checked;d.remove();entdeckerDruck(l,b.dataset.eb,null,p)});return}
     const P=PASSBILD[w.stil];
     const figs=a=>Object.keys(P[a]).filter(k=>k.startsWith(w.welt+'-')).map(k=>[a,k]);
     const liste=w.art?figs(w.art):[...figs('m'),...figs('j')];
@@ -3647,30 +3781,35 @@ function passDialog(l){
         <button class="chip ${w.figur?'':'on'}" data-fig="" style="width:64px;height:64px;font-size:26px">🎲</button>
         ${liste.map(([a,k])=>`<img src="${P[a][k]}" data-fig="${a}/${k}" alt="" style="width:64px;height:64px;aspect-ratio:1;border-radius:50%;cursor:pointer;outline:${w.figur===a+'/'+k?'4px solid var(--acc,#3f8a2a)':'none'}">`).join('')}</div>
       <p class="muted">🎲 = jedes Mal eine andere passende Figur.</p>
-      <div class="row"><button class="btn" id="pdr">🖨️ Drucken</button><button class="btn alt" id="pab2">Abbrechen</button></div>`;
+      <div class="row"><button class="btn" id="pdr">🖨️ Drucken</button><button class="btn" id="ppdf">📄 Als PDF</button><button class="btn alt" id="pab2">Abbrechen</button></div>`;
     d.querySelectorAll('[data-pw2]').forEach(b=>b.onclick=()=>{w[b.dataset.pw2]=b.dataset.pv;zeichne()});
     d.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{w.figur=b.dataset.fig;zeichne()});
     d.querySelector('#pab2').onclick=()=>d.remove();
-    d.querySelector('#pdr').onclick=()=>{
+    const los=pdf=>{
       const [a,k]=(w.figur||(liste[Math.floor(Math.random()*liste.length)]||[]).join('/')).split('/');
       LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});d.remove();
-      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''})};
+      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:''},pdf)};
+    d.querySelector('#pdr').onclick=()=>los(false);d.querySelector('#ppdf').onclick=()=>los(true);
   };
   zeichne();
 }
 // Entdecker-Pass für Kinder (A4): Tiere zum Abhaken, Parkplan wenn vorhanden
-async function entdeckerDruck(l,art='m',bilder=null){
+async function entdeckerDruck(l,art='m',bilder=null,pdf=false){
   const samml=tierSammlung();
+  // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
+  if(einst.tierBild==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
   if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
-  await druckeHTML(`<div class="dp ep">
+  const html=`<div class="dp ep">
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
     <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
-    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:`<div class="em">${tierEmoji(t.n)}</div>`}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
+    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n)}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
     <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
-    ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`);
+    ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`;
+  if(pdf)return pdfSpeichern(html,'Entdecker-Pass '+(l.name||'')+'.pdf');
+  await druckeHTML(html);
 }
 
 // ============================================================
@@ -4116,26 +4255,45 @@ function neuPark(id){
 }
 
 // --- Einstellungen ---
-function einstellungen(){
-  seite('einst','Einstellungen');
+// Bereiche der Einstellungen (eigene Unterseiten)
+const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, Bilder der Tiere'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
+  ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
+  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
+function einstellungen(ber){
+  ber??=location.hash.startsWith('#einst-')?location.hash.slice(7):'';
+  if(ber&&!EBER.some(x=>x[0]===ber))ber='';
+  const B=EBER.find(x=>x[0]===ber);
+  seite('einst',B?B[2]:'Einstellungen');
   const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
   $('#view').innerHTML=`
-    <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
+    <div class="list" ${ber?'hidden':''}>${EBER.map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
+    <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
+    <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
+    <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
+    <label>Bilder der Tiere (Tierwelt und Entdecker)</label>${wahl('tierBild',[['emoji','😀 Emoji pro Tier'],['gruppe','🗂️ Gleiches Symbol pro Gruppe'],['cartoon','🎨 Cartoon'],['foto','📷 Fotos (Wikipedia)']])}
+    <p class="muted" style="margin:4px 0 0">Cartoon und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert.</p>
+    </section>
+    <section data-eb="start" ${ber==="start"?"":"hidden"}>
     <label>Startbild (Balken oben)</label>
     ${wahl('startStil',[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']])}
     <div style="height:8px"></div>${wahl('startBild',[['zufall','🎲 Bei jedem Start anders'],...PWELTEN,['aus','🚫 Kein Bild']])}
-    <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
-    <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
+    </section>
+    <section data-eb="parks" ${ber==="parks"?"":"hidden"}>
+    <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
+    <label for="gk">Google-Schlüssel (optional)</label>
+    <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
+    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">
+    </section>
+    <section data-eb="bew" ${ber==="bew"?"":"hidden"}>
     <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
     ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:90px">${[0,1,2,3,4,5].map(n=>`<option ${gw(g.k)===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
     <label>Eigene Kriterien für alle Parks</label>
     ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «➕ Eigenes Kriterium erfassen».</p>'}
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
-    <label for="gk">Google-Schlüssel (optional)</label>
-    <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
-    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">
+    </section>
+    <section data-eb="online" ${ber==="online"?"":"hidden"}>
     ${ONLINE_SICHTBAR?`<label>🌐 Online teilen (Familie)</label>
     <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich. Fotos bleiben auf dem Gerät.</p>
     <input id="onu" placeholder="Projekt-Adresse, z. B. https://abcdefgh.supabase.co" value="${esc(ONL.url)}" autocomplete="off" style="margin-bottom:8px">
@@ -4147,11 +4305,17 @@ function einstellungen(){
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
       <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
+    </section>
+    <section data-eb="daten" ${ber==="daten"?"":"hidden"}>
     <label>Daten sichern und teilen</label>
     <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
     <div class="row"><button class="btn" id="exp">💾 Sichern (Datei)</button><button class="btn alt" id="imp">📂 Einlesen</button></div>
     <input type="file" id="file" accept=".json,application/json" class="hidden">
-    <p class="muted" style="margin-top:28px">Version 2.2 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
+    </section>
+    <section data-eb="info" ${ber==="info"?"":"hidden"}>
+    <label>Info</label>
+    <p class="muted" style="margin-top:4px">Version 2.3 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+`;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
@@ -4160,7 +4324,7 @@ function einstellungen(){
   // Online teilen
   if($('#ons')){
   nutzerEvents();
-  if(onlineAn()&&!NLISTE.length&&!window._nlh){window._nlh=1;nutzerListe().then(l=>{if(l.length&&location.hash==='#einst')einstellungen()})}
+  if(onlineAn()&&!NLISTE.length&&!window._nlh){window._nlh=1;nutzerListe().then(l=>{if(l.length&&location.hash.startsWith('#einst'))einstellungen()})}
   const oncb=$('#oncb');if(oncb)oncb.onclick=()=>onlineCodeEinfuegen($('#onc').value);
   const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
   $('#ons').onclick=async()=>{const v=onWerte();
@@ -4210,7 +4374,8 @@ function hilfe(){
     <div class="box"><h3>Nutzer und Geräte</h3>Unter «Einstellungen» → «Online teilen» mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich (ohne Fotos). Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle oder einzelne Nutzer frei.</div>
     <div class="box"><h3>Sichtungen</h3>Kachel «Sichtungen» zeigt alle Tier-Sichtungen, neueste zuerst. Filter nach Jahr, Park und Tiergruppe.</div>
     <div class="box"><h3>Kacheln anordnen</h3>«✏️ Kacheln anordnen» tippen oder eine Kachel lange drücken. Dann Kachel festhalten und an den neuen Platz ziehen.</div>
-    <div class="box"><h3>Tierlexikon</h3>«👪 Nach Familie» ordnet die Tiere nach Katzen, Bären, Greifvögeln usw. Filter «Familie» zeigt nur eine Tierfamilie. «📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
+    <div class="box"><h3>Entdecker-Pass als PDF</h3>Beim Pass «📄 Als PDF» tippen. Die Datei kannst du speichern, per Mail schicken oder drucken.</div>
+    <div class="box"><h3>Tierwelt</h3>«🗂️ Ordner» führt Schritt für Schritt: Tiergruppe → Untergruppe → Kategorie → Tier (z. B. Vögel → Greifvögel → Adler → Steinadler). «📋 Liste» zeigt alle Tiere mit Überschriften, «🔤 A–Z» alphabetisch. Die Suche findet auch Gruppen wie «Katzen» oder andere Namen. Unter Einstellungen → Darstellung wählst du Emoji, Cartoon oder Fotos. «📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
 }
 
 // ============================================================
@@ -4229,6 +4394,7 @@ function route(){
   if(h.startsWith('liste-'))return liste(h.slice(6));
   if(h.startsWith('lex-'))return lexSeite(h.slice(4));
   if(h.startsWith('arten-'))return artenSeite(h.slice(6));
+  if(h.startsWith('einst-'))return einstellungen(h.slice(6));
   if(h.startsWith('online='))return onlineAusLink(location.hash.slice(8));
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
   if(h==='albumpdf')return albumPdf();
