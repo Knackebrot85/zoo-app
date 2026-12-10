@@ -172,6 +172,7 @@ details.grp>summary .sc{margin-left:auto;font-weight:800;color:var(--green);whit
 .album .a div.b{padding:8px 10px;font-size:14px}
 table.cmp{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
 table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.card .bdel{position:absolute;right:8px;bottom:8px;min-height:40px;padding:4px 10px}
 .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:3000;font-weight:700;max-width:90vw}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -546,6 +547,7 @@ const LS = {
 };
 let parks  = LS.get('parks',{});     // gespeicherte Parks {id: park}
 let bew    = LS.get('bew',{});       // Bewertungen {parkId: {...}}
+let geloescht = LS.get('geloescht',{}); // Löschliste für den Abgleich {'b:parkId'|'v:besuchId': Zeit; minus = wieder bewertet}
 let besuche= LS.get('besuche',[]);   // Logbuch
 let wunsch = LS.get('wunsch',[]);    // Wunschliste (Park-IDs)
 let favs   = LS.get('favs',[]);      // Favoriten (Park-IDs)
@@ -559,7 +561,7 @@ let pos    = LS.get('pos',null);
 const ERSTER_START=!localStorage.getItem('zt_einst')&&!localStorage.getItem('zt_bew')&&!localStorage.getItem('zt_besuche');   // noch nie benutzt?
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
-const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person);try{famSpaeter()}catch(e){}};
+const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person);LS.set('geloescht',geloescht);try{famSpaeter()}catch(e){}};
 
 // ---------- Fotos in IndexedDB (grosser Speicher im Browser) ----------
 const DB = (()=>{
@@ -1741,8 +1743,10 @@ async function bewerten(id){
     <textarea id="mrev" style="min-height:140px" placeholder="Selbst schreiben, oder oben «In meinen Text übernehmen» tippen und anpassen.">${esc(b.rezension||'')}</textarea>
     <div class="row"><button class="btn alt" id="kop">📋 Meinen Text kopieren</button><a class="btn blue" href="${gBew(x)}" target="_blank" rel="noopener">Bei Google öffnen</a></div>
     <p class="muted">Ablauf: Text kopieren → «Bei Google öffnen» → «Rezension schreiben» → einfügen. Im PDF steht dein eigener Text, sonst der Vorschlag.</p>
-    <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>${famKnopf('bew',id)}`;
-  const upd=()=>{if(gesamt(id)!=null&&bewBesuchMerken)bewBesuchMerken();spar();bewFortschritt(id);const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
+    <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>${famKnopf('bew',id)}
+    ${gesamt(id)!=null||b.fazit||b.rezension?'<div class="row" style="margin-top:28px"><button class="btn alt" id="bdel">🗑️ Bewertung löschen</button></div>':''}`;
+  const bd=$('#bdel');if(bd)bd.onclick=()=>bewLoeschen(id,()=>location.replace('#park-'+encodeURIComponent(id)));
+  const upd=()=>{bewLebt(id);if(gesamt(id)!=null&&bewBesuchMerken)bewBesuchMerken();spar();bewFortschritt(id);const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
     K(id).forEach(gr=>{const e=$(`[data-gs="${gr.k}"]`);if(e)e.innerHTML=gsTxt(id,gr)});$('#rev').textContent=rezension(id)};
   $$('.item[data-it]').forEach(el=>{
     const k=el.dataset.it,it=K(id).flatMap(g=>g.items).find(i=>i.k===k);const v=()=>(b.p[k]??={n:0,sel:[],notiz:''});
@@ -1777,7 +1781,7 @@ async function bewerten(id){
   const kopiere=t=>{if(!t){toast('Kein Text vorhanden.');return}navigator.clipboard?.writeText(t).then(()=>toast('Text kopiert'),()=>toast('Kopieren nicht möglich'))};
   $('#kopv').onclick=()=>kopiere(rezension(id));
   $('#kop').onclick=()=>kopiere(b.rezension||'');
-  $('#mrev').oninput=e=>{b.rezension=e.target.value;spar()};
+  $('#mrev').oninput=e=>{b.rezension=e.target.value;bewLebt(id);spar()};
   $('#uebern').onclick=()=>{if(b.rezension&&!$('#uebern').dataset.ok){$('#uebern').dataset.ok=1;$('#uebern').textContent='Eigenen Text ersetzen? Nochmals tippen';return}
     b.rezension=rezension(id);$('#mrev').value=b.rezension;spar();$('#uebern').textContent='✏️ In meinen Text übernehmen';delete $('#uebern').dataset.ok;toast('Übernommen, jetzt anpassen')};
   $('#tneu').onclick=()=>{b.tiere.push({id:'t'+Date.now(),name:'',herkunft:'',gruppe:'',n:0,groesse:'',notiz:'',foto:null});spar();tiereZeigen(id)};
@@ -1920,6 +1924,68 @@ function meineBew(){
   seite('bew','Meine Bewertungen');
   const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
   $('#view').innerHTML=(l.length?`<div class="list">${l.map(zeile).join('')}</div>`:'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>')+famBewHTML();
+  // 🗑️ bei jeder eigenen Bewertung (nicht bei denen der Familie)
+  $$('#view > .list > .card[data-park]').forEach(c=>{c.style.position='relative';c.style.paddingRight='58px';c.insertAdjacentHTML('beforeend',`<button class="chip bdel" aria-label="Bewertung löschen" title="Bewertung löschen">🗑️</button>`);
+    c.querySelector('.bdel').onclick=e=>{e.stopPropagation();bewLoeschen(c.dataset.park,meineBew)}});
+}
+
+// --- Bewertung löschen ---
+// Gelöscht wird nur die Bewertung: Sterne, Auswahl, Notizen, Fazit, Rezension, Kriterien «nur dieser Park»,
+// Tier-Sterne, Gehegegrösse und Tier-Notizen. Parkinfos bleiben: Preise, Google-Note, Dokumente, Titelfoto, Tierliste, Tierfotos.
+function bewLoeschen(pid,danach){
+  const b=bew[pid];if(!b)return;
+  const x=finde(pid)||parks[pid]||{name:'Park'};
+  const vs=besuche.filter(v=>v.park===pid),mitF=vs.filter(v=>(v.fotos||[]).length),ohneF=vs.length-mitF.length;
+  const d=dialog(`<h3 style="margin-top:0">🗑️ Bewertung löschen?</h3>
+    <p>Die Bewertung von <b>${esc(x.name)}</b> wird gelöscht: Sterne, Notizen, Fazit und Rezensionstext.</p>
+    <p class="muted">Bleibt erhalten: Preise, Google-Note, Dokumente, Titelfoto und die Tiere mit ihren Fotos.</p>
+    ${ohneF?`<label style="display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0"><input type="checkbox" id="bdv" style="width:26px;height:26px;flex:none"> Auch ${ohneF===1?'den Besuch':'die '+ohneF+' Besuche'} im Logbuch löschen</label>`:''}
+    ${mitF.length?`<p class="muted">${mitF.length===1?'1 Besuch hat':mitF.length+' Besuche haben'} Fotos und ${mitF.length===1?'bleibt':'bleiben'} im Logbuch.</p>`:''}
+    ${angemeldet()?'<p class="muted">Wird auch auf deinen anderen Geräten und bei Familie oder Gruppe entfernt.</p>':''}
+    <div class="row"><button class="btn" id="bdja" style="background:#c0392b">🗑️ Löschen</button><button class="btn alt" id="bdnein">Abbrechen</button></div>`);
+  d.querySelector('#bdnein').onclick=()=>d.remove();
+  d.querySelector('#bdja').onclick=()=>{
+    const mitBes=!!d.querySelector('#bdv')?.checked;d.remove();
+    const alt=JSON.parse(JSON.stringify(b)),weg=mitBes?vs.filter(v=>!(v.fotos||[]).length):[];
+    const altGel=JSON.parse(JSON.stringify(geloescht));
+    bewLeeren(pid);
+    const t=Date.now();geloescht['b:'+pid]=t;
+    if(weg.length){besuche=besuche.filter(v=>!weg.includes(v));weg.forEach(v=>geloescht['v:'+v.id]=t)}
+    spar();
+    toastKnopf(weg.length?`Bewertung und ${weg.length===1?'1 Besuch':weg.length+' Besuche'} gelöscht`:'Bewertung gelöscht','↩️ Rückgängig',()=>{
+      bew[pid]=alt;besuche.push(...weg.filter(v=>!besuche.includes(v)));
+      geloescht=altGel;geloescht['b:'+pid]=-Date.now();weg.forEach(v=>delete geloescht['v:'+v.id]);
+      spar();toast('✓ Wiederhergestellt');danach&&danach()});
+    danach&&danach();
+  };
+}
+// Nur die Bewertungs-Teile eines Parks leeren
+function bewLeeren(pid){
+  const b=bew[pid];if(!b)return;
+  b.p={};b.fazit='';b.rezension='';delete b.eigKrit;delete b.besuchArt;delete b.besuch;delete b.fam;
+  (b.tiere||[]).forEach(t=>{t.n=0;t.groesse='';t.notiz=''});
+  // Bleibt gar nichts übrig (keine Preise, Dokumente, Fotos, Tiere …), den ganzen Eintrag entfernen
+  const leer=o=>!o||(typeof o==='object'&&!Object.keys(o).length);
+  if(!(b.tiere||[]).length&&!b.titel&&!b.google&&leer(b.preise)&&leer(b.doku)&&!(b.zooTiere||[]).length&&!b.googleAnz&&!b.vz)delete bew[pid];
+}
+// Wird ein gelöschter Park wieder bewertet: in der Löschliste als «wieder bewertet» merken
+function bewLebt(pid){if(geloescht['b:'+pid]>0)geloescht['b:'+pid]=-Date.now()}
+// Löschliste von zwei Geräten zusammenführen: pro Eintrag gilt das neuere Ereignis
+function loeschMischen(server,lokal){
+  const m={...(server||{})};Object.entries(lokal||{}).forEach(([k,v])=>{if(m[k]==null||Math.abs(v)>=Math.abs(m[k]))m[k]=v});return m;
+}
+// Nach dem Abgleich: was auf einem anderen Gerät gelöscht wurde, auch hier entfernen
+function loeschListeAnwenden(){
+  Object.entries(geloescht).forEach(([k,t])=>{if(!(t>0))return;
+    if(k.startsWith('b:')){const pid=k.slice(2),b=bew[pid];if(b&&(gesamt(pid)!=null||b.fazit||b.rezension||Object.keys(b.p||{}).length))bewLeeren(pid)}
+    else if(k.startsWith('v:')){const id=k.slice(2);besuche=besuche.filter(v=>v.id!==id)}});
+}
+// Hinweis unten mit Knopf (z. B. Rückgängig), verschwindet nach 8 Sekunden
+function toastKnopf(text,knopf,fn){
+  document.querySelectorAll('.toast.tk').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='toast tk';d.style.cssText="display:flex;gap:12px;align-items:center;width:max-content";
+  d.innerHTML=`<span>${esc(text)}</span><button class="chip" style="background:var(--bg);color:var(--ink);min-height:40px;white-space:nowrap;flex:none">${esc(knopf)}</button>`;
+  d.querySelector('button').onclick=()=>{d.remove();fn()};document.body.append(d);setTimeout(()=>d.remove(),8000);
 }
 
 // --- Logbuch ---
@@ -1980,7 +2046,7 @@ async function besuch(vid,parkId,trotzdem){
     if(w){v.wetter=w;$('#wet').value=w;if(!neu)spar()}else toast('Wetter nicht gefunden (Datum zu alt oder keine Verbindung).')};
   $('#fa').onclick=async()=>{const f=await fotoWaehlen();if(f){v.fotos.push(f);sichern();if(location.hash==='#besuch-'+v.id)besuch(v.id);else location.hash='besuch-'+v.id}};
   $('#sv').onclick=()=>{sichern();toast('Besuch gespeichert');location.hash='park-'+encodeURIComponent(v.park)};
-  const d=$('#dl');if(d)d.onclick=()=>{if(d.dataset.ok){v.fotos.forEach(f=>DB.del(f));besuche=besuche.filter(b=>b!==v);spar();location.hash='log'}else{d.dataset.ok=1;d.textContent='Sicher? Nochmals tippen'}};
+  const d=$('#dl');if(d)d.onclick=()=>{if(d.dataset.ok){v.fotos.forEach(f=>DB.del(f));besuche=besuche.filter(b=>b!==v);geloescht['v:'+v.id]=Date.now();spar();location.hash='log'}else{d.dataset.ok=1;d.textContent='Sicher? Nochmals tippen'}};
   // Neuer Besuch: Wetter gleich automatisch holen
   if(neu&&!v.wetter){const w=await wetterHolen(x,v.datum);if(w&&$('#wet')){v.wetter=w;$('#wet').value=w}}
 }
@@ -3726,7 +3792,7 @@ const famBesAn=v=>freiAn('log')&&!!v&&v.fam!==false;
 
 // --- Abgleich der eigenen Daten ---
 const SYNC={favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
-  wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v]};
+  wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v],geloescht:[()=>geloescht,v=>geloescht=v]};
 const hashJ=o=>{const s=JSON.stringify(o??null);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+':'+h};
 let SST=LS.get('syncstand',{hash:{},stand:{}});
 // Zwei Stände zusammenführen (wenn auf zwei Geräten gleichzeitig geändert wurde): nichts geht verloren
@@ -3757,10 +3823,10 @@ async function syncPull(){
   const rows=await rpc('zt_daten_laden',auth())||[];let neu=false;
   for(const r of rows){const k=r.schluessel;if(!SYNC[k]||SST.stand[k]===r.geaendert)continue;
     const [get,set]=SYNC[k],lok=get(),dirty=hashJ(lok)!==SST.hash[k];
-    const v=dirty?mischen(r.daten,lok):r.daten;if(v==null)continue;set(v);
+    const v=dirty?(k==='geloescht'?loeschMischen(r.daten,lok):mischen(r.daten,lok)):r.daten;if(v==null)continue;set(v);
     SST.stand[k]=r.geaendert;SST.hash[k]=dirty?'geaendert':hashJ(v);neu=true}
   LS.set('syncstand',SST);
-  if(neu){spar();return true}return false;
+  if(neu){loeschListeAnwenden();spar();return true}return false;
 }
 async function syncPush(){
   let n=0;
@@ -6006,7 +6072,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.19 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.20 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
