@@ -1039,7 +1039,7 @@ function zeile(x){
     ${x.beschr?`<div class="s">${esc(x.beschr.slice(0,90))}${x.beschr.length>90?' …':''}</div>`:''}
     ${offenTag(x)}
     <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★'+(b.googleAnz?' ('+(+b.googleAnz).toLocaleString('de-CH')+')':''):''}</div>
-    <div class="s"><a href="${webLink(x)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${x.web?'Website':'Website suchen'}</a></div></div>
+    <div class="s"><a href="${esc(webAdr(x)||webLink(x))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${webAdr(x)?esc(webKurz(webAdr(x))):'Website suchen'}</a></div></div>
     ${x.km!=null?`<div class="d">${km(x.km)}${fahrzeit(x)?`<small>🚗 ${fzText(fahrzeit(x))}</small>`:''}</div>`:''}</div>`;
 }
 
@@ -1157,7 +1157,7 @@ async function park(id){
       <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}${o?`<span class="tag">${o.offen?'🟢':'🔴'} ${o.txt}</span>`:''}</div></div>
     <div class="pknopf">
       ${rk('🧭','Route','id="pnav"')}
-      ${rk('🌐','Website',`data-href="${esc(webLink(x))}"`)}
+      ${rk('🌐','Website',`data-href="${esc(webAdr(x)||webLink(x))}" id="pwk"`)}
       ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):''}
       ${rk(w?'💚':'🤍','Wunsch','id="wb"')}
       ${rk(f?'⭐':'☆','Favorit','id="fb"')}
@@ -1176,6 +1176,7 @@ async function park(id){
       ${x.adresse?`<p>🏠 <span>${esc(x.adresse)}</span></p>`:''}
       ${zt?`<details><summary>🕒 <span>${o?esc(o.txt[0].toUpperCase()+o.txt.slice(1)):'Öffnungszeiten'} <span class="muted">· alle Zeiten ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(zt)}</p></details>`:''}
       ${hatPreis(b?.preise)?`<p>🎟️ <span>${esc(preisText(b.preise))}</span></p>`:''}
+      <p id="pweb">🌐 <span>${webAdr(x)?`<a href="${esc(webAdr(x))}" target="_blank" rel="noopener">${esc(webKurz(webAdr(x)))}</a>`:`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">Website suchen (Google)</a>`}</span></p>
       ${!x.adresse&&!zt&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
     </div>
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
@@ -1187,7 +1188,10 @@ async function park(id){
     </div>
     ${x.quelle==='eigen'?'':'<p class="muted" style="font-size:13px">Parkdaten von OpenStreetMap.</p>'}`;
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
-  vzLaden().then(d=>{if(!d)return;const si=vzStandort(id);if(si==null)return;const n=new Set(VZ.proS[si].map(i=>VZ.n[i][1])).size;
+  vzLaden().then(d=>{if(!d)return;
+    // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
+    if(!x.web&&vzWeb(id)){const u=vzWeb(id),pw=$('#pweb span');if(pw)pw.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(webKurz(u))}</a> <span class="muted">(laut Verzeichnis)</span>`;const k=$('#pwk');if(k)k.dataset.href=u}
+    const si=vzStandort(id);if(si==null)return;const n=new Set(VZ.proS[si].map(i=>VZ.n[i][1])).size;
     const c=[...$$('#view [data-go]')].find(e=>e.dataset.go==='zt-'+id)?.querySelector('.s');if(c&&n)c.textContent=(nT?nT+' auf meiner Liste · ':'')+'📚 '+n+' im Tierverzeichnis'});
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
   $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
@@ -1226,6 +1230,12 @@ async function parkBild(x){
   return u||'';
 }
 
+// Website-Adresse kurz anzeigen (ohne https://www.)
+const webKurz=u=>String(u||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,45);
+// Website aus dem Tierverzeichnis (nur echte Betreiberseiten, keine Verzeichnis-Seiten)
+function vzWeb(pid){if(!VZ)return '';const si=vzStandort(pid);if(si==null)return '';const u=VZ.s[si][6]||'';return /zootierliste\.de|birdlife\.ch\/de\/content\/birdlife-naturzentren/.test(u)?'':u}
+// beste bekannte Adresse eines Parks
+const webAdr=x=>x?.web?(/^https?:\/\//.test(x.web)?x.web:'https://'+x.web):(vzWeb(x?.id)||'');
 // Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
 const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
 const preisText = p => PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
@@ -3808,6 +3818,7 @@ async function vzBox(pid){
   const box=$('#vzbox');if(!box)return;
   if(!await vzLaden()){box.innerHTML='<span class="muted">📚 Tierverzeichnis Schweiz: braucht einmal Internet zum Laden.</span>';return}
   const si=vzStandort(pid);
+  const zw=$('#zwu');if(zw&&!zw.value&&vzWeb(pid))zw.value=vzWeb(pid);
   if(si==null){box.innerHTML=`<b>📚 Tierverzeichnis Schweiz</b><p class="muted" style="margin:4px 0">Kein passender Standort gefunden.</p><div class="row" style="margin:0"><button class="btn alt" id="vzw">🔁 Standort wählen</button></div>`;$('#vzw').onclick=()=>vzWahl(pid);return}
   const s=VZ.s[si],ns=VZ.proS[si].map(i=>VZ.n[i]);
   const nTier=new Set(ns.map(n=>n[1])).size,typ={};ns.forEach(n=>typ[n[2]]=(typ[n[2]]||0)+1);
@@ -3841,7 +3852,7 @@ function vzWahl(pid){
     <div id="vzr" style="max-height:50vh;overflow:auto"></div><div class="row"><button class="btn alt" id="vzn">Keiner passt</button><button class="btn alt" id="vzx">Abbrechen</button></div>`);
   const zeig=()=>{const q=tkey(d.querySelector('#vzq').value);
     d.querySelector('#vzr').innerHTML=VZ.s.map((s,i)=>[s,i]).filter(([s])=>(zu||s[5])&&(!q||tkey(s[1]+' '+s[2]).includes(q))).sort((a,b)=>a[0][2].localeCompare(b[0][2],'de')||a[0][1].localeCompare(b[0][1],'de'))
-      .map(([s,i])=>`<div class="card" data-vzs="${i}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(s[1])}</div><div class="s">${esc(s[2])} · ${esc(s[4])} · ${VZ.proS[i].length} Nachweise${s[5]?'':' · geschlossen'}</div></div></div>`).join('')||'<p class="muted">Nichts gefunden.</p>';
+      .map(([s,i])=>`<div class="card" data-vzs="${i}" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(s[1])}</div><div class="s">${esc(s[2])} · ${esc(s[4])} · ${VZ.proS[i].length} Nachweise${s[5]?'':' · geschlossen'}</div><div class="s"><a href="${esc(s[6])}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${esc(webKurz(s[6]))}</a></div></div></div>`).join('')||'<p class="muted">Nichts gefunden.</p>';
     d.querySelectorAll('[data-vzs]').forEach(c=>c.onclick=()=>{merke(pid);B(pid).vz=VZ.s[+c.dataset.vzs][0];spar();d.remove();vzBox(pid)})};
   d.querySelector('#vzq').oninput=zeig;d.querySelector('#vzz').onchange=e=>{zu=e.target.checked;zeig()};
   d.querySelector('#vzx').onclick=()=>d.remove();
@@ -3862,7 +3873,7 @@ async function vzSeite(i){
     <h2 style="margin:12px 0 4px">${esc(t[0])}</h2>
     <table class="steck">${zeile('Tierwelt',esc([t[5],t[6],t[7]].filter((x,j,a)=>a.indexOf(x)===j).join(' › ')))}${zeile('Wissenschaftlich',t[2]?'<i>'+esc(t[2])+'</i>':'')}${zeile('Rang',esc(t[3]))}${zeile('Gehört zur Art',t[4]?'<i>'+esc(t[4])+'</i>':'')}${zeile('Auch genannt',esc(t[1].join(', ')))}${zeile('Systematik der Quelle',esc(t[9]))}</table>
     <h2>📍 Wo zu sehen (${pro.size})</h2>
-    <div class="list">${[...pro.entries()].map(([s,ty])=>{const S=VZ.s[s];return `<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(S[1])}${S[5]?'':' <span class="muted">(geschlossen)</span>'}</div><div class="s">${esc(S[2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div></div></div>`}).join('')||'<p class="muted">Kein Standort erfasst.</p>'}</div>
+    <div class="list">${[...pro.entries()].map(([s,ty])=>{const S=VZ.s[s];return `<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(S[1])}${S[5]?'':' <span class="muted">(geschlossen)</span>'}</div><div class="s">${esc(S[2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div><div class="s"><a href="${esc(S[6])}" target="_blank" rel="noopener">🌐 ${esc(webKurz(S[6]))}</a></div></div></div>`}).join('')||'<p class="muted">Kein Standort erfasst.</p>'}</div>
     <div class="row"><a class="btn alt" href="${wiki}" target="_blank" rel="noopener">📖 Wikipedia</a><a class="btn alt" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t[2]||t[0])}" target="_blank" rel="noopener">🖼️ Bilder suchen</a></div>
     <p class="muted" style="font-size:13px">Aus dem Tierverzeichnis Schweiz (öffentlich belegter Arbeitsstand). Ein Eintrag belegt keinen tagesaktuellen Bestand.</p>`;
   // Foto aus Wikipedia (über den wissenschaftlichen oder deutschen Namen)
@@ -3874,7 +3885,7 @@ async function vzLexAbschnitt(name){
   const ids=VZ.lex.get(tkey(name))||[];if(!ids.length)return;
   const pro=new Map();ids.forEach(i=>VZ.proT[i].forEach(n=>{const N=VZ.n[n];if(!VZ.s[N[0]][5])return;if(!pro.has(N[0]))pro.set(N[0],new Set());pro.get(N[0]).add(N[2])}));
   if(!pro.size)return;
-  box.innerHTML=`<details class="lfd"><summary>📚 Wo in der Schweiz zu sehen (${pro.size} Orte)</summary><div class="list" style="margin-top:8px">${[...pro.entries()].sort((a,b)=>VZ.s[a[0]][2].localeCompare(VZ.s[b[0]][2],'de')).map(([s,ty])=>`<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(VZ.s[s][1])}</div><div class="s">${esc(VZ.s[s][2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div></div></div>`).join('')}</div>
+  box.innerHTML=`<details class="lfd"><summary>📚 Wo in der Schweiz zu sehen (${pro.size} Orte)</summary><div class="list" style="margin-top:8px">${[...pro.entries()].sort((a,b)=>VZ.s[a[0]][2].localeCompare(VZ.s[b[0]][2],'de')).map(([s,ty])=>`<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(VZ.s[s][1])}</div><div class="s">${esc(VZ.s[s][2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div><div class="s"><a href="${esc(VZ.s[s][6])}" target="_blank" rel="noopener">🌐 ${esc(webKurz(VZ.s[s][6]))}</a></div></div></div>`).join('')}</div>
     ${ids.length>1||VZ.t[ids[0]][0]!==name?`<p class="muted">Im Verzeichnis als: ${ids.map(i=>esc(VZ.t[i][0])).join(', ')}</p>`:''}</details>`;
 }
 // Verzeichnis-Tiere für die Tierwelt (Ansicht «📚 Alle»): Tiere, die es im Lexikon nicht gibt
@@ -3901,7 +3912,7 @@ function planKandidaten(h,url){
   return [...l.entries()].slice(0,12);
 }
 async function planVonWebseite(id,nachher){
-  const u0=prompt('Adresse der Webseite mit dem Parkplan (oder direkt vom Bild / PDF):');if(!u0)return;
+  const u0=prompt('Adresse der Webseite mit dem Parkplan (oder direkt vom Bild / PDF):',bew[id]?.doku?.plan?.link||webAdr(finde(id)||parks[id])||'');if(!u0)return;
   let url=u0.trim();if(!/^https?:/i.test(url))url='https://'+url;
   let kand;
   if(/\.(pdf|jpe?g|png|webp)(\?|$)/i.test(url))kand=[[url,'']];
@@ -3935,7 +3946,7 @@ function zooListe(pid){
     <h2>Tiere hinzufügen</h2>
     <div class="row" style="margin-top:0"><label class="btn sun" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
       <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
-    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tieren (Unterseiten werden mitgelesen)" value="${esc(x?.web||'')}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
+    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tieren (Unterseiten werden mitgelesen)" value="${esc(webAdr(x))}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
     <form id="zaf" class="row"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">➕</button></form>
     <p id="zinfo" class="muted"></p>
     <details class="lfd"><summary>✅ Aus dem Lexikon abhaken (${TIERDATEN.length} Tiere)</summary>
@@ -5071,7 +5082,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.5 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.5.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
