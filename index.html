@@ -176,41 +176,73 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
   header,main,.toast{display:none!important}
   #druck{display:block}
 }
-.blatt{font-size:9.4pt;color:#1d2b24;background:#fff;line-height:1.35}
+.blatt{font-size:9pt;color:#1d2b24;background:#fff;line-height:1.38;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.blatt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .blatt+.blatt{break-before:page}
-.blatt .top{display:flex;gap:12px}
-.blatt .photo{flex:1.35;border-radius:10px;overflow:hidden;height:60mm;background:linear-gradient(160deg,#cfe6d3,#8fbf95);display:grid;place-items:center;color:#fff;font-size:10pt}
-.blatt .photo img{width:100%;height:100%;object-fit:cover}
-.blatt .side{flex:1;display:flex;flex-direction:column;gap:6px}
-.blatt .brand{font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:#3f7d4e;font-weight:800}
-.blatt h1{font-size:19pt;margin:0;line-height:1.1}
-.blatt .sub{color:#5b6b62;font-size:8.5pt}
-.blatt .sc{background:#eef6ef;border-radius:10px;padding:8px 11px;display:flex;align-items:center;gap:10px}
-.blatt .sc b{font-size:26pt;margin-right:4px;color:#1f5f4a;line-height:1}
-.blatt .st{font-size:9pt}.blatt .sc .st{font-size:15pt}
-.blatt .meta{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:8.4pt}.blatt .meta b{color:#5b6b62}
-.blatt .loc{display:flex;gap:12px;margin-top:9px;padding:8px 11px;border:1px solid #d9e4dc;border-radius:10px;align-items:center}
-.blatt .qr{width:24mm;height:24mm;flex:none}.blatt .qr svg{width:100%;height:100%}
-.blatt .fz{margin-top:7px;background:#fff8e3;border-radius:9px;padding:6px 10px}
-.blatt .cols{columns:2;column-gap:12px;margin-top:9px}
-.blatt .g{break-inside:avoid;margin-bottom:8px;border:1px solid #d9e4dc;border-radius:9px;overflow:hidden}
-.blatt .gh{background:#1f5f4a;color:#fff;padding:4px 9px;display:flex;gap:8px;align-items:center}
-.blatt .gh .n{flex:1;font-weight:800}.blatt .gh .w{font-size:7pt;opacity:.8}
-.blatt .gh .st{font-size:9pt}.blatt .gh .st i{color:rgba(255,255,255,.35)}.blatt .gh .st i.on{color:#ffd45c}
-.blatt .gh .st i.half{background:linear-gradient(90deg,#ffd45c 50%,rgba(255,255,255,.35) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Titelbild mit Name und Note */
+.blatt .s2{break-before:page}
+.blatt .hero{position:relative;height:52mm;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#2d7a5c,#123f30)}
+.blatt .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.blatt .hero .ic{position:absolute;right:42mm;top:6mm;font-size:70pt;opacity:.18}
+.blatt .hero .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(8,28,20,.82))}
+.blatt .hero .tx{position:absolute;left:7mm;right:44mm;bottom:6mm;color:#fff}
+.blatt .hero .brand{font-size:7pt;letter-spacing:.16em;text-transform:uppercase;font-weight:800;opacity:.85}
+.blatt .hero h1{font-size:22pt;margin:1mm 0 0;line-height:1.05;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.blatt .hero .ort{font-size:9.5pt;opacity:.92;margin-top:1mm}
+.blatt .badge{position:absolute;right:5mm;bottom:5mm;width:29mm;height:29mm;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 14px rgba(0,0,0,.3)}
+.blatt .badge b{font-size:25pt;line-height:1;color:#1f5f4a}
+.blatt .badge .st{font-size:9.5pt;margin-top:1mm}
+.blatt .badge small{font-size:6.5pt;color:#5b6b62;margin-top:.5mm}
+/* Besuchsangaben als kleine Kacheln */
+.blatt .mid{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;margin-top:3mm}
+.blatt .meta{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm}
+.blatt .meta div{background:#f3f7f4;border-radius:8px;padding:1.2mm 2.2mm;line-height:1.25}
+.blatt .meta i{font-style:normal;font-size:7pt;color:#5b6b62;display:block;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.blatt .meta span{font-weight:700;font-size:8.6pt}
+.blatt .loc{display:flex;gap:3mm;padding:2.5mm 3mm;border:1.4px solid #1f5f4a;border-radius:10px;align-items:center}
+.blatt .qr{width:22mm;height:22mm;flex:none}.blatt .qr svg{width:100%;height:100%}
+.blatt .loc .t{font-size:8.2pt;line-height:1.35}.blatt .loc .t b{font-size:9pt;color:#1f5f4a}
+.blatt .sub{color:#5b6b62;font-size:7.6pt}
+/* Notenprofil (Balken pro Gruppe) und Fazit */
+.blatt .prof{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm;margin-top:3mm}
+.blatt .bars{border:1px solid #dfe8e2;border-radius:10px;padding:2.5mm 3mm}
+.blatt .bars h3,.blatt .fz h3{margin:0 0 1.5mm;font-size:9.5pt;color:#1f5f4a}
+.blatt .bar{display:grid;grid-template-columns:30mm 1fr 9mm;gap:2mm;align-items:center;margin:.6mm 0;font-size:8.2pt}
+.blatt .bar .tr{height:3.2mm;background:#edf1ee;border-radius:2mm;overflow:hidden}
+.blatt .bar .tr div{height:100%;border-radius:2mm}
+.blatt .bar b{text-align:right}
+.blatt .bar small{color:#8a978f;font-size:6.8pt}
+.blatt .fz{background:#fff6dc;border-radius:10px;padding:2.5mm 3.5mm;position:relative}
+.blatt .fz p{margin:0;font-size:9pt;font-style:italic}
+.blatt .fz .gv{margin-top:2mm;display:flex;gap:2mm;flex-wrap:wrap}
+.blatt .fz .gv span{background:#fff;border-radius:6px;padding:1mm 2mm;font-size:7.8pt}
+/* Einzelbewertung */
+.blatt .cols{columns:2;column-gap:3mm;margin-top:3mm}
+.blatt .g{break-inside:avoid;margin-bottom:2.2mm;border-radius:9px;overflow:hidden;background:#fafbfa;border:1px solid #e3eae5}
+.blatt .gh{padding:1.1mm 2.5mm;display:flex;gap:2mm;align-items:center;color:#fff}
+.blatt .gh .n{flex:1;font-weight:800;font-size:9pt}.blatt .gh .w{font-size:6.8pt;opacity:.85}
+.blatt .gh .st{font-size:8.5pt}.blatt .gh .st i{color:rgba(255,255,255,.4)}.blatt .gh .st i.on{color:#ffe08a}
+.blatt .gh .st i.half{background:linear-gradient(90deg,#ffe08a 50%,rgba(255,255,255,.4) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .blatt table{width:100%;border-collapse:collapse}
-.blatt td{padding:3px 8px;border-top:1px solid #eef2ef;vertical-align:top}
-.blatt td.p{font-weight:700;width:34%}.blatt td.k{width:22%;white-space:nowrap}.blatt td.k .st{font-size:9pt}.blatt td.a{color:#45554c;font-size:8.2pt}
-.blatt .pill{font-size:6.8pt;background:#e3efe6;color:#1f5f4a;border-radius:9px;padding:1px 6px}
+.blatt td{padding:.7mm 2.2mm;line-height:1.25;border-top:1px solid #edf1ee;vertical-align:top}
+.blatt td.p{font-weight:700;width:33%}.blatt td.k{width:21%;white-space:nowrap}.blatt td.k .st{font-size:8.5pt}.blatt td.a{color:#45554c;font-size:7.4pt}
+.blatt .pill{font-size:6.6pt;background:#e3efe6;color:#1f5f4a;border-radius:9px;padding:.3mm 1.6mm;white-space:nowrap}
 .blatt .pill.g{background:#eee;color:#888}
-.blatt h2{font-size:12.5pt;color:#1f5f4a;margin:0 0 7px}
-.blatt .tiere{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.blatt .tier{border:1px solid #d9e4dc;border-radius:9px;overflow:hidden;break-inside:avoid}
-.blatt .tier .ph{height:25mm;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
-.blatt .tier img{width:100%;height:25mm;object-fit:cover;display:block}
-.blatt .tier div.b{padding:5px 7px;font-size:8.2pt}
-.blatt .rev{border:1px dashed #9cc3a6;border-radius:10px;padding:9px 11px;break-inside:avoid}
-.blatt .foot{margin-top:6px;font-size:7pt;color:#8a978f;display:flex;justify-content:space-between}
+/* Seite 2: Tiere, Fotos, Rezension */
+.blatt h2{font-size:13pt;color:#1f5f4a;margin:0 0 2.5mm;break-after:avoid;display:flex;align-items:center;gap:2mm}
+.blatt h2:after{content:'';flex:1;height:1.4px;background:#cfe0d4}
+.blatt .tiere{break-inside:avoid;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:4mm}
+.blatt .tier{border-radius:10px;overflow:hidden;break-inside:avoid;background:#fafbfa;border:1px solid #e3eae5}
+.blatt .tier .ph{height:27mm;background:linear-gradient(160deg,#d7ebdb,#9fcaa6);display:grid;place-items:center;font-size:22pt}
+.blatt .tier img{width:100%;height:27mm;object-fit:cover;display:block}
+.blatt .tier div.b{padding:1.8mm 2.5mm;font-size:8pt}
+.blatt .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:4mm}
+.blatt .gal img{width:100%;height:40mm;object-fit:cover;border-radius:10px;display:block}
+.blatt .rev{margin-top:4mm;border-radius:12px;padding:3.5mm 4mm;break-inside:avoid;background:#f3f7f4;border-left:4px solid #1f5f4a}
+.blatt .rev .k{display:flex;align-items:center;gap:2mm;margin-bottom:1.5mm}
+.blatt .rev .k b{font-size:9.5pt}.blatt .rev .k .st{font-size:10pt}
+.blatt .rev p{margin:0;font-size:9pt}
+.blatt .foot{margin-top:4mm;padding-top:2mm;border-top:1px solid #e3eae5;font-size:6.8pt;color:#8a978f;display:flex;justify-content:space-between;gap:4mm}
 </style>
 </head>
 <body>
@@ -1543,36 +1575,65 @@ function pdfSeite(){
   const go=$('#go');if(go)go.onclick=()=>drucken($$('#view input:checked').map(i=>i.value));
 }
 // Wertungsblatt als HTML (wird gedruckt / als PDF gespeichert)
+// Titelbild aus dem Netz suchen (wird gemerkt, damit es nicht jedes Mal neu gesucht wird)
+async function netzTitel(x,b){
+  if(b.netzBild)return b.netzBild;
+  let u=null;
+  if(x.bild)u=/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild,1400);
+  else{const q=await findeWikidata(x);
+    if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);
+      const f=d?.entities?.[q]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;if(f)u=commonsBild(f,1400)}}
+  if(u){b.netzBild=u;spar()}
+  return u;
+}
+// Farben der Bewertungsgruppen auf dem Wertungsblatt
+const GFARBE={tiere:'#1f5f4a',park:'#5a8f3c',familie:'#d0842c',essen:'#c2405a',anreise:'#2f6fa8',preis:'#6a4aa8',eigene:'#7d5530'};
 async function blatt(id){
   const x=finde(id)||parks[id],b=B(id),g=gesamt(id),a=ART[x.art]||ART.andere;
   const v=besuche.filter(s=>s.park===id).sort((p,q)=>q.datum.localeCompare(p.datum))[0];
-  const titel=await fotoUrl(b.titel||v?.fotos?.[0]);
+  const sk=sicht.filter(s=>s.park===id);   // Sichtungen aus dem Tier-Album
+  // Titelbild: 1. selbst gewähltes Titelfoto, 2. Foto vom Besuch oder aus dem Tier-Album, 3. Bild aus dem Netz (OSM / Wikidata)
+  let titel=await fotoUrl(b.titel||v?.fotos?.[0]||sk.find(s=>s.fotos.length)?.fotos[0]);
+  if(!titel)titel=await netzTitel(x,b);
   let qr='';try{const q=qrcode(0,'M');q.addData(gOrt(x));q.make();qr=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){}
   const modus=einst.pdffoto;
-  const tf=modus==='titel'?[]:await Promise.all(b.tiere.map(t=>fotoUrl(t.foto)));
-  const gal=modus==='galerie'?(await Promise.all(besuche.filter(s=>s.park===id).flatMap(s=>s.fotos).filter(f=>f!==b.titel).slice(0,6).map(fotoUrl))).filter(Boolean):[];
-  const meta=[['Datum',v&&datumCH(v.datum)],['Zeit',v?.von&&(v.von+(v.bis?' – '+v.bis:'')+' Uhr')],['Wetter',v?.wetter],
-    ['Ferien',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['Dabei',v?.dabei],['Typ',a.name]].filter(m=>m[1]);
-  return `<div class="blatt">
-   <div class="top"><div class="photo">${titel?`<img src="${titel}" alt="">`:'kein Foto'}</div>
-    <div class="side"><div><div class="brand">Wertungsblatt · Zoo &amp; Tierpark</div><h1>${esc(x.name)}</h1></div>
-     <div class="sc"><b>${de1(g)}</b><div>${sterne(g)}<div class="sub">Gesamtwertung${g!=null?' · für Google: '+Math.round(g)+' Sterne':''}${b.google?' · Google-Schnitt '+esc(b.google):''}</div></div></div>
-     <div class="meta">${meta.map(m=>`<b>${m[0]}</b><span>${esc(m[1])}</span>`).join('')}</div></div></div>
-   <div class="loc"><div class="qr">${qr}</div><div><b>Standort</b><br>${esc(x.adresse||'')}<br>Koordinaten: ${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}${x.web?'<br>'+esc(x.web):''}${hatPreis(b.preise)?'<br>Eintritt: '+esc(preisText(b.preise)):''}<br><span class="sub">QR-Code scannen → Standort in Google Maps</span></div></div>
-   ${b.fazit?`<div class="fz"><b>Fazit:</b> ${esc(b.fazit)}</div>`:''}
-   <div class="cols">${K(id).map(gr=>{const n=gruppenNote(id,gr);return `<div class="g"><div class="gh"><span class="n">${gr.name}</span><span class="w">×${gw(gr.k)}</span><b>${de1(n)}</b> ${n!=null?sterne(n):''}</div><table>
+  // Tierfoto: eigenes Foto, sonst Foto aus einer Sichtung im Album
+  const tf=modus==='titel'?[]:await Promise.all(b.tiere.map(t=>fotoUrl(t.foto||sk.find(s=>tkey(s.tier)===tkey(t.name)&&s.fotos.length)?.fotos[0])));
+  const gal=modus==='galerie'?(await Promise.all([...besuche.filter(s=>s.park===id).flatMap(s=>s.fotos),...sk.flatMap(s=>s.fotos)].filter(f=>f!==b.titel).slice(0,6).map(fotoUrl))).filter(Boolean):[];
+  const meta=[['📅','Datum',v&&datumCH(v.datum)],['🕐','Zeit',v?.von&&(v.von+(v.bis?' – '+v.bis:'')+' Uhr')],['🌤️','Wetter',v?.wetter],
+    ['🏖️','Ferienzeit',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['🚗','Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['👨‍👩‍👧','Dabei',v?.dabei]].filter(m=>m[2]);
+  const gruppen=K(id).map(gr=>({gr,n:gruppenNote(id,gr),f:GFARBE[gr.k]||'#1f5f4a'}));
+  return `<div class="blatt"><div class="s1">
+   <div class="hero">${titel?`<img src="${titel}" alt="">`:`<div class="ic">${a.ic||'🐾'}</div>`}<div class="ov"></div>
+    <div class="tx"><div class="brand">Wertungsblatt · ${esc(a.name)}</div><h1>${esc(x.name)}</h1><div class="ort">${esc(x.ort||x.adresse||'')}</div></div>
+    <div class="badge"><b>${de1(g)}</b>${g!=null?sterne(g):''}<small>von 5 Sternen</small></div></div>
+   <div class="mid">
+    <div class="meta">${meta.length?meta.map(m=>`<div><i>${m[0]} ${m[1]}</i><span>${esc(m[2])}</span></div>`).join(''):'<div style="grid-column:1/-1"><span class="sub">Noch kein Besuch eingetragen.</span></div>'}</div>
+    <div class="loc"><div class="qr">${qr}</div><div class="t"><b>📍 Standort</b><br>${esc(x.adresse||'')}<br><span class="sub">${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}</span>${x.web?'<br>'+esc(x.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):''}${hatPreis(b.preise)?'<br>🎟️ '+esc(preisText(b.preise)):''}<br><span class="sub">QR-Code scannen → Google Maps</span></div></div>
+   </div>
+   <div class="prof">
+    <div class="bars"><h3>Notenprofil</h3>${gruppen.map(({gr,n,f})=>`<div class="bar"><span>${esc(gr.name)} <small>×${gw(gr.k)}</small></span><div class="tr"><div style="width:${n?n/5*100:0}%;background:${f}"></div></div><b>${de1(n)}</b></div>`).join('')}</div>
+    <div class="fz"><h3>💬 Fazit</h3><p>${esc(b.fazit||'Noch kein Fazit geschrieben.')}</p>
+     <div class="gv">${g!=null?`<span>Für Google: <b>${Math.round(g)} ★</b></span>`:''}${b.google?`<span>Google-Schnitt: <b>${esc(b.google)}</b></span>`:''}${sk.length?`<span>🐾 ${new Set(sk.map(s=>tkey(s.tier))).size} Tierarten im Album</span>`:''}</div></div>
+   </div>
+   <div class="cols">${gruppen.map(({gr,n,f})=>`<div class="g"><div class="gh" style="background:${f}"><span class="n">${esc(gr.name)}</span><span class="w">×${gw(gr.k)}</span><b>${de1(n)}</b> ${n!=null?sterne(n):''}</div><table>
      ${gr.items.map(it=>{const p=b.p[it.k]||{};const k=it.nn?'<span class="pill">nur Auswahl</span>':p.na?'<span class="pill g">nicht vorhanden</span>':p.n?sterne(p.n):'<span class="pill g">–</span>';
-      return `<tr><td class="p">${esc(it.name)}</td><td class="k">${k}</td><td class="a">${esc([...(p.sel||[]),p.notiz].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</table></div>`}).join('')}</div>
-   ${b.tiere.length||gal.length?'<div style="break-before:page"></div>':''}
-   ${gal.length?`<h2>Fotos vom Besuch</h2><div class="tiere">${gal.map(u=>`<div class="tier"><img src="${u}" alt="" style="height:38mm"></div>`).join('')}</div>`:''}
-   ${b.tiere.length?`<h2>Tiere im Park</h2><div class="tiere">${b.tiere.map((t,i)=>`<div class="tier">${modus==='titel'?'':tf[i]?`<img src="${tf[i]}" alt="">`:'<div class="ph"></div>'}<div class="b"><b>${esc(t.name)}</b> ${t.herkunft?`<span class="pill">${esc(t.herkunft)}</span>`:''}<br>Gehege: ${esc(t.groesse||'')} ${t.n?sterne(t.n):''}<br><span class="sub">${esc(t.notiz)}</span></div></div>`).join('')}</div>`:''}
-   <div class="rev"><b>${b.rezension?'Meine Google-Rezension':'Vorlage für Google-Rezension'}${g!=null?' ('+Math.round(g)+' ★)':''}</b><p style="margin:4px 0 0">${esc(b.rezension||rezension(id))}</p></div>
-   <div class="foot"><span>Erstellt am ${new Date().toLocaleDateString('de-CH')}</span><span>Gewichtung: ${K(id).map(k=>k.name.split(' ')[0]+' ×'+gw(k.k)).join(', ')}</span></div></div>`;
+      return `<tr><td class="p">${esc(it.name)}</td><td class="k">${k}</td><td class="a">${esc([...(p.sel||[]),p.notiz].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</table></div>`).join('')}</div></div>
+   <div class="s2">
+   ${b.tiere.length?`<h2>🐾 Tiere im Park</h2><div class="tiere">${b.tiere.map((t,i)=>`<div class="tier">${modus==='titel'?'':tf[i]?`<img src="${tf[i]}" alt="">`:`<div class="ph">${TIERIC[t.gruppe]||'🐾'}</div>`}<div class="b"><b>${esc(t.name)}</b> ${t.herkunft?`<span class="pill">${esc(t.herkunft)}</span>`:''}<br>${t.groesse||t.n?`Gehege: ${esc(t.groesse||'')} ${t.n?sterne(t.n):''}<br>`:''}<span class="sub">${esc([t.notiz,...sk.filter(s=>tkey(s.tier)===tkey(t.name)&&s.notiz).map(s=>s.notiz)].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</div>`:''}
+   ${gal.length?`<h2>📷 Fotos</h2><div class="gal">${gal.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}
+   <div class="rev"><div class="k"><b>${b.rezension?'Meine Google-Rezension':'Vorlage für die Google-Rezension'}</b>${g!=null?sterne(Math.round(g)):''}</div><p>${esc(b.rezension||rezension(id))}</p></div>
+   <div class="foot"><span>Zoo &amp; Tierpark · erstellt am ${new Date().toLocaleDateString('de-CH')}</span><span>Gewichtung: ${K(id).map(k=>k.name.split(' ')[0]+' ×'+gw(k.k)).join(', ')}</span></div></div></div>`;
 }
 async function drucken(ids){
   if(!ids.length){toast('Bitte mindestens einen Park wählen.');return}
   if(typeof qrcode==='undefined')toast('QR-Code nicht verfügbar (keine Verbindung beim Start).');
   $('#druck').innerHTML=(await Promise.all(ids.map(blatt))).join('');
+  // Seite 1 (alle Wertungen) muss auf ein A4-Blatt passen: sonst verkleinern
+  const d=$('#druck');d.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:186mm';
+  const mm=d.offsetWidth/186;
+  $$('#druck .s1').forEach(p=>{p.style.zoom='';const h=p.scrollHeight/mm;if(h>272)p.style.zoom=(272/h).toFixed(3)});
+  d.style.cssText='';
   // kurz warten, bis die Bilder geladen sind
   await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
   window.print();
