@@ -2880,7 +2880,7 @@ function onlineFehler(e){const m=String(e?.message||e||'');
   if(/name oder pin/i.test(m))return 'Name oder PIN falsch.';
   if(/schon vergeben/i.test(m))return 'Diesen Namen gibt es schon. Bitte «Anmelden» tippen.';
   if(/pin zu kurz/i.test(m))return 'Der PIN muss aus 4 bis 8 Ziffern bestehen.';
-  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|gen_salt|crypt/i.test(m))return 'Für «Nutzer», «Admin» oder «Gruppen» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
+  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|gen_salt|crypt/i.test(m))return /could not find|does not exist|schema cache|PGRST202/i.test(m)?'Für «Nutzer», «Admin» oder «Gruppen» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen. (Details: '+m+')':'Datenbank-Fehler: '+m;
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -4848,7 +4848,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.4 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.4.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Cartoon-Tiere: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
