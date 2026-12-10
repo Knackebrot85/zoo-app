@@ -198,6 +198,11 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .ptstat{border-radius:14px;padding:10px 12px;margin:8px 0 12px;font-size:14px;background:var(--card);border:1px solid var(--line)}
 .lfr{display:flex;align-items:center;gap:8px}.lfr>span{font-weight:800;font-size:13px;color:var(--mute);min-width:62px}.lfr .chips{margin:4px 0;flex:1;min-width:0}
 .lfd summary{cursor:pointer;font-weight:800;margin:4px 0 6px}
+.qstufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.qstufen .btn{flex-direction:column;display:flex;align-items:center;gap:2px;padding:12px 8px;height:auto}.qstufen small{font-weight:400;opacity:.85;font-size:12px}
+.lexgrid .famkopf{grid-column:1/-1;margin:14px 0 0;font-size:1.05rem}.lexgrid .famkopf small{font-weight:400;opacity:.6}
+.tiles.edit [data-kw]{touch-action:none;cursor:grab}
+.kgeist{position:fixed;z-index:80;pointer-events:none;transform:scale(1.1);opacity:.9;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.kplatz{opacity:.25}
 .lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
 .lx{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
 .lx .em{font-size:40px}.lx .ok{position:absolute;top:6px;right:8px;color:#3f8a2a;font-weight:900}
@@ -734,6 +739,7 @@ const ICON = {
   pdf:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/>'),
   neu:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'),
   einst:I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+  sichtl:I('<circle cx="7" cy="15.5" r="3.5"/><circle cx="17" cy="15.5" r="3.5"/><path d="M10.5 15.5h3M4.2 13.5L7 6h3v7M19.8 13.5L17 6h-3v7"/>'),
   hilfe:I('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/>')
 };
 const KACHELN = [
@@ -744,6 +750,7 @@ const KACHELN = [
   ['log','Logbuch','#b88a5a,#7d5530'],
   ['wunsch','Wunschliste','#ef7a8a,#c2405a'],
   ['album','Tier-Album','#9b7bd0,#6a4aa8'],
+  ['sichtl','Sichtungen','#8a6fd0,#4f3a98'],
   ['entd','Entdecker','#7cc26a,#3f8a2a'],
   ['lex','Tierlexikon','#d9a05b,#a8692a'],
   ['quiz','Tier-Quiz','#e86fb0,#b03c7e'],
@@ -788,9 +795,9 @@ function home(){
     <div class="hero${startBalken()?' bild':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen, z. B. Zoo Zürich" autocomplete="off"></div><button class="btn">Suchen</button></form>
-    ${kEdit?'<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Mit ◀ ▶ verschieben, mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>':''}
-    ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':`<div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
-      ${kEdit?`<div class="kpf"><button data-kl="${k}" aria-label="nach links">◀</button>${k==='einst'?'':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}<button data-kr="${k}" aria-label="nach rechts">▶</button></div>`:''}</div>`).join('')}</div>`}
+    ${kEdit?'<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>':''}
+    ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':`<div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(([k,n,g])=>`<div style="display:flex;flex-direction:column;gap:6px" data-kw="${k}"><button class="tile ${einst.kAus.includes(k)?'aus':''}" ${kEdit?`data-kk="${k}"`:`data-go="${k}"`}><div class="ic" style="background:linear-gradient(160deg,${g})">${ICON[k]}</div><span>${n}</span></button>
+      ${kEdit?`<div class="kpf">${k==='einst'?'<span style="opacity:.4">✋</span>':`<button data-kh="${k}" aria-label="ein-/ausblenden">👁</button>`}</div>`:''}</div>`).join('')}</div>`}
     ${kEdit?'':'<p class="muted" style="text-align:center;margin-top:14px"><a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>'}
     <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
   // Bearbeiten-Modus: Knopf oder lange drücken (0,6 Sekunden)
@@ -798,18 +805,44 @@ function home(){
   const kb=$('#kbearb');if(kb)kb.onclick=e=>{e.preventDefault();kEdit=true;home()};
   const kf=$('#kfertig');if(kf)kf.onclick=()=>{kEdit=false;home()};
   let lt=null;
-  $$('.tile').forEach(t=>{
+  if(!kEdit)$$('.tile').forEach(t=>{
     t.addEventListener('touchstart',()=>{lt=setTimeout(()=>{lt='lang';kEdit=true;home()},600)},{passive:true});
     t.addEventListener('touchend',e=>{if(lt==='lang'){e.preventDefault()}else clearTimeout(lt);lt=null});
     t.addEventListener('touchmove',()=>{clearTimeout(lt);lt=null},{passive:true});
     t.addEventListener('contextmenu',e=>e.preventDefault());
   });
-  const verschiebe=(k,d)=>{const o=kachelListe().map(x=>x[0]),i=o.indexOf(k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];einst.kOrd=o;spar();home()};
-  $$('[data-kl]').forEach(b=>b.onclick=()=>verschiebe(b.dataset.kl,-1));
-  $$('[data-kr]').forEach(b=>b.onclick=()=>verschiebe(b.dataset.kr,1));
+  if(kEdit)kachelZiehen();
   $$('[data-kh]').forEach(b=>b.onclick=()=>{const k=b.dataset.kh;einst.kAus=einst.kAus.includes(k)?einst.kAus.filter(x=>x!==k):[...einst.kAus,k];spar();home()});
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();const q=$('#hq').value.trim();if(q){LS.set('parksuche',q);location.hash='suche'}};
+}
+
+// Kacheln mit dem Finger (oder der Maus) an einen neuen Platz ziehen, wie beim iPhone
+function kachelZiehen(){
+  const box=$('.tiles.edit');if(!box)return;
+  let z=null;
+  box.addEventListener('pointerdown',e=>{
+    if(e.target.closest('[data-kh]')||e.button>0)return;
+    const w=e.target.closest('[data-kw]');if(!w)return;
+    e.preventDefault();
+    const r=w.getBoundingClientRect(),g=w.cloneNode(true);
+    g.classList.add('kgeist');g.style.width=r.width+'px';g.style.left=r.left+'px';g.style.top=r.top+'px';document.body.appendChild(g);
+    w.classList.add('kplatz');
+    z={w,g,dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};
+    try{box.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!z||e.pointerId!==z.id)return;e.preventDefault();
+    z.g.style.left=(e.clientX-z.dx)+'px';z.g.style.top=(e.clientY-z.dy)+'px';
+    // Kachel unter dem Finger suchen und den Platz tauschen
+    z.g.style.display='none';const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-kw]');z.g.style.display='';
+    if(el&&el!==z.w&&el.parentNode===box){const k=[...box.children];box.insertBefore(z.w,k.indexOf(el)>k.indexOf(z.w)?el.nextSibling:el)}
+    // am Bildschirmrand automatisch rollen
+    if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);
+  });
+  const ende=e=>{if(!z||e.pointerId!==z.id)return;z.g.remove();z.w.classList.remove('kplatz');
+    einst.kOrd=[...box.querySelectorAll('[data-kw]')].map(x=>x.dataset.kw);spar();z=null};
+  box.addEventListener('pointerup',ende);box.addEventListener('pointercancel',ende);
 }
 
 // Startbalken: Bild aus Romans Welten (Dateien balken-A-wald.webp usw. im App-Ordner)
@@ -2022,6 +2055,81 @@ TIERDATEN.push(
 );
 
 const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
+// ============================================================
+//   Feinere Gruppen im Lexikon («Tierfamilie»): ordnen und filtern
+//   Aufbau: 'Gruppe': ['Symbol', [Tiere …]]  (Tiere ohne Eintrag kommen unter «Weitere …»)
+// ============================================================
+const FAMILIEN={
+ // Säugetiere
+ 'Katzen':['🐈',['Löwe','Tiger','Leopard','Gepard','Schneeleopard','Jaguar','Puma','Luchs','Wildkatze','Ozelot','Serval','Karakal','Manul','Nebelparder']],
+ 'Hunde und Füchse':['🐺',['Wolf','Fuchs','Polarfuchs','Fennek','Afrikanischer Wildhund','Goldschakal','Mähnenwolf']],
+ 'Bären':['🐻',['Eisbär','Braunbär','Grosser Panda','Malaienbär','Brillenbär','Lippenbär','Schwarzbär']],
+ 'Marder, Otter, Kleinbären':['🦦',['Dachs','Fischotter','Hermelin','Steinmarder','Baummarder','Iltis','Mauswiesel','Vielfrass','Zwergotter','Riesenotter','Seeotter','Waschbär','Nasenbär','Roter Panda']],
+ 'Hyänen, Mangusten und Verwandte':['🦡',['Tüpfelhyäne','Erdmännchen','Binturong','Fossa']],
+ 'Robben':['🦭',['Seehund','Seelöwe','Walross','Kegelrobbe']],
+ 'Wale und Delfine':['🐋',['Delfin','Orca','Blauwal','Buckelwal','Pottwal','Narwal','Beluga']],
+ 'Menschenaffen':['🦍',['Gorilla','Schimpanse','Bonobo','Orang-Utan','Gibbon']],
+ 'Affen':['🐒',['Totenkopfäffchen','Pavian','Zwergseidenäffchen','Kapuzineraffe','Brüllaffe','Klammeraffe','Mandrill','Berberaffe','Rotgesichtsmakak','Dschelada','Löwenäffchen','Nasenaffe']],
+ 'Lemuren und Loris':['🐾',['Katta','Vari','Plumplori']],
+ 'Elefanten und Seekühe':['🐘',['Elefant','Seekuh','Klippschliefer']],
+ 'Pferde, Nashörner, Tapire':['🐎',['Zebra','Pferd','Esel','Przewalski-Pferd','Nashorn','Panzernashorn','Tapir']],
+ 'Rinder, Antilopen, Ziegen':['🐂',['Wisent','Bison','Yak','Wasserbüffel','Kuh','Kaffernbüffel','Watussirind','Gnu','Elenantilope','Springbock','Impala','Oryx','Kudu','Bongo','Moschusochse','Takin','Steinbock','Gämse','Mufflon','Ziege','Schaf']],
+ 'Hirsche':['🦌',['Reh','Rothirsch','Damhirsch','Elch','Rentier','Davidshirsch','Sikahirsch','Muntjak','Pudu']],
+ 'Giraffen':['🦒',['Giraffe','Okapi']],
+ 'Kamele':['🐪',['Kamel','Dromedar','Lama','Alpaka','Guanako']],
+ 'Schweine und Flusspferde':['🐗',['Wildschwein','Warzenschwein','Schwein','Hirscheber','Flusspferd','Zwergflusspferd']],
+ 'Nagetiere':['🐿️',['Murmeltier','Biber','Eichhörnchen','Siebenschläfer','Capybara','Meerschweinchen','Stachelschwein','Präriehund','Haselmaus','Hausmaus','Nacktmull','Chinchilla','Hamster']],
+ 'Hasen':['🐇',['Feldhase','Wildkaninchen','Schneehase']],
+ 'Igel, Maulwürfe, Spitzmäuse':['🦔',['Igel','Maulwurf','Spitzmaus']],
+ 'Fledertiere':['🦇',['Fledermaus','Fledermaus Mausohr','Flughund']],
+ 'Beuteltiere':['🦘',['Känguru','Wallaby','Koala','Wombat','Beutelteufel']],
+ 'Ameisenbären, Faultiere, Gürteltiere':['🦥',['Ameisenbär','Faultier','Gürteltier','Erdferkel']],
+ 'Kloakentiere':['🦫',['Schnabeltier','Ameisenigel']],
+ // Vögel
+ 'Pinguine':['🐧',['Pinguin','Kaiserpinguin','Königspinguin','Eselspinguin','Humboldtpinguin','Brillenpinguin']],
+ 'Greifvögel':['🦅',['Steinadler','Bartgeier','Gänsegeier','Weisskopfseeadler','Wanderfalke','Turmfalke','Mäusebussard','Rotmilan','Schwarzmilan','Sperber','Habicht','Fischadler','Sekretär','Andenkondor']],
+ 'Eulen':['🦉',['Uhu','Waldkauz','Schleiereule','Schneeeule','Steinkauz','Sperlingskauz','Waldohreule']],
+ 'Papageien':['🦜',['Ara','Kakadu','Wellensittich','Graupapagei','Kea','Allfarblori']],
+ 'Laufvögel':['🐦',['Strauss','Emu','Nandu','Kasuar','Kiwi']],
+ 'Hühnervögel':['🐓',['Pfau','Auerhuhn','Truthuhn','Fasan','Huhn','Alpenschneehuhn','Birkhuhn']],
+ 'Enten, Gänse, Schwäne':['🦆',['Höckerschwan','Stockente','Gans','Reiherente','Gänsesäger','Mandarinente','Nilgans']],
+ 'Störche, Reiher, Ibisse':['🪶',['Weissstorch','Schwarzstorch','Graureiher','Silberreiher','Marabu','Waldrapp','Scharlachsichler','Schuhschnabel','Pelikan','Flamingo','Kormoran']],
+ 'Kraniche und Rallen':['🪶',['Kranich','Kronenkranich','Blässhuhn','Teichhuhn']],
+ 'Wat- und Seevögel':['🌊',['Kiebitz','Bekassine','Austernfischer','Lachmöwe','Grosser Brachvogel','Papageitaucher','Haubentaucher','Zwergtaucher']],
+ 'Rabenvögel':['🐦‍⬛',['Kolkrabe','Elster','Alpendohle','Rabenkrähe','Dohle','Eichelhäher','Alpenkrähe','Tannenhäher']],
+ 'Spechte':['🐦',['Buntspecht','Grünspecht','Schwarzspecht']],
+ 'Tauben und Kuckucke':['🕊️',['Ringeltaube','Türkentaube','Strassentaube','Kuckuck']],
+ 'Segler und Kolibris':['🐦',['Mauersegler','Alpensegler','Kolibri']],
+ 'Bunte Exoten':['🌈',['Eisvogel','Bienenfresser','Wiedehopf','Tukan','Nashornvogel','Jägerliest']],
+ 'Singvögel':['🎶',['Rotkehlchen','Blaumeise','Amsel','Spatz','Rauchschwalbe','Kohlmeise','Buchfink','Star','Mehlschwalbe','Bachstelze','Hausrotschwanz','Zaunkönig','Wasseramsel','Singdrossel','Mönchsgrasmücke','Goldammer','Stieglitz','Gimpel','Kernbeisser','Grünfink','Erlenzeisig','Feldlerche','Kleiber','Schwanzmeise','Haubenmeise','Wintergoldhähnchen','Neuntöter','Pirol','Braunkehlchen','Mauerläufer','Seidenschwanz','Bergfink']],
+ // Reptilien
+ 'Krokodile':['🐊',['Krokodil','Alligator','Brillenkaiman','Gangesgavial']],
+ 'Schildkröten':['🐢',['Riesenschildkröte','Galápagos-Riesenschildkröte','Landschildkröte','Sumpfschildkröte','Meeresschildkröte','Oliv-Bastardschildkröte','Lederschildkröte','Strahlenschildkröte','Geierschildkröte','Schmuckschildkröte']],
+ 'Schlangen':['🐍',['Königspython','Ringelnatter','Kreuzotter','Königskobra','Anakonda','Boa','Würfelnatter','Schlingnatter','Äskulapnatter','Zornnatter','Aspisviper','Schwarze Mamba','Grüne Mamba','Netzpython','Grüner Baumpython','Klapperschlange','Kornnatter']],
+ 'Echsen':['🦎',['Chamäleon','Grüner Leguan','Komodowaran','Bartagame','Gecko','Zauneidechse','Blindschleiche','Waldeidechse','Mauereidechse','Smaragdeidechse','Blutsaugeragame','Meerechse','Basilisk','Kragenechse','Dornteufel','Blauzungenskink','Gila-Krustenechse','Tokeh','Leopardgecko','Bindenwaran','Brückenechse']],
+ // Amphibien
+ 'Frösche und Kröten':['🐸',['Laubfrosch','Grasfrosch','Erdkröte','Gelbbauchunke','Pfeilgiftfrosch']],
+ 'Molche und Salamander':['🦎',['Feuersalamander','Bergmolch','Alpensalamander','Axolotl']],
+ // Fische
+ 'Haie und Rochen':['🦈',['Riffhai','Rochen','Weisser Hai','Walhai','Hammerhai','Mantarochen']],
+ 'Fische bei uns (Süsswasser)':['🐟',['Bachforelle','Hecht','Wels','Lachs','Egli','Felchen','Karpfen','Äsche','Barbe','Schleie','Aal','Groppe','Zander','Stör','Elritze','Bitterling','Rotauge']],
+ 'Meeresfische':['🐠',['Clownfisch','Seepferdchen','Doktorfisch','Kugelfisch','Muräne','Mondfisch','Thunfisch','Kabeljau','Hering','Anglerfisch','Feuerfisch','Kaiserfisch','Steinfisch','Fliegender Fisch','Quastenflosser','Schlammspringer']],
+ 'Aquarien- und Flussfische der Tropen':['🐡',['Piranha','Goldfisch','Koi','Arapaima','Zitteraal','Lungenfisch','Schützenfisch','Guppy','Neonsalmler','Kampffisch','Diskus','Skalar']],
+ // Insekten
+ 'Schmetterlinge':['🦋',['Tagpfauenauge','Schwalbenschwanz','Zitronenfalter','Monarchfalter']],
+ 'Bienen und Ameisen':['🐝',['Honigbiene','Hummel','Waldameise','Blattschneiderameise']],
+ 'Käfer':['🐞',['Marienkäfer','Hirschkäfer','Glühwürmchen']],
+ 'Heuschrecken, Libellen und Co.':['🦗',['Libelle','Heuschrecke','Gottesanbeterin','Stabheuschrecke']],
+ // Wirbellose
+ 'Spinnen und Skorpione':['🕷️',['Vogelspinne','Kreuzspinne','Skorpion']],
+ 'Krebse':['🦀',['Einsiedlerkrebs','Edelkrebs']],
+ 'Weichtiere':['🐙',['Weinbergschnecke','Oktopus']],
+ 'Quallen und Seesterne':['🪼',['Qualle','Seestern']]
+};
+// Tierfamilie eines Tiers (Name → Familie), Tiere ohne Eintrag: «Weitere Säugetiere» usw.
+const FAMVON={};Object.entries(FAMILIEN).forEach(([f,[,l]])=>l.forEach(n=>FAMVON[tkey(n)]=f));
+const famVon=t=>FAMVON[tkey(t.n)]||('Weitere '+({Säugetier:'Säugetiere',Vogel:'Vögel',Reptil:'Reptilien',Amphibie:'Amphibien',Fisch:'Fische',Insekt:'Insekten'}[t.g]||t.g));
+const famIc=f=>FAMILIEN[f]?.[0]||'🐾';
 const tierEmoji=(n,g)=>lexFinde(n)?.e||TIERIC[g]||'🐾';
 // ============================================================
 //   Tierlexikon «Detailliert»: Arten, Unterarten, Rassen und Farbformen
@@ -2353,6 +2461,38 @@ async function album(){
   $$('[data-af]').forEach(c=>c.onclick=()=>{LS.set('albumfilt',c.dataset.af);album()});
   $('#asu').oninput=e=>{const q=tkey(e.target.value);$$('.album .a').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none')};
 }
+// Alle Sichtungen als Liste (neueste zuerst), mit Filter Jahr, Park und Tiergruppe
+async function sichtListe(){
+  seite('sichtl','Sichtungen');
+  const f=LS.get('sichtfilt',{j:'',p:'',g:''});
+  const gr=v=>v.gruppe||lexFinde(v.tier)?.g||'';
+  const pn=id=>(finde(id)||parks[id])?.name||zooName(id);
+  const jahre=[...new Set(sicht.map(v=>v.datum?.slice(0,4)).filter(Boolean))].sort().reverse();
+  const pk=[...new Set(sicht.map(v=>v.park).filter(Boolean))].sort((a,b)=>pn(a).localeCompare(pn(b),'de'));
+  const l=sicht.filter(v=>(!f.j||v.datum?.startsWith(f.j))&&(!f.p||v.park===f.p)&&(!f.g||gr(v)===f.g))
+    .sort((a,b)=>((b.datum||'')+(b.zeit||'')).localeCompare((a.datum||'')+(a.zeit||'')));
+  const urls=await Promise.all(l.map(v=>v.fotos?.[0]?fotoUrl(v.fotos[0]):null));
+  const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  let mVor=null;
+  $('#view').innerHTML=`<div class="row" style="margin-top:0"><button class="btn" data-go="sicht-neu">📷 Neue Sichtung</button><button class="btn alt" data-go="album">🖼️ Tier-Album</button></div>
+    <div class="row" style="margin-top:0"><select id="sfj" style="flex:1"><option value="">Alle Jahre</option>${jahre.map(j=>`<option ${j===f.j?'selected':''}>${j}</option>`).join('')}</select>
+    <select id="sfp" style="flex:2"><option value="">Alle Parks und Orte</option>${pk.map(p=>`<option value="${esc(p)}" ${p===f.p?'selected':''}>${esc(pn(p))}</option>`).join('')}</select></div>
+    <div class="chips"><button class="chip ${f.g?'':'on'}" data-sg="">Alle</button>${Object.keys(TIERIC).map(g=>`<button class="chip ${f.g===g?'on':''}" data-sg="${g}">${TIERIC[g]} ${g}</button>`).join('')}</div>
+    <input id="ssu" placeholder="Tier suchen …" style="margin-bottom:12px">
+    <p class="muted">${l.length} von ${sicht.length} Sichtungen · ${new Set(l.map(v=>tkey(v.tier))).size} Tierarten</p>
+    ${l.length?`<div class="list">${l.map((v,i)=>{const m=(v.datum||'').slice(0,7);let h='';
+      if(m!==mVor){mVor=m;h=`<h3 class="smon">${m?MON[+m.slice(5)-1]+' '+m.slice(0,4):'Ohne Datum'}</h3>`}
+      return h+`<div class="card" data-go="sicht-${v.id}" data-n="${esc(tkey(v.tier))}">${urls[i]?`<img src="${urls[i]}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:12px;flex:none">`:`<div class="dot" style="background:#6a4aa8">${tierEmoji(v.tier,gr(v))}</div>`}
+      <div><div class="t">${esc(v.tier||'Unbekanntes Tier')}</div><div class="s">${datumCH(v.datum)}${v.zeit?' · '+esc(v.zeit):''}${v.fotos?.length?' · 📷 '+v.fotos.length:''}</div>
+      <div class="s">${esc(v.park?pn(v.park):(v.ort||'ohne Ort'))}${v.wetter?' · '+esc(v.wetter):''}</div>${v.notiz?`<div class="s">${esc(v.notiz.slice(0,120))}</div>`:''}</div></div>`}).join('')}</div>`
+      :'<div class="status">Noch keine Sichtungen'+(f.j||f.p||f.g?' für diesen Filter':'')+'. Tippe auf «📷 Neue Sichtung».</div>'}`;
+  const setz=(k,v)=>{f[k]=v;LS.set('sichtfilt',f);sichtListe()};
+  $('#sfj').onchange=e=>setz('j',e.target.value);
+  $('#sfp').onchange=e=>setz('p',e.target.value);
+  $$('[data-sg]').forEach(c=>c.onclick=()=>setz('g',c.dataset.sg));
+  $('#ssu').oninput=e=>{const q=tkey(e.target.value);$$('.list .card').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none');
+    $$('.smon').forEach(h=>{let n=h.nextElementSibling,s=0;while(n&&!n.classList.contains('smon')){if(n.style.display!=='none')s++;n=n.nextElementSibling}h.style.display=s?'':'none'})};
+}
 // Seite eines Tieres: alle Fotos, Sichtungen und Parks
 async function tierSeite(k){
   const t=tierSammlung()[k];
@@ -2399,6 +2539,8 @@ async function sichtung(sid){
       <div class="fotos">${urls.map((u,i)=>u?`<span style="position:relative;display:inline-block"><img src="${u}" alt="" data-fk="${v.fotos[i]}"><button class="chip" data-fx="${i}" style="position:absolute;top:2px;right:2px;padding:2px 8px;min-height:0">✕</button></span>`:'').join('')}</div>
       <div class="row" style="margin-top:0"><button class="btn alt" id="sf">📷 Foto machen oder wählen</button></div>
       <p class="muted" style="margin:0">Auf dem iPhone kannst du wählen: Foto aufnehmen, Fotomediathek (auch mehrere) oder Dateien.</p>
+      ${urls.some(Boolean)?`<div class="row" style="margin-top:8px"><button class="btn sun" id="ski">🤖 Mit KI bestimmen</button></div>
+      <p class="muted" style="margin:0">Öffnet das Teilen-Menü: ChatGPT, Claude, Gemini oder Google wählen, dann die Frage mit «Einsetzen» einfügen (sie ist schon kopiert). Tipp: Auch in der App «Fotos» erkennt das iPhone viele Tiere: Foto öffnen, ⓘ tippen, «Nachschlagen».</p>`:''}
       <label>Tierart</label><input id="st" list="stl" placeholder="z. B. Luchs" value="${esc(v.tier)}" style="font-weight:800">
       <datalist id="stl">${namen.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
       <div class="chips" style="margin-top:8px">${['Einheimisch','Europa','Exotisch'].map(o=>`<button class="chip ${v.herkunft===o?'on':''}" data-sh="${o}">${o}</button>`).join('')}</div>
@@ -2415,6 +2557,19 @@ async function sichtung(sid){
       ${v.park?`<div class="row"><button class="btn alt" data-park="${esc(v.park)}">🏞️ Zum Park</button></div>`:''}`;
     $$('[data-fk]').forEach(i=>i.onclick=()=>zeigeDatei({typ:'bild',key:i.dataset.fk}));
     $$('[data-fx]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=v.fotos.splice(+b.dataset.fx,1)[0];if(!neu)DB.del(f);else weg.push(f);if(!neu)spar();zeichne()});
+    // KI bestimmen: Foto ins Teilen-Menü (ChatGPT, Claude, Gemini, Google), Frage in die Zwischenablage
+    let kiDatei=null;const kiU=urls.find(Boolean);
+    if(kiU)fetch(kiU).then(r=>r.blob()).then(b=>{kiDatei=new File([b],'tier.jpg',{type:b.type||'image/jpeg'})}).catch(()=>{});
+    const ki=$('#ski');if(ki)ki.onclick=()=>{
+      const wo=v.park?' Aufgenommen in '+parkName(v.park)+'.':v.ort?' Aufgenommen bei '+v.ort+'.':'';
+      const frage=`Welches Tier ist auf diesem Foto?${wo} Bitte nenne den deutschen Namen, die genaue Art oder Unterart und 3 kurze, spannende Fakten. Antworte auf Deutsch (Schweiz), einfach und kurz.`;
+      try{navigator.clipboard.writeText(frage).catch(()=>{})}catch(e){}
+      if(kiDatei&&navigator.canShare&&navigator.canShare({files:[kiDatei]})){navigator.share({files:[kiDatei],text:frage}).catch(()=>{});toast('Frage kopiert. KI-App wählen und «Einsetzen».');return}
+      const d=dialog(`<h3>🤖 Mit KI bestimmen</h3><p>Dieses Gerät kann das Foto nicht direkt teilen. So geht es trotzdem:</p><ol><li>Unten eine KI öffnen.</li><li>Dort das Foto hochladen (📎 oder +).</li><li>Die Frage einfügen (sie ist kopiert) und senden.</li></ol>
+        <textarea readonly style="min-height:90px">${esc(frage)}</textarea>
+        <div class="row"><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a><a class="btn alt" href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a></div>
+        <div class="row"><button class="btn alt" id="kiz">Schliessen</button></div>`);
+      d.querySelector('#kiz').onclick=()=>d.remove()};
     $('#sf').onclick=async()=>{const ids=await fotosWaehlen();if(ids.length){v.fotos.push(...ids);if(!neu)spar();zeichne()}};
     $('#st').oninput=e=>{v.tier=e.target.value;const t=tierSammlung()[tkey(v.tier)];
       if(t){if(!v.herkunft&&t.herkunft){v.herkunft=t.herkunft;$$('[data-sh]').forEach(d=>d.classList.toggle('on',d.dataset.sh===v.herkunft))}
@@ -2505,7 +2660,10 @@ function onlineFehler(e){const m=String(e?.message||e||'');
   if(/passwort/i.test(m))return 'Falsches Familien-Passwort.';
   if(/abort/i.test(m))return 'Keine Antwort (Zeit abgelaufen).';
   if(/failed to fetch|networkerror|load failed|network/i.test(m))return 'Keine Verbindung. Internet und Projekt-Adresse prüfen.';
-  if(/zt_fam/i.test(m))return 'Für «Familie» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
+  if(/name oder pin/i.test(m))return 'Name oder PIN falsch.';
+  if(/schon vergeben/i.test(m))return 'Diesen Namen gibt es schon. Bitte «Anmelden» tippen.';
+  if(/pin zu kurz/i.test(m))return 'Der PIN muss aus 4 bis 8 Ziffern bestehen.';
+  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|gen_salt|crypt/i.test(m))return 'Für «Nutzer» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -2534,7 +2692,7 @@ function onlineMerk(pid){if(!onlineAn())return;clearTimeout(onlineWarte[pid]);on
 async function onlineSpeichern(pid,still){
   if(!onlineAn())return false;
   const x=finde(pid)||parks[pid];const t=zooTiere(pid).sort((a,b)=>a.localeCompare(b,'de'));
-  try{await rpc('zt_speichern',{pw:ONL.pw,p_pid:pid,p_name:zooName(pid),p_lat:x?.lat??null,p_lon:x?.lon??null,p_tiere:t,p_von:pers(person)?.name||''});
+  try{await rpc('zt_speichern',{pw:ONL.pw,p_pid:pid,p_name:zooName(pid),p_lat:x?.lat??null,p_lon:x?.lon??null,p_tiere:t,p_von:famName()});
     ONLD.parks[pid]={...(ONLD.parks[pid]||{}),name:zooName(pid),lat:x?.lat??null,lon:x?.lon??null,tiere:t,stand:heute()};LS.set('onlinedaten',ONLD);
     if(!still)toast('🌐 Online gespeichert, alle sehen es');return true}
   catch(e){toast('Online speichern ging nicht: '+onlineFehler(e));return false}
@@ -2579,33 +2737,117 @@ end $$;
 grant execute on function zt_laden(text) to anon;
 grant execute on function zt_speichern(text, text, text, double precision, double precision, jsonb, text) to anon;
 
--- Familie: freigegebene Bewertungen, Besuche und Statistik (ohne Fotos)
-create table if not exists zt_familie (id text primary key, art text not null, geraet text, von text,
-  daten jsonb not null default '{}', geaendert timestamptz default now());
-alter table zt_familie enable row level security;
-create or replace function zt_fam_laden(pw text) returns setof zt_familie
-language plpgsql security definer set search_path = public as $$
+-- Nutzer (Name + PIN), eigene Daten auf allen Geräten, Freigaben für andere Nutzer
+-- (alte Familien-Tabelle aus Version 2.1 wird nicht mehr gebraucht)
+drop function if exists zt_fam_laden(text);
+drop function if exists zt_fam_speichern(text, text, text, text, text, jsonb);
+drop function if exists zt_fam_loeschen(text, text, text);
+drop table if exists zt_familie;
+create extension if not exists pgcrypto with schema extensions;
+create table if not exists zt_nutzer (name text primary key, anzeige text not null, pin text not null, erstellt timestamptz default now());
+create table if not exists zt_daten (nutzer text not null references zt_nutzer(name) on delete cascade, schluessel text not null,
+  daten jsonb, geaendert timestamptz default now(), primary key (nutzer, schluessel));
+create table if not exists zt_freigabe (nutzer text not null references zt_nutzer(name) on delete cascade, bereich text not null,
+  empfaenger jsonb not null default '[]', primary key (nutzer, bereich));
+alter table zt_nutzer enable row level security;
+alter table zt_daten enable row level security;
+alter table zt_freigabe enable row level security;
+
+-- intern: Familien-Passwort, Name und PIN prüfen (gibt den Namen in Kleinschrift zurück)
+create or replace function zt_pruefe(pw text, p_name text, p_pin text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare n text := lower(trim(p_name)); h text;
 begin
   if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
-  return query select * from zt_familie order by geaendert desc;
+  select pin into h from zt_nutzer where name = n;
+  if h is null or h <> crypt(p_pin, h) then raise exception 'Name oder PIN falsch'; end if;
+  return n;
 end $$;
-create or replace function zt_fam_speichern(pw text, p_id text, p_art text, p_geraet text, p_von text, p_daten jsonb) returns void
+revoke execute on function zt_pruefe(text, text, text) from public, anon;
+
+create or replace function zt_nutzer_liste(pw text) returns table(anzeige text)
 language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
 begin
   if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
-  insert into zt_familie (id, art, geraet, von, daten, geaendert) values (p_id, p_art, p_geraet, p_von, p_daten, now())
-  on conflict (id) do update set art = excluded.art, von = excluded.von, daten = excluded.daten, geaendert = now()
-    where zt_familie.geraet = excluded.geraet;
+  return query select u.anzeige from zt_nutzer u order by u.anzeige;
 end $$;
-create or replace function zt_fam_loeschen(pw text, p_id text, p_geraet text) returns void
-language plpgsql security definer set search_path = public as $$
+
+create or replace function zt_registrieren(pw text, p_name text, p_pin text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare n text := lower(trim(p_name));
 begin
   if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
-  delete from zt_familie where id = p_id and geraet = p_geraet;
+  if length(n) < 2 then raise exception 'Name zu kurz'; end if;
+  if p_pin !~ '^[0-9]{4,8}$' then raise exception 'PIN zu kurz'; end if;
+  if exists (select 1 from zt_nutzer where name = n) then raise exception 'Name schon vergeben'; end if;
+  insert into zt_nutzer (name, anzeige, pin) values (n, trim(p_name), crypt(p_pin, gen_salt('bf')));
+  return trim(p_name);
 end $$;
-grant execute on function zt_fam_laden(text) to anon;
-grant execute on function zt_fam_speichern(text, text, text, text, text, jsonb) to anon;
-grant execute on function zt_fam_loeschen(text, text, text) to anon;`;
+
+create or replace function zt_anmelden(pw text, p_name text, p_pin text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return (select anzeige from zt_nutzer where name = n);
+end $$;
+
+create or replace function zt_daten_laden(pw text, p_name text, p_pin text) returns table(schluessel text, daten jsonb, geaendert timestamptz)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select d.schluessel, d.daten, d.geaendert from zt_daten d where d.nutzer = n and d.schluessel not like 'teil-%';
+end $$;
+
+create or replace function zt_daten_speichern(pw text, p_name text, p_pin text, p_schluessel text, p_daten jsonb) returns timestamptz
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin); t timestamptz := clock_timestamp();
+begin
+  insert into zt_daten (nutzer, schluessel, daten, geaendert) values (n, p_schluessel, p_daten, t)
+  on conflict (nutzer, schluessel) do update set daten = excluded.daten, geaendert = excluded.geaendert;
+  return t;
+end $$;
+
+create or replace function zt_freigabe_setzen(pw text, p_name text, p_pin text, p_bereich text, p_empfaenger jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  if p_bereich not in ('bew', 'log', 'stat') then raise exception 'Unbekannter Bereich'; end if;
+  insert into zt_freigabe (nutzer, bereich, empfaenger) values (n, p_bereich, coalesce(p_empfaenger, '[]'::jsonb))
+  on conflict (nutzer, bereich) do update set empfaenger = excluded.empfaenger;
+end $$;
+
+create or replace function zt_freigaben_laden(pw text, p_name text, p_pin text) returns table(bereich text, empfaenger jsonb)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select f.bereich, f.empfaenger from zt_freigabe f where f.nutzer = n;
+end $$;
+
+-- Was andere mit mir teilen (nur freigegebene Bereiche, nie Fotos)
+create or replace function zt_geteilt_laden(pw text, p_name text, p_pin text) returns table(nutzer text, anzeige text, bereich text, daten jsonb, geaendert timestamptz)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select f.nutzer, u.anzeige, f.bereich, d.daten, d.geaendert
+    from zt_freigabe f join zt_nutzer u on u.name = f.nutzer
+    join zt_daten d on d.nutzer = f.nutzer and d.schluessel = 'teil-' || f.bereich
+    where f.nutzer <> n and (f.empfaenger ? '*' or f.empfaenger ? n);
+end $$;
+
+grant execute on function zt_nutzer_liste(text) to anon;
+grant execute on function zt_registrieren(text, text, text) to anon;
+grant execute on function zt_anmelden(text, text, text) to anon;
+grant execute on function zt_daten_laden(text, text, text) to anon;
+grant execute on function zt_daten_speichern(text, text, text, text, jsonb) to anon;
+grant execute on function zt_freigabe_setzen(text, text, text, text, jsonb) to anon;
+grant execute on function zt_freigaben_laden(text, text, text) to anon;
+grant execute on function zt_geteilt_laden(text, text, text) to anon;`;
 }
 // Einrichtungs-Link für andere Geräte der Familie (enthält Adresse, Schlüssel und Passwort)
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2643,60 +2885,150 @@ function onlineSQLDialog(pw){
 }
 
 // ============================================================
-//   Familie: Bewertungen, Logbuch und Statistik freigeben (nur wenn man will)
-//   Schalter pro Bereich (Einstellungen) + Knopf pro Eintrag. Fotos werden nie geteilt.
+//   Nutzer (Name + PIN): eigene Daten auf allen Geräten gleich, Freigaben für andere Nutzer
+//   Eigene Daten: favs, parks, bew, besuche, wunsch, sicht, listen, personen (ohne Fotos)
+//   Freigaben pro Bereich (bew, log, stat): niemand [], alle ['*'] oder bestimmte Namen
 // ============================================================
 let FAMD=LS.get('famdaten',{rows:[],stand:null});if(!FAMD||!FAMD.rows)FAMD={rows:[],stand:null};
-const GERAET=LS.get('geraet',null)||(()=>{const g='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);LS.set('geraet',g);return g})();
-const famName=()=>ONL.name||pers(person)?.name||'Jemand';
-const famBewAn=pid=>{const b=bew[pid]||{};return b.fam===true||(b.fam!==false&&!!einst.famBew)};
-const famBesAn=v=>v.fam===true||(v.fam!==false&&!!einst.famLog);
-// Alles, was dieses Gerät gerade teilen soll
-function famMeine(){
-  const o=[];
-  Object.keys(bew).forEach(pid=>{const g=gesamt(pid);if(g==null||!famBewAn(pid))return;const x=finde(pid)||parks[pid]||{};
-    o.push({id:'bew-'+GERAET+'-'+pid,art:'bew',daten:{pid,name:x.name||zooName(pid),lat:x.lat??null,lon:x.lon??null,note:Math.round(g*10)/10,rezension:(bew[pid].rezension||'').slice(0,1500),datum:bew[pid].datum||heute()}})});
-  besuche.filter(v=>v.datum&&famBesAn(v)).forEach(v=>{const x=finde(v.park)||parks[v.park]||{};
-    o.push({id:'bes-'+GERAET+'-'+v.id,art:'besuch',daten:{pid:v.park,name:x.name||'Park',datum:v.datum,von:v.von,bis:v.bis,wetter:v.wetter,anreise:v.anreise,dabei:v.dabei,notiz:(v.notiz||'').slice(0,800)}})});
-  if(einst.famStat){const bes=besuche.filter(v=>v.datum),noten=Object.keys(bew).map(gesamt).filter(g=>g!=null),j=new Date().getFullYear()+'';
-    o.push({id:'stat-'+GERAET,art:'stat',daten:{besuche:bes.length,parks:new Set(bes.map(v=>v.park)).size,jahr:bes.filter(v=>v.datum.startsWith(j)).length,jahrZahl:j,
-      tiere:Object.keys(tierSammlung()).length,bewertet:noten.length,note:noten.length?Math.round(noten.reduce((a,c)=>a+c,0)/noten.length*10)/10:null}})}
-  return o;
+let NLISTE=LS.get('nutzerliste',[]);
+if(!einst.frei||typeof einst.frei!=='object')einst.frei={bew:[],log:[],stat:[]};
+const angemeldet=()=>onlineAn()&&!!(ONL.user&&ONL.user.name&&ONL.user.pin);
+const auth=()=>({pw:ONL.pw,p_name:ONL.user.name,p_pin:ONL.user.pin});
+const famName=()=>ONL.user?.anzeige||pers(person)?.name||'';
+const freiAn=b=>angemeldet()&&(einst.frei?.[b]||[]).length>0;
+const famBewAn=pid=>freiAn('bew')&&(bew[pid]||{}).fam!==false;
+const famBesAn=v=>freiAn('log')&&!!v&&v.fam!==false;
+
+// --- Abgleich der eigenen Daten ---
+const SYNC={favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
+  wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v]};
+const hashJ=o=>{const s=JSON.stringify(o??null);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+':'+h};
+let SST=LS.get('syncstand',{hash:{},stand:{}});
+// Zwei Stände zusammenführen (wenn auf zwei Geräten gleichzeitig geändert wurde): nichts geht verloren
+function mischen(server,lokal){
+  if(Array.isArray(server)&&Array.isArray(lokal)){
+    if([...server,...lokal].every(x=>x&&typeof x==='object'&&x.id)){const m=new Map(server.map(x=>[x.id,x]));lokal.forEach(x=>m.set(x.id,x));return [...m.values()]}
+    return [...new Set([...server,...lokal])];
+  }
+  if(server&&lokal&&typeof server==='object'&&typeof lokal==='object')return {...server,...lokal};
+  return lokal??server;
 }
-// Abgleich: Neues/Geändertes hochladen, nicht mehr Geteiltes online löschen
-let famLauf=false,famWarte=null;
-function famSpaeter(){if(!onlineAn())return;clearTimeout(famWarte);famWarte=setTimeout(()=>famSync(true),3000)}
-async function famSync(still){
-  if(!onlineAn()||famLauf)return;famLauf=true;
-  try{
-    const gesendet=LS.get('famgesendet',{}),meine=famMeine(),ids=new Set(meine.map(m=>m.id));let n=0;
-    for(const m of meine){const h=JSON.stringify(m.daten)+famName();if(gesendet[m.id]===h)continue;
-      await rpc('zt_fam_speichern',{pw:ONL.pw,p_id:m.id,p_art:m.art,p_geraet:GERAET,p_von:famName(),p_daten:m.daten});gesendet[m.id]=h;n++}
-    for(const id of Object.keys(gesendet))if(!ids.has(id)){await rpc('zt_fam_loeschen',{pw:ONL.pw,p_id:id,p_geraet:GERAET});delete gesendet[id];n++}
-    LS.set('famgesendet',gesendet);if(!still&&n)toast('👪 Mit Familie abgeglichen');
-  }catch(e){if(!still)toast('Familie: '+onlineFehler(e))}
-  famLauf=false;
+// Teilbare Zusammenfassungen (ohne Fotos): werden nur an freigegebene Nutzer ausgeliefert
+function teilBlobs(){
+  const tb=[];Object.keys(bew).forEach(pid=>{const g=gesamt(pid);if(g==null||bew[pid].fam===false)return;const x=finde(pid)||parks[pid]||{};
+    tb.push({pid,name:x.name||zooName(pid),note:Math.round(g*10)/10,rezension:(bew[pid].rezension||'').slice(0,1500)})});
+  const tl=besuche.filter(v=>v.datum&&v.fam!==false).map(v=>{const x=finde(v.park)||parks[v.park]||{};
+    return {pid:v.park,name:x.name||'Park',datum:v.datum,von:v.von,bis:v.bis,wetter:v.wetter,anreise:v.anreise,dabei:v.dabei,notiz:(v.notiz||'').slice(0,800)}});
+  const bes=besuche.filter(v=>v.datum),noten=Object.keys(bew).map(gesamt).filter(g=>g!=null),j=new Date().getFullYear()+'';
+  const ts={besuche:bes.length,parks:new Set(bes.map(v=>v.park)).size,jahr:bes.filter(v=>v.datum.startsWith(j)).length,
+    tiere:Object.keys(tierSammlung()).length,bewertet:noten.length,note:noten.length?Math.round(noten.reduce((a,c)=>a+c,0)/noten.length*10)/10:null};
+  return {'teil-bew':tb,'teil-log':tl,'teil-stat':ts};
 }
+async function syncPull(){
+  const rows=await rpc('zt_daten_laden',auth())||[];let neu=false;
+  for(const r of rows){const k=r.schluessel;if(!SYNC[k]||SST.stand[k]===r.geaendert)continue;
+    const [get,set]=SYNC[k],lok=get(),dirty=hashJ(lok)!==SST.hash[k];
+    const v=dirty?mischen(r.daten,lok):r.daten;if(v==null)continue;set(v);
+    SST.stand[k]=r.geaendert;SST.hash[k]=dirty?'geaendert':hashJ(v);neu=true}
+  LS.set('syncstand',SST);
+  if(neu){spar();return true}return false;
+}
+async function syncPush(){
+  let n=0;
+  const alle=[...Object.entries(SYNC).map(([k,[get]])=>[k,get()]),...Object.entries(teilBlobs())];
+  for(const [k,v] of alle){const h=hashJ(v);if(h===SST.hash[k])continue;
+    const t=await rpc('zt_daten_speichern',{...auth(),p_schluessel:k,p_daten:v});SST.hash[k]=h;if(SYNC[k])SST.stand[k]=t;n++}
+  LS.set('syncstand',SST);return n;
+}
+let syncLauf=false,syncWarte=null,syncZuletzt=0;
+function famSpaeter(){if(!angemeldet())return;clearTimeout(syncWarte);syncWarte=setTimeout(()=>syncAlles(true,true),3000)}
+// Alles abgleichen: holen, hochladen, Freigaben der anderen laden
+async function syncAlles(still,nurHoch){
+  if(!angemeldet()||syncLauf)return false;syncLauf=true;let ok=true,neu=false;
+  try{if(!nurHoch)neu=await syncPull();await syncPush();if(!nurHoch){await famLaden(true);await nutzerListe()}syncZuletzt=Date.now();
+    if(!still)toast('✓ Abgeglichen');}
+  catch(e){ok=false;if(!still)toast('Abgleich: '+onlineFehler(e))}
+  syncLauf=false;
+  if(neu||!nurHoch){const h=location.hash;if(h==='#bew')meineBew();else if(h==='#log')logbuch();else if(h==='#stat')statistik();else if(!h||h==='#')home()}
+  return ok;
+}
+// Wenn die App wieder geöffnet wird: abgleichen (höchstens alle 30 Sekunden)
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&angemeldet()&&Date.now()-syncZuletzt>30000)syncAlles(true)});
+
+// --- Nutzer, Anmelden, Freigaben ---
+async function nutzerListe(){try{const r=await rpc('zt_nutzer_liste',{pw:ONL.pw});NLISTE=(r||[]).map(x=>x.anzeige);LS.set('nutzerliste',NLISTE)}catch(e){}return NLISTE}
+async function anmelden(name,pin,neu){
+  name=String(name||'').trim();pin=String(pin||'').trim();
+  if(name.length<2){toast('Bitte einen Namen eingeben.');return}
+  if(!/^\d{4,8}$/.test(pin)){toast('Der PIN muss aus 4 bis 8 Ziffern bestehen.');return}
+  try{const anz=await rpc(neu?'zt_registrieren':'zt_anmelden',{pw:ONL.pw,p_name:name,p_pin:pin});
+    ONL.user={name,pin,anzeige:anz||name};LS.set('online',ONL);SST={hash:{},stand:{}};LS.set('syncstand',SST);
+    // eigene Freigaben vom Server holen (gleich auf allen Geräten)
+    try{const f=await rpc('zt_freigaben_laden',auth())||[];if(f.length){einst.frei={bew:[],log:[],stat:[]};f.forEach(x=>einst.frei[x.bereich]=x.empfaenger||[]);LS.set('einst',einst)}}catch(e){}
+    toast(neu?'✓ Nutzer erstellt':'✓ Angemeldet');await syncAlles(false);einstellungen();
+  }catch(e){toast(onlineFehler(e))}
+}
+async function freigabeSetzen(bereich,liste){
+  einst.frei[bereich]=liste;spar();
+  try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:bereich,p_empfaenger:liste});await syncPush()}catch(e){toast('Freigabe: '+onlineFehler(e))}
+}
+function freiText(l){return !l||!l.length?'niemand':l.includes('*')?'alle':l.map(n=>NLISTE.find(x=>tkey(x)===n)||n).join(', ')}
+// Bereich «Nutzer» in den Einstellungen
+function nutzerHTML(){
+  if(!onlineAn())return '';
+  if(!angemeldet())return `<label style="margin-top:14px">👤 Anmelden</label>
+    <p class="muted" style="margin:0 0 6px">Melde dich auf jedem deiner Geräte mit demselben Namen und PIN an. Dann sind deine Bewertungen, Besuche, Favoriten und Listen überall gleich (Fotos bleiben auf dem Gerät).</p>
+    ${NLISTE.length?`<div class="chips" style="flex-wrap:wrap">${NLISTE.map(n=>`<button class="chip" data-nw="${esc(n)}">👤 ${esc(n)}</button>`).join('')}</div>`:''}
+    <input id="nun" placeholder="Name, z. B. Roman" autocomplete="off" style="margin:8px 0">
+    <input id="nup" placeholder="PIN (4–8 Ziffern)" type="password" inputmode="numeric" autocomplete="off">
+    <div class="row"><button class="btn" id="nuan">Anmelden</button><button class="btn alt" id="nuneu">➕ Neu registrieren</button></div>`;
+  const BER=[['bew','⭐ Bewertungen'],['log','📓 Logbuch (Besuche)'],['stat','📊 Statistik']];
+  const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
+  return `<label style="margin-top:14px">👤 Angemeldet als ${esc(ONL.user.anzeige||ONL.user.name)}</label>
+    <div class="row" style="margin-top:0"><button class="btn alt" id="nusync">🔄 Jetzt abgleichen</button><button class="btn alt" id="nuab">Abmelden</button></div>
+    <p class="muted">Nutzer der Familie: ${NLISTE.map(esc).join(', ')||'–'}</p>
+    <label>👪 Wer darf was sehen?</label>
+    <p class="muted" style="margin:0 0 6px">Standard: niemand. Einzelne Bewertungen oder Besuche kannst du dort mit «🙈 Nicht teilen» ausnehmen. Fotos werden nie geteilt.</p>
+    ${BER.map(([b,t])=>{const l=einst.frei[b]||[];return `<div class="lfr"><span>${t}</span><div class="chips" style="flex-wrap:wrap">
+      <button class="chip ${!l.length?'on':''}" data-fr="${b}" data-fv="-">Niemand</button><button class="chip ${l.includes('*')?'on':''}" data-fr="${b}" data-fv="*">Alle</button>
+      ${andere.map(n=>`<button class="chip ${l.includes(tkey(n))?'on':''}" data-fr="${b}" data-fv="${esc(tkey(n))}">${esc(n)}</button>`).join('')}</div></div>`}).join('')}`;
+}
+function nutzerEvents(){
+  $$('[data-nw]').forEach(c=>c.onclick=()=>{$('#nun').value=c.dataset.nw;$('#nup').focus()});
+  const a=$('#nuan');if(a)a.onclick=()=>anmelden($('#nun').value,$('#nup').value,false);
+  const n=$('#nuneu');if(n)n.onclick=()=>anmelden($('#nun').value,$('#nup').value,true);
+  const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳ …';await syncAlles(false);einstellungen()};
+  const ab=$('#nuab');if(ab)ab.onclick=()=>{if(!ab.dataset.ok){ab.dataset.ok=1;ab.textContent='Sicher abmelden?';return}
+    delete ONL.user;LS.set('online',ONL);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
+  $$('[data-fr]').forEach(c=>c.onclick=async()=>{const b=c.dataset.fr,v=c.dataset.fv;let l=[...(einst.frei[b]||[])];
+    if(v==='-')l=[];else if(v==='*')l=l.includes('*')?[]:['*'];else{l=l.filter(x=>x!=='*');l=l.includes(v)?l.filter(x=>x!==v):[...l,v]}
+    await freigabeSetzen(b,l);einstellungen();toast('Sichtbar für: '+freiText(l))});
+}
+// Was andere mit mir teilen
 async function famLaden(still){
-  if(!onlineAn())return false;
-  try{const rows=await rpc('zt_fam_laden',{pw:ONL.pw});FAMD={rows:(rows||[]).filter(r=>r.geraet!==GERAET),stand:new Date().toISOString()};LS.set('famdaten',FAMD);return true}
+  if(!angemeldet())return false;
+  try{const r=await rpc('zt_geteilt_laden',auth())||[];FAMD={rows:r,stand:new Date().toISOString()};LS.set('famdaten',FAMD);return true}
   catch(e){if(!still)toast('Familie: '+onlineFehler(e));return false}
 }
-const famRows=art=>onlineAn()?FAMD.rows.filter(r=>r.art===art):[];
-// Knopf pro Eintrag (Bewertung / Besuch)
+function famRows(art){
+  if(!angemeldet())return [];
+  const b={bew:'bew',besuch:'log',stat:'stat'}[art];
+  const r=FAMD.rows.filter(x=>x.bereich===b);
+  return art==='stat'?r.map(x=>({von:x.anzeige,daten:x.daten||{}})):r.flatMap(x=>(Array.isArray(x.daten)?x.daten:[]).map(d=>({von:x.anzeige,daten:d})));
+}
+// Knopf pro Eintrag: aus der Freigabe nehmen oder wieder teilen
 function famKnopf(typ,key){
-  if(!onlineAn())return '';
-  const an=typ==='bew'?famBewAn(key):famBesAn(besuche.find(v=>v.id===key)||{});
-  return `<div class="row"><button class="btn ${an?'':'alt'}" data-fam="${typ}|${esc(key)}">${an?'👪 Mit Familie geteilt ✓ (tippen = nicht mehr teilen)':'👪 Mit Familie teilen'}</button></div>`;
+  const b=typ==='bew'?'bew':'log';if(!freiAn(b))return '';
+  const an=typ==='bew'?famBewAn(key):famBesAn(besuche.find(v=>v.id===key));
+  return `<div class="row"><button class="btn ${an?'':'alt'}" data-fam="${typ}|${esc(key)}">${an?'👪 Geteilt mit: '+esc(freiText(einst.frei[b]))+' (tippen = nicht teilen)':'🙈 Nicht geteilt (tippen = teilen)'}</button></div>`;
 }
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-fam]');if(!f)return;
   const [typ,key]=f.dataset.fam.split('|');
-  if(typ==='bew'){const b=B(key);b.fam=!famBewAn(key)}
-  else{const v=besuche.find(x=>x.id===key);if(!v){toast('Zuerst den Besuch speichern.');return}v.fam=!famBesAn(v)}
-  spar();const an=typ==='bew'?famBewAn(key):famBesAn(besuche.find(x=>x.id===key));
-  f.className='btn '+(an?'':'alt');f.textContent=an?'👪 Mit Familie geteilt ✓ (tippen = nicht mehr teilen)':'👪 Mit Familie teilen';
-  toast(an?'Wird mit der Familie geteilt':'Wird nicht mehr geteilt');famSync(true);
+  if(typ==='bew'){const b=B(key);b.fam=famBewAn(key)?false:true}
+  else{const v=besuche.find(x=>x.id===key);if(!v)return;v.fam=famBesAn(v)?false:true}
+  spar();const pr=document.createElement('div');pr.innerHTML=famKnopf(typ,key);f.closest('.row').replaceWith(pr.firstElementChild);
+  toast(f.textContent.includes('Geteilt')?'Dieser Eintrag wird nicht geteilt':'Dieser Eintrag wird geteilt');
 });
 // Familien-Abschnitte für Bewertungen, Logbuch, Statistik
 function famBewHTML(){
@@ -2727,9 +3059,8 @@ async function gemeinsamLaden(){
     if(r.ok){const j=await r.json();if(j&&j.parks){GEM=j;LS.set('gemzoo',j);if(location.hash==='#lex')lexikon()}}}catch(e){}
   // Teilen B: Online-Listen dazu holen
   if(onlineAn()&&await onlineLaden(true)){const h=location.hash;if(h==='#lex')lexikon();else if(h.startsWith('#zt-'))zooListe(decodeURIComponent(h.slice(4)))}
-  // Familie: freigegebene Einträge holen und eigene abgleichen
-  if(onlineAn()&&await famLaden(true)){const h=location.hash;if(h==='#bew')meineBew();else if(h==='#log')logbuch();else if(h==='#stat')statistik()}
-  famSync(true);
+  // Nutzer: eigene Daten abgleichen und Freigaben der anderen holen
+  if(angemeldet())syncAlles(true);
 }
 // Alle Tiere eines Zoos (eigene + gemeinsame), ohne «gibt es hier nicht»
 function zooTiere(pid){
@@ -2860,33 +3191,57 @@ function lexikon(){
   let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={g:LS.get('lexfilt','')||'',k:'',h:'',nah:'',s:'',z:''};
   const zst=f.z?parkTierStatus(f.z):null;
   const KONT=['Europa','Afrika','Asien','Nordamerika','Südamerika','Australien','Arktis','Antarktis','Meer'];
-  const l=[...namen.values()].filter(t=>(!f.g||t.g===f.g)&&(!f.k||t.d?.k?.includes(f.k))&&(!f.h||t.d?.h===f.h)&&(!f.nah||t.d?.nah===f.nah)
-    &&(!f.s||(f.s==='ja')===gesehen(tkey(t.n)))&&(!zst||zst.status(t.n)==='ja')).sort((a,b)=>a.n.localeCompare(b.n,'de'));
+  f.fa??='';
+  const ordnen=LS.get('lexordnen','familie')==='familie';
+  const GORD=Object.keys(TIERIC),FORD=Object.keys(FAMILIEN);
+  const famGr={};[...namen.values()].forEach(t=>{famGr[famVon(t)]??=t.g});
+  const famAlle=Object.keys(famGr).sort((a,b)=>(GORD.indexOf(famGr[a])-GORD.indexOf(famGr[b]))||((FORD.indexOf(a)+1||999)-(FORD.indexOf(b)+1||999)));
+  const l=[...namen.values()].filter(t=>(!f.g||t.g===f.g)&&(!f.fa||famVon(t)===f.fa)&&(!f.k||t.d?.k?.includes(f.k))&&(!f.h||t.d?.h===f.h)&&(!f.nah||t.d?.nah===f.nah)
+    &&(!f.s||(f.s==='ja')===gesehen(tkey(t.n)))&&(!zst||zst.status(t.n)==='ja')).sort((a,b)=>ordnen?(famAlle.indexOf(famVon(a))-famAlle.indexOf(famVon(b)))||a.n.localeCompare(b.n,'de'):a.n.localeCompare(b.n,'de'));
+  // Überschrift vor jeder neuen Tierfamilie
+  let famVor='';const kopf=t=>{if(!ordnen)return '';const fa=famVon(t);if(fa===famVor)return '';famVor=fa;
+    return `<h3 class="famkopf">${famIc(fa)} ${esc(fa)} <small>${l.filter(x=>famVon(x)===fa).length}</small></h3>`};
   const reihe=(feld,titel,opts)=>`<div class="lfr"><span>${titel}</span><div class="chips scroll">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div></div>`;
-  const aktiv=['g','k','h','nah','s','z'].filter(k=>f[k]).length;
+  const aktiv=['g','fa','k','h','nah','s','z'].filter(k=>f[k]).length;
   const zl=zooMitListe();if(f.z&&!zl.includes(f.z))zl.unshift(f.z);
   // Ansicht: Einfach (Standard) oder Detailliert (zeigt zusätzlich Arten, Unterarten und Rassen)
   const det=LS.get('lexmodus','einfach')==='detail';
   const artenZu=t=>det&&ARTEN[t.n]?ARTEN[t.n].filter(a=>!lexFinde(a[0])):[];
   const nArten=l.reduce((s,t)=>s+artenZu(t).length,0);
-  $('#view').innerHTML=`<div class="chips" style="margin-bottom:10px"><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Detailliert (mit Arten)</button></div>
+  $('#view').innerHTML=`<div class="chips" style="margin-bottom:10px"><button class="chip ${det?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Detailliert (mit Arten)</button><span style="width:10px"></span><button class="chip ${ordnen?'on':''}" data-lo="familie">👪 Nach Familie</button><button class="chip ${ordnen?'':'on'}" data-lo="az">🔤 A–Z</button></div>
     <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen, auch eines, das nicht in der Liste ist" style="flex:3 1 200px"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
     ${reihe('g','Gruppe',Object.keys(TIERIC).map(g=>[g,TIERIC[g]+' '+g]))}
+    <div class="lfr"><span>👪 Familie</span><select id="lffa" style="flex:1"><option value="">Alle Familien${f.g?' ('+esc(f.g)+')':''}</option>${GORD.filter(g=>!f.g||g===f.g).map(g=>{const fs=famAlle.filter(x=>famGr[x]===g);return fs.length?`<optgroup label="${TIERIC[g]} ${esc(g)}">${fs.map(x=>`<option value="${esc(x)}" ${x===f.fa?'selected':''}>${famIc(x)} ${esc(x)}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>
     <details ${aktiv>(f.g?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
     ${reihe('k','Lebt in',KONT.map(k=>[k,k]))}
     ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
     ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
     ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
     ${!zl.length?'<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>':''}<p class="muted">${l.length} von ${namen.size} Tieren${det&&nArten?' + '+nArten+' Arten/Unterarten':''}${aktiv?' · <a href="#" id="lfreset">Filter zurücksetzen</a>':''} · ✓ = schon gesehen</p>
-    <div class="lexgrid">${l.map(t=>`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}<span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
+    <div class="lexgrid">${l.map(t=>kopf(t)+`<div class="lx" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}" data-n="${esc(tkey(t.n))}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}<span class="em">${t.e}</span><b>${esc(t.n)}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
       +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}"><span class="em">${t.e}</span><b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('')).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
   $$('[data-lm]').forEach(c=>c.onclick=()=>{LS.set('lexmodus',c.dataset.lm);lexikon()});
-  $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;LS.set('lexfilter',f);lexikon()});
-  const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{g:'',k:'',h:'',nah:'',s:'',z:''});lexikon()};
+  $$('[data-lff]').forEach(c=>c.onclick=()=>{f[c.dataset.lff]=c.dataset.lfv;if(c.dataset.lff==='g')f.fa='';LS.set('lexfilter',f);lexikon()});
+  $$('[data-lo]').forEach(c=>c.onclick=()=>{LS.set('lexordnen',c.dataset.lo);lexikon()});
+  $('#lffa').onchange=e=>{f.fa=e.target.value;LS.set('lexfilter',f);lexikon()};
+  const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{g:'',fa:'',k:'',h:'',nah:'',s:'',z:''});lexikon()};
   $('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
-  $('#lxs').oninput=e=>{const q=tkey(e.target.value);$$('.lexgrid .lx').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none')};
+  $('#lxs').oninput=e=>{const q=tkey(e.target.value);$$('.lexgrid .lx').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none');
+    // Überschriften ohne sichtbare Tiere ausblenden
+    let h=null,n=0;const fertig=()=>{if(h)h.style.display=n?'':'none'};
+    [...$('.lexgrid').children].forEach(d=>{if(d.classList.contains('famkopf')){fertig();h=d;n=0}else if(d.style.display!=='none')n++});fertig()};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(q)location.hash='lex-'+encodeURIComponent(tkey(q))};
+}
+// Links zu anderen Apps: KI fragen, Tier bestimmen, mehr lesen (öffnet die App oder Webseite)
+function appLinks(name,wiki,gruppe){
+  const u=encodeURIComponent,frage=`Erzähl mir 5 spannende Fakten über das Tier «${name}» (für Kinder und Erwachsene). Antworte auf Deutsch (Schweiz), einfach und kurz.`;
+  const a=(href,t)=>`<a class="chip" href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
+  return `<div class="box"><b>🔗 Mehr zum Tier</b>
+    <div class="lfr"><span>🤖 KI fragen</span><div class="chips" style="flex-wrap:wrap">${a('https://chatgpt.com/?q='+u(frage),'ChatGPT')}${a('https://claude.ai/new?q='+u(frage),'Claude')}${a('https://www.perplexity.ai/search?q='+u(frage),'Perplexity')}</div></div>
+    <div class="lfr"><span>🔍 Bestimmen</span><div class="chips" style="flex-wrap:wrap">${a('https://www.inaturalist.org/taxa/search?locale=de&q='+u(name),'iNaturalist')}${gruppe==='Vogel'?a('https://merlin.allaboutbirds.org/','Merlin (Vögel)'):''}${a('https://lens.google.com/','Google Lens')}</div></div>
+    <div class="lfr"><span>📖 Lesen</span><div class="chips" style="flex-wrap:wrap">${a('https://de.wikipedia.org/wiki/'+u((wiki||name).replace(/ /g,'_')),'Wikipedia')}${a('https://klexikon.zum.de/index.php?search='+u(name),'Klexikon')}</div></div>
+    <p class="muted" style="margin:4px 0 0">Die KI-Frage ist schon ausgefüllt. Ist die App installiert, öffnet sich oft direkt die App.</p></div>`;
 }
 // Wikipedia-Kurztext holen (wird gespeichert, geht danach auch offline)
 async function wikiKurz(titel){
@@ -2909,12 +3264,13 @@ async function lexSeite(k){
   $('#view').innerHTML=`
     <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||TIERIC[s?.gruppe]||'🐾'}</div>`}</div>
     <h2 style="margin:12px 0 4px">${t?.e||''} ${esc(name)}</h2>
-    <table class="steck">${zeile('Tiergruppe',t?.g||s?.gruppe)}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
+    <table class="steck">${zeile('Tiergruppe',t?.g||s?.gruppe)}${zeile('Tierfamilie',(t||s?.gruppe)?famVon({n:name,g:t?.g||s?.gruppe}):'')}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
     ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
     ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
     <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
     ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos · in ${s.parks.size} Park${s.parks.size===1?'':'s'}<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:'<p class="muted">Noch nicht gesehen.</p>'}
-    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>`;
+    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>
+    ${appLinks(name,t?.w,t?.g||s?.gruppe)}`;
   $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||s?.herkunft||'',gruppe:t?.g||s?.gruppe||''});location.hash='sicht-neu'};
   $('#lxl').onclick=()=>aufListeDialog(name);
   const w=await wikiKurz(t?.w||name);const box=$('#wiki');if(!box)return;
@@ -2956,6 +3312,7 @@ async function artSeite({a,p}){
     <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
     ${s?`<div class="box"><b>📷 Meine Sichtungen</b><br>${s.sicht.length} Sichtungen · ${s.fotos.length} Fotos<br><a href="#tier-${esc(encodeURIComponent(tkey(s.name)))}">Im Tier-Album ansehen</a></div>`:''}
     <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button><button class="btn alt" id="lxs2">📷 Sichtung erfassen</button></div>
+    ${appLinks(name,null,t?.g)}
     ${geschw.length?`<h3>Weitere zu «${esc(p)}»</h3><div class="chips" style="flex-wrap:wrap">${geschw.map(x=>`<button class="chip" data-go="lex-${esc(encodeURIComponent(tkey(x[0])))}">${esc(x[0])}</button>`).join('')}</div>
       <div class="row"><button class="btn alt" data-go="arten-${esc(encodeURIComponent(tkey(p)))}">🔬 Alle Arten mit Fotos</button></div>`:''}`;
   $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||'',gruppe:t?.g||''});location.hash='sicht-neu'};
@@ -3437,22 +3794,27 @@ function zooLexTiere(pid){
   const s=new Set();zooTiere(pid).forEach(n=>{const t=lexFinde(n)||lexFinde(artFinde(n)?.p||'');if(t)s.add(t)});return [...s];
 }
 async function quizFragen(stufe){
-  const kind=stufe==='kind';
+  // Stufen: leicht (bekannte Tiere, 3 Antworten), kind, profi, experte (falsche Antworten aus derselben Tierfamilie)
+  const leicht=stufe==='leicht',exp=stufe==='experte',kind=stufe==='kind'||leicht;
   // Tier-Auswahl: ganzes Lexikon (Profis) oder bekanntere Tiere (Kinder), auf Wunsch nur Tiere aus einem Zoo
-  let T=kind?TIERDATEN.slice(0,200):[...TIERDATEN];
+  let T=leicht?TIERDATEN.slice(0,80):kind?TIERDATEN.slice(0,200):[...TIERDATEN];
   const zf=LS.get('quizzoo','');
   if(zf){const z=zooLexTiere(zf);if(z.length>=6)T=z}
-  const ALLE=kind?TIERDATEN.slice(0,200):TIERDATEN;   // für falsche Antworten
+  const ALLE=leicht?TIERDATEN.slice(0,80):kind?TIERDATEN.slice(0,200):TIERDATEN;   // für falsche Antworten
   const GR=Object.keys(TIERIC);
   const benutzt=new Set();
   const nimm=(l,f=()=>true)=>{const x=mische(l).find(t=>!benutzt.has(t.n)&&f(t));if(x)benutzt.add(x.n);return x};
   const andere=(t,n,f=()=>true)=>mische(ALLE.filter(o=>o.n!==t.n&&f(o))).slice(0,n);
+  // ähnliche falsche Antworten: Experten zuerst gleiche Tierfamilie, dann gleiche Tiergruppe, dann irgendein Tier
+  const aehnlich=(t,n)=>{let f=exp?andere(t,n,o=>famVon(o)===famVon(t)):[];
+    if(f.length<n)f=[...f,...andere(t,n,o=>o.g===t.g&&!f.includes(o))].slice(0,n);
+    if(f.length<n)f=[...f,...andere(t,n,o=>!f.includes(o))].slice(0,n);return f};
   const F=[];
   // 1. Welches Tier ist auf dem Foto? (Profis: falsche Antworten aus derselben Tiergruppe)
-  const foto1=()=>{const t=nimm(T);if(!t)return;let f=andere(t,3,o=>!kind&&o.g===t.g);if(f.length<3)f=andere(t,3);
+  const foto1=()=>{const t=nimm(T);if(!t)return;const f=kind?andere(t,3):aehnlich(t,3);
     F.push({art:'foto1',f:'Welches Tier ist auf dem Foto?',bildW:t.w||t.n,muss:true,o:mische([t.n,...f.map(o=>o.n)]),r:t.n,info:t.fakt})};
   // 2. Vier Fotos: Wo ist …?
-  const foto4=()=>{const t=nimm(T);if(!t)return;const f=andere(t,3);
+  const foto4=()=>{const t=nimm(T);if(!t)return;const f=exp?aehnlich(t,3):andere(t,3);
     const o=mische([t,...f]);F.push({art:'foto4',f:`Wo ist: ${t.n}?`,bilderW:Object.fromEntries(o.map(x=>[x.n,x.w||x.n])),muss:true,o:o.map(x=>x.n),r:t.n,info:t.fakt})};
   // 3. Welches Tier lebt wild in der Schweiz? (4 Fotos)
   const heimisch=()=>{const t=nimm(T,x=>x.h==='Einheimisch');if(!t)return;const f=andere(t,3,o=>o.h==='Exotisch');if(f.length<3)return;
@@ -3482,9 +3844,10 @@ async function quizFragen(stufe){
     const l=mische(ARTEN[pt].filter(a=>['Art','Unterart','Rasse'].includes(a[1]))).slice(0,4);const a=l[0];
     F.push({art:'foto1',f:`Welche ${a[1]==='Rasse'?'Rasse':'Art'} ist das?`,unter:`(${pt})`,bildW:a[2],muss:true,o:mische(l.map(x=>x[0])),r:a[0],info:a[3]})};
   // 7. Profis: Welches Tier ist gemeint? (Steckbrief-Text)
-  const fakt=()=>{const t=nimm(T);if(!t)return;F.push({art:'text',f:'Welches Tier ist gemeint?',text:t.fakt,o:mische([t.n,...andere(t,3,o=>o.g===t.g).map(o=>o.n)]),r:t.n,info:t.fakt})};
+  const fakt=()=>{const t=nimm(T);if(!t)return;F.push({art:'text',f:'Welches Tier ist gemeint?',text:t.fakt,o:mische([t.n,...aehnlich(t,3).map(o=>o.n)]),r:t.n,info:t.fakt})};
   // Fragen-Mix für 10 Fragen
-  const plan=kind?[foto1,foto1,foto1,foto4,foto4,heimisch,wahr,wahr,passt]:[foto1,foto1,artF,artF,foto4,wahr,wahr,passt,fakt];
+  const plan=leicht?[foto1,foto1,foto1,foto1,foto4,foto4,foto4,wahr,heimisch]:kind?[foto1,foto1,foto1,foto4,foto4,heimisch,wahr,wahr,passt]
+    :exp?[foto1,foto1,artF,artF,artF,foto4,wahr,passt,fakt,fakt]:[foto1,foto1,artF,artF,foto4,wahr,wahr,passt,fakt];
   plan.forEach(f=>{try{f()}catch(e){}});
   // Fotos aus dem eigenen Album: eine Frage, wenn vorhanden
   const alb=Object.values(tierSammlung()).filter(t=>t.fotos.length);
@@ -3501,10 +3864,15 @@ async function quizFragen(stufe){
   let gut=F.filter(q=>!q.muss||(q.fertig&&(q.bild||q.bilder)));
   gut.forEach(q=>{if(!q.fertig){q.bild=null;q.bilder=null}});
   // Auffüllen mit klassischen Fragen (Symbole, Gruppe, Nahrung, Kontinent)
-  const kl=quizKlassisch(stufe,T.length>=6?T:TIERDATEN).filter(q=>!gut.some(g=>g.r===q.r));
+  const kl=quizKlassisch(kind?'kind':'profi',T.length>=6?T:TIERDATEN).filter(q=>!gut.some(g=>g.r===q.r));
   while(gut.length<10&&kl.length)gut.push(kl.shift());
-  return mische(gut).slice(0,10);
+  const aus=mische(gut).slice(0,10);
+  // Leicht: nur 3 Antworten (die richtige + 2 andere)
+  if(leicht)aus.forEach(q=>{if(q.o.length>3){const rest=mische(q.o.filter(x=>x!==q.r)).slice(0,2);q.o=q.o.filter(x=>x===q.r||rest.includes(x));
+    if(q.bilder)q.bilder=Object.fromEntries(Object.entries(q.bilder).filter(([n])=>q.o.includes(n)))}});
+  return aus;
 }
+const QSTUFEN=[['leicht','🐣 Leicht','bekannte Tiere, 3 Antworten'],['kind','🧒 Kinder','Fotos und einfache Fragen'],['profi','🎓 Profis','alle Tiere, Arten und Rassen'],['experte','🏆 Experten','ähnliche Tiere aus derselben Familie']];
 function quiz(){
   seite('quiz','Tier-Quiz');
   const hs=LS.get('quizhs',{})[person||'_']||{kind:0,profi:0};
@@ -3516,9 +3884,10 @@ function quiz(){
     <p class="muted" style="text-align:center">10 Fragen mit Fotos, «Stimmt das?», «Was passt nicht?» und mehr. Fotos brauchen Internet.</p>
     <div class="lfr"><span>🏞️ Tiere aus</span><select id="qzoo" style="flex:1"><option value="">Allen Zoos (ganzes Lexikon)</option>${zl.map(p=>`<option value="${esc(p)}" ${p===zf?'selected':''}>${esc(zooName(p))} (${zooLexTiere(p).length} Tiere)</option>`).join('')}</select></div>
     ${zl.length?'':'<p class="muted" style="text-align:center">Tipp: Wenn ein Zoo eine Tierliste hat («🐾 Tiere in diesem Zoo»), kannst du hier ein Quiz nur mit seinen Tieren machen. Ideal vor dem Besuch!</p>'}
-    <div class="row"><button class="btn" data-qs="kind" style="font-size:20px">🧒 Kinder</button><button class="btn sun" data-qs="profi" style="font-size:20px">🎓 Profis</button></div>
-    <p class="muted" style="text-align:center">${pers(person)?esc(pers(person).name)+': ':''}Rekord Kinder <b>${hs.kind||0}</b> / 10 · Profis <b>${hs.profi||0}</b> / 10</p>
-    ${personen.length>1?`<h3>🏆 Bestenliste</h3><div class="list">${personen.map(p=>({p,h:alleHs[p.id]||{}})).sort((a,b)=>((b.h.profi||0)+(b.h.kind||0))-((a.h.profi||0)+(a.h.kind||0))).map(({p,h})=>`<div class="card"><div class="dot" style="background:${p.farbe}">${p.sym}</div><div style="flex:1"><div class="t">${esc(p.name)}</div><div class="s">Kinder ${h.kind||0} · Profis ${h.profi||0}</div></div></div>`).join('')}</div>`:''}`;
+    <h3 style="text-align:center;margin-bottom:0">Schwierigkeit wählen</h3>
+    <div class="qstufen">${QSTUFEN.map(([k,t,s],i)=>`<button class="btn ${i>1?'sun':''}" data-qs="${k}"><span style="font-size:20px">${t}</span><small>${s}</small><small>Rekord ${hs[k]||0} / 10</small></button>`).join('')}</div>
+    ${pers(person)?`<p class="muted" style="text-align:center">Rekorde von ${esc(pers(person).name)}</p>`:''}
+    ${personen.length>1?`<h3>🏆 Bestenliste</h3><div class="list">${personen.map(p=>({p,h:alleHs[p.id]||{}})).sort((a,b)=>QSTUFEN.reduce((s,[k])=>s+(b.h[k]||0)-(a.h[k]||0),0)).map(({p,h})=>`<div class="card"><div class="dot" style="background:${p.farbe}">${p.sym}</div><div style="flex:1"><div class="t">${esc(p.name)}</div><div class="s">${QSTUFEN.map(([k,t])=>t.split(' ')[0]+' '+(h[k]||0)).join(' · ')}</div></div></div>`).join('')}</div>`:''}`;
   $('#qzoo').onchange=e=>{LS.set('quizzoo',e.target.value);quiz()};
   $$('[data-qs]').forEach(b=>b.onclick=()=>quizRunde(b.dataset.qs));
 }
@@ -3768,16 +4137,13 @@ function einstellungen(){
     <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
     <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">
     ${ONLINE_SICHTBAR?`<label>🌐 Online teilen (Familie)</label>
-    <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Bewertungen und Fotos bleiben auf dem Gerät.</p>
+    <p class="muted">Mit einer kostenlosen Online-Datenbank (Supabase) sehen alle in der Familie neue Einträge in den Zoo-Tierlisten sofort. Geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich. Fotos bleiben auf dem Gerät.</p>
     <input id="onu" placeholder="Projekt-Adresse, z. B. https://abcdefgh.supabase.co" value="${esc(ONL.url)}" autocomplete="off" style="margin-bottom:8px">
     <input id="onk" placeholder="Schlüssel: Publishable key (sb_publishable_…)" value="${esc(ONL.key)}" autocomplete="off" style="margin-bottom:8px">
     <input id="onp" placeholder="Familien-Passwort (selbst ausdenken)" value="${esc(ONL.pw)}" autocomplete="off">
     <div class="row"><button class="btn" id="ons">💾 Speichern und testen</button><button class="btn alt" id="onsql">📋 SQL-Befehl anzeigen</button></div>
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
-    ${onlineAn()?`<label style="margin-top:14px">👪 Mit der Familie teilen</label>
-      <p class="muted" style="margin:0 0 6px">Standard: alles bleibt auf diesem Gerät. Eingeschaltete Bereiche sehen alle in der Familie. Einzelne Bewertungen und Besuche kannst du auch direkt dort mit «👪 Mit Familie teilen» freigeben oder zurückziehen. Fotos werden nie geteilt.</p>
-      <input id="onn" placeholder="Dein Name für die Familie, z. B. Papi" value="${esc(ONL.name||'')}" autocomplete="off" style="margin-bottom:8px">
-      <div class="chips" style="flex-wrap:wrap">${[['famBew','⭐ Bewertungen'],['famLog','📓 Logbuch (Besuche)'],['famStat','📊 Statistik']].map(([k,t])=>`<button class="chip ${einst[k]?'on':''}" data-fs="${k}">${einst[k]?'✓ ':''}${t}</button>`).join('')}</div>`
+    ${onlineAn()?nutzerHTML()
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
       <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
@@ -3785,7 +4151,7 @@ function einstellungen(){
     <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
     <div class="row"><button class="btn" id="exp">💾 Sichern (Datei)</button><button class="btn alt" id="imp">📂 Einlesen</button></div>
     <input type="file" id="file" accept=".json,application/json" class="hidden">
-    <p class="muted" style="margin-top:28px">Version 2.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
+    <p class="muted" style="margin-top:28px">Version 2.2 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
@@ -3793,8 +4159,8 @@ function einstellungen(){
   $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];spar();toast('Kacheln zurückgesetzt')};
   // Online teilen
   if($('#ons')){
-  const onn=$('#onn');if(onn)onn.onchange=e=>{ONL.name=e.target.value.trim();LS.set('online',ONL);LS.set('famgesendet',{});famSync(true);toast('Name gespeichert')};
-  $$('[data-fs]').forEach(c=>c.onclick=async()=>{einst[c.dataset.fs]=!einst[c.dataset.fs];spar();einstellungen();await famSync()});
+  nutzerEvents();
+  if(onlineAn()&&!NLISTE.length&&!window._nlh){window._nlh=1;nutzerListe().then(l=>{if(l.length&&location.hash==='#einst')einstellungen()})}
   const oncb=$('#oncb');if(oncb)oncb.onclick=()=>onlineCodeEinfuegen($('#onc').value);
   const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
   $('#ons').onclick=async()=>{const v=onWerte();
@@ -3841,7 +4207,10 @@ function hilfe(){
     <div class="box"><h3>PDF</h3>«📄 Wertungsblatt» oder Kachel «PDF-Export». Im Drucken-Fenster «Teilen» → «In Dateien sichern» (iPhone) oder «Als PDF speichern» (PC).</div>
     <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
     <div class="box"><h3>Zoo-Tierlisten teilen</h3><b>A: Datei</b> «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.<br><b>B: Online</b> (Einstellungen → «Online teilen»): Änderungen sehen alle in der Familie sofort. Mit «Online-Einträge in Datei übernehmen» kommen sie auch in die Datei A.</div>
-    <div class="box"><h3>Tierlexikon</h3>«📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
+    <div class="box"><h3>Nutzer und Geräte</h3>Unter «Einstellungen» → «Online teilen» mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich (ohne Fotos). Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle oder einzelne Nutzer frei.</div>
+    <div class="box"><h3>Sichtungen</h3>Kachel «Sichtungen» zeigt alle Tier-Sichtungen, neueste zuerst. Filter nach Jahr, Park und Tiergruppe.</div>
+    <div class="box"><h3>Kacheln anordnen</h3>«✏️ Kacheln anordnen» tippen oder eine Kachel lange drücken. Dann Kachel festhalten und an den neuen Platz ziehen.</div>
+    <div class="box"><h3>Tierlexikon</h3>«👪 Nach Familie» ordnet die Tiere nach Katzen, Bären, Greifvögeln usw. Filter «Familie» zeigt nur eine Tierfamilie. «📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
 }
 
 // ============================================================
@@ -3865,7 +4234,7 @@ function route(){
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
-  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
+  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
 }
 window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
