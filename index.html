@@ -169,6 +169,7 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 #gross img{max-width:100%;max-height:100%;object-fit:contain}
 #gross button{position:fixed;top:calc(var(--safe-t) + 10px);right:12px;min-height:44px}
 /* ===== Wertungsblatt (Druck / PDF) ===== */
+[hidden]{display:none!important}
 #druck{display:none}
 @media print{
   @page{size:A4;margin:11mm 12mm}
@@ -3107,6 +3108,35 @@ function famStatHTML(){
   return `<h2>👪 Familie im Vergleich</h2><div style="overflow:auto"><table class="cmp"><tr><th>Wer</th><th>Besuche</th><th>Parks</th><th>Dieses Jahr</th><th>Tierarten</th><th>Ø Note</th></tr>
     ${r.map(x=>`<tr><td><b>${esc(x.von||'')}</b></td><td>${x.daten.besuche}</td><td>${x.daten.parks}</td><td>${x.daten.jahr}</td><td>${x.daten.tiere}</td><td>${x.daten.note!=null?de1(x.daten.note):'–'}</td></tr>`).join('')}</table></div>`;
 }
+// QR-Code mit der Kamera lesen (Hilfsprogramm jsQR wird erst bei Bedarf geladen)
+function jsQRLaden(){
+  if(window.jsQR)return Promise.resolve(true);
+  return new Promise(ok=>{const s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';s.onload=()=>ok(!!window.jsQR);s.onerror=()=>ok(false);document.head.append(s)});
+}
+async function qrScannen(fertig){
+  const d=dialog(`<h3 style="margin-top:0">📷 QR-Code scannen</h3><p class="muted" id="qrst">Kamera wird gestartet …</p>
+    <div style="position:relative;border-radius:14px;overflow:hidden;background:#000"><video id="qrv" playsinline muted autoplay style="width:100%;display:block"></video>
+    <div style="position:absolute;inset:18%;border:4px solid #7cc26a;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35)"></div></div>
+    <div class="row"><button class="btn alt" id="qrx">Abbrechen</button></div>`);
+  let strom=null,aus=false;
+  const stopp=()=>{aus=true;strom?.getTracks().forEach(t=>t.stop());d.remove()};
+  d.querySelector('#qrx').onclick=stopp;
+  const st=t=>{const e=d.querySelector('#qrst');if(e)e.textContent=t};
+  if(!navigator.mediaDevices?.getUserMedia){st('Dieses Gerät erlaubt keine Kamera in der App. Bitte den Link einfügen.');return}
+  if(!await jsQRLaden()){st('Zum Scannen braucht es einmal Internet.');return}
+  try{strom=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){st('Kein Zugriff auf die Kamera. Bitte erlauben (iPhone: Einstellungen → Safari → Kamera) oder den Link einfügen.');return}
+  if(aus){strom.getTracks().forEach(t=>t.stop());return}
+  const v=d.querySelector('#qrv');v.srcObject=strom;try{await v.play()}catch(e){}
+  st('Halte die Kamera auf den QR-Code.');
+  const c=document.createElement('canvas'),cx=c.getContext('2d',{willReadFrequently:true});
+  const lauf=()=>{if(aus)return;
+    if(v.videoWidth){const s=Math.min(1,640/v.videoWidth);c.width=v.videoWidth*s;c.height=v.videoHeight*s;cx.drawImage(v,0,0,c.width,c.height);
+      const r=jsQR(cx.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});
+      if(r&&r.data){navigator.vibrate?.(80);stopp();fertig(r.data);return}}
+    requestAnimationFrame(lauf)};
+  lauf();
+}
 // Einrichtungs-Link / Code einfügen (für die App auf dem Home-Bildschirm)
 function onlineCodeEinfuegen(text){
   const m=String(text||'').match(/online=([A-Za-z0-9_\-]+)/)||String(text||'').trim().match(/^([A-Za-z0-9_\-]{20,})$/);
@@ -4303,7 +4333,9 @@ function einstellungen(ber){
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
     ${onlineAn()?nutzerHTML()
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
-      <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>`}
+      <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>
+      <div class="row" style="margin-top:0"><button class="btn" id="oqr">📷 QR-Code scannen</button></div>
+      <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «📲 Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     </section>
     <section data-eb="daten" ${ber==="daten"?"":"hidden"}>
@@ -4326,6 +4358,7 @@ function einstellungen(ber){
   nutzerEvents();
   if(onlineAn()&&!NLISTE.length&&!window._nlh){window._nlh=1;nutzerListe().then(l=>{if(l.length&&location.hash.startsWith('#einst'))einstellungen()})}
   const oncb=$('#oncb');if(oncb)oncb.onclick=()=>onlineCodeEinfuegen($('#onc').value);
+  const oqr=$('#oqr');if(oqr)oqr.onclick=()=>qrScannen(t=>onlineCodeEinfuegen(t));
   const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
   $('#ons').onclick=async()=>{const v=onWerte();
     if(!v.url||!v.key||!v.pw){toast('Bitte alle drei Felder ausfüllen.');return}
