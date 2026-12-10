@@ -2495,7 +2495,7 @@ let GEM=LS.get('gemzoo',{parks:{}});
 //   Teilen B: Online-Datenbank (Supabase) – neue Einträge sofort für alle, geschützt mit Familien-Passwort
 //   Zugangsdaten nur auf diesem Gerät (zt_online), nicht in der Sicherungsdatei
 // ============================================================
-const ONLINE_SICHTBAR=false;   // Teilen B ist pausiert (Roman 10.12.): Einstellungen dafür noch ausgeblendet
+const ONLINE_SICHTBAR=true;   // Teilen B: Online-Datenbank (Einstellungen → «Online teilen»)
 let ONL=Object.assign({url:'',key:'',pw:''},LS.get('online',{}));
 let ONLD=LS.get('onlinedaten',{parks:{},stand:null});   // zuletzt geladene Online-Listen (gehen auch offline)
 if(!ONLD||!ONLD.parks)ONLD={parks:{},stand:null};
@@ -3718,7 +3718,7 @@ function hilfe(){
     <div class="box"><h3>Bewerten</h3>Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «nicht vorhanden» = zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.</div>
     <div class="box"><h3>PDF</h3>«📄 Wertungsblatt» oder Kachel «PDF-Export». Im Drucken-Fenster «Teilen» → «In Dateien sichern» (iPhone) oder «Als PDF speichern» (PC).</div>
     <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
-    <div class="box"><h3>Zoo-Tierlisten teilen</h3>Im Park «🐾 Tiere in diesem Zoo» → «Für alle exportieren». Die Datei «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.</div>
+    <div class="box"><h3>Zoo-Tierlisten teilen</h3><b>A: Datei</b> «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.<br><b>B: Online</b> (Einstellungen → «Online teilen»): Änderungen sehen alle in der Familie sofort. Mit «Online-Einträge in Datei übernehmen» kommen sie auch in die Datei A.</div>
     <div class="box"><h3>Tierlexikon</h3>«📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
 }
 
