@@ -13,6 +13,30 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// 2.22: Gewähltes App-Icon (Einstellungen → Darstellung) sofort setzen.
+// Ein Link mit ?icon=T-pin wählt das Icon auch (wichtig fürs iPhone: Safari hat eigene Daten).
+(function(){
+  var IC=/^[NTHR]-(pin|tor|blatt|tiger|fernglas)$/;
+  window.APPICON_STD='T-pin';
+  window.appIconSetzen=function(id){
+    var eigen=IC.test(id||'')&&id!==APPICON_STD, b=eigen?'icons/'+id+'-':'icon-';
+    var a=document.querySelector('link[rel="apple-touch-icon"]'), f=document.querySelector('link[rel="icon"]'), m=document.querySelector('link[rel="manifest"]');
+    if(a)a.href=b+'180.png'; if(f)f.href=b+'192.png';
+    if(m){ if(!eigen){m.href='manifest.webmanifest';return}
+      // Android/PC: Manifest mit dem gewählten Icon (volle Adressen, weil data:-Link)
+      var u=function(x){return new URL(x,location.href).href};
+      m.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Zoo & Tierpark',short_name:'Tierparks',
+        start_url:u('./?icon='+id),scope:u('./'),display:'standalone',background_color:'#f6f3ea',theme_color:'#1f5f4a',lang:'de-CH',
+        icons:[{src:u(b+'192.png'),sizes:'192x192',type:'image/png'},{src:u(b+'512.png'),sizes:'512x512',type:'image/png'}]}))}
+  };
+  try{
+    var e=JSON.parse(localStorage.getItem('zt_einst')||'{}')||{}, q=new URLSearchParams(location.search).get('icon');
+    if(q&&IC.test(q)&&e.appIcon!==q){e.appIcon=q;localStorage.setItem('zt_einst',JSON.stringify(e))}
+    appIconSetzen(e.appIcon);
+  }catch(x){}
+})();
+</script>
 <!-- Karte: Leaflet (freie Kartenbibliothek) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
@@ -459,6 +483,7 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 /* Häkchen-Felder nie über die ganze Breite */
 input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px;flex:none;padding:0;margin:0;accent-color:var(--green)}
 label.chk{font-weight:600;margin:0}
+.icol{margin:6px 0 0;padding-left:22px;line-height:1.45}.icol li{margin:3px 0}
 </style>
 </head>
 <body>
@@ -5979,7 +6004,7 @@ function neuPark(id){
 
 // --- Einstellungen ---
 // Bereiche der Einstellungen (eigene Unterseiten)
-const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
+const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, App-Icon, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
   ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
   ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
 // Gibt es schon ein Admin-System? (neues SQL läuft und man ist angemeldet)
@@ -6017,6 +6042,27 @@ function einstellungen(ber){
     ...[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']].map(([k,t],j)=>[k,t,im(`balken-${k}-${einst.startBild&&einst.startBild!=='zufall'&&einst.startBild!=='aus'?einst.startBild:'wald'}.webp`),'',j?'':'Ältere Balken (Welten)'])];
   const TIOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...BTIERE.map((b,i)=>[b[0],b[1],BSTILE[stA]?im(sbUrl(stA,i)):em('🐾')]),['aus','🚫 Kein Bild',em('🚫')]];
   const WEOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...PWELTEN.map(([k,t])=>[k,t,im(`balken-${stA}-${k}.webp`)]),['aus','🚫 Kein Bild',em('🚫')]];
+  // 2.22: App-Icons: 5 Motive × 4 Stile, Bilder im Ordner icons/
+  const ICM=[['pin','Pfote im Kartenpin'],['tor','Zoo-Tor mit Giraffe'],['blatt','Pfote mit Blatt'],['tiger','Tigerkopf'],['fernglas','Fernglas mit Pfote']];
+  const ICS=[['T','🎨 Cartoon'],['N','🌸 Anime'],['R','📷 Realistisch'],['H','✨ Hyperrealistisch']];
+  const ICOPT=ICM.flatMap(([m,t])=>ICS.map(([s,st],j)=>[s+'-'+m,`${t} · ${st}`,im(`icons/${s}-${m}-96.webp`),s+'-'+m===APPICON_STD?'Standard':'',j?'':t]));
+  const icAnleitung=()=>{
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    const warn=`<p class="muted" style="margin:6px 0 0">⚠️ Wichtig: Wenn du die alte App entfernst, löscht das iPhone ihre Daten. Darum zuerst sichern (oder online angemeldet sein) und in der neuen App wieder einlesen.</p>`;
+    let s;
+    if(ios&&app)s=`<p class="muted" style="margin:0 0 6px">Das iPhone übernimmt das Icon nur beim Hinzufügen. So geht es:</p><ol class="icol">
+      <li>Zuerst Daten sichern: «💾 Daten sichern» antippen (oder online angemeldet sein).</li>
+      <li>«🔗 Link für Safari kopieren» antippen.</li>
+      <li>Safari öffnen, oben in die Adresszeile tippen, «Einsetzen und öffnen».</li>
+      <li>Unten auf Teilen <b>⬆️</b> → «Zum Home-Bildschirm» → «Hinzufügen». Das neue Icon siehst du schon in der Vorschau.</li>
+      <li>Die neue App öffnen: Einstellungen → Daten sichern → «📂 Einlesen» (oder online anmelden).</li>
+      <li>Alte App: Icon lange drücken → «App entfernen» → bestätigen.</li></ol>${warn}
+      <div class="row"><button class="btn alt" data-go="einst-daten">💾 Daten sichern</button><button class="btn" id="icl">🔗 Link für Safari kopieren</button></div>`;
+    else if(ios)s=`<ol class="icol"><li>Unten auf Teilen <b>⬆️</b> tippen.</li><li>«Zum Home-Bildschirm» → «Hinzufügen». Das gewählte Icon siehst du in der Vorschau.</li>
+      <li>Hast du die App schon auf dem Home-Bildschirm? Dort zuerst Daten sichern, in der neuen App einlesen, dann die alte App entfernen (Icon lange drücken → «App entfernen»).</li></ol>${warn}`;
+    else s=`<p class="muted" style="margin:0">Im Browser-Tab siehst du das neue Icon sofort. Ist die App installiert (Android, Chrome, Edge), musst du sie entfernen und neu installieren: Menü <b>⋮</b> → «App installieren» bzw. «Zum Startbildschirm hinzufügen». Vorher Daten sichern.</p>`;
+    return `<details class="lfd" style="margin-top:8px"><summary>📲 So kommt das neue Icon auf den Home-Bildschirm</summary>${s}</details>`};
   $('#view').innerHTML=`
     <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
@@ -6024,6 +6070,8 @@ function einstellungen(ber){
     <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
     <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
     <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
+    <label>App-Icon (Home-Bildschirm)</label>${bildWahl('appIcon',ICOPT,APPICON_STD)}
+    ${icAnleitung()}
     <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT,'emoji')}
     <label>Bilder im Entdecker (Liste und Pass)</label>${bildWahl('entdBild',[['wie','🔁 Wie Tierwelt',(TBOPT.find(o=>o[0]===tierStil())||TBOPT[0])[2],'gleicher Stil wie oben'],...TBOPT],'wie')}
     <label>Tiere im Netz suchen (Tierwelt)</label>${wahl('netzSuche',[['immer','🌐 Immer mitsuchen'],['leer','Nur wenn nichts gefunden'],['knopf','Nur mit Knopf']])}
@@ -6073,11 +6121,15 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.21 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.22 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
+  // 2.22: App-Icon sofort setzen; Link für Safari mit ?icon=
+  appIconSetzen(einst.appIcon);
+  const icl=$('#icl');if(icl)icl.onclick=async()=>{const u=location.origin+location.pathname+'?icon='+(einst.appIcon||APPICON_STD);
+    try{await navigator.clipboard.writeText(u);toast('Link kopiert. Jetzt Safari öffnen.')}catch(e){prompt('Link kopieren:',u)}};
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
