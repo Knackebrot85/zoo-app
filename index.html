@@ -459,7 +459,7 @@ let einst  = Object.assign({startBild:'zufall',startStil:'A',kAnord:'liste',artA
 let pos    = LS.get('pos',null);
 let osm    = [];
 let filt   = LS.get('filt',[]);      // aktive Art-Filter
-const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person)};
+const spar = () => {LS.set('favs',favs);LS.set('parks',parks);LS.set('bew',bew);LS.set('besuche',besuche);LS.set('wunsch',wunsch);LS.set('einst',einst);LS.set('sicht',sicht);LS.set('listen',listen);LS.set('personen',personen);LS.set('person',person);try{famSpaeter()}catch(e){}};
 
 // ---------- Fotos in IndexedDB (grosser Speicher im Browser) ----------
 const DB = (()=>{
@@ -1364,7 +1364,7 @@ async function bewerten(id){
     <textarea id="mrev" style="min-height:140px" placeholder="Selbst schreiben, oder oben «In meinen Text übernehmen» tippen und anpassen.">${esc(b.rezension||'')}</textarea>
     <div class="row"><button class="btn alt" id="kop">📋 Meinen Text kopieren</button><a class="btn blue" href="${gBew(x)}" target="_blank" rel="noopener">Bei Google öffnen</a></div>
     <p class="muted">Ablauf: Text kopieren → «Bei Google öffnen» → «Rezension schreiben» → einfügen. Im PDF steht dein eigener Text, sonst der Vorschlag.</p>
-    <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>`;
+    <div class="row"><button class="btn" data-blatt="${esc(id)}">📄 Wertungsblatt (PDF)</button></div>${famKnopf('bew',id)}`;
   const upd=()=>{spar();const g=gesamt(id);$('#ges').textContent=de1(g);$('#gst').innerHTML=sterne(g);
     K(id).forEach(gr=>{const e=$(`[data-gs="${gr.k}"]`);if(e)e.innerHTML=gsTxt(id,gr)});$('#rev').textContent=rezension(id)};
   $$('.item[data-it]').forEach(el=>{
@@ -1489,7 +1489,7 @@ function rezension(id){
 function meineBew(){
   seite('bew','Meine Bewertungen');
   const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
-  $('#view').innerHTML=l.length?`<div class="list">${l.map(zeile).join('')}</div>`:'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>';
+  $('#view').innerHTML=(l.length?`<div class="list">${l.map(zeile).join('')}</div>`:'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>')+famBewHTML();
 }
 
 // --- Logbuch ---
@@ -1499,7 +1499,7 @@ function logbuch(){
   $('#view').innerHTML=`<p class="muted">${l.length} Besuche · neuer Besuch: Park öffnen und «Besuch eintragen» tippen.</p>`+
     (l.length?`<div class="list">${l.map(v=>{const x=finde(v.park)||parks[v.park]||{name:'?'};return `<div class="card" data-go="besuch-${v.id}"><div class="dot" style="background:#7d5530">📓</div>
       <div><div class="t">${esc(x.name)}</div><div class="s">${datumCH(v.datum)}${v.von?' · '+v.von+(v.bis?'–'+v.bis:''):''}</div><div class="s">${esc([v.wetter,v.ferien,v.anreise].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}</div>`
-    :'<div class="status">Noch keine Besuche eingetragen.</div>');
+    :'<div class="status">Noch keine Besuche eingetragen.</div>')+famLogHTML();
 }
 const WETTER={0:'sonnig',1:'meist sonnig',2:'teilweise bewölkt',3:'bewölkt',45:'Nebel',48:'Nebel',51:'Nieselregen',53:'Nieselregen',55:'Nieselregen',61:'leichter Regen',63:'Regen',65:'starker Regen',71:'leichter Schnee',73:'Schnee',75:'starker Schnee',80:'Regenschauer',81:'Regenschauer',82:'heftige Schauer',95:'Gewitter',96:'Gewitter',99:'Gewitter'};
 // Wetter automatisch holen (Open-Meteo, gratis, ohne Anmeldung)
@@ -1531,7 +1531,7 @@ async function besuch(vid,parkId){
     <label>Wer war dabei?</label><input data-f="dabei" placeholder="z. B. 2 Erwachsene, 2 Kinder" value="${esc(v.dabei)}">
     <label>Notiz</label><textarea data-f="notiz">${esc(v.notiz)}</textarea>
     <label>Fotos</label><div class="fotos">${urls.map(u=>u?`<img src="${u}" alt="">`:'').join('')}<button class="btn alt" id="fa">📷 Foto hinzufügen</button></div>
-    <div class="row"><button class="btn" id="sv">💾 Speichern</button>${neu?'':'<button class="btn alt" id="dl">🗑️ Löschen</button>'}</div>
+    <div class="row"><button class="btn" id="sv">💾 Speichern</button>${neu?'':'<button class="btn alt" id="dl">🗑️ Löschen</button>'}</div>${neu?'':famKnopf('besuch',v.id)}
     <div class="row"><button class="btn sun" data-go="bewerten-${esc(v.park)}">⭐ Park bewerten</button></div>`;
   const sichern=()=>{if(!besuche.includes(v)){besuche.push(v);merke(v.park)}spar()};
   $$('[data-f]').forEach(i=>i.oninput=()=>{v[i.dataset.f]=i.value;if(!neu)spar()});
@@ -2505,6 +2505,7 @@ function onlineFehler(e){const m=String(e?.message||e||'');
   if(/passwort/i.test(m))return 'Falsches Familien-Passwort.';
   if(/abort/i.test(m))return 'Keine Antwort (Zeit abgelaufen).';
   if(/failed to fetch|networkerror|load failed|network/i.test(m))return 'Keine Verbindung. Internet und Projekt-Adresse prüfen.';
+  if(/zt_fam/i.test(m))return 'Für «Familie» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen.';
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -2576,7 +2577,35 @@ begin
 end $$;
 
 grant execute on function zt_laden(text) to anon;
-grant execute on function zt_speichern(text, text, text, double precision, double precision, jsonb, text) to anon;`;
+grant execute on function zt_speichern(text, text, text, double precision, double precision, jsonb, text) to anon;
+
+-- Familie: freigegebene Bewertungen, Besuche und Statistik (ohne Fotos)
+create table if not exists zt_familie (id text primary key, art text not null, geraet text, von text,
+  daten jsonb not null default '{}', geaendert timestamptz default now());
+alter table zt_familie enable row level security;
+create or replace function zt_fam_laden(pw text) returns setof zt_familie
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
+  return query select * from zt_familie order by geaendert desc;
+end $$;
+create or replace function zt_fam_speichern(pw text, p_id text, p_art text, p_geraet text, p_von text, p_daten jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
+  insert into zt_familie (id, art, geraet, von, daten, geaendert) values (p_id, p_art, p_geraet, p_von, p_daten, now())
+  on conflict (id) do update set art = excluded.art, von = excluded.von, daten = excluded.daten, geaendert = now()
+    where zt_familie.geraet = excluded.geraet;
+end $$;
+create or replace function zt_fam_loeschen(pw text, p_id text, p_geraet text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from zt_geheim where id = 1 and passwort = pw) then raise exception 'Falsches Passwort'; end if;
+  delete from zt_familie where id = p_id and geraet = p_geraet;
+end $$;
+grant execute on function zt_fam_laden(text) to anon;
+grant execute on function zt_fam_speichern(text, text, text, text, text, jsonb) to anon;
+grant execute on function zt_fam_loeschen(text, text, text) to anon;`;
 }
 // Einrichtungs-Link für andere Geräte der Familie (enthält Adresse, Schlüssel und Passwort)
 const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -2590,7 +2619,7 @@ function onlineAusLink(code){
   const dl=dialog(`<h3>🌐 Online-Teilen einrichten?</h3><p>Dieses Gerät wird mit der Familien-Datenbank verbunden:<br><b>${esc(d.u.replace(/^https?:\/\//,''))}</b></p><p class="muted">Danach siehst du die Zoo-Tierlisten der Familie, und deine Änderungen sehen alle anderen sofort.</p>
     <div class="row"><button class="btn" id="olok">✓ Einrichten</button><button class="btn alt" id="olx">Abbrechen</button></div>`);
   dl.querySelector('#olx').onclick=()=>dl.remove();
-  dl.querySelector('#olok').onclick=async()=>{ONL={url:d.u,key:d.k,pw:d.p};LS.set('online',ONL);dl.remove();
+  dl.querySelector('#olok').onclick=async()=>{ONL={...ONL,url:d.u,key:d.k,pw:d.p};LS.set('online',ONL);dl.remove();
     toast('⏳ Verbinde …');if(await onlineLaden())toast('🌐 Verbunden: '+Object.keys(ONLD.parks).length+' Zoo-Listen geladen')};
 }
 function onlineLinkDialog(){
@@ -2612,12 +2641,95 @@ function onlineSQLDialog(pw){
   d.querySelector('#sqz').onclick=()=>d.remove();
   d.querySelector('#sqk').onclick=async()=>{try{await navigator.clipboard.writeText(sql);toast('SQL kopiert')}catch(e){const ta=d.querySelector('textarea');ta.select();document.execCommand('copy');toast('SQL kopiert')}};
 }
+
+// ============================================================
+//   Familie: Bewertungen, Logbuch und Statistik freigeben (nur wenn man will)
+//   Schalter pro Bereich (Einstellungen) + Knopf pro Eintrag. Fotos werden nie geteilt.
+// ============================================================
+let FAMD=LS.get('famdaten',{rows:[],stand:null});if(!FAMD||!FAMD.rows)FAMD={rows:[],stand:null};
+const GERAET=LS.get('geraet',null)||(()=>{const g='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);LS.set('geraet',g);return g})();
+const famName=()=>ONL.name||pers(person)?.name||'Jemand';
+const famBewAn=pid=>{const b=bew[pid]||{};return b.fam===true||(b.fam!==false&&!!einst.famBew)};
+const famBesAn=v=>v.fam===true||(v.fam!==false&&!!einst.famLog);
+// Alles, was dieses Gerät gerade teilen soll
+function famMeine(){
+  const o=[];
+  Object.keys(bew).forEach(pid=>{const g=gesamt(pid);if(g==null||!famBewAn(pid))return;const x=finde(pid)||parks[pid]||{};
+    o.push({id:'bew-'+GERAET+'-'+pid,art:'bew',daten:{pid,name:x.name||zooName(pid),lat:x.lat??null,lon:x.lon??null,note:Math.round(g*10)/10,rezension:(bew[pid].rezension||'').slice(0,1500),datum:bew[pid].datum||heute()}})});
+  besuche.filter(v=>v.datum&&famBesAn(v)).forEach(v=>{const x=finde(v.park)||parks[v.park]||{};
+    o.push({id:'bes-'+GERAET+'-'+v.id,art:'besuch',daten:{pid:v.park,name:x.name||'Park',datum:v.datum,von:v.von,bis:v.bis,wetter:v.wetter,anreise:v.anreise,dabei:v.dabei,notiz:(v.notiz||'').slice(0,800)}})});
+  if(einst.famStat){const bes=besuche.filter(v=>v.datum),noten=Object.keys(bew).map(gesamt).filter(g=>g!=null),j=new Date().getFullYear()+'';
+    o.push({id:'stat-'+GERAET,art:'stat',daten:{besuche:bes.length,parks:new Set(bes.map(v=>v.park)).size,jahr:bes.filter(v=>v.datum.startsWith(j)).length,jahrZahl:j,
+      tiere:Object.keys(tierSammlung()).length,bewertet:noten.length,note:noten.length?Math.round(noten.reduce((a,c)=>a+c,0)/noten.length*10)/10:null}})}
+  return o;
+}
+// Abgleich: Neues/Geändertes hochladen, nicht mehr Geteiltes online löschen
+let famLauf=false,famWarte=null;
+function famSpaeter(){if(!onlineAn())return;clearTimeout(famWarte);famWarte=setTimeout(()=>famSync(true),3000)}
+async function famSync(still){
+  if(!onlineAn()||famLauf)return;famLauf=true;
+  try{
+    const gesendet=LS.get('famgesendet',{}),meine=famMeine(),ids=new Set(meine.map(m=>m.id));let n=0;
+    for(const m of meine){const h=JSON.stringify(m.daten)+famName();if(gesendet[m.id]===h)continue;
+      await rpc('zt_fam_speichern',{pw:ONL.pw,p_id:m.id,p_art:m.art,p_geraet:GERAET,p_von:famName(),p_daten:m.daten});gesendet[m.id]=h;n++}
+    for(const id of Object.keys(gesendet))if(!ids.has(id)){await rpc('zt_fam_loeschen',{pw:ONL.pw,p_id:id,p_geraet:GERAET});delete gesendet[id];n++}
+    LS.set('famgesendet',gesendet);if(!still&&n)toast('👪 Mit Familie abgeglichen');
+  }catch(e){if(!still)toast('Familie: '+onlineFehler(e))}
+  famLauf=false;
+}
+async function famLaden(still){
+  if(!onlineAn())return false;
+  try{const rows=await rpc('zt_fam_laden',{pw:ONL.pw});FAMD={rows:(rows||[]).filter(r=>r.geraet!==GERAET),stand:new Date().toISOString()};LS.set('famdaten',FAMD);return true}
+  catch(e){if(!still)toast('Familie: '+onlineFehler(e));return false}
+}
+const famRows=art=>onlineAn()?FAMD.rows.filter(r=>r.art===art):[];
+// Knopf pro Eintrag (Bewertung / Besuch)
+function famKnopf(typ,key){
+  if(!onlineAn())return '';
+  const an=typ==='bew'?famBewAn(key):famBesAn(besuche.find(v=>v.id===key)||{});
+  return `<div class="row"><button class="btn ${an?'':'alt'}" data-fam="${typ}|${esc(key)}">${an?'👪 Mit Familie geteilt ✓ (tippen = nicht mehr teilen)':'👪 Mit Familie teilen'}</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-fam]');if(!f)return;
+  const [typ,key]=f.dataset.fam.split('|');
+  if(typ==='bew'){const b=B(key);b.fam=!famBewAn(key)}
+  else{const v=besuche.find(x=>x.id===key);if(!v){toast('Zuerst den Besuch speichern.');return}v.fam=!famBesAn(v)}
+  spar();const an=typ==='bew'?famBewAn(key):famBesAn(besuche.find(x=>x.id===key));
+  f.className='btn '+(an?'':'alt');f.textContent=an?'👪 Mit Familie geteilt ✓ (tippen = nicht mehr teilen)':'👪 Mit Familie teilen';
+  toast(an?'Wird mit der Familie geteilt':'Wird nicht mehr geteilt');famSync(true);
+});
+// Familien-Abschnitte für Bewertungen, Logbuch, Statistik
+function famBewHTML(){
+  const r=famRows('bew');if(!r.length)return '';
+  return `<h2>👪 Bewertungen der Familie</h2><div class="list">${r.sort((a,b)=>(b.daten.note||0)-(a.daten.note||0)).map(x=>`<div class="card" ${finde(x.daten.pid)||parks[x.daten.pid]?`data-park="${esc(x.daten.pid)}"`:''}><div class="dot" style="background:#c2405a">👪</div>
+    <div style="flex:1"><div class="t">${esc(x.daten.name)}</div><div class="s">${sterne(x.daten.note)} ${de1(x.daten.note)} · ${esc(x.von||'')}</div>${x.daten.rezension?`<div class="s">«${esc(x.daten.rezension.slice(0,140))}${x.daten.rezension.length>140?' …':''}»</div>`:''}</div></div>`).join('')}</div>`;
+}
+function famLogHTML(){
+  const r=famRows('besuch');if(!r.length)return '';
+  return `<h2>👪 Besuche der Familie</h2><div class="list">${r.sort((a,b)=>String(b.daten.datum).localeCompare(a.daten.datum)).map(x=>`<div class="card" ${finde(x.daten.pid)||parks[x.daten.pid]?`data-park="${esc(x.daten.pid)}"`:''}><div class="dot" style="background:#7d5530">👪</div>
+    <div><div class="t">${esc(x.daten.name)}</div><div class="s">${datumCH(x.daten.datum)}${x.daten.von?' · '+esc(x.daten.von)+(x.daten.bis?'–'+esc(x.daten.bis):''):''} · ${esc(x.von||'')}</div><div class="s">${esc([x.daten.wetter,x.daten.anreise,x.daten.dabei].filter(Boolean).join(' · '))}</div>${x.daten.notiz?`<div class="s">${esc(x.daten.notiz.slice(0,140))}</div>`:''}</div></div>`).join('')}</div>`;
+}
+function famStatHTML(){
+  const r=famRows('stat');if(!r.length)return '';
+  return `<h2>👪 Familie im Vergleich</h2><div style="overflow:auto"><table class="cmp"><tr><th>Wer</th><th>Besuche</th><th>Parks</th><th>Dieses Jahr</th><th>Tierarten</th><th>Ø Note</th></tr>
+    ${r.map(x=>`<tr><td><b>${esc(x.von||'')}</b></td><td>${x.daten.besuche}</td><td>${x.daten.parks}</td><td>${x.daten.jahr}</td><td>${x.daten.tiere}</td><td>${x.daten.note!=null?de1(x.daten.note):'–'}</td></tr>`).join('')}</table></div>`;
+}
+// Einrichtungs-Link / Code einfügen (für die App auf dem Home-Bildschirm)
+function onlineCodeEinfuegen(text){
+  const m=String(text||'').match(/online=([A-Za-z0-9_\-]+)/)||String(text||'').trim().match(/^([A-Za-z0-9_\-]{20,})$/);
+  if(!m){toast('Kein gültiger Einrichtungs-Link.');return}
+  location.hash='online='+m[1];
+}
+
 // Gemeinsame Liste beim Start laden (fehlt die Datei, passiert nichts)
 async function gemeinsamLaden(){
   try{const r=await fetch('zoo-tiere.json?t='+Date.now(),{cache:'no-store'});
     if(r.ok){const j=await r.json();if(j&&j.parks){GEM=j;LS.set('gemzoo',j);if(location.hash==='#lex')lexikon()}}}catch(e){}
   // Teilen B: Online-Listen dazu holen
   if(onlineAn()&&await onlineLaden(true)){const h=location.hash;if(h==='#lex')lexikon();else if(h.startsWith('#zt-'))zooListe(decodeURIComponent(h.slice(4)))}
+  // Familie: freigegebene Einträge holen und eigene abgleichen
+  if(onlineAn()&&await famLaden(true)){const h=location.hash;if(h==='#bew')meineBew();else if(h==='#log')logbuch();else if(h==='#stat')statistik()}
+  famSync(true);
 }
 // Alle Tiere eines Zoos (eigene + gemeinsame), ohne «gibt es hier nicht»
 function zooTiere(pid){
@@ -3491,6 +3603,7 @@ function statistik(){
     <h2>Wochentag</h2>${balken(wtag,['Mo','Di','Mi','Do','Fr','Sa','So'])}
     <h2>Anreise</h2>${balken(anr)}
     <h2>Parkarten besucht</h2>${balken(art)}
+    ${famStatHTML()}
     <h2>Am häufigsten besucht</h2>${proPark.length?proPark.map(([id,n])=>{const x=finde(id)||parks[id];return x?`<div class="card" data-park="${esc(id)}" style="margin-bottom:8px"><div class="dot" style="background:#1d6b74">${n}×</div><div><div class="t">${esc(x.name)}</div></div></div>`:''}).join(''):'<p class="muted">Noch keine Besuche.</p>'}`;
 }
 
@@ -3661,12 +3774,18 @@ function einstellungen(){
     <input id="onp" placeholder="Familien-Passwort (selbst ausdenken)" value="${esc(ONL.pw)}" autocomplete="off">
     <div class="row"><button class="btn" id="ons">💾 Speichern und testen</button><button class="btn alt" id="onsql">📋 SQL-Befehl anzeigen</button></div>
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
+    ${onlineAn()?`<label style="margin-top:14px">👪 Mit der Familie teilen</label>
+      <p class="muted" style="margin:0 0 6px">Standard: alles bleibt auf diesem Gerät. Eingeschaltete Bereiche sehen alle in der Familie. Einzelne Bewertungen und Besuche kannst du auch direkt dort mit «👪 Mit Familie teilen» freigeben oder zurückziehen. Fotos werden nie geteilt.</p>
+      <input id="onn" placeholder="Dein Name für die Familie, z. B. Papi" value="${esc(ONL.name||'')}" autocomplete="off" style="margin-bottom:8px">
+      <div class="chips" style="flex-wrap:wrap">${[['famBew','⭐ Bewertungen'],['famLog','📓 Logbuch (Besuche)'],['famStat','📊 Statistik']].map(([k,t])=>`<button class="chip ${einst[k]?'on':''}" data-fs="${k}">${einst[k]?'✓ ':''}${t}</button>`).join('')}</div>`
+      :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
+      <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>`}
     <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     <label>Daten sichern und teilen</label>
     <p class="muted">Alles ist nur auf diesem Gerät gespeichert. «Sichern» erstellt eine Datei mit allen Bewertungen, Besuchen und Fotos. Diese kannst du auf einem anderen Gerät oder bei der Familie «Einlesen».</p>
     <div class="row"><button class="btn" id="exp">💾 Sichern (Datei)</button><button class="btn alt" id="imp">📂 Einlesen</button></div>
     <input type="file" id="file" accept=".json,application/json" class="hidden">
-    <p class="muted" style="margin-top:28px">Version 2 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
+    <p class="muted" style="margin-top:28px">Version 2.1 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo</p>`;
   $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   $('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
@@ -3674,11 +3793,14 @@ function einstellungen(){
   $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];spar();toast('Kacheln zurückgesetzt')};
   // Online teilen
   if($('#ons')){
+  const onn=$('#onn');if(onn)onn.onchange=e=>{ONL.name=e.target.value.trim();LS.set('online',ONL);LS.set('famgesendet',{});famSync(true);toast('Name gespeichert')};
+  $$('[data-fs]').forEach(c=>c.onclick=async()=>{einst[c.dataset.fs]=!einst[c.dataset.fs];spar();einstellungen();await famSync()});
+  const oncb=$('#oncb');if(oncb)oncb.onclick=()=>onlineCodeEinfuegen($('#onc').value);
   const onWerte=()=>({url:$('#onu').value.trim(),key:$('#onk').value.trim(),pw:$('#onp').value.trim()});
   $('#ons').onclick=async()=>{const v=onWerte();
     if(!v.url||!v.key||!v.pw){toast('Bitte alle drei Felder ausfüllen.');return}
     if(!/^https:\/\/.+/.test(v.url)){toast('Die Adresse beginnt mit https://');return}
-    ONL=v;LS.set('online',ONL);$('#onst').textContent='⏳ Teste Verbindung …';
+    ONL={...ONL,...v};LS.set('online',ONL);$('#onst').textContent='⏳ Teste Verbindung …';
     if(await onlineLaden(true)){toast('✓ Verbunden');einstellungen()}
     else{try{await rpc('zt_laden',{pw:ONL.pw})}catch(e){$('#onst').textContent='✗ '+onlineFehler(e)}}};
   $('#onsql').onclick=()=>onlineSQLDialog(onWerte().pw);

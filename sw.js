@@ -1,6 +1,6 @@
 // Offline-Modus für «Zoo & Tierpark»
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
-const CACHE='zoo-app-v2';
+const CACHE='zoo-app-v3';
 const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install',e=>{
@@ -17,7 +17,7 @@ self.addEventListener('fetch',e=>{
   const kachel=/tile\.openstreetmap\.org$/.test(u.hostname);
   if(eigen){
     // Zuerst Netz (damit neue Versionen sofort kommen), ohne Netz aus dem Speicher
-    e.respondWith(fetch(r).then(a=>{const k=a.clone();caches.open(CACHE).then(c=>c.put(r,k));return a})
+    e.respondWith(fetch(r,{cache:'no-cache'}).then(a=>{const k=a.clone();caches.open(CACHE).then(c=>c.put(r,k));return a})
       .catch(()=>caches.match(r,{ignoreSearch:true}).then(a=>a||caches.match('./index.html'))));
   }else if(bib||kachel){
     // Bibliotheken und Kartenkacheln: zuerst Speicher, sonst Netz (Kacheln, die du schon angesehen hast, gehen offline)
