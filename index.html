@@ -9222,7 +9222,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.94 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.95 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10180,7 +10180,7 @@ function newsBild(i,gross){const t=newsTier(nTitel(i))||(i.de?newsTier(i.titel):
   return u?`<img src="${u}" alt="">`:(gross?'🍼':(NEWS_KAT[i.kat]||NEWS_KAT.andere).ic)}
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
-  const l=newsSichtbar().filter(i=>i.kat==='baby').slice(0,8);if(!l.length)return '';
+  const l=babySort(newsSichtbar().filter(i=>i.kat==='baby')).slice(0,8);if(!l.length)return '';
   return `<div class="sek"><h2>Tierbabys <span class="nbadge">bis ${BABY_KM} km</span></h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
     return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${ueMarke(i)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
       <div class="tx"><b>${esc(nTitel(i))}</b><span>${esc([x?.name,babyKmTxt(i.pid),newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
@@ -10194,7 +10194,11 @@ function newsSeite(baby){
   if(!alleN.some(i=>i.pid===f.park))f.park='';
   const nb=baby?0:newsSichtbar().filter(i=>i.kat==='baby').length;
   const bkmOk=i=>!baby||!f.bkm||!pos||(babyMenge().get(i.pid)??1e9)<=f.bkm;   // 2.92: Tierbabys nach Distanz filtern
-  const sicht=alleN.filter(i=>(baby||(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere'))&&(!f.park||i.pid===f.park)&&bkmOk(i));
+  let sicht=alleN.filter(i=>(baby||(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere'))&&(!f.park||i.pid===f.park)&&bkmOk(i));
+  if(baby)sicht=babySort(sicht);   // 2.95: die nächsten zuerst
+  // 2.95: Parks (Name, Entfernung) noch nicht geladen? Dann laden und die Seite nochmals zeigen
+  if(!VZ&&alleN.length)vzLaden().then(d=>{if(d&&location.hash===hs)newsSeite(baby)});
+
   const zahl=k=>alleN.filter(i=>i.kat===k&&(!f.park||i.pid===f.park)).length;
   const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
   const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -10422,6 +10426,10 @@ function ueMarke(i){return i.de?`<span class="nfl">🌐 ${esc((i.sp||'').toUpper
 document.addEventListener('click',e=>{const u=e.target.closest?.('.nue');if(!u)return;
   e.preventDefault();e.stopPropagation();const o=u.nextElementSibling;if(o)o.hidden=!o.hidden},true);
 
+// 2.95: Tierbabys nach Entfernung sortieren, die nächsten zuerst (gleich weit: neueste zuerst)
+//   Ohne Standort bleibt die Reihenfolge nach Datum.
+function babySort(l){if(!pos)return l;const m=babyMenge();
+  return [...l].sort((a,b)=>(m.get(a.pid)??1e9)-(m.get(b.pid)??1e9)||(b.datum||b.gef)-(a.datum||a.gef))}
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
