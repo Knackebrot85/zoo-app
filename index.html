@@ -5651,7 +5651,7 @@ function nutzerHTML(){
     <p class="muted" style="margin:0 0 6px">Melde dich auf jedem deiner Geräte mit demselben Namen und PIN an. Dann sind deine Bewertungen, Besuche, Favoriten und Listen überall gleich (Fotos bleiben auf dem Gerät).</p>
     ${NLISTE.length?`<div class="chips" style="flex-wrap:wrap">${NLISTE.map(n=>`<button class="chip" data-nw="${esc(n)}">👤 ${esc(n)}</button>`).join('')}</div>`:''}
     <input id="nun" placeholder="Name, z. B. Roman" autocomplete="off" style="margin:8px 0">
-    <input id="nup" placeholder="PIN (4–8 Ziffern)" type="password" inputmode="numeric" autocomplete="off">
+    <input id="nup" placeholder="PIN (4–8 Ziffern)" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
     <div class="row"><button class="btn" id="nuan">Anmelden</button><button class="btn alt" id="nuneu">➕ Neu registrieren</button></div>
     <p style="margin:8px 0 0"><a href="#" data-pinvg>PIN vergessen?</a></p>`;
   const BER=[['bew','⭐ Bewertungen'],['log','📓 Logbuch (Besuche)'],['stat','📊 Statistik'],['sicht','🔭 Sichtungen (ohne Fotos)'],['entd','🔍 Entdecker-Listen']];
@@ -9929,8 +9929,8 @@ function einladungForm(neu){
   $('#view').innerHTML=`<div class="einl"><h2>${neu?'👤 Konto erstellen':'👤 Mit deinem Konto beitreten'}</h2>
     <form id="eif">
       <input id="ein" placeholder="${neu?'Dein Name, z. B. Test-Oma':'Dein Name'}" autocomplete="off" maxlength="30">
-      <input id="eip" placeholder="${neu?'PIN wählen (4–8 Ziffern)':'Dein PIN'}" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
-      ${neu?'<input id="eip2" placeholder="PIN nochmals" type="password" inputmode="numeric" autocomplete="off" maxlength="8">':''}
+      <input id="eip" placeholder="${neu?'PIN wählen (4–8 Ziffern)':'Dein PIN'}" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8">
+      ${neu?'<input id="eip2" placeholder="PIN nochmals" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8">':''}
       ${neu?'<div class="box">💡 Merke dir den PIN. Damit meldest du dich auf deinen anderen Geräten an. Vergessen? Der Admin kann ihn neu setzen.</div>':'<p><a href="#" data-pinvg>PIN vergessen?</a></p>'}
       <button class="btn" id="eiok">${neu?'✓ Konto erstellen und beitreten':'✓ Anmelden und beitreten'}</button>
       <button class="btn alt" type="button" id="eizu">‹ Zurück</button></form></div>`;
@@ -10124,7 +10124,7 @@ function loginSeite(){
   $('#view').innerHTML=`<div class="einl"><div class="gross">👋</div><h2>Schon ein Konto?</h2>
     <p>Melde dich an. Dann ist alles wie auf deinem anderen Gerät.</p>
     ${z?`<form id="lgf"><input id="lgn" placeholder="Dein Name" autocomplete="off" maxlength="30" value="${esc(LS.get('loginname','')||'')}">
-      <input id="lgp" placeholder="PIN" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <input id="lgp" placeholder="PIN" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8">
       <button class="btn" id="lgok">Anmelden</button></form>`
       :`<div class="box">Auf diesem Gerät fehlt noch die Adresse der Familien-Datenbank. Nimm den Weg mit dem QR-Code vom anderen Gerät.</div>`}
     <button class="btn alt" id="lgqr">📷 QR vom anderen Gerät scannen</button>
@@ -10171,6 +10171,8 @@ async function geraetVerbinden(){
   d.querySelector('#gvz').onclick=()=>d.remove();
   d.querySelector('#gvk').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('Link kopiert')}catch(e){prompt('Link kopieren:',u)}};
 }
+// PIN-Felder: nur Ziffern zulassen (Buchstaben werden beim Tippen sofort entfernt)
+document.addEventListener('input',e=>{const i=e.target;if(i&&i.matches&&i.matches('input[inputmode="numeric"][type="password"]')){const v=i.value.replace(/\D/g,'').slice(0,8);if(v!==i.value)i.value=v}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-geraet]');if(b){e.preventDefault();geraetVerbinden()}});
 async function geraetAusLink(code){
   let d=null;try{d=JSON.parse(ub64u(code))}catch(e){}
@@ -10182,7 +10184,7 @@ async function geraetAusLink(code){
   catch(e){$('#view').innerHTML=`<div class="einl"><div class="gross">😕</div><h2>Der Code geht nicht mehr</h2><p>${esc(onlineFehler(e))}</p><p class="muted">Auf dem anderen Gerät einfach einen neuen Code zeigen lassen (gilt 10 Minuten).</p><a class="btn" href="#login">Mit Name und PIN anmelden</a></div>`;return}
   $('#view').innerHTML=`<div class="einl"><div class="gross">📲</div><h2>Als ${esc(GLINK.anzeige)} anmelden</h2>
     <p>Gib deinen PIN ein. Dann ist alles wie auf deinem anderen Gerät.</p>
-    <form id="glf"><input id="glp" placeholder="PIN" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><button class="btn" id="glok">Anmelden</button></form>
+    <form id="glf"><input id="glp" placeholder="PIN" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8"><button class="btn" id="glok">Anmelden</button></form>
     <p><a href="#" data-pinvg>PIN vergessen?</a></p></div>`;
   $('#glf').onsubmit=async e=>{e.preventDefault();const pin=$('#glp').value.trim(),k=$('#glok');
     if(!/^\d{4,8}$/.test(pin)){toast('Der PIN hat 4 bis 8 Ziffern.');return}
