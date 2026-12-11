@@ -1,7 +1,7 @@
 // Offline-Modus für «Zoo & Tierpark» (Version 2.22)
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
 const CACHE='zoo-app-v40';
-const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierbilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
+const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierbilder/liste.json','./kategoriebilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(DATEIEN.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));

@@ -82,6 +82,21 @@ main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0
 #tabbar .tab.on{color:var(--green)}
 @media(prefers-color-scheme:dark){#tabbar .tab.on{color:#7cc26a}}
 main{padding-bottom:calc(var(--safe-b) + 96px)!important}
+/* 2.28 */
+/* 2.28: Suchen – Zuletzt gesucht / angesehen */
+.zkopf{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}.zkopf h3{margin:0}
+.zkopf button{border:0;background:none;color:var(--mute);font-weight:800;font-size:14px;cursor:pointer}
+/* 2.28: Karte im Vollbild */
+body.vollkarte main{padding:0!important;max-width:none}
+body.vollkarte #map{position:fixed;left:0;right:0;top:var(--kt,64px);bottom:var(--kb,70px);height:auto;min-height:0;border:0;border-radius:0;z-index:1}
+.kfl{position:fixed;left:0;right:0;top:calc(var(--kt,64px) + 10px);z-index:10;display:flex;gap:8px;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none}
+.kfl::-webkit-scrollbar{display:none}
+.kfl .chip{flex:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+body.vollkarte .leaflet-top.leaflet-right{top:58px}
+.kloc{width:44px;height:44px;border-radius:50%!important;background:var(--card)!important;border:0!important;display:grid!important;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.kloc svg{width:24px;height:24px;fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round}
+.kbk{position:fixed;left:12px;right:12px;bottom:calc(var(--kb,70px) + 12px);z-index:10;max-width:560px;margin:0 auto}
+.kbk .pz{margin:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 /* 2.27: In der Nähe – Standortzeile, Filter-Chips, Ergebniszeile */
 .ortz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;min-height:54px;margin-bottom:12px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font:inherit}
 .ortz>svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -378,7 +393,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .twpfad{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:15px}.twpfad a{font-weight:700}
 .twgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .twk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
-.twk .em{font-size:38px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
+.twk .em{font-size:38px}.twk img.kbs{width:76px;height:76px;object-fit:cover;border-radius:14px;background:var(--line);margin-bottom:4px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
 .ntk{display:flex;gap:12px;align-items:flex-start}.ntb{flex:0 0 96px;height:96px;border-radius:12px;overflow:hidden;background:#eef3ee;display:flex;align-items:center;justify-content:center}.ntb img{width:100%;height:100%;object-fit:contain}.ntb .em{font-size:44px}.ntt{flex:1;min-width:0}.ntt .btn{margin-top:6px}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:52vh;overflow:auto}.bdk{border:2px solid transparent;border-radius:10px;padding:0;background:#f3f3f3;cursor:pointer;display:flex;flex-direction:column}.bdk:hover{border-color:#2e7d32}.bdk img{width:100%;height:100px;object-fit:contain}.bdk small{font-size:11px;opacity:.7;padding:2px}
 .lexgrid .twkopf{grid-column:1/-1;margin:18px 0 0;font-size:1.25rem}
@@ -1024,6 +1039,8 @@ function seite(name,titel){
   $('#back').classList.toggle('hidden',name==='home');
   $('#home').classList.toggle('hidden',name==='home'); // 2.24: Haus-Knopf zur Startseite
   document.body.classList.toggle('home',name==='home');
+  document.body.classList.toggle('vollkarte',name==='karte'); // 2.28
+  $('.kfl')?.remove();$('.kbk')?.remove();
   tabAktiv();
   if(karte){karte.remove();karte=null}
   window.scrollTo(0,0);
@@ -1516,19 +1533,33 @@ function tippSuche(inp){
 
 // --- Suchen: einen bestimmten Park per Name finden (eigene Daten + weltweit über OpenStreetMap) ---
 let sucheTreffer=[];
+// 2.28: Suchen – Feld mit Lupe wie auf der Startseite, darunter «Zuletzt gesucht» und «Zuletzt angesehen»
 function suchSeite(){
   seite('suche','Park suchen');
-  const q=LS.get('parksuche','');
-  $('#view').innerHTML=`<form id="sf" class="row" style="margin-top:0"><div class="vw"><input id="sq" placeholder="Name, z. B. Zoo Basel oder Vogelpark" value="${esc(q)}" autocomplete="off"></div><button class="btn">🔎 Suchen</button></form>
-    <p class="muted">Sucht in deinen gespeicherten Parks und weltweit in OpenStreetMap. Tipp: Ort dazuschreiben, z. B. «Tierpark Bern».</p>
-    <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
-    <div id="sres" class="list"></div>`;
-  $('#sf').onsubmit=e=>{e.preventDefault();$('.vorschlag')?.remove();const q=$('#sq').value.trim();if(istLink(q)){linkStart(q);return}suchen(q)};
+  $('#view').innerHTML=`<form id="sf" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="sq" type="search" enterkeyhint="search" placeholder="Park, Zoo oder Ort suchen" autocomplete="off"></div></form>
+    <div id="sres" class="list"></div><div id="szul"></div>`;
+  $('#sf').onsubmit=e=>{e.preventDefault();$('.vorschlag')?.remove();const q=$('#sq').value.trim();if(istLink(q)){linkStart(q);return}if(q){$('#szul').innerHTML='';suchen(q)}};
+  $('#sq').addEventListener('input',()=>{if(!$('#sq').value.trim()){$('#sres').innerHTML='';zuletztZeigen()}});
   tippSuche($('#sq'));
-  if(q)suchen(q);else $('#sq').focus();
+  zuletztZeigen();
+}
+// Verlauf: gesuchte Wörter und angesehene Parks (je höchstens 6)
+function verlaufMerken(schl,wert){const l=LS.get(schl,[]).filter(x=>x.toLowerCase?.()!==wert.toLowerCase?.()&&x!==wert);l.unshift(wert);LS.set(schl,l.slice(0,6))}
+function zuletztZeigen(){
+  const box=$('#szul');if(!box)return;
+  const qs=LS.get('suchverlauf',[]);
+  const ps=LS.get('gesehen',[]).map(finde).filter(x=>x&&zeigbar(x)).map(x=>({...x,km:x.km??(pos&&x.lat!=null?dist(pos,x):null)}));
+  box.innerHTML=(qs.length?`<div class="zkopf"><h3>Zuletzt gesucht</h3><button id="zqweg">Löschen</button></div><div class="chips">${qs.map((q,i)=>`<button class="chip" data-zq="${i}">${esc(q)}</button>`).join('')}</div>`:'')
+    +(ps.length?`<div class="zkopf"><h3>Zuletzt angesehen</h3><button id="zpweg">Löschen</button></div><div class="list">${ps.map(zeile).join('')}</div>`:'')
+    +(!qs.length&&!ps.length?'<p class="muted">Gib den Namen eines Parks oder einen Ort ein, z. B. «Tierpark Bern».</p>':'')
+    +'<p class="muted" style="margin-top:14px">Tipp: Du kannst auch einen Link von einer Park-Website einfügen.</p>';
+  box.querySelectorAll('[data-zq]').forEach(c=>c.onclick=()=>{const q=qs[+c.dataset.zq];$('#sq').value=q;box.innerHTML='';suchen(q)});
+  const qw=$('#zqweg');if(qw)qw.onclick=()=>{LS.set('suchverlauf',[]);zuletztZeigen()};
+  const pw=$('#zpweg');if(pw)pw.onclick=()=>{LS.set('gesehen',[]);zuletztZeigen()};
+  pbildLaden();
 }
 async function suchen(q){
-  if(!q)return;LS.set('parksuche',q);
+  if(!q)return;LS.set('parksuche',q);verlaufMerken('suchverlauf',q);
   const box=$('#sres');if(!box)return;
   const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   // 1) eigene / bereits geladene Parks
@@ -1559,28 +1590,63 @@ async function suchen(q){
 }
 
 // --- Karte ---
+// 2.28: Karte im Vollbild: Parkarten oben, «Mein Standort» rechts, Park-Karte unten beim Antippen
+let kGruppe=null,kIch=null;
+function karteMasse(){
+  document.documentElement.style.setProperty('--kt',$('header').getBoundingClientRect().bottom+'px');
+  document.documentElement.style.setProperty('--kb',($('#tabbar')?.offsetHeight||0)+'px');
+}
 async function zeigeKarte(){
   seite('karte','Karte');
-  $('#view').innerHTML='<div id="map"></div><p class="muted">Farbiger Rand = von dir bewertet.</p>';
+  karteMasse();
+  $('#view').innerHTML='<div id="map"></div>';
+  document.body.insertAdjacentHTML('beforeend','<div class="kfl"></div>');
+  karteChips();
   const c=pos?[pos.lat,pos.lon]:[47.0,8.3];
-  karte=L.map('map').setView(c,pos?10:7);
+  karte=L.map('map',{zoomControl:false}).setView(c,pos?10:7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(karte);
-  if(pos)L.circleMarker(c,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(karte).bindPopup('Du bist hier');
+  L.control.zoom({position:'topright'}).addTo(karte);
+  // Knopf «Mein Standort»
+  const Loc=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','kloc');b.title='Mein Standort';b.setAttribute('aria-label','Mein Standort');
+    b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+    L.DomEvent.disableClickPropagation(b);
+    b.onclick=async()=>{localStorage.removeItem('zt_suche');await ortung();if(pos&&karte){karte.setView([pos.lat,pos.lon],12);ichPunkt()}};return b}});
+  new Loc({position:'topright'}).addTo(karte);
+  karte.on('click',()=>$('.kbk')?.remove());
+  ichPunkt();
   await vzLaden();
   if(pos&&!osm.length&&navigator.onLine)await ladeOSM();
   if(!karte)return;
-  alle().filter(zeigbar).forEach(x=>{
+  kartePunkte();
+}
+function ichPunkt(){if(!karte||!pos)return;kIch?.remove();kIch=L.circleMarker([pos.lat,pos.lon],{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(karte).bindPopup('Du bist hier')}
+function karteChips(){
+  const box=$('.kfl');if(!box)return;
+  box.innerHTML=`<button class="chip ${filt.length?'':'on'}" data-art="alle">Alle</button>`+Object.entries(ART).filter(([k])=>!einst.artAus.includes(k)).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('');
+}
+// Punkte zeichnen (mit Filter); eigener Rand golden = von dir bewertet
+function kartePunkte(){
+  if(!karte)return;
+  kGruppe?.remove();kGruppe=L.layerGroup().addTo(karte);
+  alle().filter(x=>zeigbar(x)&&x.lat!=null&&(!filt.length||filt.includes(x.art))).forEach(x=>{
     const a=ART[x.art]||ART.andere,g=gesamt(x.id);
-    L.circleMarker([x.lat,x.lon],{radius:g!=null?11:8,color:g!=null?'#f2a900':'#fff',weight:g!=null?4:2,fillColor:a.farbe,fillOpacity:1}).addTo(karte)
-     .bindPopup(`<b>${esc(x.name)}</b><br>${a.ic} ${a.name}${x.km!=null?' · '+km(x.km):''}${g!=null?'<br>Ich: '+de1(g)+' ★':''}<br><a href="#park-${encodeURIComponent(x.id)}">Details ansehen</a>`);
+    L.circleMarker([x.lat,x.lon],{radius:g!=null?11:9,color:g!=null?'#f2a900':'#fff',weight:g!=null?4:2,fillColor:a.farbe,fillOpacity:1}).addTo(kGruppe)
+     .on('click',e=>{L.DomEvent.stopPropagation(e);parkUnten(x)});
   });
 }
+function parkUnten(x){
+  $('.kbk')?.remove();
+  const y={...x,km:x.km??(pos?dist(pos,x):null)};
+  document.body.insertAdjacentHTML('beforeend',`<div class="kbk">${zeile(y)}</div>`);
+  pbildLaden();
+}
+window.addEventListener('resize',()=>{if(document.body.classList.contains('vollkarte')){karteMasse();karte?.invalidateSize()}});
 
 // --- Detailseite Park ---
 // Park-Seite (neu): Titelbild, runde Schnellknöpfe, Notenleiste, Info-Kasten, Liste mit Unterseiten
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
-  seite('park',x.name);
+  seite('park',x.name);verlaufMerken('gesehen',id); // 2.28: für «Zuletzt angesehen»
   const a=ART[x.art]||ART.andere,b=bew[id],g=gesamt(id),w=wunsch.includes(id),f=favs.includes(id);
   const bs=besuche.filter(v=>v.park===id).sort((p,q)=>q.datum.localeCompare(p.datum));
   const titel=await fotoUrl(b?.titel),o=offenJetzt(x.zeiten),nT=zooTiere(id).length,zt=zeitenDE(x.zeiten);
@@ -4853,6 +4919,20 @@ async function tbListeLaden(){
 }
 const tbHat=(st,s)=>!!s&&(!TBL||(TBL[st]||[]).includes(s));
 const tbAnz=st=>TBL?(TBL[st]||[]).length:0;
+// 2.28: Eigene Bilder für die Kategorie-Kacheln der Tierwelt (Ordner kategoriebilder/R, /H, /N, /T, Dateiname = tbSlug(Kachelname).webp)
+let KBL=LS.get('kbliste',null);
+async function kbListeLaden(){
+  try{const r=await fetch('kategoriebilder/liste.json',{cache:'no-cache'});if(!r.ok)return false;
+    const d=await r.json(),neu=JSON.stringify(d)!==JSON.stringify(KBL);KBL=d;LS.set('kbliste',d);return neu}catch(e){return false}
+}
+const kbHat=(st,s)=>!!s&&!!KBL&&(KBL[st]||[]).includes(s);
+// Bild für eine Kachel (Tiergruppe, Untergruppe, Kategorie) im Stil der Tierwelt; fehlt es, kommt das Emoji
+function kachelBild(name,ic){
+  let st=tierStil();const sl=tbSlug(name);
+  if(st==='K'&&!kbHat('K',sl))st='T'; // Kinderbuch fehlt → Cartoon
+  if(TBSTIL[st]&&kbHat(st,sl))return `<img class="kbs" src="kategoriebilder/${st}/${sl}.webp" alt="${ic}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
+  return `<span class="em">${ic}</span>`;
+}
 // Welcher Stil gilt? ctx 'entd'/'druck' = Entdecker (eigene Einstellung, sonst wie Tierwelt)
 function tierStil(ctx){
   let st=einst.tierBild||'emoji';
@@ -5184,7 +5264,7 @@ function lexikon(){
     html+=`<div class="twpfad">${P.length?'<button class="chip" data-tw="'+(P.length-1)+'">⬆️</button> ':''}${pfadTxt}</div>`;
     if(P.length<3){
       const k=kinder(P[0],P[1]).filter(x=>x[2]>0);
-      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}"><span class="em">${ic}</span><b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}">${kachelBild(n,ic)}<b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
       if(P.length)html+=`<p style="text-align:center"><a href="#" id="twalle">Alle ${zahl(P[0],P[1])} Tiere dieser Gruppe als Liste zeigen</a></p>`;
     }else{
       const l=basis.filter(t=>t.p.g===P[0]&&t.p.u===P[1]&&t.p.k===P[2]).sort(sortTW);
@@ -7203,7 +7283,7 @@ document.addEventListener('click',e=>{
   const aa=e.target.closest('[data-artaus]');if(aa){const k=aa.dataset.artaus;einst.artAus=einst.artAus.includes(k)?einst.artAus.filter(x=>x!==k):[...einst.artAus,k];spar();
     if(location.hash==='#suche')suchSeite();else if(location.hash==='#einst')einstellungen();else naeheAnzeigen();return}
   const r=e.target.closest('[data-rad]');if(r){einst.radius=+r.dataset.rad;spar();naehe(false);return}
-  const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=k==='alle'?[]:filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);naeheAnzeigen();return}
+  const a=e.target.closest('[data-art]');if(a){const k=a.dataset.art;filt=k==='alle'?[]:filt.includes(k)?filt.filter(f=>f!==k):[...filt,k];LS.set('filt',filt);if(location.hash==='#karte'){karteChips();kartePunkte();$('.kbk')?.remove()}else naeheAnzeigen();return}
   const x=e.target.closest('[data-gpx]');if(x){const pk=finde(x.dataset.gpx);if(pk)gpx([pk],pk.name.replace(/[^\wäöüÄÖÜ-]+/g,'-')+'.gpx');return}
   const bl=e.target.closest('[data-blatt]');if(bl){drucken([bl.dataset.blatt]);return}
 });
@@ -7211,6 +7291,7 @@ document.addEventListener('click',e=>{
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();leisteZeichnen();route();gemeinsamLaden();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
+kbListeLaden().then(ch=>{if(ch&&/^#lex/.test(location.hash))route()}); // 2.28: Liste der Kategorie-Bilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
