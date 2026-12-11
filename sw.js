@@ -1,7 +1,7 @@
-// Zoo-App 2.94: News und Tierbabys auf Deutsch übersetzt
+// Zoo-App 2.96: Wichtige Zoo-Links (Tierlexikon, Jungtiere, Zooplan …) als Knöpfe auf der Park-Seite
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
-const CACHE='zoo-app-v104';
-const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierwelt-nachbar.json','./parkpreise.json','./lexikon-mehr.js','./tierbilder/liste.json','./kategoriebilder/liste.json','./parkbilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
+const CACHE='zoo-app-v106';
+const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierwelt-nachbar.json','./parkpreise.json','./parklinks.json','./lexikon-mehr.js','./tierbilder/liste.json','./kategoriebilder/liste.json','./parkbilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(DATEIEN.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
