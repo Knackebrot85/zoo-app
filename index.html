@@ -127,6 +127,22 @@ summary svg.sy,label svg.sy,h2 svg.sy,h3 svg.sy,.pinfo p svg.sy{color:var(--gree
 @media(min-width:700px){.pkarte{width:240px}.qa{max-width:520px}}
 /* 2.25: Eingabefelder mit grünem Rand statt schwarzem Rahmen */
 input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,95,74,.15)}
+/* 2.25: Willkommen (3 Bildschirme zum Wischen) */
+.wk{position:fixed;inset:0;z-index:5000;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 16px)}
+.wkskip{align-self:flex-end;margin-right:12px;border:0;background:none;color:var(--mute);font:inherit;font-weight:800;padding:10px;min-height:44px;cursor:pointer}
+.wkband{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wkband::-webkit-scrollbar{display:none}
+.wkseite{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.wkbild{width:min(78vw,340px);aspect-ratio:1;border-radius:32px;background:#0e1813 center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.18);margin-bottom:28px}
+.wkseite h2{font-size:28px;margin:0 0 10px}
+.wkseite p{font-size:17px;color:var(--mute);max-width:360px;margin:0;line-height:1.5}
+.wkfuss{padding:0 24px;max-width:480px;width:100%;margin:0 auto}
+.wkpunkte{display:flex;justify-content:center;gap:8px;margin:16px 0 18px}
+.wkpunkte i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s,background .2s;cursor:pointer}
+.wkpunkte i.on{width:24px;background:var(--green)}
+#wkknopf{display:grid;gap:10px}
+#wkknopf .btn{width:100%;min-height:54px;font-size:17px}
+@media(max-height:640px){.wkbild{width:min(60vw,240px);margin-bottom:16px}.wkseite h2{font-size:24px}}
 /* 2.25: Hilfe nach Themen */
 .hthema{margin:0 0 6px}
 .hth{display:flex;align-items:center;gap:10px}
@@ -1077,21 +1093,36 @@ function kachelListe(){
 let kEdit=false;
 // Willkommen: beim ersten Start kurz erklären, was die App kann
 const EINFACH_K=['naehe','suche','karte','bew','log','entd','lex','einst'];
+// 2.25: Willkommen als 3 Bildschirme zum Wischen (wie bei neuen Apps)
+const WILLK=[
+  ['tierbilder/T/giraffe.webp','Parks finden','Zoos, Tierparks und Vogelparks in deiner Nähe, auf der Karte oder mit der Suche.'],
+  ['tierbilder/T/koenigspinguin.webp','Bewerten und erinnern','Bewerte jeden Park nach deinen Kriterien und halte deine Besuche im Logbuch fest.'],
+  ['tierbilder/T/fuchs.webp','Tiere entdecken','Listen zum Abhaken, Tier-Album, Quiz und Entdecker-Pass für die ganze Familie.']
+];
 function willkommen(){
-  const d=dialog(`<h3 style="margin-top:0;font-size:22px">👋 Willkommen!</h3>
-    <p>Mit dieser App findest und bewertest du Zoos und Tierparks und entdeckst ihre Tiere.</p>
-    <div style="display:grid;gap:10px;margin:12px 0">
-      <div><b>1️⃣ Park finden</b><br><span class="muted">«In der Nähe», «Suchen» oder «Karte»</span></div>
-      <div><b>2️⃣ Bewerten</b><br><span class="muted">Park öffnen → «Jetzt bewerten». Der Besuch kommt automatisch ins Logbuch.</span></div>
-      <div><b>3️⃣ Tiere entdecken</b><br><span class="muted">«Entdecker»: Liste für den Zoo machen und abhaken. «Tierwelt»: alles über die Tiere.</span></div>
-    </div>
-    <p style="font-weight:800;margin-bottom:6px">Wie viele Kacheln möchtest du sehen?</p>
-    <div class="row" style="margin-top:0"><button class="btn" id="wke">🌱 Einfach (8 Kacheln)</button><button class="btn alt" id="wka">Alle 19 Kacheln</button></div>
-    <p class="muted" style="margin:8px 0 0">Ändern kannst du das jederzeit mit «✏️ Kacheln anordnen» unten auf der Startseite. Dieses Fenster findest du wieder unter Hilfe.</p>`);
-  const zu=aus=>{einst.kAus=aus;einst.kSeiten=null;LS.set('willk',1);spar();d.remove();if(!location.hash)home()};
-  d.querySelector('#wke').onclick=()=>zu(KACHELN.map(k=>k[0]).filter(k=>!EINFACH_K.includes(k)));
-  d.querySelector('#wka').onclick=()=>zu([]);
-  d.onclick=e=>{if(e.target===d){LS.set('willk',1);d.remove()}};
+  document.querySelector('.wk')?.remove();
+  const o=document.createElement('div');o.className='wk';
+  o.innerHTML=`<button class="wkskip" id="wkskip">Überspringen</button>
+    <div class="wkband" id="wkband">${WILLK.map(([b,t,x],i)=>`<section class="wkseite"><div class="wkbild" style="background-image:url('${b}')"></div>
+      <h2>${t}</h2><p>${x}</p></section>`).join('')}</div>
+    <div class="wkfuss"><div class="wkpunkte">${WILLK.map((_,i)=>`<i data-wkp="${i}"></i>`).join('')}</div>
+      <div id="wkknopf"></div></div>`;
+  document.body.append(o);
+  const band=o.querySelector('#wkband'),zu=()=>{LS.set('willk',1);o.remove();if(!location.hash.slice(1))home()};
+  let akt=-1;
+  const zeig=i=>{if(i===akt)return;akt=i;
+    o.querySelectorAll('[data-wkp]').forEach((p,j)=>p.classList.toggle('on',j===i));
+    o.querySelector('#wkknopf').innerHTML=i<WILLK.length-1
+      ?'<button class="btn" id="wkweiter">Weiter</button>'
+      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>';
+    const w=o.querySelector('#wkweiter');if(w)w.onclick=()=>band.scrollTo({left:band.clientWidth*(i+1),behavior:'smooth'});
+    const l=o.querySelector('#wklos');if(l)l.onclick=zu;
+    const r=o.querySelector('#wkort');if(r)r.onclick=async()=>{r.disabled=true;r.textContent='Bitte warten …';try{await ortung()}catch(e){}zu()};
+  };
+  band.addEventListener('scroll',()=>zeig(Math.round(band.scrollLeft/band.clientWidth)),{passive:true});
+  o.querySelectorAll('[data-wkp]').forEach(p=>p.onclick=()=>band.scrollTo({left:band.clientWidth*+p.dataset.wkp,behavior:'smooth'}));
+  o.querySelector('#wkskip').onclick=zu;
+  zeig(0);
 }
 function homeKacheln(){
   seite('home','Zoo & Tierpark');
