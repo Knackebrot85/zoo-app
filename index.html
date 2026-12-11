@@ -449,8 +449,13 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .qstufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.qstufen .btn{flex-direction:column;display:flex;align-items:center;gap:2px;padding:12px 8px;height:auto}.qstufen small{font-weight:400;opacity:.85;font-size:12px}
 .twpfad{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:15px}.twpfad a{font-weight:700}
 .twgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.twk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
-.twk .em{font-size:38px}.twk img.kbs{width:76px;height:76px;object-fit:cover;border-radius:14px;background:var(--line);margin-bottom:4px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
+.twk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:2px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+/* 2.73: Bild füllt die obere Hälfte der Kachel; Rand in der Farbe der Bildecke */
+.twk .em{font-size:52px;height:124px;display:grid;place-items:center;background:#fbf3e6}.twk img.kbs{display:block;width:100%;height:124px;object-fit:contain;background-color:#fbf3e6;background-size:4000%;background-position:0 0;margin:0 0 4px}
+.twk b{font-size:15px;line-height:1.15;padding:4px 10px 0;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12.5px;padding:0 10px 10px}
+.twtitel{margin:4px 0 8px}.twtitel a{font-weight:800;color:var(--green);text-decoration:none;font-size:15px}.twtitel h2{font-size:26px;margin:2px 0 0;line-height:1.15}.twtitel span{color:var(--mute);font-size:14px}
+.twfort{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:15px}.twfort .bal{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.twfort .bal i{display:block;height:100%;background:var(--leaf);border-radius:5px}
+.lxsheet label{display:block;font-weight:800;color:var(--mute);font-size:14px;margin:14px 0 6px}
 .ntk{display:flex;gap:12px;align-items:flex-start}.ntb{flex:0 0 96px;height:96px;border-radius:12px;overflow:hidden;background:#eef3ee;display:flex;align-items:center;justify-content:center}.ntb img{width:100%;height:100%;object-fit:contain}.ntb .em{font-size:44px}.ntt{flex:1;min-width:0}.ntt .btn{margin-top:6px}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:52vh;overflow:auto}.bdk{border:2px solid transparent;border-radius:10px;padding:0;background:#f3f3f3;cursor:pointer;display:flex;flex-direction:column}.bdk:hover{border-color:#2e7d32}.bdk img{width:100%;height:100px;object-fit:contain}.bdk small{font-size:11px;opacity:.7;padding:2px}
 .lexgrid .twkopf{grid-column:1/-1;margin:18px 0 0;font-size:1.25rem}
@@ -464,7 +469,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .kplatz{opacity:.25}
 .lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px}
 .lx{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
-.lx .em{font-size:40px}.lx .ok{position:absolute;top:6px;right:8px;color:#3f8a2a;font-weight:900}
+.lx .em{font-size:40px}.lx .ok{position:absolute;top:6px;right:6px;z-index:1;width:26px;height:26px;border-radius:50%;background:var(--leaf);color:#fff;border:2px solid #fff;display:grid;place-items:center;font-size:14px;font-weight:900;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .lexkopf .em{width:100%;aspect-ratio:16/10;max-height:300px;border-radius:18px;display:grid;place-items:center;font-size:110px;background:linear-gradient(160deg,#cfe6d3,#8fbf95)}
 .lexkopf .lxbild{display:grid;place-items:center;background:linear-gradient(160deg,#e3efe5,#bcd9c0);border-radius:18px;padding:12px}.lexkopf .lxbild img{width:min(100%,300px);aspect-ratio:1;object-fit:cover;max-height:none;background:none}
 .lexkopf img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:18px;background:#eef3ef}
@@ -1839,7 +1844,7 @@ function filterFenster(ortFokus){
   if(ortFokus)setTimeout(()=>$('#oq')?.focus(),50);
 }
 // Filter-Fenster schliessen, wenn eine andere Seite kommt
-window.addEventListener('hashchange',()=>{if(!/^#(naehe|liste)$/.test(location.hash))filterZu()});
+window.addEventListener('hashchange',()=>{if(!/^#(naehe|liste)$/.test(location.hash))filterZu();lxBlatt=false});
 // Eigene Titelfotos in Park-Karten laden
 function pbildLaden(){$$('[data-pbild]:not([data-pgel])').forEach(async el=>{el.dataset.pgel=1;const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.firstChild.textContent=''}})}
 // 2.27: Schlanke Park-Karte mit Etiketten (In der Nähe und Suchen)
@@ -5874,6 +5879,8 @@ function fixHinweis(n){const f=fixFuer(n);if(!f)return '';
   return `<p class="muted" style="font-size:13px">✏️ ${was}${f.von?' von '+esc(f.von):''}${f.stand?' am '+datumCH(String(f.stand).slice(0,10)):''}${f.bq?' · Foto: '+esc(f.bq):''}${TFIX_WARTE.includes(tkey(f.n||n))?' · ⏳ noch nicht geteilt':''}</p>`}
 
 // --- Tierwelt (Lexikon): Ordner wie auf dem Computer, Liste mit Überschriften oder A–Z ---
+// Filter-Blatt der Tierwelt offen? (wird beim Seitenwechsel geschlossen)
+let lxBlatt=false,lxBlattY=0;
 function lexikon(){
   seite('lex','Tierwelt');
   const samml=tierSammlung();
@@ -5882,7 +5889,9 @@ function lexikon(){
   namen.forEach(t=>t.p=twPfad(t));
   const vzM=LS.get('lexmodus','einfach')==='vz';
   if(vzM){if(VZ)vzTierweltEintraege().forEach(e=>namen.set('vz:'+e.vz,e));else vzLaden().then(d=>{if(d&&location.hash==='#lex')lexikon();else if(!d)toast('Das Tierverzeichnis braucht einmal Internet.')})}
-  const gesehen=k=>!!samml[k]||Object.values(samml).some(s=>lexFinde(s.name)&&lexFinde(s.name)===lexFinde(k));
+  // gesehen: einmal vorbereiten (schneller bei vielen Tieren)
+  const sammlL=new Set(Object.values(samml).map(s=>lexFinde(s.name)).filter(Boolean));
+  const gesehen=k=>!!samml[k]||(sammlL.size>0&&sammlL.has(lexFinde(k)));
   // Filter (werden gespeichert). tg/tu/tk = Tierwelt-Pfad für Liste und A–Z
   let f=LS.get('lexfilter',null);if(!f||typeof f!=='object')f={};
   ['tg','tu','tk','k','h','nah','s','z'].forEach(k=>f[k]??='');delete f.g;delete f.fa;
@@ -5894,6 +5903,7 @@ function lexikon(){
   const sortTW=(a,b)=>(a.p.nr-b.p.nr)||a.n.localeCompare(b.n,'de');
   const reihe=(feld,titel,opts)=>`<div class="lfr"><span>${titel}</span><div class="chips scroll">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div></div>`;
   const aktiv=['k','h','nah','s','z'].filter(k=>f[k]).length;
+  const gesB=sammlL.size||Object.keys(samml).length?new Set(basis.filter(t=>gesehen(tkey(t.n)))):new Set();
   const zl=zooMitListe();if(f.z&&!zl.includes(f.z))zl.unshift(f.z);
   // Detailliert: zusätzlich Arten, Unterarten und Rassen
   const det=LS.get('lexmodus','einfach')==='detail';
@@ -5901,27 +5911,29 @@ function lexikon(){
   const sn=t=>esc([tkey(t.n),...(t.d?.a||[]),tkey(t.d?.wiss||''),tkey(t.p.k),tkey(t.p.u)].join(' '));
   const karte=t=>`<div class="lx" data-go="${t.vz!=null?'vz-'+t.vz:'lex-'+esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${t.vz!=null?`<span class="em">${t.e}</span>`:tierBild(t.n,t.g)}<b>${esc(t.n)}${t.d?.eigen?' ⭐':''}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
     +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
-  // Kopf: Ansicht, Suche, Zoo, weitere Filter
-  const ANS={ordner:'🗂️ Ordner',liste:'📋 Liste',az:'🔤 A–Z'};
-  const lxAuf=LS.get('lxauf','');
-  let html=`<form id="lxf" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="lxs" type="search" enterkeyhint="search" placeholder="Tier suchen (auch «Katzen», «Adler» …)" autocomplete="off"></div></form>
-    <div class="fchips"><button class="chip ${aktiv?'on':''}" id="lxfb">${FIL_IC}Filter${aktiv?`<span class="bad">${aktiv}</span>`:''}</button>
-      <button class="chip" id="lxab">${(ANS[ansicht]||ANS.ordner).split(' ').slice(1).join(' ')} · ${vzM?'Alle':det?'Mit Arten':'Einfach'}</button>
+  // Kopf: Suche, Filter, Ansicht (Kacheln / Liste / A–Z), Zoo
+  const ANS={ordner:'Kacheln',liste:'Liste',az:'A–Z'};
+  let html=`<form id="lxf" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="lxs" type="search" enterkeyhint="search" placeholder="Tier suchen" autocomplete="off"></div></form>
+    <div class="fchips"><button class="chip ${aktiv||det||vzM?'on':''}" id="lxfb">${FIL_IC}Filter${aktiv+(det||vzM?1:0)?`<span class="bad">${aktiv+(det||vzM?1:0)}</span>`:''}</button>
+      ${Object.entries(ANS).map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}
       ${f.z?`<button class="chip on" id="lxzx">${esc(zooName(f.z))} ✕</button>`:''}</div>
-    <details id="lxans" class="lfd zu" ${lxAuf==='ans'?'open':''}><summary>Ansicht</summary><div class="zuh"><span>Ansicht</span><button type="button" data-lxzu>Fertig</button></div>
-    <div class="chips" style="margin:8px 0 4px">${Object.entries(ANS).map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}</div>
-    <div class="chips" style="margin-bottom:4px"><button class="chip ${det||vzM?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
-    <p class="muted" style="margin:0 0 6px">Ordner = Schritt für Schritt nach Tiergruppen · Liste = alle mit Überschriften · A–Z = alphabetisch. «Mit Arten» zeigt auch Arten und Rassen, «Alle» auch Tiere aus dem Verzeichnis.</p></details>
     ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz und Nachbarländer (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
-    <details id="lxfil" class="lfd zu" ${lxAuf==='fil'?'open':''}><summary>Filter</summary><div class="zuh"><span>Filter</span><button type="button" data-lxzu>Fertig</button></div>
-    <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
-    ${reihe('k','Lebt in',KONT.map(k=>[k,k]))}
-    ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
-    ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
-    ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
     ${aktiv?'<p class="muted" style="margin:0 0 8px"><a href="#" id="lfreset">Filter zurücksetzen</a></p>':''}<div id="lxhaupt">`;
+  // Filter-Blatt (von unten), wie bei «In der Nähe»
+  const blattReihe=(feld,titel,opts)=>`<label>${titel}</label><div class="chips">${[['','Alle'],...opts].map(([v,t])=>`<button class="chip ${f[feld]===v?'on':''}" data-lff="${feld}" data-lfv="${esc(v)}">${t}</button>`).join('')}</div>`;
+  const blatt=()=>`<div class="sheet lxsheet" role="dialog" aria-label="Filter"><div class="grab"></div><h3>Filter</h3>
+    <label>Im Zoo</label><div class="row" style="margin:0"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">Liste bearbeiten</button>`:''}</div>
+    ${!zl.length?'<p class="muted" style="margin:6px 0 0">Tipp: Im Park auf «Tiere in diesem Park» tippen, dann kannst du hier nach Zoo filtern.</p>':''}
+    <label>Welche Tiere</label><div class="chips"><button class="chip ${det||vzM?'':'on'}" data-lm="einfach">Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">Mit Arten und Rassen</button><button class="chip ${vzM?'on':''}" data-lm="vz">Alle (mit Verzeichnis)</button></div>
+    ${blattReihe('k','Lebt in',KONT.map(k=>[k,k]))}
+    ${blattReihe('h','Herkunft',[['Einheimisch','Einheimisch'],['Europa','Europa'],['Exotisch','Exotisch']])}
+    ${blattReihe('nah','Frisst',[['Fleisch','Fleisch'],['Pflanzen','Pflanzen'],['Allesfresser','Alles'],['Insekten','Insekten'],['Fisch','Fisch'],['Kleintiere','Kleintiere']])}
+    ${blattReihe('s','Gesehen',[['ja','Schon gesehen'],['nein','Noch nicht']])}
+    <div class="row unten"><button class="btn alt" id="lxfreset">Zurücksetzen</button><button class="btn" id="lxfzu">${basis.length} ${basis.length===1?'Tier':'Tiere'} zeigen</button></div></div>`;
   // Zählen pro Ebene
-  const zahl=(g,u,k)=>basis.filter(t=>t.p.g===g&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
+  const zahl=(g,u,k)=>basis.filter(t=>(!g||t.p.g===g)&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
+  const gzahl=(g,u,k)=>gesB.size?[...gesB].filter(t=>(!g||t.p.g===g)&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length:0;
+  const tiereTxt=(z,gz)=>`${z} ${z===1?'Tier':'Tiere'}${gz?` · ${gz} gesehen`:''}`;
   const kinder=(g,u)=>{
     // mit Verzeichnis: Ordner aus den vorhandenen Tieren bilden (auch neue Gruppen wie «Haustierformen»)
     if(vzM&&VZ){const m=new Map();basis.forEach(t=>{if(g&&t.p.g!==g||u&&t.p.u!==u)return;const k=!g?t.p.g:!u?t.p.u:t.p.k,ic=!g?t.p.gi:!u?(t.p.ui||'📚'):t.p.ki;
@@ -5938,14 +5950,22 @@ function lexikon(){
     // leere Ebenen überspringen: nur ein Unterordner mit Tieren → direkt hinein
     while(P.length<3){const k=kinder(P[0],P[1]).filter(x=>x[2]>0);if(P.length>0&&k.length===1)P=[...P,k[0][0]];else break}
     // gleiche Namen hintereinander (z. B. Elefanten › Elefanten) nur einmal zeigen
-    const pfadL=[['🌍 Tierwelt',0],...P.map((p,i)=>[p,i+1])].filter((x,j,a)=>!j||x[0]!==a[j-1][0]||j===a.length-1&&false);
-    const pfadTxt=pfadL.filter((x,j,a)=>j===a.length-1||x[0]!==a[j+1][0]).map(([n,i],j,a)=>j<a.length-1?`<a href="#" data-tw="${i}">${esc(n)}</a>`:`<b>${esc(n)}</b>`).join(' › ');
-    if(P.length)html+=`<div class="twpfad">${P.length?'<button class="chip" data-tw="'+(P.length-1)+'">⬆️</button> ':''}${pfadTxt}</div>`;
+    const pfadL=[['Tierwelt',0],...P.map((p,i)=>[p,i+1])];
+    // gleiche Namen hintereinander (z. B. Elefanten › Elefanten) nur einmal
+    const D=pfadL.filter((x,j,a)=>j===a.length-1||x[0]!==a[j+1][0]);
+    if(P.length){const akt=D[D.length-1],zur=D[D.length-2]||D[0];
+      html+=`<div class="twtitel"><a href="#" data-tw="${zur[1]}">‹ ${esc(zur[0])}</a><h2>${esc(akt[0])}</h2><span>${tiereTxt(zahl(P[0],P[1],P[2]),gzahl(P[0],P[1],P[2]))}</span></div>`}
+    else{const gz=gesB.size,z=basis.length;
+      html+=`<div class="twfort">✓ <span>Gesehen: <b>${gz}</b> von ${z}</span><div class="bal"><i style="width:${z?Math.max(gz?2:0,Math.round(gz/z*100)):0}%"></i></div></div>`}
     if(P.length<3){
       const k=kinder(P[0],P[1]).filter(x=>x[2]>0);
-      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}">${kachelBild(n,ic)}<b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
-      if(P.length)html+=`<p style="text-align:center"><a href="#" id="twalle">Alle ${zahl(P[0],P[1])} Tiere dieser Gruppe als Liste zeigen</a></p>`;
+      if(P.length)html+=`<div class="fchips" style="margin-bottom:10px"><button class="chip" id="twalle">Alle ${zahl(P[0],P[1])} als Liste</button></div>`;
+      html+=`<div class="twgrid">${k.map(([n,ic,z])=>{let kb=kachelBild(n,ic);const m=kb.match(/src="([^"]+)"/);if(m)kb=kb.replace('<img ',`<img style="background-image:url('${m[1]}')" `);
+        return `<button class="twk" data-twg="${esc(n)}">${kb}<b>${esc(n)}</b><small>${tiereTxt(z,!P.length?gzahl(n):P.length===1?gzahl(P[0],n):gzahl(P[0],P[1],n))}</small></button>`}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
     }else{
+      // Nachbar-Gruppen zum schnellen Wechseln (Katzen, Hunde, Bären …)
+      const sib=kinder(P[0],P[1]).filter(x=>x[2]>0);
+      if(sib.length>1)html+=`<div class="fchips" style="margin-bottom:10px">${sib.map(([n])=>`<button class="chip ${n===P[2]?'on':''}" data-twsib="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
       const l=basis.filter(t=>t.p.g===P[0]&&t.p.u===P[1]&&t.p.k===P[2]).sort(sortTW);
       html+=`<div class="lexgrid">${l.map(karte).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
     }
@@ -5964,9 +5984,11 @@ function lexikon(){
         if(t.p.u+'|'+t.p.k!==kv){kv=t.p.u+'|'+t.p.k;h+=`<h3 class="famkopf">${t.p.ki} ${esc(t.p.k)} <small>${t.p.u!==t.p.k?esc(t.p.u)+' · ':''}${l.filter(x=>x.p.u===t.p.u&&x.p.k===t.p.k).length}</small></h3>`}}
       return h+karte(t)}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div></div>`;
   }
-  if(!zl.length)html+='<p class="muted">Tipp: Im Park auf «Tiere in diesem Park» tippen, dann kannst du hier nach Zoo filtern.</p>';
   html+='<div id="lxtipp"></div><div id="lxnetz"></div>';
   $('#view').innerHTML=html;
+  $('.lxsheet')?.remove();
+  if(lxBlatt){if(!$('.shade'))document.body.insertAdjacentHTML('beforeend','<div class="shade"></div>');document.body.insertAdjacentHTML('beforeend',blatt());$('.lxsheet').scrollTop=lxBlattY}
+  else $('.shade')?.remove();
   tierFixLaden().then(ch=>{if(ch&&location.hash==='#lex'&&!$('#lxs')?.value)lexikon()});
   // Ereignisse
   $$('[data-la]').forEach(c=>c.onclick=()=>{LS.set('lexansicht',c.dataset.la);lexikon()});
@@ -5980,9 +6002,9 @@ function lexikon(){
     // beim Zurückgehen übersprungene Ebenen ebenfalls verlassen
     let Q=P.slice(0,n);while(Q.length>0){const k=kinder(Q[0],Q[1]);if(Q.length<3&&k.filter(x=>x[2]>0).length===1&&Q.length===n&&n<P.length)Q=Q.slice(0,-1);else break}
     LS.set('twpfad',Q);lexikon()});
-  const wa=$('#twalle');if(wa)wa.onclick=e=>{e.preventDefault();const P=LS.get('twpfad',[]);f.tg=P[0]||'';f.tu=P[1]||'';f.tk='';LS.set('lexfilter',f);LS.set('lexansicht','liste');lexikon()};
+  const wa=$('#twalle');if(wa)wa.onclick=e=>{e.preventDefault?.();const P=LS.get('twpfad',[]);f.tg=P[0]||'';f.tu=P[1]||'';f.tk='';LS.set('lexfilter',f);LS.set('lexansicht','liste');lexikon()};
   const rs=$('#lfreset');if(rs)rs.onclick=e=>{e.preventDefault();LS.set('lexfilter',{});lexikon()};
-  $('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
+  if($('#lfz'))$('#lfz').onchange=e=>{f.z=e.target.value;LS.set('lexfilter',f);lexikon()};
   $('#lxs').oninput=e=>{const q=tkey(e.target.value);netzSucheTipp(e.target.value);
     const tr=$('#lxtreffer');if(tr){tr.hidden=!q;$('#lxhaupt').hidden=!!q;if(q)tierFotosLaden()}
     $$(tr&&q?'#lxtreffer .lx':'.lexgrid .lx').forEach(d=>d.style.display=!q||d.dataset.n.includes(q)?'':'none');
@@ -5992,10 +6014,14 @@ function lexikon(){
     // Überschriften ohne sichtbare Tiere ausblenden
     let h=[],n=0;const fertig=()=>{h.forEach(x=>x.style.display=n?'':'none')};
     $$('#lxhaupt .lexgrid > *').forEach(d=>{if(d.classList.contains('twkopf')){fertig();h=[d];n=0}else if(d.classList.contains('famkopf')){if(h.length&&h[h.length-1].classList.contains('famkopf')){fertig();h=h.filter(x=>x.classList.contains('twkopf'));}h.push(d);n=0}else if(d.style.display!=='none')n++});fertig()};
-  // Ansicht / Filter auf- und zuklappen (bleibt beim Neuzeichnen offen)
-  const lxKlapp=w=>{const neu=LS.get('lxauf','')===w?'':w;LS.set('lxauf',neu);$('#lxans').open=neu==='ans';$('#lxfil').open=neu==='fil'};
-  $('#lxfb').onclick=()=>lxKlapp('fil');$('#lxab').onclick=()=>lxKlapp('ans');
-  $$('[data-lxzu]').forEach(b=>b.onclick=()=>{LS.set('lxauf','');$('#lxans').open=false;$('#lxfil').open=false});
+  // Filter-Blatt öffnen / schliessen (bleibt beim Neuzeichnen offen)
+  const blattZu=()=>{lxBlatt=false;$('.lxsheet')?.remove();$('.shade')?.remove()};
+  $('#lxfb').onclick=()=>{lxBlatt=true;lxBlattY=0;lexikon()};
+  if(lxBlatt){$('.shade').onclick=blattZu;$('#lxfzu').onclick=blattZu;$('.lxsheet').onscroll=e=>lxBlattY=e.target.scrollTop;
+    $('#lxfreset').onclick=()=>{LS.set('lexfilter',{});LS.set('lexmodus','einfach');lexikon()}}
+  $$('[data-twsib]').forEach(b=>b.onclick=()=>{const P=LS.get('twpfad',[]);let Q=Array.isArray(P)?P:[];
+    while(Q.length<3){const k=kinder(Q[0],Q[1]).filter(x=>x[2]>0);if(Q.length>0&&k.length===1)Q=[...Q,k[0][0]];else break}
+    LS.set('twpfad',[...Q.slice(0,2),b.dataset.twsib]);lexikon()});
   const zx=$('#lxzx');if(zx)zx.onclick=()=>{f.z='';LS.set('lexfilter',f);lexikon()};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(!q)return;
     // unbekanntes Tier: gleich im Netz suchen statt leere Seite
@@ -7878,7 +7904,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.72 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.73 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
