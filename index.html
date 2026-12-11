@@ -636,6 +636,20 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px;flex:none;padding:0;margin:0;accent-color:var(--green)}
 label.chk{font-weight:600;margin:0}
 .icol{margin:6px 0 0;padding-left:22px;line-height:1.45}.icol li{margin:3px 0}
+/* 2.37: News aus Parks */
+.nliste{display:flex;flex-direction:column;gap:8px}
+.nz{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;color:inherit}
+.nk{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.nt{flex:1;min-width:0}.nt b{display:block;font-size:15.5px;line-height:1.3}.nt small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.nneu{flex:none;background:#e0563b;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
+.nkarte{flex:none;width:240px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;scroll-snap-align:start}
+.nkb{color:#fff;font-weight:800;font-size:14px;padding:10px 12px;display:flex;gap:6px;align-items:center}
+.nkb .nneu{margin-left:auto;background:#fff;color:#e0563b}
+.nkarte .tx{padding:10px 12px 12px}
+.nkarte .tx b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.3;min-height:3.9em}
+.nkarte .tx span{display:block;font-size:13px;color:var(--mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nfil{display:flex;gap:8px;margin:10px 0 12px}.nfil select{flex:1;min-width:0}
+.nauto{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-size:15px}
 </style>
 </head>
 <body>
@@ -1024,12 +1038,14 @@ const ICON = {
   neu:I('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'),
   einst:I('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
   sichtl:I('<circle cx="7" cy="15.5" r="3.5"/><circle cx="17" cy="15.5" r="3.5"/><path d="M10.5 15.5h3M4.2 13.5L7 6h3v7M19.8 13.5L17 6h-3v7"/>'),
+  news:I('<path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4"/>'),
   hilfe:I('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/>')
 };
 const KACHELN = [
   ['naehe','In der Nähe','#3f8a4b,#1f5f4a'],
   ['suche','Suchen','#5a7d9a,#34536d'],
   ['karte','Karte','#4e95bb,#2a6687'],
+  ['news','News','#e8794a,#b8452a'],
   ['bew','Meine Bewertungen','#f5c04a,#d38f12'],
   ['log','Logbuch','#b88a5a,#7d5530'],
   ['wunsch','Wunschliste','#ef7a8a,#c2405a'],
@@ -1071,7 +1087,7 @@ function darstellung(){
 
 // 2.27: Untere Leiste – Start und Mehr fix, die 3 Plätze dazwischen sind wählbar (einst.leiste)
 const LEISTE_STD=['naehe','karte','tiere'];
-const LEISTE_NAME={naehe:'Nähe',suche:'Suchen',karte:'Karte',tiere:'Tiere',bew:'Wertungen',log:'Logbuch',wunsch:'Wunsch',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',
+const LEISTE_NAME={news:'News',naehe:'Nähe',suche:'Suchen',karte:'Karte',tiere:'Tiere',bew:'Wertungen',log:'Logbuch',wunsch:'Wunsch',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',
   lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe'};
 const TAB_IC={'':'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>',
   tiere:'<svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg>',
@@ -1095,7 +1111,7 @@ function tabAktiv(){
   $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
 }
 // 2.24: Übersichtsseiten der unteren Leiste
-const HUB_TEXT={lex:'Alle Tiere, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
+const HUB_TEXT={news:'Tierbabys, neue Tiere, Umbauten, Events',lex:'Alle Tiere, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
   quiz:'Tierwissen spielerisch testen',jahr:'Dein Jahr in Zahlen und Bildern',suche:'Park mit Namen oder Ort finden',neu:'Fehlenden Park selbst eintragen',
   bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
   stat:'Zahlen zu deinen Ausflügen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
@@ -1107,7 +1123,7 @@ function hubSeite(titel,gruppen){
 }
 const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
 const mehrSeite=()=>{const l=leiste(),w=ks=>ks.filter(k=>!l.includes(k));
-  hubSeite('Mehr',[['Parks',w(['naehe','suche','karte','neu'])],['Tiere',l.includes('tiere')?[]:['lex','entd','album','sichtl','quiz','jahr']],['Meine Ausflüge',w(['bew','log','wunsch','fav','rang','stat'])],['App',w(['pdf','einst','hilfe'])]].filter(g=>g[1].length))};
+  hubSeite('Mehr',[['Parks',w(['naehe','suche','karte','news','neu'])],['Tiere',l.includes('tiere')?[]:['lex','entd','album','sichtl','quiz','jahr']],['Meine Ausflüge',w(['bew','log','wunsch','fav','rang','stat'])],['App',w(['pdf','einst','hilfe'])]].filter(g=>g[1].length))};
 
 // ============================================================
 //   2.25: Neue Startseite mit Inhalten
@@ -1146,6 +1162,7 @@ function home(){
     ${!pos?`<div class="leer">Noch kein Standort. Dann zeigen wir dir hier die Parks in deiner Nähe.<button class="btn" data-go="naehe">Standort erlauben</button></div>`
       :nah.length?`<div class="karus">${nah.map(x=>parkKarteKlein(x)).join('')}</div>`
       :`<div class="leer">Keine Parks im Umkreis von ${Math.max(einst.radius||25,25)} km gefunden.<button class="btn alt" data-go="naehe">Umkreis vergrössern</button></div>`}
+    ${newsStartHtml()}
     <div class="sek"><h2>Zuletzt besucht</h2>${letzte.length?'<a href="#log">Logbuch ›</a>':''}</div>
     ${letzte.length?`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH'))).join('')}</div>`
       :'<div class="leer">Noch kein Besuch. Öffne einen Park und tippe auf «Besuch eintragen».</div>'}
@@ -1721,6 +1738,7 @@ async function park(id){
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
+    <div id="parknews"></div>
     <div class="list">
       ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste',`data-go="zt-${esc(id)}"`)}
       ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Zeiten, Preise, Parkplan',`data-go="info-${esc(id)}"`)}
@@ -1734,6 +1752,7 @@ async function park(id){
   // Angaben bearbeiten: Auswahl
   $('#pedit').onclick=()=>angabenDialog(id);
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
+  parkNews(id);     // 2.37: News dieses Parks
   abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
   vzLaden().then(d=>{if(!d)return;
     // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
@@ -6591,7 +6610,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.34 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.37 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6663,6 +6682,7 @@ function einstellungen(ber){
 // ============================================================
 const HILFE=[
  ['Erste Schritte','spark',[
+  ['Wo sehe ich News aus den Parks?','Unter <b>Mehr → News</b> (und auf der Startseite bei «Neu in der Umgebung»): Tierbabys, neue Tiere, Umbauten, Eröffnungen und Events aus den Parks in deiner Nähe und von deinen Favoriten. Die App sucht bei Google News und auf den Websites der Parks. Auf jeder Park-Seite stehen die News dieses Parks.'],
   ['Was kann die App?','Zoos, Tierparks und Vogelparks finden, nach deinen Kriterien bewerten, Besuche festhalten und die Tiere entdecken: mit Listen zum Abhaken, Tier-Album, Quiz und Entdecker-Pass.'],
   ['Wie bediene ich die App?','Unten ist die Leiste mit <b>Start</b>, <b>Nähe</b>, <b>Karte</b>, <b>Tiere</b> und <b>Mehr</b>. Oben links geht der runde Pfeil eine Seite zurück, oben rechts das Haus direkt zur Startseite.'],
   ['Wie kommt die App auf den Home-Bildschirm?','iPhone/iPad: In Safari unten auf «Teilen» (Quadrat mit Pfeil) tippen, dann «Zum Home-Bildschirm» → «Hinzufügen».'],
@@ -7297,6 +7317,234 @@ async function abglBanner(pid){
 }
 window.__t=Object.assign(window.__t||{},{ztlTiere,abglSuchen,preiseLesen});
 
+// ============================================================
+//   2.37: News aus Parks in der Umgebung
+//   Quellen: Google News (RSS-Suche pro Park) + News-Seite der Park-Website
+//   Gespeichert im Gerät (localStorage «zt_news»), Abruf höchstens alle 6 Stunden
+// ============================================================
+const NEWS_ALTER=6*3600e3;      // so oft wird ein Park neu abgefragt
+const NEWS_TAGE=180;             // ältere Meldungen werden nicht angezeigt
+// Kategorien mit Symbol und Farbe
+const NEWS_KAT={
+  baby:   {n:'Tierbaby',  ic:'🍼',f:'#d9638f'},
+  neu:    {n:'Neue Tiere',ic:'🆕',f:'#3f8a4b'},
+  umbau:  {n:'Umbau',     ic:'🏗️',f:'#c98512'},
+  eroeff: {n:'Eröffnung', ic:'🎉',f:'#2a6687'},
+  spezial:{n:'Spezial',   ic:'⭐',f:'#7a5fc4'},
+  andere: {n:'Weitere',   ic:'📰',f:'#6d6f6c'}
+};
+// Stichworte: Die erste passende Kategorie gewinnt (Reihenfolge wichtig)
+const NEWS_WORT=[
+  ['baby',/geboren|geburt|nachwuchs|jungtier|jungtiere|\bbaby|babys|küken|kälbchen|\bkalb\b|fohlen|welpen|zwillinge|drillinge|getauft|\btaufe|aufzucht|geschlüpft|schlupf|jungvögel|frischling|kitz/i],
+  ['eroeff',/eröffn|neue[sn]? (anlage|gehege|haus|voliere|aquarium|bereich|welt|halle|spielplatz)|einweihung|eingeweiht|ab sofort (offen|zugänglich)|wiedereröffn/i],
+  ['umbau',/umbau|baustelle|bauarbeiten|saniert|sanierung|renovier|neubau|spatenstich|erweiterung|erweitert|abriss|ausbau|grundstein|baugesuch|baubewilligung|bauprojekt|vorübergehend geschlossen/i],
+  ['neu',/neuzugang|neuzugänge|eingezogen|zieht ein|ziehen ein|angekommen|ankunft|neue[rns]? (bewohner|tier|tiere|art)|neu im (zoo|tierpark|wildpark)|zugezogen|bekommt zuwachs|zuwachs/i],
+  ['spezial',/\bfest\b|festival|führung|event|veranstaltung|ferienpass|ferienprogramm|tag der offenen|lichter|laternen|weihnacht|advent|ostern|halloween|nacht im|abendöffnung|vortrag|konzert|markt|jubiläum|aktionstag|kinderprogramm|workshop|sonderausstellung|ausstellung|gratis eintritt/i]
+];
+function newsKat(t){for(const [k,r] of NEWS_WORT)if(r.test(t))return k;return 'andere'}
+
+let newsDB=Object.assign({items:[],stand:{},web:{},lauf:0,gesehen:0},LS.get('news',{}));
+function newsSpar(){
+  const g=Date.now()-NEWS_TAGE*864e5;
+  newsDB.items=newsDB.items.filter(i=>(i.datum||i.gef)>g).sort((a,b)=>(b.datum||b.gef)-(a.datum||a.gef)).slice(0,500);
+  LS.set('news',newsDB);
+}
+// Welche Parks? Umkreis (einst.newsKm, Standard 50 km) + Favoriten + Wunschliste
+function newsParks(){
+  const r=einst.newsKm||50,m=new Map();
+  [...favs,...wunsch].forEach(id=>{const x=finde(id);if(x)m.set(id,x)});
+  if(pos)alle().filter(x=>x.km!=null&&x.km<=r&&zeigbar(x)).slice(0,40).forEach(x=>{if(!m.has(x.id))m.set(x.id,x)});
+  return [...m.values()];
+}
+// HTML-Zeichen (&amp; usw.) zurückverwandeln
+function entDec(s){const t=document.createElement('textarea');t.innerHTML=s;return t.value}
+// Datum aus Text lesen: «11.12.2026» oder «11. Dezember 2026»
+const NEWS_MON=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
+function newsDatumLesen(s){
+  let m=s.match(/(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b/);if(m)return new Date(+m[3],m[2]-1,+m[1]).getTime();
+  m=s.toLowerCase().match(/(?<!\d)(\d{1,2})\.\s?(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s(20\d\d)\b/);
+  if(m)return new Date(+m[3],NEWS_MON.indexOf(m[2]),+m[1]).getTime();
+  return null;
+}
+// Text über einen Durchreich-Dienst holen (wie seiteLaden, aber ohne Umbau in HTML)
+async function newsText(url){
+  const hol=async(u,opt,sek)=>{try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);
+    const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);if(!r.ok)return null;const t=await r.text();return t.length>100?t:null}catch(e){return null}};
+  return await hol('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},25)
+    ||await hol('https://r.jina.ai/'+url,{},25)
+    ||await hol('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},12)
+    ||await hol('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),{},12);
+}
+// RSS-Feed lesen: liefert [{titel,url,quelle,datum}]
+function rssLesen(t){
+  if(!/<item[\s>]/i.test(t)&&/&lt;item(&gt;|\s)/i.test(t))t=entDec(t);   // Feed kam als Text (maskiert)
+  const aus=[];
+  for(const m of t.matchAll(/<(item|entry)[\s>][\s\S]*?<\/(item|entry)>/gi)){
+    const s=m[0];
+    const g=tag=>{const r=s.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'));
+      return r?entDec(r[1].replace(/<!\[CDATA\[|\]\]>/g,'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim():''};
+    let titel=g('title');if(!titel)continue;
+    let url=g('link');
+    if(!/^https?:/.test(url)){const l=s.match(/<link[^>]*href="([^"]+)"/i)||s.match(/<link[^>]*>\s*(https?:\/\/[^\s<]+)/i)||s.match(/https?:\/\/news\.google\.com\/[^\s<"]+/);url=l?(l[1]||l[0]):''}
+    let quelle=g('source');
+    // Google hängt die Quelle an den Titel: «Titel - Zeitung»
+    if(quelle&&titel.endsWith(' - '+quelle))titel=titel.slice(0,-(quelle.length+3));
+    else{const k=titel.lastIndexOf(' - ');if(!quelle&&k>20){quelle=titel.slice(k+3);titel=titel.slice(0,k)}}
+    const d=Date.parse(g('pubDate')||g('published')||g('updated'));
+    aus.push({titel,url:entDec(url),quelle,datum:isNaN(d)?null:d});
+  }
+  // Reserve: Text-Ausgabe mit Markdown-Links [Titel](https://news.google.com/…)
+  if(!aus.length)for(const m of t.matchAll(/\[([^\]]{20,200})\]\((https?:\/\/news\.google\.com\/[^)\s]+)\)/g))aus.push({titel:m[1].trim(),url:m[2],quelle:'',datum:null});
+  return aus;
+}
+// Suchbegriff für Google News: Parkname in Anführungszeichen, bei allgemeinen Namen mit Ort
+function newsSuchwort(x){
+  const n=(x.name||'').replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const allg=n.split(/\s+/).length<=2&&/^(tierpark|wildpark|zoo|vogelpark|streichelzoo|wildgehege|tiergarten|tierwelt|vogelwarte|aquarium)\b/i.test(n);
+  return `"${n}"`+(allg&&x.ort&&!n.toLowerCase().includes(x.ort.toLowerCase())?` ${x.ort}`:'');
+}
+async function newsGoogle(x){
+  const u=`https://news.google.com/rss/search?q=${encodeURIComponent(newsSuchwort(x)+' when:180d')}&hl=de&gl=CH&ceid=CH:de`;
+  const t=await newsText(u);if(!t)return null;
+  return rssLesen(t).slice(0,25);
+}
+// News-Seite der Park-Website: zuerst RSS-Feed, sonst Seite «News/Aktuell» suchen und Überschriften lesen
+async function newsWebsite(x){
+  const w=webAdr(x);if(!w)return [];
+  const h=await seiteLaden(w);if(!h)return [];
+  const doc=new DOMParser().parseFromString(h,'text/html'),q=webKurz(w);
+  const feed=doc.querySelector('link[type="application/rss+xml"],link[type="application/atom+xml"]')?.getAttribute('href');
+  if(feed){try{const t=await newsText(new URL(feed,w).href),it=t?rssLesen(t):[];if(it.length)return it.slice(0,20).map(i=>({...i,quelle:q}))}catch(e){}}
+  const a=[...doc.querySelectorAll('a[href]')].find(a=>/\b(news|aktuell|aktuelles|neuigkeiten|blog|medien|presse|journal|neues)\b/i.test((a.textContent||'')+' '+a.getAttribute('href'))&&!/^(mailto|tel|#)/.test(a.getAttribute('href')));
+  if(!a)return [];
+  let nu;try{nu=new URL(a.getAttribute('href'),w).href}catch(e){return []}
+  const h2=await seiteLaden(nu);if(!h2)return [];
+  const d2=new DOMParser().parseFromString(h2,'text/html'),aus=[],ges=new Set();
+  d2.querySelectorAll('h1,h2,h3,h4').forEach(hh=>{
+    const t=hh.textContent.replace(/\s+/g,' ').trim();if(t.length<15||t.length>160||ges.has(t))return;ges.add(t);
+    const l=hh.querySelector('a[href]')||hh.closest('a[href]')||hh.parentElement?.querySelector('a[href]');
+    let url=nu;try{if(l)url=new URL(l.getAttribute('href'),nu).href}catch(e){}
+    aus.push({titel:t,url,quelle:q,datum:newsDatumLesen(hh.parentElement?.textContent||'')});
+  });
+  return aus.slice(0,20);
+}
+// Neue Meldungen eintragen; Rückgabe: Anzahl neue
+function newsRein(pid,liste){
+  const da=new Set(newsDB.items.map(i=>i.id)),g=Date.now()-NEWS_TAGE*864e5;let neu=0;
+  liste.forEach(i=>{
+    const id=pid+'|'+i.titel.toLowerCase().replace(/[^a-z0-9äöüéèà]+/g,'').slice(0,70);if(da.has(id))return;
+    if(i.datum&&i.datum<g)return;
+    const kat=newsKat(i.titel);
+    if(i.web&&kat==='andere')return;   // Überschriften der Website nur, wenn sie klar zu einer Kategorie passen
+    newsDB.items.push({id,pid,titel:i.titel,url:i.url,quelle:i.quelle||'',datum:i.datum||null,gef:Date.now(),kat});da.add(id);neu++;
+  });
+  return neu;
+}
+// Abruf: o.pid = nur dieser Park, o.jetzt = auch Parks, die erst kürzlich geprüft wurden
+let newsLauf=null;
+function newsAktualisieren(o={}){
+  if(newsLauf)return newsLauf;
+  newsLauf=(async()=>{
+    await vzLaden().catch(()=>null);   // Parks aus dem Verzeichnis müssen geladen sein
+    const ps=o.pid?[finde(o.pid)].filter(Boolean):newsParks().sort((a,b)=>(newsDB.stand[a.id]||0)-(newsDB.stand[b.id]||0));
+    const faellig=o.pid?ps:ps.filter(x=>o.jetzt||Date.now()-(newsDB.stand[x.id]||0)>NEWS_ALTER).slice(0,o.jetzt?20:12);
+    const fw=new Set([...favs,...wunsch]);let neu=0,ok=0,i=0,fertig=0;
+    const arbeiter=async()=>{while(i<faellig.length){const x=faellig[i++];
+      const g=await newsGoogle(x);let w=[];
+      // Website seltener (alle 3 Tage), nur Favoriten/Wunschliste/nahe Parks
+      if(webAdr(x)&&(o.pid||fw.has(x.id)||(x.km??999)<=25)&&Date.now()-(newsDB.web[x.id]||0)>3*864e5){
+        w=await newsWebsite(x).catch(()=>[]);newsDB.web[x.id]=Date.now()}
+      if(g)ok++;
+      neu+=newsRein(x.id,[...(g||[]),...w.map(v=>({...v,web:1}))]);
+      // Fehlgeschlagen: in 1 Stunde nochmals versuchen
+      newsDB.stand[x.id]=g?Date.now():Date.now()-NEWS_ALTER+3600e3;
+      fertig++;const st=$('#nst');if(st)st.textContent=`Suche News … ${fertig} von ${faellig.length} Parks`;
+    }};
+    await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
+    if(!o.pid)newsDB.lauf=Date.now();newsSpar();
+    return {neu,ok,zahl:faellig.length};
+  })();
+  return newsLauf.finally(()=>{newsLauf=null});
+}
+// Anzeige-Helfer
+function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
+  return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(t).toLocaleDateString('de-CH')}
+function newsZeile(i,mitPark){
+  const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
+  return `<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${k.ic}</span>
+    <span class="nt"><b>${esc(i.titel)}</b><small>${[k.n,x?.name,i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+}
+// Gleiche Meldung bei mehreren Parks nur einmal zeigen
+function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),ges=new Set();
+  return newsDB.items.filter(i=>{if(!pm.has(i.pid))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true})}
+// Startseite: Karussell «Neu in der Umgebung»
+function newsStartHtml(){
+  const l=newsSichtbar().filter(i=>i.kat!=='andere').slice(0,5);
+  const kopf=`<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div>`;
+  if(!l.length)return kopf+`<div class="leer">${newsDB.lauf?'Zurzeit keine News zu Tierbabys, neuen Tieren, Umbauten oder Events.':'Hier erscheinen News aus den Parks: Tierbabys, neue Tiere, Umbauten und Events.'}<button class="btn alt" data-go="news">News ansehen</button></div>`;
+  return kopf+`<div class="karus">${l.map(i=>{const k=NEWS_KAT[i.kat],x=finde(i.pid);
+    return `<a class="nkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nkb" style="background:${k.f}">${k.ic} ${k.n}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
+      <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
+}
+// Eigene Seite «News»
+function newsSeite(){
+  seite('news','News aus den Parks');
+  const f=Object.assign({kat:[],park:''},LS.get('newsfilt',{}));
+  const alleN=newsSichtbar(),r=einst.newsKm||50;
+  const sicht=alleN.filter(i=>(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere')&&(!f.park||i.pid===f.park));
+  const zahl=k=>alleN.filter(i=>i.kat===k&&(!f.park||i.pid===f.park)).length;
+  const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#view').innerHTML=`
+    <p class="muted" id="nst" style="margin-top:0">${pos?`Parks bis ${r} km, dazu deine Favoriten und deine Wunschliste.`:'Kein Standort: nur Favoriten und Wunschliste.'}${newsDB.lauf?' Stand: '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):''}</p>
+    <div class="fchips">
+      <button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
+      ${Object.entries(NEWS_KAT).map(([k,v])=>`<button class="chip${f.kat.includes(k)?' on':''}" data-nkat="${k}">${v.ic} ${v.n}${zahl(k)?` <span class="bad">${zahl(k)}</span>`:''}</button>`).join('')}
+    </div>
+    <div class="row nfil">
+      <select id="npk" aria-label="Park"><option value="">Alle Parks</option>${mitNews.map(x=>`<option value="${esc(x.id)}"${f.park===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      <select id="nkm" aria-label="Umkreis">${[25,50,100,200].map(k=>`<option value="${k}"${k===r?' selected':''}>bis ${k} km</option>`).join('')}</select>
+    </div>
+    <div id="nliste" class="nliste">${sicht.length?sicht.slice(0,150).map(i=>newsZeile(i,true)).join('')
+      :`<div class="leer">${newsDB.lauf?'Keine passenden News gefunden.':'Noch keine News geladen.'} Tippe auf «Jetzt aktualisieren».</div>`}</div>
+    <button class="btn alt" id="nak" style="margin-top:14px">↻ Jetzt aktualisieren</button>
+    <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 6 Stunden)</label>
+    <p class="muted" style="font-size:13px">Quellen: Google News und die Websites der Parks. Die App ordnet die Meldungen nach Stichworten ein, das klappt nicht immer perfekt. Tippe auf eine Meldung, um den ganzen Artikel zu lesen.</p>`;
+  // Gesehen merken (für die Markierung «neu»)
+  newsDB.gesehen=Date.now();LS.set('news',newsDB);
+  $$('[data-nkat]').forEach(b=>b.onclick=()=>{const k=b.dataset.nkat;f.kat=!k?[]:f.kat.includes(k)?f.kat.filter(x=>x!==k):[...f.kat,k];LS.set('newsfilt',f);newsSeite()});
+  $('#npk').onchange=e=>{f.park=e.target.value;LS.set('newsfilt',f);newsSeite()};
+  $('#nkm').onchange=e=>{einst.newsKm=+e.target.value;spar();newsSeite();newsAktualisieren().then(()=>{if(location.hash==='#news')newsSeite()})};
+  $('#nau').onchange=e=>{einst.newsAuto=e.target.checked;spar()};
+  $('#nak').onclick=async()=>{
+    if(!navigator.onLine){toast('Offline: News können gerade nicht geladen werden.');return}
+    const b=$('#nak');b.disabled=true;b.textContent='Suche läuft …';
+    const e=await newsAktualisieren({jetzt:true});
+    if(location.hash!=='#news')return;
+    newsSeite();toast(e.ok?(e.neu?`${e.neu} neue Meldungen`:'Keine neuen Meldungen'):'News konnten nicht geladen werden. Später nochmals versuchen.');
+  };
+  if(!newsDB.lauf&&navigator.onLine&&!newsLauf)$('#nak').click();   // erster Besuch: gleich suchen
+}
+// Park-Seite: News dieses Parks
+async function parkNews(id){
+  const box=$('#parknews');if(!box)return;
+  const zeig=()=>{const l=newsDB.items.filter(i=>i.pid===id);if(!$('#parknews'))return;
+    const v=[...l.filter(i=>i.kat!=='andere'),...l.filter(i=>i.kat==='andere')].slice(0,5);
+    $('#parknews').innerHTML=`<div class="sek"><h2>News</h2>${l.length>5?`<a href="#news" id="pnalle">Alle ${l.length} ›</a>`:''}</div>`+
+      (v.length?`<div class="nliste">${v.map(i=>newsZeile(i,false)).join('')}</div>`:`<div class="leer">${newsDB.stand[id]?'Keine News in den letzten 6 Monaten.':'Noch nicht gesucht.'}</div>`)+
+      `<button class="btn alt" id="pnsuch" style="margin-top:10px">↻ News suchen</button>`;
+    const a=$('#pnalle');if(a)a.onclick=()=>{LS.set('newsfilt',{kat:[],park:id})};
+    $('#pnsuch').onclick=async()=>{const b=$('#pnsuch');b.disabled=true;b.textContent='Suche läuft …';newsDB.web[id]=0;
+      const e=await newsAktualisieren({pid:id});zeig();if(!e.ok)toast('News konnten nicht geladen werden.')}};
+  zeig();
+  // Noch nie oder vor über 6 Stunden gesucht: im Hintergrund nachholen
+  if(navigator.onLine&&Date.now()-(newsDB.stand[id]||0)>NEWS_ALTER&&!newsLauf){await newsAktualisieren({pid:id});if(location.hash==='#park-'+encodeURIComponent(id))zeig()}
+}
+// Beim Start im Hintergrund (nach 6 Sekunden), wenn eingeschaltet und fällig
+function newsStart(){
+  setTimeout(()=>{if(einst.newsAuto===false||!navigator.onLine||Date.now()-(newsDB.lauf||0)<NEWS_ALTER)return;
+    newsAktualisieren().then(e=>{if(e.neu&&!location.hash.slice(1))home();else if(location.hash==='#news')newsSeite()})},6000);
+}
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
@@ -7321,7 +7569,7 @@ function route(){
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
-  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe,tiere:tiereSeite,mehr:mehrSeite}[h]||home)();
+  ({news:newsSeite,suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe,tiere:tiereSeite,mehr:mehrSeite}[h]||home)();
 }
 window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
@@ -7340,7 +7588,7 @@ document.addEventListener('click',e=>{
 });
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
-darstellung();leisteZeichnen();route();gemeinsamLaden();
+darstellung();leisteZeichnen();route();gemeinsamLaden();newsStart();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
 kbListeLaden().then(ch=>{if(ch&&/^#lex/.test(location.hash))route()}); // 2.28: Liste der Kategorie-Bilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
