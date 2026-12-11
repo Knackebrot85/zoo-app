@@ -1213,7 +1213,7 @@ function schnellKnoepfe(){return (einst.schnell&&einst.schnell.length===4?einst.
 // Kleine Park-Karte zum Wischen (Karussell)
 function parkKarteKlein(x,unter){
   const a=ART[x.art]||ART.andere;
-  return `<div class="pkarte" data-park="${esc(x.id)}"><div class="bild" style="background-color:${a.farbe}" data-pbild="${esc(x.id)}">${a.ic}${x.km!=null?`<span class="km">${km(x.km)}</span>`:''}</div>
+  return `<div class="pkarte" data-park="${esc(x.id)}"><div class="bild" style="${phStyle(x,a,2)}" data-pbild="${esc(x.id)}">${phIc(x,a)}${x.km!=null?`<span class="km">${km(x.km)}</span>`:''}</div>
     <div class="tx"><b>${esc(x.name)}</b><span>${esc(unter||[a.name,x.ort].filter(Boolean).join(' · '))}</span></div></div>`;
 }
 function home(){
@@ -1251,7 +1251,7 @@ function home(){
       :'<div class="leer">Noch leer. Tippe bei einem Park auf das Herz «Wunsch».</div>'}
 `;
   // Eigene Titelbilder der Parks in die Karten laden
-  $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.firstChild.textContent=''}});
+  $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.firstChild.textContent=''}});
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();$('#hq').blur();const q=$('#hq').value.trim();if(q&&istLink(q)){$('#hq').value='';linkStart(q);return}if(q){LS.set('parksuche',q);location.hash='suche'}};
 }
@@ -1414,7 +1414,7 @@ const BSTILE={R:['Realistisch',0],H:['Hyperrealistisch',10],N:['Anime',20],T:['C
 const BTIERE=[['Braunbaer','🐻 Braunbär'],['Rotfuchs','🦊 Rotfuchs'],['Steinbock','🐐 Steinbock'],['Eisvogel','🐦 Eisvogel'],['Rothirsch','🦌 Rothirsch'],['Pinguine','🐧 Pinguine'],['Giraffen','🦒 Giraffen'],['Luchs','🐱 Luchs'],['Flamingos','🦩 Flamingos'],['Seeotter','🦦 Seeotter']];
 let startTierZufall=null;
 // 2.26: Startbild-Stil (wie Bildstil der App, ausser anders gewählt)
-function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if(st==='K'&&!BSTILE.K)st='T';return st}
+function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if((st==='K'&&!BSTILE.K)||(st==='E'&&!BSTILE.E))st='T';return st}
 function istStreifen(){return !!BSTILE[startStilAkt()]}
 function startBalken(){
   const st=startStilAkt();
@@ -1594,7 +1594,7 @@ function filterFenster(ortFokus){
 // Filter-Fenster schliessen, wenn eine andere Seite kommt
 window.addEventListener('hashchange',()=>{if(!/^#(naehe|liste)$/.test(location.hash))filterZu()});
 // Eigene Titelfotos in Park-Karten laden
-function pbildLaden(){$$('[data-pbild]:not([data-pgel])').forEach(async el=>{el.dataset.pgel=1;const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.firstChild.textContent=''}})}
+function pbildLaden(){$$('[data-pbild]:not([data-pgel])').forEach(async el=>{el.dataset.pgel=1;const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.firstChild.textContent=''}})}
 // 2.27: Schlanke Park-Karte mit Etiketten (In der Nähe und Suchen)
 function zeile(x){
   const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id],o=offenJetzt(x.zeiten),f=fahrzeit(x);
@@ -1605,7 +1605,7 @@ function zeile(x){
   if(besuche.some(v=>v.park===x.id))et.push('<i>Besucht</i>');
   if(wunsch.includes(x.id))et.push('<i>Wunschliste</i>');
   if(favs.includes(x.id))et.push('<i>Favorit</i>');
-  return `<div class="pz" data-park="${esc(x.id)}"><div class="bi" style="background-color:${a.farbe}" data-pbild="${esc(x.id)}">${a.ic}</div>
+  return `<div class="pz" data-park="${esc(x.id)}"><div class="bi" style="${phStyle(x,a,1)}" data-pbild="${esc(x.id)}">${phIc(x,a)}</div>
     <div class="tx"><b>${esc(x.name)}</b><span>${esc([a.name,x.ort||x.adresse].filter(Boolean).join(' · '))}</span>${et.length?`<div class="etk">${et.join('')}</div>`:''}</div>
     ${x.km!=null?`<div class="ds"><b>${km(x.km)}</b>${f?`<small>${fzText(f)}</small>`:''}</div>`:''}</div>`;
 }
@@ -5172,12 +5172,13 @@ function zooListe(pid){
 // ============================================================
 // --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | symbol | foto | R | H | N | T ---
 // 2.17: Eigene Tierbilder von Roman in 4 Stilen, Ordner tierbilder/R, /H, /N, /T (Dateiname = tbSlug(Tiername).webp)
-const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon',K:'📖 Kinderbuch'};
+const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon',K:'📖 Kinderbuch',E:'😀 Emoji'};
 // 2.26: Bildstil der App (gilt überall, einzelne Orte können abweichen)
-const APPSTILE=[['R','Realistisch'],['H','Hyperrealistisch'],['N','Anime'],['T','Cartoon'],['K','Kinderbuch']];
+const APPSTILE=[['R','Realistisch'],['H','Hyperrealistisch'],['N','Anime'],['T','Cartoon'],['K','Kinderbuch'],['E','Emoji']];
 const appStil=()=>einst.bildStil||'';
 // Fehlen Kinderbuch-Bilder, nimmt die App Cartoon (beim Pass: Bilderbuch)
-const ersatzStil=(st,ort)=>st==='K'?(ort==='pass'?'B':'T'):st;
+// 2.31: Emoji-Stil ohne eigene Bilder: Cartoon (beim Pass: Abenteuer-Sticker)
+const ersatzStil=(st,ort)=>st==='K'?(ort==='pass'?'B':'T'):st==='E'?(ort==='pass'?'C':'T'):st;
 // Dateiname aus dem Tiernamen: Kleinbuchstaben, ä = ae, ö = oe, ü = ue, ß = ss, Akzente weg, sonst Bindestrich
 const tbSlug=n=>String(n||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -5203,6 +5204,31 @@ function kachelBild(name,ic){
   if(TBSTIL[st]&&kbHat(st,sl))return `<img class="kbs" src="kategoriebilder/${st}/${sl}.webp" alt="${ic}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
   return `<span class="em">${ic}</span>`;
 }
+// 2.31: Platzhalterbilder für Parks ohne eigenes Foto: parkbilder/<Stil>/<art>-<n>.webp (3 Varianten pro Parkart)
+let PBL=LS.get('pbliste',null);
+async function pbListeLaden(){
+  try{const r=await fetch('parkbilder/liste.json',{cache:'no-cache'});if(!r.ok)return false;
+    const d=await r.json(),neu=JSON.stringify(d)!==JSON.stringify(PBL);PBL=d;LS.set('pbliste',d);return neu}catch(e){return false}
+}
+// Gibt die Bild-Adresse zurück oder '' (dann bleibt Farbe + Emoji)
+function parkPlatzhalter(x){
+  if(!x||!PBL)return '';
+  const art=ART[x.art]?x.art:'andere';
+  // Variante fest pro Park (gleicher Park = immer gleiches Bild)
+  let h=0;for(const c of String(x.id||x.name||''))h=(h*31+c.charCodeAt(0))>>>0;
+  const st=appStil()||'E';
+  // Alle Varianten dieser Parkart in einem Stil (z. B. zoo-1 … zoo-4); eine davon fest pro Park
+  const wahl=f=>{const v=(PBL[f]||[]).filter(d=>d.startsWith(art+'-')).sort();return v.length?`parkbilder/${f}/${v[h%v.length]}.webp`:''};
+  // Reihenfolge: gewählter Stil → (Kinderbuch: Cartoon) → Tierbild der Parkart → Emoji-Parkbild
+  for(const f of [st,...(st==='K'?['T']:[])]){const u=wahl(f);if(u)return u}
+  // Noch keine Parkbilder in diesem Stil: typisches Tierbild der Parkart im gleichen Stil, sonst Emoji-Parkbild
+  if(st!=='E'){const sl=ART_TIER[art],ts=ersatzStil(st);if(TBL&&/^[RHNTK]$/.test(ts)&&tbHat(ts,sl))return `tierbilder/${ts}/${sl}.webp`}
+  return wahl('E');
+}
+// Stil-Angabe für ein Kachel-Feld: Farbe, dazu Platzhalterbild falls vorhanden
+// lage 1 = kleines Quadrat, 2 = breite Karte (Szene etwas unter der Mitte zeigen)
+const phStyle=(x,a,lage)=>{const u=parkPlatzhalter(x);return `background-color:${a.farbe}${u?`;background-image:url('${u}')${lage===1?';background-position:50% 45%':lage===2?';background-position:50% 42%':''}`:''}`};
+const phIc=(x,a)=>parkPlatzhalter(x)?'&#8203;':a.ic;
 // Welcher Stil gilt? ctx 'entd'/'druck' = Entdecker (eigene Einstellung, sonst wie Tierwelt)
 function tierStil(ctx){
   let st=einst.tierBild||'emoji';
@@ -6700,7 +6726,7 @@ async function blatt(id){
     ['🏖️','Ferienzeit',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['🚗','Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['👨‍👩‍👧','Dabei',v?.dabei]].filter(m=>m[2]);
   const gruppen=K(id).map(gr=>({gr,n:gruppenNote(id,gr),f:GFARBE[gr.k]||'#1f5f4a'}));
   return `<div class="blatt"><div class="s1">
-   <div class="hero">${titel?`<img src="${titel}" alt="">`:`<div class="ic">${a.ic||'🐾'}</div>`}<div class="ov"></div>
+   <div class="hero">${titel?`<img src="${titel}" alt="">`:parkPlatzhalter(x)?`<img src="${parkPlatzhalter(x)}" alt="">`:`<div class="ic">${a.ic||'🐾'}</div>`}<div class="ov"></div>
     <div class="tx"><div class="brand">Wertungsblatt · ${esc(a.name)}</div><h1>${esc(x.name)}</h1><div class="ort">${esc(x.ort||x.adresse||'')}</div></div>
     <div class="badge"><b>${de1(g)}</b>${g!=null?sterne(g):''}<small>von 5 Sternen</small></div></div>
    <div class="mid">
@@ -6795,7 +6821,7 @@ function einstellungen(ber){
     ['foto','📷 Fotos (Wikipedia)',lwF?`<img src="${esc(lwF)}" alt="">`:em('📷'),'braucht beim ersten Mal Internet'],
     ...Object.entries(TBSTIL).map(([k,t])=>[k,t,tierBild('Löwe','Säugetier',null,k),anzTxt(k)])];
   // 2.26: «Wie Bildstil der App» als erste Wahl bei den Ausnahmen
-  const APPOPT=[...(appStil()?[]:[['','Noch nicht gewählt',em('🎨'),'Tippe hier und wähle einen Stil']]),...APPSTILE.map(([k,t])=>[k,TBSTIL[k],tierBild('Löwe','Säugetier',null,k),k==='K'&&!tbAnz('K')?'Bilder folgen, bis dahin Cartoon':''])];
+  const APPOPT=[...(appStil()?[]:[['','Noch nicht gewählt',em('🎨'),'Tippe hier und wähle einen Stil']]),...APPSTILE.map(([k,t])=>[k,TBSTIL[k],tierBild('Löwe','Säugetier',null,k),k==='K'&&!tbAnz('K')?'Bilder folgen, bis dahin Cartoon':k==='E'&&!tbAnz('E')?'Eigene Emoji-Bilder folgen, bis dahin normale Emojis':''])];
   const TBOPT2=[['app','🔁 Wie Bildstil der App',tierBild('Löwe','Säugetier',null,appStil()||'emoji'),appStil()?TBSTIL[appStil()]:'noch nicht gewählt'],...TBOPT];
   // Startbalken: Vorschau pro Stil, Tier und Welt
   const stA=einst.startStil||'R',tI=Math.max(0,BTIERE.findIndex(b=>b[0]===einst.startTier));
@@ -7896,6 +7922,7 @@ const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(ein
 darstellung();leisteZeichnen();route();gemeinsamLaden();newsStart();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
 kbListeLaden().then(ch=>{if(ch&&/^#lex/.test(location.hash))route()}); // 2.28: Liste der Kategorie-Bilder
+pbListeLaden().then(ch=>{if(ch&&(!location.hash||/^#(naehe|start|home|wunsch|fav|park)/.test(location.hash)))route()}); // 2.31: Liste der Park-Platzhalterbilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
