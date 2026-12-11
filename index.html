@@ -10100,7 +10100,7 @@ function familieIch(){
 //   Mit kommen: alle Daten wie bisher + Einstellungen (ohne gerätebezogene). Fotos bleiben auf dem Gerät.
 // ============================================================
 // Öffentliche Adresse und Publishable key der Familien-Datenbank (dürfen öffentlich sein, schützen tut das Familien-Passwort)
-const FEST={url:'https://bspoieckscpeeoldzhkj.supabase.co',key:''};
+const FEST={url:'https://bspoieckscpeeoldzhkj.supabase.co',key:'sb_publishable_YAHbkFWrOsetdTHWCQGtOA_zynxgYrd'};
 const zielDB=()=>ONL.url&&ONL.key?{url:ONL.url,key:ONL.key}:(FEST.url&&FEST.key?FEST:null);
 const geraetLink=t=>location.origin+location.pathname+'#geraet='+b64u(JSON.stringify({u:ONL.url,k:ONL.key,t}));
 let GLINK=null;   // offener Geräte-Link {u,k,t,anzeige}
