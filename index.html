@@ -810,6 +810,15 @@ const ART = {
   streichel:{name:'Streichelzoo',      farbe:'#d07a2a', ic:'🐐'},
   aquarium: {name:'Aquarium',          farbe:'#1b6fa8', ic:'🐠'},
   safari:   {name:'Safari-Park',       farbe:'#b8862b', ic:'🦒'},
+  // 2.46: neue, feinere Parkarten (Bild pro Art, sonst Bild der Haupt-Art)
+  wildgehege:{name:'Wildgehege / Hirschpark',farbe:'#7a8f3a',ic:'🦌',haupt:'tierpark'},
+  baeren:   {name:'Bären- und Wolfspark',farbe:'#7a5236',ic:'🐻',haupt:'tierpark'},
+  greif:    {name:'Greifvogelpark / Falknerei',farbe:'#8a6a3a',ic:'🦅',haupt:'vogel'},
+  bauernhof:{name:'Bauernhof / Erlebnishof',farbe:'#b5523a',ic:'🐄',haupt:'streichel'},
+  vivarium: {name:'Vivarium / Reptilienzoo',farbe:'#4f7d3a',ic:'🦎',haupt:'aquarium'},
+  schmetterling:{name:'Schmetterlingshaus',farbe:'#b0569a',ic:'🦋',haupt:'andere'},
+  affen:    {name:'Affenpark',         farbe:'#8a5a2b', ic:'🐒',haupt:'zoo'},
+  natur:    {name:'Naturzentrum / Museum',farbe:'#3f7d6a',ic:'🔭',haupt:'andere'},
   andere:   {name:'Anderes',           farbe:'#6d6f6c', ic:'🐾'}
 };
 
@@ -1003,8 +1012,17 @@ function sterne(v){if(v==null)return '<span class="muted">noch keine</span>';con
 // ---------- OpenStreetMap: Art des Parks bestimmen ----------
 function artVon(t){
   const z=t.zoo||'', n=(t.name||'').toLowerCase();
+  // 2.46: feinere Arten zuerst (nach Name)
+  if(/schmetterling|papillon|farfall|butterfl|insekt/.test(n))return 'schmetterling';
+  if(/reptil|terrar|vivari|schlange|krokodil|rettili|reptile/.test(n))return 'vivarium';
+  if(/greifvogel|falkn|adlerwarte|adler-|adlerpark|rapaces|rapaci|falconry/.test(n)||/falconry/.test(z))return 'greif';
+  if(/b[äa]ren(?!schl)|wolf(s)?park|wolfsgehege|bear|orso|loup/.test(n))return 'baeren';
+  if(/affen|singe|monkey|scimmi/.test(n))return 'affen';
+  if(/bauernhof|erlebnishof|archehof|arche-hof|ferme|fattoria|alpaka|lama-|kamelhof|gnadenhof/.test(n)||/farm/.test(z))return 'bauernhof';
+  if(/naturzentr|naturama|museum|naturstation|besucherzentr/.test(n))return 'natur';
+  if(/hirsch|wildgehege|damwild|rotwild|cerf/.test(n))return 'wildgehege';
   if(t.tourism==='aquarium'||/aquarium/.test(z))return 'aquarium';
-  if(/petting/.test(z)||/streichel/.test(n))return 'streichel';
+  if(/petting/.test(z)||/streichel|kinderzoo|kleintier/.test(n))return 'streichel';
   if(/bird|aviary|falconry/.test(z)||/vogel|bird|storch|greif|falk|adler/.test(n))return 'vogel';
   if(/safari/.test(z)||/safari/.test(n))return 'safari';
   if(/wildlife|enclosure/.test(z)||/tierpark|wildpark|wildgehege|hirschpark|wildnis/.test(n))return 'tierpark';
@@ -1812,7 +1830,8 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('vollk
 // --- Detailseite Park ---
 // Park-Seite (neu): Titelbild, runde Schnellknöpfe, Notenleiste, Info-Kasten, Liste mit Unterseiten
 // 2.31: Typisches Tierbild pro Parkart im Bildstil der App (wenn kein Foto da ist)
-const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen'};
+const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen',
+  wildgehege:'damhirsch',baeren:'braunbaer',greif:'steinadler',bauernhof:'kuh',vivarium:'chamaeleon',schmetterling:'tagpfauenauge',affen:'berberaffe',natur:'eichhoernchen'};
 function artBild(x){
   if(typeof parkPlatzhalter==='function'){const u=parkPlatzhalter(x);if(u)return u}   // Platzhalter-Bilder (eigener Thread)
   if(appStil()==='E')return '';   // Stil «Emoji»: kein Tierbild als Ersatz
@@ -5002,8 +5021,10 @@ function vzDazu(d,su){
 function vzArt(s){
   const t=s[4]||'',n=s[1]||'';
   if(/Aquarium/.test(t))return artVon({tourism:'aquarium',name:n});
+  // 2.46: feinere Arten nach Name (z. B. Falknerei, Bauernhof, Vivarium)
+  const fein=artVon({name:n});if(fein!=='andere'&&fein!=='aquarium'&&fein!=='natur')return fein;
+  if(/Museum|Naturzentrum/.test(t)&&!/voli[eè]re|vogel/i.test(n))return /aquarium|vivarium/i.test(n)?'aquarium':'natur';
   if(/Vogel|Naturzentrum/.test(t)||/voli[eè]re|vogel/i.test(n))return 'vogel';
-  if(/Museum/.test(t))return /aquarium|vivarium/i.test(n)?'aquarium':'andere';
   const a=artVon({tourism:'zoo',name:n});
   return /Tierpark|Tierstandort/.test(t)&&a==='zoo'?'tierpark':a;
 }
@@ -5270,11 +5291,13 @@ function parkPlatzhalter(x){
   let h=0;for(const c of String(x.id||x.name||''))h=(h*31+c.charCodeAt(0))>>>0;
   const st=appStil()||'E';
   // Alle Varianten dieser Parkart in einem Stil (z. B. zoo-1 … zoo-4); eine davon fest pro Park
-  const wahl=f=>{const v=(PBL[f]||[]).filter(d=>d.startsWith(art+'-')).sort();return v.length?`parkbilder/${f}/${v[h%v.length]}.webp`:''};
+  // 2.46: zuerst ein Bild pro Parkart (z. B. streichel.webp: alle Streichelzoos gleich), dann Varianten, dann Bild der Haupt-Art
+  const wahl1=(f,a)=>{const L=PBL[f]||[];if(L.includes(a))return `parkbilder/${f}/${a}.webp`;const v=L.filter(d=>d.startsWith(a+'-')).sort();return v.length?`parkbilder/${f}/${v[h%v.length]}.webp`:''};
+  const wahl=f=>wahl1(f,art)||(ART[art].haupt?wahl1(f,ART[art].haupt):'');
   // Reihenfolge: gewählter Stil → (Kinderbuch: Cartoon) → Tierbild der Parkart → Emoji-Parkbild
   for(const f of [st,...(st==='K'?['T']:[])]){const u=wahl(f);if(u)return u}
   // Noch keine Parkbilder in diesem Stil: typisches Tierbild der Parkart im gleichen Stil, sonst Emoji-Parkbild
-  if(st!=='E'){const sl=ART_TIER[art],ts=ersatzStil(st);if(TBL&&/^[RHNTK]$/.test(ts)&&tbHat(ts,sl))return `tierbilder/${ts}/${sl}.webp`}
+  if(st!=='E'){const sl=ART_TIER[art]||ART_TIER.andere,ts=ersatzStil(st);if(TBL&&/^[RHNTK]$/.test(ts)&&tbHat(ts,sl))return `tierbilder/${ts}/${sl}.webp`}
   return wahl('E');
 }
 // Stil-Angabe für ein Kachel-Feld: Farbe, dazu Platzhalterbild falls vorhanden
