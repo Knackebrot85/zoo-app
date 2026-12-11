@@ -595,8 +595,15 @@ body.d-handy .hero.bild.strip{min-height:130px;background-position:88% center}bo
 .qtext{font-size:20px;font-weight:800;text-align:center;line-height:1.35}
 textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)}
 /* Park-Seite: Titelbild, Schnellknöpfe, Notenleiste, Info-Kasten */
-.phero{position:relative;height:clamp(150px,30vw,250px);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--pf),#0d2a20);margin:4px 0 14px}
-.phero img{width:100%;height:100%;object-fit:contain;display:block}
+.phero{position:relative;height:clamp(200px,52vw,300px);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--pf),#0d2a20);margin:4px 0 14px}
+.phero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* 2.31: Kamera-Knopf im Titelbild, ruhigere Notenkästchen, Info-Zeilen */
+.phcam{position:absolute;right:12px;top:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.93);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.phcam svg{width:22px;height:22px;fill:none;stroke:#1f5f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phov{z-index:2}.phero img[hidden]{display:none}
+.pbew{width:100%;margin:14px 0 12px}
+.pinfo{padding:4px 14px}.pinfo>p,.pinfo>details{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}.pinfo>:last-child{border-bottom:0}
+.pinfo>p,.pinfo summary{margin:0}
 .phic{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,14vw,110px)}
 .phov{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.55));display:flex;flex-wrap:wrap;gap:4px}
 .phov .tag{background:rgba(255,255,255,.93);color:#1d2a24;border:0;font-weight:800}
@@ -607,7 +614,7 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 .pnoten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}
 .pn b{font-size:24px;line-height:1.15}.pn small{color:var(--mute);font-size:12px;margin-top:2px}
-.pn .muted{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--sun)}
+.pn .muted{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:var(--mute)}.pn .st{color:#e0a400;font-size:13px}
 .pinfo p,.pinfo summary{margin:6px 0;display:flex;gap:10px;align-items:baseline;cursor:pointer}
 .pinfo summary{list-style:none}.pinfo summary::-webkit-details-marker{display:none}
 .pbeschr p:first-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:4px 0;cursor:pointer}
@@ -1644,6 +1651,15 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('vollk
 
 // --- Detailseite Park ---
 // Park-Seite (neu): Titelbild, runde Schnellknöpfe, Notenleiste, Info-Kasten, Liste mit Unterseiten
+// 2.31: Typisches Tierbild pro Parkart im Bildstil der App (wenn kein Foto da ist)
+const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen'};
+function artBild(x){
+  if(typeof parkPlatzhalter==='function'){const u=parkPlatzhalter(x);if(u)return u}   // Platzhalter-Bilder (eigener Thread)
+  if(appStil()==='E')return '';   // Stil «Emoji»: kein Tierbild als Ersatz
+  const sl=ART_TIER[x.art]||ART_TIER.andere;
+  for(const st of [ersatzStil(appStil()||'T'),'T'])if(/^[RHNTK]$/.test(st)&&tbHat(st,sl))return `tierbilder/${st}/${sl}.webp`;
+  return '';
+}
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('park',x.name);verlaufMerken('gesehen',id); // 2.28: für «Zuletzt angesehen»
@@ -1653,47 +1669,53 @@ async function park(id){
   // Runder Schnellknopf (wie bei iPhone-Kontakten)
   const rk=(ic,txt,attr)=>`<button class="pk" ${attr}><span>${ic}</span>${txt}</button>`;
   // Zeile in der Liste unten (mit Pfeil)
-  const zl=(ic,farbe,t,s,go)=>`<div class="card" data-go="${go}"><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="muted" style="font-size:22px">›</span></div>`;
+  const zl=(ic,farbe,t,s,attr)=>`<div class="card" ${attr}><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="muted" style="font-size:22px">›</span></div>`;
+  const bg=titel||artBild(x);
   $('#view').innerHTML=`
-    <div class="phero" style="--pf:${a.farbe}">${titel?`<img src="${titel}" alt="">`:`<img id="phimg" alt="" hidden><div class="phic">${a.ic}</div>`}
-      <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}${o?`<span class="tag">${o.offen?'🟢':'🔴'} ${o.txt}</span>`:''}</div></div>
+    <div class="phero" style="--pf:${a.farbe}">${bg?`<img src="${bg}" alt="">`:`<div class="phic">${a.ic}</div>`}${titel?'':'<img id="phimg" alt="" hidden>'}
+      <button class="phcam" id="phcam" title="Eigenes Titelfoto" aria-label="Eigenes Titelfoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}</div></div>
     <div class="pknopf">
       ${rk('🧭','Route','id="pnav"')}
-      ${rk('🌐','Website',`data-href="${esc(webAdr(x)||webLink(x))}" id="pwk"`)}
-      ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):''}
+      ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):rk('🌐','Website',`data-href="${esc(webAdr(x)||webLink(x))}" id="pwk"`)}
       ${rk(w?'💚':'🤍','Wunsch','id="wb"')}
       ${rk(f?'⭐':'☆','Favorit','id="fb"')}
-      ${rk('📄','PDF',`data-blatt="${esc(id)}"`)}
+      ${rk('📅','Besuch',`data-go="besuch-neu-${esc(id)}"`)}
     </div>
+    <button class="btn pbew" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
     <div class="pnoten">
-      <div class="pn" data-go="bewerten-${esc(id)}"><b>${g!=null?de1(g):'–'}</b><span class="muted">${g!=null?'★'.repeat(Math.round(g)):'noch keine'}</span><small>Meine Wertung</small></div>
-      <div class="pn" data-href="${esc(gBew(x))}"><b>${b?.google?esc(b.google):'–'}</b><span class="muted">${b?.google?'★ Google':'öffnen ↗'}</span><small>Google</small></div>
-      <div class="pn" data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"><b>${bs.length}</b><span class="muted">${bs.length?'zuletzt '+datumCH(bs[0].datum):'noch nie'}</span><small>Besuche</small></div>
-    </div>
-    <div class="row">
-      <button class="btn sun" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
-      <button class="btn alt" data-go="besuch-neu-${esc(id)}">📓 Besuch eintragen</button>
+      <div class="pn" data-go="bewerten-${esc(id)}"><b>${g!=null?de1(g):'–'}</b>${g!=null?`<span class="st">${'★'.repeat(Math.round(g))}</span>`:''}<small>Meine Note</small></div>
+      <div class="pn" data-href="${esc(gBew(x))}"><b>${b?.google?esc(b.google):'–'}</b>${b?.google?'<span class="st">★</span>':''}<small>Google ↗</small></div>
+      <div class="pn" data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"><b>${bs.length}</b>${bs.length?`<span class="muted">zuletzt ${datumCH(bs[0].datum)}</span>`:''}<small>Besuche</small></div>
     </div>
     <div class="box pinfo">
-      ${x.adresse?`<p>🏠 <span>${esc(x.adresse)}</span></p>`:''}
       ${zt?`<details><summary>🕒 <span>${o?esc(o.txt[0].toUpperCase()+o.txt.slice(1)):'Öffnungszeiten'} <span class="muted">· alle Zeiten ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(zt)}</p></details>`:''}
       ${!zt&&b?.zeitenWeb?`<details><summary>🕒 <span>Öffnungszeiten <span class="muted">· von der Website ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(b.zeitenWeb.text)}</p></details>`:''}
+      ${x.adresse?`<p>📍 <span>${esc(x.adresse)}</span></p>`:''}
       ${hatPreis(b?.preise)?`<p>🎟️ <span>${esc(preisText(b.preise))}</span></p>`:''}
-      <p id="pweb">🌐 <span>${webAdr(x)?`<a href="${esc(webAdr(x))}" target="_blank" rel="noopener">${esc(webKurz(webAdr(x)))}</a>`:`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">Website suchen (Google)</a>`}</span></p>
-      ${!x.adresse&&!zt&&!b?.zeitenWeb&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
+      <p id="pweb">🌐 <span>${webAdr(x)?`<a href="${esc(webAdr(x))}" target="_blank" rel="noopener">${esc(webKurz(webAdr(x)))}</a>`:`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">Website suchen</a>`}</span></p>
+      ${!x.adresse&&!zt&&!b?.zeitenWeb&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben bearbeiten».</p>':''}
     </div>
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="list">
-      ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Karte, Zeiten, Preise, Parkplan','info-'+esc(id))}
-      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen','abgl-'+esc(id))}
-      ${zl('🔗','#2a7ab0','Infos aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere','link-'+esc(id))}
-      ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste','zt-'+esc(id))}
-      ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
-      ${zl('✏️','#5b5e58','Angaben korrigieren / ergänzen','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
+      ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste',`data-go="zt-${esc(id)}"`)}
+      ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Zeiten, Preise, Parkplan',`data-go="info-${esc(id)}"`)}
+      ${zl('📓','#7d5530','Meine Besuche',bs.length?bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum):'Noch keine · Besuch eintragen',`data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"`)}
+      ${zl('📄','#e0634b','Wertungsblatt (PDF)','Drucken oder teilen',`data-blatt="${esc(id)}"`)}
+      ${zl('✏️','#5b5e58','Angaben bearbeiten','Korrigieren, aus Link, online abgleichen','id="pedit"')}
     </div>
     ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}</p>`}`;
+  // Eigenes Titelfoto wählen
+  $('#phcam').onclick=async()=>{const f=await fotoWaehlen();if(f){merke(id);const bb=B(id);if(bb.titel)DB.del(bb.titel);bb.titel=f;spar();park(id)}};
+  // Angaben bearbeiten: Auswahl
+  $('#pedit').onclick=()=>{const d=dialog(`<h3 style="margin-top:0">Angaben bearbeiten</h3><div class="list">
+      ${zl('✏️','#5b5e58','Selbst korrigieren','Adresse, Zeiten, Website, Preise',`data-go="neu-${esc(id)}"`)}
+      ${zl('🔗','#2a7ab0','Aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere',`data-go="link-${esc(id)}"`)}
+      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen',`data-go="abgl-${esc(id)}"`)}
+    </div><div class="row"><button class="btn alt" id="pez">Schliessen</button></div>`);
+    d.querySelector('#pez').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()))};
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
   vzLaden().then(d=>{if(!d)return;
@@ -6543,7 +6565,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.32 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.33 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
