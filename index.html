@@ -509,6 +509,9 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .ep .eph2 .fig.q{border-radius:0;object-fit:contain;width:40mm;height:40mm}
 .ep .eph2 .k,.ep .eph2 h1,.ep .eph2 div{text-shadow:0 .4mm 1.5mm rgba(0,0,0,.6)}.ep .eph2 .nm{position:relative;text-shadow:none}
 .ep .eph .k{font-weight:900;font-size:11pt}.ep .eph h1{margin:1mm 0;font-size:22pt;color:#fff}
+.plk{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:4px solid #e0201b;border-radius:50%;pointer-events:none;box-sizing:border-box}
+.plk.on{box-shadow:0 0 0 4px rgba(224,32,27,.3)}
+.pln{position:absolute;transform:translate(-50%,19px);background:#e0201b;color:#fff;font-weight:800;font-size:11px;padding:1px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
 .ep .nm{background:#fff;color:#1d2b24;border-radius:10px;padding:2mm 3mm;font-weight:800;min-width:55mm}.ep .nm span{display:inline-block;width:40mm;border-bottom:1.5px dotted #888;margin-left:2mm}
 .ep .anl{font-size:12pt;font-weight:800;margin:4mm 0}
 .epg{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
@@ -6386,7 +6389,7 @@ async function liste(id){
     <div class="chips scroll">${vor.slice(0,50).map(v=>`<button class="chip ${st(v)==='ja'?'bek':ps&&ps.hatDaten?'unbek':''}" data-ev="${esc(v)}">${st(v)==='ja'?'✓ ':''}${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
     ${l.park?'<div class="row"><button class="btn" id="eal">📋 Alle Tiere dieses Zoos</button></div>':''}
     <div class="row"><button class="btn alt" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="emehr" aria-expanded="false">⋯ Weitere Aktionen</button></div>
-    <div class="aktl" id="eakt" hidden><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
+    <div class="aktl" id="eakt" hidden>${l.park&&planBildEintrag(l.park)?'<button class="btn alt" id="epl">🗺️ Tiere auf dem Parkplan</button>':''}<button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
     ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
   $$('[data-lpe]').forEach(c=>c.onclick=()=>{l.person=c.dataset.lpe;spar();liste(id)});
   // Bildstil der Tiere im Entdecker (gilt auch für den Pass)
@@ -6409,6 +6412,7 @@ async function liste(id){
   liste.versucht??=new Set();
   if(ps&&!ps.osmGeprueft&&!liste.laeuft&&!liste.versucht.has(l.park)){liste.laeuft=1;liste.versucht.add(l.park);parkTiereOSM(l.park).then(o=>{liste.laeuft=0;if(location.hash==='#liste-'+id)liste(id)})}
   $$('[data-et]').forEach(el=>el.onclick=()=>{const t=l.tiere[+el.dataset.et];t.ok?zuruecksetzenDialog(l,t):abhakenDialog(l,t)});
+  if($('#epl'))$('#epl').onclick=()=>location.hash='lplan-'+id;
   $('#ebe').onclick=()=>{$('.entd').classList.toggle('edit');
     const nn=$('#ebe').dataset.on?null:1;$('#ebe').dataset.on=nn||'';$('#ebe').textContent=nn?'✓ Fertig':'✏️ Bearbeiten';
     if(!nn){const t=$('#lnm');if(t){l.name=t.value.trim()||l.name;spar();liste(id)}}else $('.entd').insertAdjacentHTML('beforebegin',`<label>Name der Liste</label><input id="lnm" value="${esc(l.name)}">`)};
@@ -6610,7 +6614,7 @@ function passDialog(l){
   pdfHilfeLaden();   // im Hintergrund vorladen, damit «PDF» sofort startet
   const vor=LS.get('passwahl',{});
   const w={stil:PSTILE.some(p=>p[0]===vor.stil)?vor.stil:(appStil()?ersatzStil(appStil(),'pass'):'R'),welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:'',
-    tb:tierStil('druck'),name:pers(l.person)?.name||''};
+    tb:vor.tb||tierStil('druck'),name:pers(l.person)?.name||''};
   if(!ESTILE.some(e=>e[0]===w.tb))w.tb='R';
   const d=dialog('<p><span class="spin"></span> Bilder werden geladen …</p>');
   const zeichne=async()=>{
@@ -6644,9 +6648,9 @@ function passDialog(l){
     d.querySelector('#pab2').onclick=()=>d.remove();
     const los=modus=>{
       const [a,k]=(w.figur||(liste[Math.floor(Math.random()*liste.length)]||[]).join('/')).split('/');
-      LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art});
-      if(einst.entdBild!==w.tb){einst.entdBild=w.tb;spar()}   // gewählter Tierbild-Stil gilt auch in der Liste
-      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:'',quadrat:!!PNEU[w.stil],name:w.name.trim()},modus,d)};
+      // Pass-Stil, Welt und Tierbilder werden je für sich gemerkt (unabhängig voneinander und von der Liste)
+      LS.set('passwahl',{stil:w.stil,welt:w.welt,art:w.art,tb:w.tb});
+      entdeckerDruck(l,a||'m',{balken:P.balken[w.welt],figur:a&&k?P[a][k]:'',quadrat:!!PNEU[w.stil],name:w.name.trim(),tb:w.tb},modus,d)};
     d.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>los(b.dataset.pm));
   };
   zeichne();
@@ -6669,23 +6673,106 @@ async function entdeckerDruck2(l,art,bilder,modus,d){
   const sta=t=>{const e=d?.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
-  if(tierStil('druck')==='foto'&&navigator.onLine){sta('Tierfotos werden geholt …');const lc=LS.get('lexcache',{}),fehlt=l.tiere.map(t=>lexFinde(t.n)?.w||t.n).filter(w=>!lc[w]);
+  if(!bilder?.tb&&tierStil('druck')==='foto'&&navigator.onLine){sta('Tierfotos werden geholt …');const lc=LS.get('lexcache',{}),fehlt=l.tiere.map(t=>lexFinde(t.n)?.w||t.n).filter(w=>!lc[w]);
     if(fehlt.length)await mitZeit(Promise.all(fehlt.map(w=>wikiKurz(w).catch(()=>null))),3000)}
   sta('Eigene Fotos werden geladen …');
   // Eigene Fotos und Parkplan aus dem Speicher (mit Zeitlimit: der Fotospeicher antwortet auf dem iPhone manchmal nicht)
   const fotos=(await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[])).map(u=>typeof u==='string'?u:null);
   sta('Seiten werden zusammengestellt …');
-  let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
-  if(pd)plan=pd.typ==='netz'?(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(pd.url||'')?pd.url:''):await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
-  if(plan&&typeof plan!=='string')plan='';
+  const plan=l.park?await planBildLaden(l.park):'';
+  const planHtml=plan?await planMitKreisen(l,plan):'';
   const html=`<div class="dp ep">
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig${bilder.quadrat?' q':''}" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${bilder?(bilder.name?esc(bilder.name):''):pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${bilder?(bilder.name?esc(bilder.name):''):pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
     <p class="anl">Findest du alle Tiere? Male das Kästchen aus, wenn du ein Tier entdeckt hast! ✏️</p>
-    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'druck')}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
+    <div class="epg">${l.tiere.map((t,i)=>`<div class="epc">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'druck',bilder?.tb)}<div class="epn"><span class="bx"></span><b>${esc(t.n)}</b></div>${lexFinde(t.n)?`<div class="ef">${esc(lexFinde(t.n).fakt)}</div>`:''}</div>`).join('')}</div>
     <div class="epf">Ich habe <span class="ln"></span> von ${l.tiere.length} Tieren entdeckt! ⭐⭐⭐</div></div>
-    ${plan?`<div class="dp"><h2>🗺️ Parkplan</h2><img src="${plan}" style="width:100%;max-height:250mm;object-fit:contain" alt=""><p class="muted">Tipp: Kreise die Tiere auf dem Plan ein!</p></div>`:''}`;
+    ${planHtml}`;
   return ausgeben(modus,html,'Entdecker-Pass '+(l.name||''),{},d);
+}
+
+// ============================================================
+//   2.69: Tiere auf dem Parkplan einkreisen
+//   Gespeichert pro Park: bew[pid].planMarken = { tierSchluessel: {x, y, auto} }  (x/y = 0…1 auf dem Bild)
+// ============================================================
+// Eintrag des Parkplans, wenn es ein Bild ist (PDF geht nicht)
+function planBildEintrag(pid){return bew[pid]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||(d.typ==='netz'&&/\.(jpe?g|png|webp|gif)(\?|$)/i.test(d.url||'')))||null}
+async function planBildLaden(pid){
+  const pd=planBildEintrag(pid);if(!pd)return '';
+  const u=pd.typ==='netz'?pd.url:await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
+  return typeof u==='string'?u:'';
+}
+// Bildgrösse lesen (für Kreise an der richtigen Stelle)
+function bildMasse(src){return mitZeit(new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=()=>ok(null);i.src=src}),6000,null)}
+// Parkplan-Seite für den Pass: Bild mit roten Kreisen und Tiernamen
+async function planMitKreisen(l,plan){
+  const m=bew[l.park]?.planMarken||{},ms=await bildMasse(plan);
+  const breit=ms&&ms[1]/ms[0]*186>250?(250*ms[0]/ms[1]).toFixed(1)+'mm':'100%';   // nicht höher als 250 mm
+  const kreise=l.tiere.map(t=>[t,m[tkey(t.n)]]).filter(x=>x[1]).map(([t,p])=>
+    `<div style="position:absolute;left:${(p.x*100).toFixed(2)}%;top:${(p.y*100).toFixed(2)}%;width:11mm;height:11mm;margin:-5.5mm 0 0 -5.5mm;border:.9mm solid #e0201b;border-radius:50%;box-sizing:border-box"></div>
+     <div style="position:absolute;left:${(p.x*100).toFixed(2)}%;top:${(p.y*100).toFixed(2)}%;margin:5.8mm 0 0 0;transform:translateX(-50%);background:#e0201b;color:#fff;font-weight:800;font-size:2.6mm;padding:.3mm 1.2mm;border-radius:1.5mm;white-space:nowrap">${esc(t.n)}</div>`).join('');
+  return `<div class="dp"><h2>🗺️ Parkplan</h2><div style="position:relative;width:${breit};margin:0 auto"><img src="${plan}" style="display:block;width:100%;height:auto" alt="" class="nofit">${kreise}</div>
+    <p class="muted">${kreise?'Rot eingekreist: hier findest du die Tiere!':'Tipp: Kreise die Tiere auf dem Plan ein!'}</p></div>`;
+}
+// Seite: Tiere auf dem Plan markieren (antippen) oder automatisch suchen lassen
+async function listePlan(id){
+  const l=listen.find(x=>x.id===id);if(!l||!l.park){location.hash='entd';return}
+  seite('entd','🗺️ Tiere auf dem Parkplan');
+  const plan=await planBildLaden(l.park);
+  if(!plan){$('#view').innerHTML='<p>Für diesen Park ist kein Parkplan als Bild gespeichert. Speichere ihn auf der Park-Seite unter «Parkplan».</p>';return}
+  const b=B(l.park);b.planMarken??={};const m=b.planMarken;
+  let wahl=(l.tiere.find(t=>!m[tkey(t.n)])||l.tiere[0])?.n||'';
+  const zeichne=()=>{
+    $('#view').innerHTML=`<p class="muted" style="margin-top:0">1. Tier antippen · 2. auf dem Plan antippen, wo es lebt. Oder «Automatisch suchen» lässt die App die Namen auf dem Plan lesen.</p>
+      <div class="chips scroll">${l.tiere.map(t=>`<button class="chip ${t.n===wahl?'on':''}" data-pt="${esc(t.n)}">${m[tkey(t.n)]?'⭕ ':''}${esc(t.n)}</button>`).join('')}</div>
+      <div id="plw" style="position:relative;margin:8px 0;touch-action:manipulation;cursor:crosshair"><img id="plb" src="${plan}" alt="Parkplan" class="nofit" style="display:block;width:100%;height:auto;border-radius:12px">
+        ${l.tiere.filter(t=>m[tkey(t.n)]).map(t=>{const p=m[tkey(t.n)];return `<div class="plk ${t.n===wahl?'on':''}" style="left:${p.x*100}%;top:${p.y*100}%"></div><div class="pln" style="left:${p.x*100}%;top:${p.y*100}%">${esc(t.n)}${p.auto?' 🔍':''}</div>`}).join('')}</div>
+      <div class="row"><button class="btn" id="plauto">🔍 Automatisch suchen</button>${m[tkey(wahl)]?`<button class="btn alt" id="plweg">✕ Kreis «${esc(wahl)}» entfernen</button>`:''}<button class="btn alt" id="plzur">✓ Fertig</button></div>
+      <p class="muted" id="plsta">${l.tiere.filter(t=>m[tkey(t.n)]).length} von ${l.tiere.length} Tieren markiert. 🔍 = automatisch gefunden, bitte prüfen.</p>`;
+    $$('[data-pt]').forEach(c=>c.onclick=()=>{wahl=c.dataset.pt;zeichne()});
+    $('#plb').onclick=e=>{if(!wahl)return;const r=e.target.getBoundingClientRect();
+      m[tkey(wahl)]={x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};spar();
+      wahl=(l.tiere.find(t=>!m[tkey(t.n)])||{n:wahl}).n;zeichne()};   // gleich zum nächsten Tier ohne Kreis
+    if($('#plweg'))$('#plweg').onclick=()=>{m[tkey(wahl)]=undefined;Reflect.deleteProperty(m,tkey(wahl));spar();zeichne()};
+    $('#plzur').onclick=()=>location.hash='liste-'+id;
+    $('#plauto').onclick=()=>planAutomatisch(l,plan,m,zeichne);
+  };
+  zeichne();
+}
+// Automatisch: Texterkennung (Tesseract, liegt im Ordner «ocr/», wird erst hier geladen) und Tiernamen suchen
+async function planAutomatisch(l,plan,m,fertig){
+  const sta=t=>{const e=$('#plsta');if(e)e.innerHTML=t};const knopf=$('#plauto');if(knopf)knopf.disabled=true;
+  sta('<span class="spin"></span> Texterkennung wird geladen (nur beim ersten Mal etwas länger) …');
+  try{
+    if(!window.Tesseract&&!await skriptLaden('ocr/tesseract.min.js'))throw new Error('Texterkennung konnte nicht geladen werden (Internet?).');
+    const w=await Tesseract.createWorker('deu',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/',langPath:'ocr/',gzip:false,
+      logger:x=>{if(x.status==='recognizing text')sta('<span class="spin"></span> Plan wird gelesen … '+Math.round(x.progress*100)+' %')}});
+    const ms=await bildMasse(plan);if(!ms)throw new Error('Plan-Bild konnte nicht gelesen werden.');
+    // Bild vorbereiten: Graustufen, kräftiger Kontrast, kleine Pläne vergrössern (Texterkennung liest so viel besser)
+    const z=Math.min(3,Math.max(1,2400/Math.max(ms[0],ms[1])));const cv=document.createElement('canvas');cv.width=Math.round(ms[0]*z);cv.height=Math.round(ms[1]*z);
+    const im=new Image();im.src=plan;await im.decode();const cx=cv.getContext('2d');cx.drawImage(im,0,0,cv.width,cv.height);
+    const px=cx.getImageData(0,0,cv.width,cv.height),dd=px.data;
+    for(let i=0;i<dd.length;i+=4){const g=.3*dd[i]+.59*dd[i+1]+.11*dd[i+2];const v=g<150?0:255;dd[i]=dd[i+1]=dd[i+2]=v}
+    // Lange gerade Linien (Gehege-Ränder, Wege) entfernen: sonst hält die Texterkennung umrahmte Namen für ein Bild
+    const W=cv.width,H=cv.height,L=Math.round(40*z),schwarz=i=>dd[i*4]===0,weiss=i=>{dd[i*4]=dd[i*4+1]=dd[i*4+2]=255};
+    const weg=[];
+    for(let y=0;y<H;y++){let st=-1;for(let x=0;x<=W;x++){const s1=x<W&&schwarz(y*W+x);if(s1&&st<0)st=x;if(!s1&&st>=0){if(x-st>=L)weg.push([y*W+st,x-st,1]);st=-1}}}
+    for(let x=0;x<W;x++){let st=-1;for(let y=0;y<=H;y++){const s1=y<H&&schwarz(y*W+x);if(s1&&st<0)st=y;if(!s1&&st>=0){if(y-st>=L)weg.push([st*W+x,y-st,W]);st=-1}}}
+    weg.forEach(([a,n,sp])=>{for(let k=0;k<n;k++)weiss(a+k*sp)});
+    cx.putImageData(px,0,0);
+    // Zeilen und Wörter mit Lage sammeln (zwei Lese-Arten: normal und «verstreuter Text» wie auf Karten)
+    const teile=[];
+    for(const psm of ['3','11']){await w.setParameters({tessedit_pageseg_mode:psm});const {data}=await w.recognize(cv,{},{blocks:true});
+      (data.blocks||[]).forEach(bl=>bl.paragraphs.forEach(pa=>pa.lines.forEach(li=>{teile.push({t:li.text,b:li.bbox});li.words.forEach(wo=>teile.push({t:wo.text,b:wo.bbox,w:1}))})))}
+    await w.terminate();teile.forEach(x=>{x.b={x0:x.b.x0/z,x1:x.b.x1/z,y0:x.b.y0/z,y1:x.b.y1/z}});cv.width=cv.height=0;
+    let neu=0;
+    for(const t of l.tiere){const k=tkey(t.n);if(m[k]&&!m[k].auto)continue;   // selbst gesetzte Kreise bleiben
+      // zuerst einzelnes Wort, sonst ganze Zeile (für Namen aus mehreren Wörtern)
+      const tr=teile.filter(x=>x.w&&x.t.length>=3&&tierInText(t.n,x.t))[0]||teile.filter(x=>!x.w&&tierInText(t.n,x.t))[0];
+      if(tr){m[k]={x:(tr.b.x0+tr.b.x1)/2/ms[0],y:(tr.b.y0+tr.b.y1)/2/ms[1],auto:1};neu++}}
+    spar();fertig();
+    sta(neu?`✓ ${neu} Tiere auf dem Plan gefunden (🔍). Bitte prüfen, falsche Kreise entfernen oder neu antippen.`:'Auf dem Plan wurden keine Tiernamen gefunden. Bitte von Hand antippen.');
+  }catch(e){fertig();sta('😕 '+esc(e.message||String(e)))}
 }
 
 // ============================================================
@@ -7760,7 +7847,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.68 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.69 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -8745,6 +8832,7 @@ function route(){
   if(h.startsWith('neu-'))return neuPark(h.slice(4));
   if(h==='sicht-neu')return sichtung(null);
   if(h==='liste-neu')return listeNeu();
+  if(h.startsWith('lplan-'))return listePlan(h.slice(6));
   if(h.startsWith('liste-'))return liste(h.slice(6));
   if(h.startsWith('lex-'))return lexSeite(h.slice(4));
   if(h.startsWith('arten-'))return artenSeite(h.slice(6));
