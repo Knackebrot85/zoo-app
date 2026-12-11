@@ -659,6 +659,42 @@ label.chk{font-weight:600;margin:0}
 .nkarte .tx span{display:block;font-size:13px;color:var(--mute);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nfil{display:flex;gap:8px;margin:10px 0 12px}.nfil select{flex:1;min-width:0}
 .nauto{display:flex;gap:10px;align-items:center;margin:14px 0 6px;font-size:15px}
+/* Listen-Seiten (Block 3) */
+.lkopf{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.lkopf .n{flex:1;font-weight:800;color:var(--mute);font-size:14px}
+.lkopf select{width:auto;flex:none;padding:8px 34px 8px 12px;font-size:14px;min-height:0;margin:0}
+.ikn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer;color:var(--green);padding:0}
+.ikn svg{width:20px;height:20px}
+.lmon{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 4px 8px}
+.lmon:first-of-type{margin-top:4px}
+.lb{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;cursor:pointer}
+.lb .kal{width:46px;flex:none;text-align:center;border-radius:12px;background:color-mix(in srgb,var(--green) 13%,transparent);padding:6px 0;line-height:1.05;color:var(--green)}
+.lb .kal b{display:block;font-size:20px;font-weight:900}.lb .kal small{font-size:11px;font-weight:800;text-transform:uppercase}
+.lb .bi,.podest .bi{border-radius:12px;flex:none;display:grid;place-items:center;background-size:cover;background-position:center}
+.lb .bi{width:52px;height:52px;font-size:26px}
+.lb .tx{flex:1;min-width:0}.lb .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.lb .tx span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .nt{flex:none;font-weight:900;color:#b7791f;font-size:14px}
+@media(prefers-color-scheme:dark){.lb .kal{color:#9fd59a}.lb .nt{color:#f5c04a}}
+.podest{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin:4px auto 16px;max-width:480px}
+.podest .p{text-align:center;cursor:pointer;min-width:0}
+.podest .bi{width:100%;aspect-ratio:1;font-size:38px;border-radius:16px;margin-bottom:6px}
+.podest .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:13px;line-height:1.25;min-height:2.5em}
+.podest .no{font-size:13px;font-weight:800;color:var(--mute)}
+.podest .sk{border-radius:12px 12px 4px 4px;color:#fff;font-weight:900;font-size:22px;display:grid;place-items:center;margin-top:6px}
+.vg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.vg .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:800}
+.vg .leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.vg .zl{margin-top:12px}.vg .zl>span{font-size:14px;font-weight:800}
+.vg .br{display:grid;grid-template-columns:1fr 34px;gap:8px;align-items:center;margin-top:4px}
+.vg .br>div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.vg .br>div i{display:block;height:100%;border-radius:5px}
+.vg .br em{font-style:normal;font-size:13px;font-weight:800;text-align:right}
+.vg .fuss{margin-top:12px;font-size:13px;color:var(--mute)}
+.saeulen{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;align-items:end;height:150px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px 8px}
+.saeulen>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:11px;color:var(--mute);font-weight:700;min-width:0}
+.saeulen i{width:100%;max-width:22px;border-radius:5px 5px 2px 2px;background:var(--green);min-height:3px}
+.saeulen i.o{background:var(--line)}
+.saeulen b{font-size:11px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -2404,14 +2440,37 @@ function rezension(id){
   return t.join(' ');
 }
 
+// --- Hilfen für die Listen-Seiten ---
+// Kleines Park-Bild: Platzhalter im Bildstil, wenn vorhanden, sonst Farbe + Symbol der Parkart
+function miniBi(x){const a=ART[x.art]||ART.andere;
+  return typeof phStyle==='function'?`<div class="bi" style="${phStyle(x,a,1)}" data-pbild="${esc(x.id)}">${phIc(x,a)}</div>`
+    :`<div class="bi" style="background-color:${a.farbe}" data-pbild="${esc(x.id)}">${a.ic}</div>`}
+const IC_GPX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+const SORT_NAME={note:'Note',dist:'Distanz',name:'Name',neu:'Zuletzt hinzugefügt'};
+// Kopfzeile: Anzahl, Sortieren, kleiner GPX-Knopf
+function listKopf(n,wort,key,arten,gpxJa){
+  const s=LS.get('sort_'+key,arten[0]);
+  return `<div class="lkopf"><span class="n">${n} ${wort}</span>
+    <select data-lsort="${key}" aria-label="Sortieren">${arten.map(k=>`<option value="${k}" ${k===s?'selected':''}>${SORT_NAME[k]}</option>`).join('')}</select>
+    ${gpxJa?`<button class="ikn" id="lgpx" title="Alle als GPX (fürs Navi)" aria-label="Alle als GPX fürs Navi">${IC_GPX}</button>`:''}</div>`}
+function listSortiere(l,key,arten){
+  const s=LS.get('sort_'+key,arten[0]);const r=[...l];
+  if(s==='note')r.sort((a,b)=>(gesamt(b.id)??-1)-(gesamt(a.id)??-1));
+  else if(s==='dist')r.sort((a,b)=>(a.km??1e9)-(b.km??1e9));
+  else if(s==='name')r.sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  else if(s==='neu')r.reverse();
+  return r}
+function listSortKnopf(neuZeichnen){const el=$('[data-lsort]');if(el)el.onchange=()=>{LS.set('sort_'+el.dataset.lsort,el.value);neuZeichnen()}}
 // --- Meine Bewertungen ---
 function meineBew(){
   seite('bew','Meine Bewertungen');
-  const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
-  $('#view').innerHTML=(l.length?`<div class="list">${l.map(zeile).join('')}</div>`:'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>')+famBewHTML();
-  // 🗑️ bei jeder eigenen Bewertung (nicht bei denen der Familie)
-  $$('#view > .list > .card[data-park]').forEach(c=>{c.style.position='relative';c.style.paddingRight='58px';c.insertAdjacentHTML('beforeend',`<button class="chip bdel" aria-label="Bewertung löschen" title="Bewertung löschen">🗑️</button>`);
-    c.querySelector('.bdel').onclick=e=>{e.stopPropagation();bewLoeschen(c.dataset.park,meineBew)}});
+  const AR=['note','dist','name'];
+  const l0=Object.keys(bew).map(id=>finde(id)||parks[id]).filter(x=>x&&x.id&&gesamt(x.id)!=null).map(x=>({...x,km:pos?dist(pos,x):null}));
+  const l=listSortiere(l0,'bew',AR);
+  $('#view').innerHTML=(l.length?listKopf(l.length,l.length===1?'Park bewertet':'Parks bewertet','bew',AR,false)+`<div class="list">${l.map(zeile).join('')}</div>
+    <p class="muted" style="font-size:13px">Löschen: Park öffnen → «Jetzt bewerten» → ganz unten «Bewertung löschen».</p>`
+    :'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>')+famBewHTML();
+  listSortKnopf(meineBew);pbildLaden();
 }
 
 // --- Bewertung löschen ---
@@ -2476,11 +2535,22 @@ function toastKnopf(text,knopf,fn){
 // --- Logbuch ---
 function logbuch(){
   seite('log','Logbuch');
-  const l=[...besuche].sort((a,b)=>b.datum.localeCompare(a.datum));
-  $('#view').innerHTML=`<p class="muted">${l.length} Besuche · neuer Besuch: Park öffnen und «Besuch eintragen» tippen.</p>`+
-    (l.length?`<div class="list">${l.map(v=>{const x=finde(v.park)||parks[v.park]||{name:'?'};return `<div class="card" data-go="besuch-${v.id}"><div class="dot" style="background:#7d5530">📓</div>
-      <div><div class="t">${esc(x.name)}</div><div class="s">${datumCH(v.datum)}${v.von?' · '+v.von+(v.bis?'–'+v.bis:''):''}</div><div class="s">${esc([v.wetter,v.ferien,v.anreise].filter(Boolean).join(' · '))}</div></div></div>`}).join('')}</div>`
-    :'<div class="status">Noch keine Besuche eingetragen.</div>')+famLogHTML();
+  const l=[...besuche].filter(v=>v.datum).sort((a,b)=>(b.datum+(b.von||'')).localeCompare(a.datum+(a.von||'')));
+  const MONL=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const MONK=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  let h='',mon='';
+  l.forEach(v=>{const x=finde(v.park)||parks[v.park]||{id:v.park,name:'Unbekannter Park',art:'andere'};
+    const m=v.datum.slice(0,7);if(m!==mon){mon=m;h+=`<div class="lmon">${MONL[+m.slice(5)-1]} ${m.slice(0,4)}</div>`}
+    const d=new Date(v.datum+'T12:00'),g=gesamt(v.park);
+    const info=[WT[d.getDay()]+(v.von?' '+v.von+(v.bis?'–'+v.bis:''):''),v.wetter,v.dabei].filter(Boolean).join(' · ');
+    h+=`<div class="lb" data-go="besuch-${v.id}"><div class="kal"><b>${d.getDate()}</b><small>${MONK[d.getMonth()]}</small></div>${miniBi(x)}
+      <div class="tx"><b>${esc(x.name)}</b><span>${esc(info)}</span>${v.notiz?`<span>${esc(v.notiz)}</span>`:''}</div>${g!=null?`<span class="nt">★ ${de1(g)}</span>`:''}</div>`});
+  const nP=new Set(l.map(v=>v.park)).size;
+  $('#view').innerHTML=(l.length?`<div class="lkopf"><span class="n">${l.length} ${l.length===1?'Besuch':'Besuche'} · ${nP} ${nP===1?'Park':'Parks'}</span></div>${h}
+    <p class="muted" style="font-size:13px">Neuer Besuch: Park öffnen und «Besuch» tippen.</p>`
+    :'<div class="status">Noch keine Besuche eingetragen. Öffne einen Park und tippe auf «Besuch».</div>')+famLogHTML();
+  pbildLaden();
 }
 const WETTER={0:'sonnig',1:'meist sonnig',2:'teilweise bewölkt',3:'bewölkt',45:'Nebel',48:'Nebel',51:'Nieselregen',53:'Nieselregen',55:'Nieselregen',61:'leichter Regen',63:'Regen',65:'starker Regen',71:'leichter Schnee',73:'Schnee',75:'starker Schnee',80:'Regenschauer',81:'Regenschauer',82:'heftige Schauer',95:'Gewitter',96:'Gewitter',99:'Gewitter'};
 // Wetter automatisch holen (Open-Meteo, gratis, ohne Anmeldung)
@@ -2546,10 +2616,12 @@ async function besuch(vid,parkId,trotzdem){
 // --- Wunschliste ---
 function wunschliste(){
   seite('wunsch','Wunschliste');
-  const l=wunsch.map(id=>finde(id)||parks[id]).filter(Boolean);
-  $('#view').innerHTML=l.length?`<div class="row"><button class="btn alt" id="g">📥 Alle als GPX (fürs Navi)</button></div><div class="list">${l.map(x=>zeile({...x,km:pos?dist(pos,x):null})).join('')}</div>`
-    :'<div class="status">Noch leer. Öffne einen Park und tippe auf «🤍 Auf Wunschliste».</div>';
-  const g=$('#g');if(g)g.onclick=()=>gpx(l,'wunschliste.gpx');
+  const AR=['dist','neu','name'];
+  const l=listSortiere(wunsch.map(id=>finde(id)||parks[id]).filter(Boolean).map(x=>({...x,km:pos?dist(pos,x):null})),'wunsch',AR);
+  $('#view').innerHTML=l.length?listKopf(l.length,l.length===1?'Park':'Parks','wunsch',AR,true)+`<div class="list">${l.map(zeile).join('')}</div>`
+    :'<div class="status">Noch leer. Öffne einen Park und tippe auf «Wunsch».</div>';
+  const g=$('#lgpx');if(g)g.onclick=()=>gpx(l,'wunschliste.gpx');
+  listSortKnopf(wunschliste);pbildLaden();
 }
 
 // --- Tier-Sammelalbum ---
@@ -6428,8 +6500,9 @@ function statistik(){
   const zaehle=(arr,f)=>arr.reduce((m,v)=>{const k=f(v);if(k)m[k]=(m[k]||0)+1;return m},{});
   const jahr=zaehle(bes,v=>v.datum.slice(0,4));
   const jetzt=new Date().getFullYear()+'';
-  const MON=['Jan','Feb','März','Apr','Mai','Juni','Juli','Aug','Sep','Okt','Nov','Dez'];
-  const monat=zaehle(bes.filter(v=>v.datum.startsWith(jetzt)),v=>MON[+v.datum.slice(5,7)-1]);
+  const jahre=[...new Set([jetzt,...Object.keys(jahr)])].sort().reverse();
+  let sj=LS.get('statjahr',jetzt);if(!jahre.includes(sj))sj=jetzt;
+  const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
   const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
   const wtag=zaehle(bes,v=>WT[new Date(v.datum+'T12:00').getDay()]);
   const anr=zaehle(bes,v=>v.anreise);
@@ -6437,10 +6510,16 @@ function statistik(){
   const proPark=Object.entries(zaehle(bes,v=>v.park)).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const balken=(o,reihe)=>{const e=reihe?reihe.map(k=>[k,o[k]||0]):Object.entries(o).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));
     return e.length?`<div class="balken">${e.map(([k,n])=>`<span>${esc(k)}</span><div class="b" style="width:${n/mx*100}%;${n?'':'background:var(--line)'}"></div><b>${n}</b>`).join('')}</div>`:'<p class="muted">Noch keine Daten.</p>'};
+  // Säulen nebeneinander (Monate, Wochentage)
+  const saeulen=(o,reihe)=>{const mx=Math.max(1,...reihe.map(k=>o[k]||0));
+    return `<div class="saeulen">${reihe.map(k=>{const n=o[k]||0;return `<div>${n?`<b>${n}</b>`:''}<i class="${n?'':'o'}" style="height:${n?Math.max(6,n/mx*100):3}%"></i><span>${k}</span></div>`}).join('')}</div>`};
   const noten=Object.keys(bew).map(gesamt).filter(g=>g!=null);
   const tiere=new Set(Object.keys(tierSammlung()));
-  const fl=favs.map(id=>finde(id)||parks[id]).filter(Boolean);
+  const tab=LS.get('stattab','ueb');
+  const monat=zaehle(bes.filter(v=>v.datum.startsWith(sj)),v=>MON[+v.datum.slice(5,7)-1]);
   $('#view').innerHTML=`
+    <div class="seg" role="tablist" style="margin-top:2px">${[['ueb','Übersicht'],['zeit','Wann'],['parks','Wo']].map(([k,t])=>`<button role="tab" data-stab="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>
+    <section data-ssek="ueb" ${tab!=='ueb'?'hidden':''}>
     <div class="kpi">
       <div><b>${bes.length}</b><span>Besuche total</span></div>
       <div><b>${besucht.size}</b><span>verschiedene Parks</span></div>
@@ -6450,49 +6529,66 @@ function statistik(){
       <div><b>${favs.length}</b><span>Favoriten</span></div>
     </div>
     <h2>Besuchte Parks</h2>
-    <div class="box" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${ring(pz)}<div><b>${imGeb} von ${gebiet.length} Parks</b> besucht<br><span class="muted">im aktuellen Suchgebiet: ${einst.gebiet==='umkreis'?'Umkreis '+einst.radius+' km'+(pos?' um '+esc(pos.name):''):einst.gebiet==='laender'?esc(einst.laender.join(', ')):'weltweit'}</span><br><a href="#naehe">Suchgebiet ändern</a></div></div>
+    <div class="box" style="display:flex;gap:16px;align-items:center">${ring(pz)}<div><b>${imGeb} von ${gebiet.length} Parks</b> besucht<br><span class="muted" style="font-size:13px">im Suchgebiet: ${einst.gebiet==='umkreis'?'Umkreis '+einst.radius+' km'+(pos?' um '+esc(pos.name):''):einst.gebiet==='laender'?esc(einst.laender.join(', ')):'weltweit'}</span></div></div>
     ${wunsch.length?`<div class="box" style="display:flex;gap:16px;align-items:center">${ring(wb,'#c2405a')}<div><b>Wunschliste</b><br>${wunsch.filter(i=>besucht.has(i)).length} von ${wunsch.length} schon besucht</div></div>`:''}
-    <h2>⭐ Favoriten</h2>
-    ${fl.length?`<div class="list">${fl.map(x=>zeile({...x,km:pos?dist(pos,x):null})).join('')}</div>`:'<p class="muted">Noch keine. Park öffnen und «☆ Als Favorit» tippen.</p>'}
-    <h2>Besuche pro Jahr</h2>${balken(jahr,Object.keys(jahr).sort())}
-    <h2>Besuche pro Monat ${jetzt}</h2>${balken(monat,MON)}
-    <h2>Wochentag</h2>${balken(wtag,['Mo','Di','Mi','Do','Fr','Sa','So'])}
-    <h2>Anreise</h2>${balken(anr)}
-    <h2>Parkarten besucht</h2>${balken(art)}
     ${famStatHTML()}
-    <h2>Am häufigsten besucht</h2>${proPark.length?proPark.map(([id,n])=>{const x=finde(id)||parks[id];return x?`<div class="card" data-park="${esc(id)}" style="margin-bottom:8px"><div class="dot" style="background:#1d6b74">${n}×</div><div><div class="t">${esc(x.name)}</div></div></div>`:''}).join(''):'<p class="muted">Noch keine Besuche.</p>'}`;
+    </section>
+    <section data-ssek="zeit" ${tab!=='zeit'?'hidden':''}>
+    <h2>Besuche pro Monat</h2>
+    ${jahre.length>1?`<div class="chips">${jahre.map(j=>`<button class="chip ${j===sj?'on':''}" data-sj="${j}">${j}</button>`).join('')}</div>`:`<p class="muted" style="margin-top:-6px">${sj}</p>`}
+    ${saeulen(monat,MON)}
+    <h2>Wochentag</h2>${saeulen(wtag,['Mo','Di','Mi','Do','Fr','Sa','So'])}
+    ${Object.keys(jahr).length>1?`<h2>Besuche pro Jahr</h2>${balken(jahr,Object.keys(jahr).sort())}`:''}
+    </section>
+    <section data-ssek="parks" ${tab!=='parks'?'hidden':''}>
+    <h2>Am häufigsten besucht</h2>${proPark.length?proPark.map(([id,n])=>{const x=finde(id)||parks[id];return x?`<div class="lb" data-park="${esc(id)}"><div class="kal"><b>${n}×</b><small>besucht</small></div>${miniBi(x)}<div class="tx"><b>${esc(x.name)}</b><span>${esc((ART[x.art]||ART.andere).name)}</span></div></div>`:''}).join(''):'<p class="muted">Noch keine Besuche.</p>'}
+    <h2>Parkarten</h2>${balken(art)}
+    <h2>Anreise</h2>${balken(anr)}
+    </section>`;
+  $$('[data-stab]').forEach(t=>t.onclick=()=>{LS.set('stattab',t.dataset.stab);$$('[data-stab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-ssek]').forEach(sk=>sk.hidden=sk.dataset.ssek!==t.dataset.stab)});
+  $$('[data-sj]').forEach(c=>c.onclick=()=>{LS.set('statjahr',c.dataset.sj);statistik()});
+  pbildLaden();
 }
 
 // --- Favoriten ---
 function favoriten(){
   seite('fav','Favoriten');
-  const l=favs.map(id=>finde(id)||parks[id]).filter(Boolean).map(x=>({...x,km:pos?dist(pos,x):null}));
-  $('#view').innerHTML=l.length?`<div class="row" style="margin-top:0"><button class="btn alt" id="fg">📥 Alle als GPX (fürs Navi)</button></div><div class="list">${l.map(zeile).join('')}</div>`
-    :'<div class="status">Noch keine Favoriten. Öffne einen Park und tippe auf «☆ Als Favorit».</div>';
-  const g=$('#fg');if(g)g.onclick=()=>gpx(l,'favoriten.gpx');
+  const AR=['note','dist','name','neu'];
+  const l=listSortiere(favs.map(id=>finde(id)||parks[id]).filter(Boolean).map(x=>({...x,km:pos?dist(pos,x):null})),'fav',AR);
+  $('#view').innerHTML=l.length?listKopf(l.length,l.length===1?'Lieblingspark':'Lieblingsparks','fav',AR,true)+`<div class="list">${l.map(zeile).join('')}</div>`
+    :'<div class="status">Noch keine Favoriten. Öffne einen Park und tippe auf «Favorit».</div>';
+  const g=$('#lgpx');if(g)g.onclick=()=>gpx(l,'favoriten.gpx');
+  listSortKnopf(favoriten);pbildLaden();
 }
 
 // --- Rangliste und Vergleich ---
 function rangliste(){
   seite('rang','Rangliste');
   const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>b.g-a.g);
+  const FARBE=['#d4a017','#9aa5ad','#b87333'],HOCH=[78,58,44];
   const opt=s=>l.map(x=>`<option value="${esc(x.id)}" ${x.id===s?'selected':''}>${esc(x.name)}</option>`).join('');
+  const reihe=(x,i)=>`<div class="lb" data-park="${esc(x.id)}"><div class="kal"><b>${i+1}</b><small>Platz</small></div>${miniBi(x)}
+    <div class="tx"><b>${esc(x.name)}</b><span>${sterne(x.g)}</span></div><span class="nt">${de1(x.g)}</span></div>`;
+  const podest=l.length>=3?`<div class="podest">${[1,0,2].map(i=>{const x=l[i];return `<div class="p" data-park="${esc(x.id)}">${miniBi(x)}
+    <div class="nm">${esc(x.name)}</div><div class="no">★ ${de1(x.g)}</div><div class="sk" style="background:${FARBE[i]};height:${HOCH[i]}px">${i+1}</div></div>`}).join('')}</div>`:'';
   $('#view').innerHTML=l.length?`
-    ${l.map((x,i)=>`<div class="card" data-park="${esc(x.id)}" style="margin-bottom:8px"><div class="dot" style="background:${['#d4a017','#9aa5ad','#b87333'][i]||'#1f5f4a'}">${i+1}</div>
-      <div style="flex:1"><div class="t">${esc(x.name)}</div><div class="s">${sterne(x.g)} ${de1(x.g)}</div></div></div>`).join('')}
+    ${podest}${(l.length>=3?l.slice(3):l).map((x,i)=>reihe(x,l.length>=3?i+3:i)).join('')}
     ${l.length>1?`<h2>Zwei Parks vergleichen</h2>
     <div class="grid2"><select id="v1">${opt(l[0]?.id)}</select><select id="v2">${opt(l[1]?.id)}</select></div>
-    <div id="vgl" style="margin-top:12px"></div>`:'<p class="muted">Sobald du zwei Parks bewertet hast, kannst du sie hier vergleichen.</p>'}`
-    :'<div class="status">Noch keine Bewertungen.</div>';
+    <div id="vgl"></div>`:'<p class="muted">Sobald du zwei Parks bewertet hast, kannst du sie hier vergleichen.</p>'}`
+    :'<div class="status">Noch keine Bewertungen. Öffne einen Park und tippe auf «Jetzt bewerten».</div>';
+  // Vergleich mit farbigen Balken, nur Gruppen mit einer Note
   const vgl=()=>{const a=$('#v1').value,b=$('#v2').value,pa=finde(a)||parks[a],pb=finde(b)||parks[b];
-    const z=(t,fa,fb)=>`<tr><td>${t}</td><td>${fa}</td><td>${fb}</td></tr>`;
-    $('#vgl').innerHTML=`<table class="cmp"><tr><th></th><th>${esc(pa.name)}</th><th>${esc(pb.name)}</th></tr>
-      ${z('<b>Gesamt</b>','<b>'+de1(gesamt(a))+'</b>','<b>'+de1(gesamt(b))+'</b>')}
-      ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>z(g.name,de1(gNote(a,g.k)),de1(gNote(b,g.k)))).join('')}
-      ${z('Google',esc(bew[a]?.google||'–'),esc(bew[b]?.google||'–'))}
-      ${z('Familie',esc(bew[a]?.preise?.fam||'–'),esc(bew[b]?.preise?.fam||'–'))}
-      ${z('Besuche',besuche.filter(v=>v.park===a).length,besuche.filter(v=>v.park===b).length)}</table>`};
+    const FA='var(--green)',FB='#d0842c';
+    const bar=(n,f)=>`<div class="br"><div><i style="width:${n!=null?n/5*100:0}%;background:${f}"></i></div><em>${de1(n)}</em></div>`;
+    const zl=(t,na,nb)=>na==null&&nb==null?'':`<div class="zl"><span>${t}</span>${bar(na,FA)}${bar(nb,FB)}</div>`;
+    const bA=besuche.filter(v=>v.park===a).length,bB=besuche.filter(v=>v.park===b).length;
+    $('#vgl').innerHTML=`<div class="vg"><div class="leg"><span><i style="background:${FA}"></i>${esc(pa.name)}</span><span><i style="background:${FB}"></i>${esc(pb.name)}</span></div>
+      ${zl('<b>Gesamt</b>',gesamt(a),gesamt(b))}
+      ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>zl(esc(g.name),gNote(a,g.k),gNote(b,g.k))).join('')}
+      <div class="fuss">Besuche: ${bA} / ${bB}${bew[a]?.google||bew[b]?.google?` · Google: ${esc(bew[a]?.google||'–')} / ${esc(bew[b]?.google||'–')}`:''}${bew[a]?.preise?.fam||bew[b]?.preise?.fam?` · Familie: ${esc(bew[a]?.preise?.fam||'–')} / ${esc(bew[b]?.preise?.fam||'–')}`:''}</div></div>`};
   if(l.length>1){$('#v1').onchange=vgl;$('#v2').onchange=vgl;vgl()}
+  pbildLaden();
 }
 
 // --- PDF-Export (Auswahl) ---
@@ -6734,7 +6830,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.40 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.41 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
