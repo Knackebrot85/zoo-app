@@ -1102,8 +1102,9 @@ const WILLK=[
 function willkommen(){
   document.querySelector('.wk')?.remove();
   const o=document.createElement('div');o.className='wk';
+  const wst=ersatzStil(appStil()||'T');
   o.innerHTML=`<button class="wkskip" id="wkskip">Überspringen</button>
-    <div class="wkband" id="wkband">${WILLK.map(([b,t,x],i)=>`<section class="wkseite"><div class="wkbild" style="background-image:url('${b}')"></div>
+    <div class="wkband" id="wkband">${WILLK.map(([b,t,x],i)=>`<section class="wkseite"><div class="wkbild" style="background-image:url('${b.replace('/T/','/'+wst+'/')}')"></div>
       <h2>${t}</h2><p>${x}</p></section>`).join('')}</div>
     <div class="wkfuss"><div class="wkpunkte">${WILLK.map((_,i)=>`<i data-wkp="${i}"></i>`).join('')}</div>
       <div id="wkknopf"></div></div>`;
@@ -1239,9 +1240,11 @@ let startZufall=null;
 const BSTILE={R:['Realistisch',0],H:['Hyperrealistisch',10],N:['Anime',20],T:['Cartoon',30]};
 const BTIERE=[['Braunbaer','🐻 Braunbär'],['Rotfuchs','🦊 Rotfuchs'],['Steinbock','🐐 Steinbock'],['Eisvogel','🐦 Eisvogel'],['Rothirsch','🦌 Rothirsch'],['Pinguine','🐧 Pinguine'],['Giraffen','🦒 Giraffen'],['Luchs','🐱 Luchs'],['Flamingos','🦩 Flamingos'],['Seeotter','🦦 Seeotter']];
 let startTierZufall=null;
-function istStreifen(){return !!BSTILE[einst.startStil||'R']}
+// 2.26: Startbild-Stil (wie Bildstil der App, ausser anders gewählt)
+function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if(st==='K'&&!BSTILE.K)st='T';return st}
+function istStreifen(){return !!BSTILE[startStilAkt()]}
 function startBalken(){
-  const st=einst.startStil||'R';
+  const st=startStilAkt();
   if(BSTILE[st]){
     if(einst.startTier==='aus')return '';
     let i=BTIERE.findIndex(b=>b[0]===einst.startTier);
@@ -4710,7 +4713,12 @@ function zooListe(pid){
 // ============================================================
 // --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | symbol | foto | R | H | N | T ---
 // 2.17: Eigene Tierbilder von Roman in 4 Stilen, Ordner tierbilder/R, /H, /N, /T (Dateiname = tbSlug(Tiername).webp)
-const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon'};
+const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon',K:'📖 Kinderbuch'};
+// 2.26: Bildstil der App (gilt überall, einzelne Orte können abweichen)
+const APPSTILE=[['R','Realistisch'],['H','Hyperrealistisch'],['N','Anime'],['T','Cartoon'],['K','Kinderbuch']];
+const appStil=()=>einst.bildStil||'';
+// Fehlen Kinderbuch-Bilder, nimmt die App Cartoon (beim Pass: Bilderbuch)
+const ersatzStil=(st,ort)=>st==='K'?(ort==='pass'?'B':'T'):st;
 // Dateiname aus dem Tiernamen: Kleinbuchstaben, ä = ae, ö = oe, ü = ue, ß = ss, Akzente weg, sonst Bindestrich
 const tbSlug=n=>String(n||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -4725,6 +4733,7 @@ const tbAnz=st=>TBL?(TBL[st]||[]).length:0;
 // Welcher Stil gilt? ctx 'entd'/'druck' = Entdecker (eigene Einstellung, sonst wie Tierwelt)
 function tierStil(ctx){
   let st=einst.tierBild||'emoji';
+  if(st==='app'||(!einst.tierBild&&appStil()))st=appStil()||'emoji'; // 2.26: wie Bildstil der App
   if(ctx&&einst.entdBild&&einst.entdBild!=='wie')st=einst.entdBild;
   return st==='cartoon'?'symbol':st;
 }
@@ -4734,6 +4743,7 @@ function tierBild(n,g,ctx,stil){
   const st=stil||tierStil(ctx),t=lexFinde(n),e=t?.e||TIERIC[g]||'🐾';
   // Eigene Bilder (R/H/N/T); fehlt eines, kommt das Emoji
   if(TBSTIL[st]){const sl=t&&!t.eigen?tbSlug(t.n):'';
+    if(st==='K'&&!tbHat('K',sl))return tierBild(n,g,ctx,'T'); // 2.26: Kinderbuch fehlt → Cartoon
     if(tbHat(st,sl))return `<img class="tbs" src="tierbilder/${st}/${sl}.webp" alt="${e}" ${ctx==='druck'?'':'loading="lazy"'} onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
     return `<span class="em">${e}</span>`}
   if(st==='gruppe'){const p=twPfad({n,g});return `<span class="em">${p.ki!=='❔'?p.ki:p.gi}</span>`}
@@ -5700,7 +5710,7 @@ function passBilderLaden(stil){
 // Auswahl-Dialog für den Pass: Stil, Welt, Entdeckerin/Entdecker, Figur
 function passDialog(l){
   const vor=LS.get('passwahl',{});
-  const w={stil:PSTILE.some(p=>p[0]===vor.stil)?vor.stil:'R',welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
+  const w={stil:PSTILE.some(p=>p[0]===vor.stil)?vor.stil:(appStil()?ersatzStil(appStil(),'pass'):'R'),welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
   const d=dialog('<p><span class="spin"></span> Bilder werden geladen …</p>');
   const zeichne=async()=>{
     const ok=await passBilderLaden(w.stil);
@@ -6224,10 +6234,13 @@ function einstellungen(ber){
     ['symbol','🙂 Symbolbild (OpenMoji)',`<img src="${omUrl(lw?.e||'🦁')}" alt="" style="object-fit:contain;padding:4px">`,'braucht Internet'],
     ['foto','📷 Fotos (Wikipedia)',lwF?`<img src="${esc(lwF)}" alt="">`:em('📷'),'braucht beim ersten Mal Internet'],
     ...Object.entries(TBSTIL).map(([k,t])=>[k,t,tierBild('Löwe','Säugetier',null,k),anzTxt(k)])];
+  // 2.26: «Wie Bildstil der App» als erste Wahl bei den Ausnahmen
+  const APPOPT=[...(appStil()?[]:[['','Noch nicht gewählt',em('🎨'),'Tippe hier und wähle einen Stil']]),...APPSTILE.map(([k,t])=>[k,TBSTIL[k],tierBild('Löwe','Säugetier',null,k),k==='K'&&!tbAnz('K')?'Bilder folgen, bis dahin Cartoon':''])];
+  const TBOPT2=[['app','🔁 Wie Bildstil der App',tierBild('Löwe','Säugetier',null,appStil()||'emoji'),appStil()?TBSTIL[appStil()]:'noch nicht gewählt'],...TBOPT];
   // Startbalken: Vorschau pro Stil, Tier und Welt
   const stA=einst.startStil||'R',tI=Math.max(0,BTIERE.findIndex(b=>b[0]===einst.startTier));
   const sbUrl=(st,i)=>`startbalken/${String(BSTILE[st][1]+i+1).padStart(2,'0')}-${BTIERE[i][0]}.webp`;
-  const STOPT=[...Object.entries(BSTILE).map(([k,[t]],j)=>[k,{R:'📷 ',H:'✨ ',N:'🌸 ',T:'🎨 '}[k]+t,im(sbUrl(k,tI)),'',j?'':'Neue Balken (Tier rechts)']),
+  const STOPT=[['app','🔁 Wie Bildstil der App',im(sbUrl(BSTILE[startStilAkt()]?startStilAkt():'R',tI)),'','Bildstil der App'],...Object.entries(BSTILE).map(([k,[t]],j)=>[k,{R:'📷 ',H:'✨ ',N:'🌸 ',T:'🎨 '}[k]+t,im(sbUrl(k,tI)),'',j?'':'Neue Balken (Tier rechts)']),
     ...[['A','Stil A: Cartoon'],['B','Stil B: Bilderbuch'],['C','Stil C: Sticker']].map(([k,t],j)=>[k,t,im(`balken-${k}-${einst.startBild&&einst.startBild!=='zufall'&&einst.startBild!=='aus'?einst.startBild:'wald'}.webp`),'',j?'':'Ältere Balken (Welten)'])];
   const TIOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...BTIERE.map((b,i)=>[b[0],b[1],BSTILE[stA]?im(sbUrl(stA,i)):em('🐾')]),['aus','🚫 Kein Bild',em('🚫')]];
   const WEOPT=[['zufall','🎲 Bei jedem Start anders',em('🎲')],...PWELTEN.map(([k,t])=>[k,t,im(`balken-${stA}-${k}.webp`)]),['aus','🚫 Kein Bild',em('🚫')]];
@@ -6255,6 +6268,9 @@ function einstellungen(ber){
   $('#view').innerHTML=`
     <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
+    <label style="margin-top:0">Bildstil der App</label>
+    <p class="muted" style="margin:0 0 8px">Gilt überall: Tierwelt, Entdecker, Pass, Startbild, Willkommen und Quiz.</p>
+    ${bildWahl('bildStil',APPOPT,'',true)}
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
     <label>Schnellknöpfe auf der Startseite</label>
     <p class="muted" style="margin:0 0 8px">Diese 4 Knöpfe stehen auf der Startseite unter dem Suchfeld.</p>
@@ -6262,14 +6278,17 @@ function einstellungen(ber){
     <div class="row"><button class="btn alt" id="sreset">Ursprüngliche Schnellknöpfe</button></div>
     <label>App-Icon (Home-Bildschirm)</label>${bildWahl('appIcon',ICOPT,APPICON_STD)}
     ${icAnleitung()}
-    <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT,'emoji')}
-    <label>Bilder im Entdecker (Liste und Pass)</label>${bildWahl('entdBild',[['wie','🔁 Wie Tierwelt',(TBOPT.find(o=>o[0]===tierStil())||TBOPT[0])[2],'gleicher Stil wie oben'],...TBOPT],'wie')}
+    <details class="lfd" style="margin-top:14px" ${einst.tierBild&&einst.tierBild!=='app'||einst.entdBild&&einst.entdBild!=='wie'?'open':''}><summary>Weitere Bild-Einstellungen (Ausnahmen)</summary>
+    <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT2,appStil()?'app':'emoji')}
+    <label>Bilder im Entdecker (Liste und Pass)</label>${bildWahl('entdBild',[['wie','🔁 Wie Tierwelt',(TBOPT2.find(o=>o[0]===tierStil())||TBOPT2[0])[2],'gleicher Stil wie oben'],...TBOPT2],'wie')}
+    <p class="muted" style="margin:6px 0 0">Das Startbild stellst du unter Einstellungen → Startbild ein, den Pass-Stil beim Pass selbst.</p>
+    </details>
     <label>Tiere im Netz suchen (Tierwelt)</label>${wahl('netzSuche',[['immer','🌐 Immer mitsuchen'],['leer','Nur wenn nichts gefunden'],['knopf','Nur mit Knopf']])}
     <p class="muted" style="margin:4px 0 0">Symbolbild und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert. Realistisch, Hyperrealistisch, Anime und Cartoon sind in der App und gehen auch offline. Fehlt ein Bild, siehst du das Emoji.</p>
     </section>
     <section data-eb="start" ${ber==="start"?"":"hidden"}>
     <label>Startbild (Balken oben)</label>
-    ${bildWahl('startStil',STOPT,'R',true)}
+    ${bildWahl('startStil',STOPT,appStil()?'app':'R',true)}
     ${startBalken()?`<div class="bvor" style="--hb:url('${startBalken()}')" title="Vorschau"></div>`:''}
     ${istStreifen()?`<label>Tier im Balken</label>${bildWahl('startTier',TIOPT,'zufall',true)}`
       :`<label>Welt im Balken</label>${bildWahl('startBild',WEOPT,'zufall',true)}`}
@@ -6311,11 +6330,14 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.25 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.26 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
-  $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;spar();darstellung();einstellungen()});
+  $$('[data-e]').forEach(c=>c.onclick=()=>{einst[c.dataset.e]=c.dataset.v;
+    if(c.dataset.e==='bildStil'){einst.tierBild='app';einst.entdBild='wie';einst.startStil='app';const pw=LS.get('passwahl',{});delete pw.stil;LS.set('passwahl',pw);startTierZufall=null;
+      toast('Bildstil «'+(APPSTILE.find(a=>a[0]===c.dataset.v)||['',''])[1]+'» gilt jetzt überall')}
+    spar();darstellung();einstellungen()});
   // 2.22: App-Icon sofort setzen; Link für Safari mit ?icon=
   appIconSetzen(einst.appIcon);
   const icl=$('#icl');if(icl)icl.onclick=async()=>{const u=location.origin+location.pathname+'?icon='+(einst.appIcon||APPICON_STD);
