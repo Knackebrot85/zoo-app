@@ -82,6 +82,37 @@ main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0
 #tabbar .tab.on{color:var(--green)}
 @media(prefers-color-scheme:dark){#tabbar .tab.on{color:#7cc26a}}
 main{padding-bottom:calc(var(--safe-b) + 96px)!important}
+/* 2.27: In der Nähe – Standortzeile, Filter-Chips, Ergebniszeile */
+.ortz{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;min-height:54px;margin-bottom:12px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font:inherit}
+.ortz>svg{width:22px;height:22px;fill:none;stroke:var(--green);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ortz div{flex:1;min-width:0}.ortz b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ortz small{color:var(--mute);font-size:13px}
+.ortz>span{color:var(--green);font-weight:800;font-size:15px}
+.fchips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 4px;padding:0 16px 4px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchips .chip{flex:none;display:inline-flex;align-items:center;gap:6px}
+.fchips .chip>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.chip .bad{background:var(--green);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;line-height:18px}
+.erg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 10px;font-size:14px;color:var(--mute);font-weight:700}
+.erg select{width:auto;min-height:36px;padding:4px 30px 4px 10px;font-size:14px;font-weight:800;color:var(--green);border-radius:999px}
+/* 2.27: schlanke Park-Karte mit Etiketten */
+.pz{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;cursor:pointer}
+.pz .bi{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:30px;flex:none;background-size:cover;background-position:center}
+.pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:16px;line-height:1.25}
+.pz .tx>span{display:block;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz .etk{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.pz .etk i{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e6efe9;color:#1f5f4a;white-space:nowrap}
+.pz .etk i.zu{background:#f3e4e1;color:#9a3a2a}.pz .etk i.st{background:#fbf0d4;color:#8a5a00}
+.pz .ds{text-align:right;flex:none}.pz .ds b{display:block;color:var(--green);font-size:16px}.pz .ds small{color:var(--mute);font-size:12.5px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.pz .etk i{background:#24382d;color:#9fd59a}.pz .etk i.zu{background:#3d2723;color:#f0a99a}.pz .etk i.st{background:#3a321c;color:#f5c04a}.ortz>svg{stroke:#9fd59a}.ortz>span,.pz .ds b,.erg select{color:#9fd59a}}
+/* 2.27: Filter-Fenster von unten */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:65}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:86vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);max-width:640px;margin:0 auto}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{font-size:20px;margin:0 0 4px}
+.sheet .chips{flex-wrap:wrap}
+.sheet .unten{position:sticky;bottom:0;background:var(--card);padding:10px 0 calc(var(--safe-b) + 14px);margin:6px 0 0}
+#tabbar .tab{min-width:0}#tabbar .tab span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .toast{bottom:calc(var(--safe-b) + 84px)!important}
 /* 2.24: Einheitliche Strich-Symbole statt Emojis */
 svg.sy{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -582,13 +613,7 @@ label.chk{font-weight:600;margin:0}
 </header>
 <main id="view"></main>
 <!-- 2.24: Untere Navigationsleiste -->
-<nav id="tabbar" aria-label="Hauptbereiche">
-  <button class="tab" data-tab="" data-go=""><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>Start</button>
-  <button class="tab" data-tab="naehe" data-go="naehe"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Nähe</button>
-  <button class="tab" data-tab="karte" data-go="karte"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte</button>
-  <button class="tab" data-tab="tiere" data-go="tiere"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg>Tiere</button>
-  <button class="tab" data-tab="mehr" data-go="mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
-</nav>
+<nav id="tabbar" aria-label="Hauptbereiche"></nav>
 <div id="druck"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1009,15 +1034,30 @@ function darstellung(){
   if(einst.kachel!=='auto')document.body.classList.add('k-'+einst.kachel);
 }
 
-// 2.24: Welcher Bereich der unteren Leiste ist gerade aktiv?
+// 2.27: Untere Leiste – Start und Mehr fix, die 3 Plätze dazwischen sind wählbar (einst.leiste)
+const LEISTE_STD=['naehe','karte','tiere'];
+const LEISTE_NAME={naehe:'Nähe',suche:'Suchen',karte:'Karte',tiere:'Tiere',bew:'Wertungen',log:'Logbuch',wunsch:'Wunsch',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',
+  lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe'};
+const TAB_IC={'':'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>',
+  tiere:'<svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg>',
+  mehr:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
+function leiste(){const l=einst.leiste;return Array.isArray(l)&&l.length===3&&l.every(k=>LEISTE_NAME[k])?l:LEISTE_STD}
+function leisteZeichnen(){
+  const t=[['','Start'],...leiste().map(k=>[k,LEISTE_NAME[k]]),['mehr','Mehr']];
+  $('#tabbar').innerHTML=t.map(([k,n])=>`<button class="tab" data-tab="${k}" data-go="${k}">${TAB_IC[k]||ICON[k]||''}<span>${n}</span></button>`).join('');
+  tabAktiv();
+}
+// Welcher Platz der unteren Leiste passt zur aktuellen Seite?
 function tabAktiv(){
-  const h=decodeURIComponent(location.hash.slice(1));
-  let t='mehr';
-  if(!h)t='';
-  else if(/^(naehe|liste)$/.test(h)||/^(park|info|link|bewerten|zt)-/.test(h))t='naehe';
-  else if(h==='karte')t='karte';
-  else if(/^(tiere|lex|album|albumpdf|sichtl|entd|quiz|jahr|sicht-neu|liste-neu)$/.test(h)||/^(lex|arten|tier|sicht|liste)-/.test(h))t='tiere';
-  $$('#tabbar .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  const h=decodeURIComponent(location.hash.slice(1)),l=leiste(),b=h.split('-')[0];
+  const kand=[];
+  if(h){
+    kand.push(h==='liste'?'naehe':h,{arten:'lex',tier:'lex',sicht:'sichtl',liste:'entd',albumpdf:'album'}[h==='liste'?'':b]||b);
+    if(/^(naehe|liste)$/.test(h)||/^(park|info|link|bewerten|zt)-/.test(h))kand.push('naehe','suche','karte');
+    if(/^(tiere|lex|album|albumpdf|sichtl|entd|quiz|jahr|sicht-neu|liste-neu)$/.test(h)||/^(lex|arten|tier|sicht|liste)-/.test(h))kand.push('tiere');
+  }
+  const t=h?(kand.find(k=>l.includes(k))??'mehr'):'';
+  $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
 }
 // 2.24: Übersichtsseiten der unteren Leiste
 const HUB_TEXT={lex:'Alle Tiere, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
@@ -1031,7 +1071,8 @@ function hubSeite(titel,gruppen){
   $('#view').innerHTML=gruppen.map(([g,ks])=>`${g?`<h2>${g}</h2>`:''}<div class="hub">${ks.map(hubKarte).join('')}</div>`).join('');
 }
 const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
-const mehrSeite=()=>hubSeite('Mehr',[['Parks',['suche','neu']],['Meine Ausflüge',['bew','log','wunsch','fav','rang','stat']],['App',['pdf','einst','hilfe']]]);
+const mehrSeite=()=>{const l=leiste(),w=ks=>ks.filter(k=>!l.includes(k));
+  hubSeite('Mehr',[['Parks',w(['naehe','suche','karte','neu'])],['Tiere',l.includes('tiere')?[]:['lex','entd','album','sichtl','quiz','jahr']],['Meine Ausflüge',w(['bew','log','wunsch','fav','rang','stat'])],['App',w(['pdf','einst','hilfe'])]].filter(g=>g[1].length))};
 
 // ============================================================
 //   2.25: Neue Startseite mit Inhalten
@@ -1353,41 +1394,88 @@ async function naehe(neuOrten){
   const y=scrollY;naeheAnzeigen();scrollTo(0,y);
 }
 let osmLaeuft=false;   // true, solange Parks von OpenStreetMap nachgeladen werden
+// 2.27: In der Nähe – kompakt: Standortzeile, Art-Chips, Filter-Fenster
+let fOffen=false;   // Filter-Fenster offen?
+const FIL_IC='<svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+const PIN_IC='<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function naeheListe(){
+  const g=einst.gebiet;
+  return sortiere(alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x)&&(!einst.nurOffen||offenJetzt(x.zeiten)?.offen)));
+}
+// Anzahl Filter, die vom Standard abweichen (für die Zahl am Filter-Knopf)
+const filterZahl=()=>(einst.gebiet!=='umkreis'?1:0)+(einst.radius!=25?1:0)+(einst.nurOffen?1:0)+einst.artAus.length;
 function naeheAnzeigen(){
   seite('naehe','In der Nähe');
-  const g=einst.gebiet;
-  const l=sortiere(alle().filter(x=>(g!=='umkreis'||(x.km!=null&&x.km<=einst.radius))&&(!filt.length||filt.includes(x.art))&&zeigbar(x)));
+  const g=einst.gebiet,l=naeheListe(),fz=filterZahl();
   const nOffen=l.filter(x=>offenJetzt(x.zeiten)?.offen).length;
+  const such=LS.get('suche','');
+  const ortT=g==='umkreis'?(pos?(such?esc(pos.name):'Mein Standort'):'Kein Standort'):g==='laender'?'Länder: '+esc(einst.laender.join(', ')):'Weltweit';
+  const ortS=g==='umkreis'?(pos?'Umkreis '+einst.radius+' km'+(!such&&pos.name&&pos.name!=='Mein Standort'?' · '+esc(pos.name):''):'Ort suchen oder Ortung erlauben'):g==='laender'?'Zoos, Tierparks, Vogelparks':'Nur Zoos und Aquarien';
   $('#view').innerHTML=`
-    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort suchen, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 200px"><button class="btn alt">Suchen</button><button type="button" class="btn alt" data-go="naehe" onclick="localStorage.removeItem('zt_suche')">🎯 Mein Standort</button></form>
-    <div class="chips"><button class="chip ${g==='umkreis'?'on':''}" data-geb="umkreis">📍 Umkreis</button><button class="chip ${g==='laender'?'on':''}" data-geb="laender">🏳️ Länder</button><button class="chip ${g==='welt'?'on':''}" data-geb="welt">🌍 Weltweit</button></div>
-    ${g==='umkreis'?`<div class="chips scroll">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>`:''}
-    ${g==='laender'?`<div class="chips scroll">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><p class="muted" style="margin-top:-6px">Mehrere Länder antippen möglich, dann «Suchen».</p><div class="row" style="margin-top:0"><button class="btn" data-geb="laender" data-suchen="1">↻ Suchen</button></div>`:''}
-    ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien, sortiert nach Distanz. Laden dauert bis 2 Minuten.</p>':''}
-    <div class="chips scroll"><button class="chip ${filt.length?'':'on'}" data-art="alle">🐾 Alle</button>${Object.entries(ART).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
-    ${pos?`<div class="sortz"><label for="sortn">↕️ Sortieren nach</label><select id="sortn" data-sortn>${SORTE.map(([k,t])=>`<option value="${k}" ${(einst.sortN||'km')===k?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
-    <details ${einst.artAus.length?'open':''} style="margin:-4px 0 10px"><summary class="muted" style="cursor:pointer;font-weight:800">🚫 Parkarten ausblenden${einst.artAus.length?' ('+einst.artAus.length+')':''}</summary>${ausChips()}</details>
-    ${pos?`<div class="row" style="margin-top:0"><a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">🔎 Auch in Google Maps suchen</a></div>`:''}
-    ${pos||g!=='umkreis'?`<p class="muted">${g==='umkreis'?'📍 '+esc(pos.name):g==='laender'?esc(einst.laender.join(', ')):'Weltweit'} · ${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · 🟢 '+nOffen+' jetzt offen':''} · <a href="#" id="gpxalle">alle als GPX</a></p>`:'<p class="muted">Kein Standort. Ortung erlauben oder einen Ort suchen.</p>'}
+    <button class="ortz" id="ortz">${PIN_IC}<div><b>${ortT}</b><small>${ortS}</small></div><span>Ändern</span></button>
+    <div class="fchips"><button class="chip ${fz?'on':''}" id="fbtn">${FIL_IC}Filter${fz?`<span class="bad">${fz}</span>`:''}</button><button class="chip ${filt.length?'':'on'}" data-art="alle">Alle</button>${Object.entries(ART).filter(([k])=>!einst.artAus.includes(k)).map(([k,v])=>`<button class="chip ${filt.includes(k)?'on':''}" data-art="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    ${pos||g!=='umkreis'?`<div class="erg"><span>${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · '+nOffen+' jetzt offen':''}</span>${pos?`<select id="sortn" data-sortn aria-label="Sortieren nach">${SORTE.map(([k,t])=>`<option value="${k}" ${(einst.sortN||'km')===k?'selected':''}>${t.replace(/^\S+\s/,'')}</option>`).join('')}</select>`:''}</div>`:'<p class="muted">Kein Standort. Ortung erlauben oder oben bei «Ändern» einen Ort suchen.</p>'}
     ${osmLaeuft?'<p class="muted" id="lade"><span class="spin"></span>Weitere Parks werden geladen …</p>':''}
-    <div class="list">${l.map(zeile).join('')||(osmLaeuft?'':'<div class="status">Keine Parks gefunden. Grösseren Umkreis wählen oder Filter ändern.</div>')}</div>
+    <div class="list">${l.map(zeile).join('')||(osmLaeuft?'':'<div class="status">Keine Parks gefunden. Tippe auf «Filter» und wähle einen grösseren Umkreis.</div>')}</div>
     ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
-  $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){naehe(false)}};
-  const ga=$('#gpxalle');if(ga)ga.onclick=e=>{e.preventDefault();gpx(l,'tierparks.gpx')};
+  $('#ortz').onclick=()=>filterFenster(true);
+  $('#fbtn').onclick=()=>filterFenster(false);
   const sn=$('#sortn');if(sn)sn.onchange=()=>{einst.sortN=sn.value;spar();naeheAnzeigen()};
+  pbildLaden();
+  if(fOffen)filterFenster($('.sheet')?.dataset.ort==='1');
   // echte Fahrzeiten im Hintergrund holen, danach Liste neu zeichnen
   fahrzeitenLaden(l,()=>{if($('#view [data-sortn]')){const y=scrollY;naeheAnzeigen();scrollTo(0,y)}});
 }
+function filterZu(){fOffen=false;$('.sheet')?.remove();$('.shade')?.remove()}
+// Filter-Fenster (von unten): Ort, Gebiet, Umkreis, nur offene, Parkarten ausblenden, Weiteres
+function filterFenster(ortFokus){
+  const y=$('.sheet')?.scrollTop||0;
+  $('.sheet')?.remove();if(!$('.shade'))document.body.insertAdjacentHTML('beforeend','<div class="shade"></div>');
+  fOffen=true;
+  const g=einst.gebiet,l=naeheListe();
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" role="dialog" aria-label="Filter" data-ort="${ortFokus?1:0}"><div class="grab"></div>
+    <h3>Filter</h3>
+    <label>Ort</label>
+    <form id="of" class="row" style="margin-top:0"><input id="oq" placeholder="Anderen Ort, z. B. Basel" value="${esc(LS.get('suche',''))}" style="flex:3 1 160px"><button class="btn alt">Suchen</button></form>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn alt" id="meinort">Mein Standort</button></div>
+    <label>Gebiet</label>
+    <div class="chips"><button class="chip ${g==='umkreis'?'on':''}" data-geb="umkreis">Umkreis</button><button class="chip ${g==='laender'?'on':''}" data-geb="laender">Länder</button><button class="chip ${g==='welt'?'on':''}" data-geb="welt">Weltweit</button></div>
+    ${g==='umkreis'?`<label>Umkreis</label><div class="chips">${[5,10,25,50,100,200].map(r=>`<button class="chip ${r==einst.radius?'on':''}" data-rad="${r}">${r} km</button>`).join('')}</div>`:''}
+    ${g==='laender'?`<label>Länder</label><div class="chips">${LAENDER.map(([c,n])=>`<button class="chip ${einst.laender.includes(c)?'on':''}" data-land="${c}">${n}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button class="btn alt" data-geb="laender" data-suchen="1">Diese Länder laden</button></div>`:''}
+    ${g==='welt'?'<p class="muted">Weltweit: nur Zoos und Aquarien. Laden dauert bis 2 Minuten.</p>':''}
+    <label>Öffnungszeit</label>
+    <div class="chips"><button class="chip ${einst.nurOffen?'on':''}" id="nuroffen">Nur jetzt offene Parks</button></div>
+    <label>Parkarten ausblenden</label>${ausChips()}
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-weight:800">Weitere Möglichkeiten</summary>
+      <div class="row">${pos?`<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(filt.length===1?ART[filt[0]].name.split(' ')[0]:'Zoo Tierpark')}/@${pos.lat},${pos.lon},${einst.radius<=10?13:einst.radius<=50?10:8}z">Auch in Google Maps suchen</a>`:''}<button class="btn alt" id="gpxalle">Alle als GPX (Navi)</button></div></details>
+    <div class="row unten"><button class="btn alt" id="freset">Zurücksetzen</button><button class="btn" id="fzu">${l.length} ${l.length===1?'Park':'Parks'} zeigen</button></div>
+  </div>`);
+  const sh=$('.sheet');sh.scrollTop=y;
+  $('.shade').onclick=filterZu;$('#fzu').onclick=filterZu;
+  $('#of').onsubmit=async e=>{e.preventDefault();const q=$('#oq').value.trim();LS.set('suche',q);if(q&&await ortSuchen(q)){einst.gebiet='umkreis';spar();filterZu();naehe(false)}};
+  $('#meinort').onclick=()=>{localStorage.removeItem('zt_suche');einst.gebiet='umkreis';spar();filterZu();naehe(true)};
+  $('#nuroffen').onclick=()=>{einst.nurOffen=!einst.nurOffen;spar();naeheAnzeigen()};
+  $('#gpxalle').onclick=()=>gpx(naeheListe(),'tierparks.gpx');
+  $('#freset').onclick=()=>{const neu=einst.gebiet!=='umkreis'||einst.radius!=25;einst.gebiet='umkreis';einst.radius=25;einst.nurOffen=false;einst.artAus=[];filt=[];LS.set('filt',filt);spar();if(neu)naehe(false);else naeheAnzeigen()};
+  if(ortFokus)setTimeout(()=>$('#oq')?.focus(),50);
+}
+// Filter-Fenster schliessen, wenn eine andere Seite kommt
+window.addEventListener('hashchange',()=>{if(!/^#(naehe|liste)$/.test(location.hash))filterZu()});
+// Eigene Titelfotos in Park-Karten laden
+function pbildLaden(){$$('[data-pbild]:not([data-pgel])').forEach(async el=>{el.dataset.pgel=1;const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.firstChild.textContent=''}})}
+// 2.27: Schlanke Park-Karte mit Etiketten (In der Nähe und Suchen)
 function zeile(x){
-  const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id];
-  const info=[a.name,x.adresse||x.ort].filter(Boolean).join(' · ');
-  return `<div class="card" data-park="${esc(x.id)}"><div class="dot" style="background:${a.farbe}">${a.ic}</div>
-    <div style="flex:1"><div class="t">${esc(x.name)} ${favs.includes(x.id)?'⭐':''}${wunsch.includes(x.id)?'💚':''}${besuche.some(v=>v.park===x.id)?' ✅':''}</div><div class="s">${esc(info)}</div>
-    ${x.beschr?`<div class="s">${esc(x.beschr.slice(0,90))}${x.beschr.length>90?' …':''}</div>`:''}
-    ${offenTag(x)}
-    <div class="s">${g!=null?'Ich: '+sterne(g)+' '+de1(g):''}${b?.google?' · Google '+esc(b.google)+' ★'+(b.googleAnz?' ('+(+b.googleAnz).toLocaleString('de-CH')+')':''):''}</div>
-    <div class="s"><a href="${esc(webAdr(x)||webLink(x))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🌐 ${webAdr(x)?esc(webKurz(webAdr(x))):'Website suchen'}</a></div></div>
-    ${x.km!=null?`<div class="d">${km(x.km)}${fahrzeit(x)?`<small>🚗 ${fzText(fahrzeit(x))}</small>`:''}</div>`:''}</div>`;
+  const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id],o=offenJetzt(x.zeiten),f=fahrzeit(x);
+  const et=[];
+  if(o)et.push(`<i class="${o.offen?'':'zu'}">${esc(o.txt.charAt(0).toUpperCase()+o.txt.slice(1))}</i>`);
+  if(g!=null)et.push(`<i class="st">★ ${de1(g)} Meine Note</i>`);
+  else if(b?.google)et.push(`<i class="st">★ ${esc(b.google)} Google</i>`);
+  if(besuche.some(v=>v.park===x.id))et.push('<i>Besucht</i>');
+  if(wunsch.includes(x.id))et.push('<i>Wunschliste</i>');
+  if(favs.includes(x.id))et.push('<i>Favorit</i>');
+  return `<div class="pz" data-park="${esc(x.id)}"><div class="bi" style="background-color:${a.farbe}" data-pbild="${esc(x.id)}">${a.ic}</div>
+    <div class="tx"><b>${esc(x.name)}</b><span>${esc([a.name,x.ort||x.adresse].filter(Boolean).join(' · '))}</span>${et.length?`<div class="etk">${et.join('')}</div>`:''}</div>
+    ${x.km!=null?`<div class="ds"><b>${km(x.km)}</b>${f?`<small>${fzText(f)}</small>`:''}</div>`:''}</div>`;
 }
 
 // --- Vorschläge beim Tippen (eigene Parks sofort, weltweit über Photon = Suchdienst auf OpenStreetMap-Basis) ---
@@ -1466,7 +1554,7 @@ async function suchen(q){
   if(!$('#sres'))return;
   const liste=neu.map(x=>({...x,km:pos?dist(pos,x):null}));
   $('#sl')?.remove();
-  box.insertAdjacentHTML('beforeend',liste.map(zeile).join(''));
+  box.insertAdjacentHTML('beforeend',liste.map(zeile).join(''));pbildLaden();
   if(!lokal.length&&!liste.length)box.innerHTML=`<div class="status">Nichts gefunden. Versuche einen anderen Namen, oder <a href="https://www.google.com/maps/search/${encodeURIComponent(q)}" target="_blank" rel="noopener">in Google Maps suchen</a> und den Park mit «Park erfassen» selbst eintragen.</div>`;
 }
 
@@ -6276,6 +6364,10 @@ function einstellungen(ber){
     <p class="muted" style="margin:0 0 8px">Diese 4 Knöpfe stehen auf der Startseite unter dem Suchfeld.</p>
     <div class="grid2" style="gap:8px 12px">${schnellKnoepfe().map((k,i)=>`<select data-schnell="${i}" aria-label="Schnellknopf ${i+1}">${KACHELN.map(([kk,n])=>`<option value="${kk}" ${kk===k?'selected':''}>${i+1}. ${n}</option>`).join('')}</select>`).join('')}</div>
     <div class="row"><button class="btn alt" id="sreset">Ursprüngliche Schnellknöpfe</button></div>
+    <label>Untere Leiste</label>
+    <p class="muted" style="margin:0 0 8px">«Start» links und «Mehr» rechts bleiben immer. Die 3 Plätze dazwischen wählst du hier.</p>
+    <div class="grid2" style="gap:8px 12px">${leiste().map((k,i)=>`<select data-leiste="${i}" aria-label="Platz ${i+2} der unteren Leiste">${Object.keys(LEISTE_NAME).map(kk=>`<option value="${kk}" ${kk===k?'selected':''}>${i+2}. ${kk==='tiere'?'Tiere (Übersicht)':KACHELN.find(x=>x[0]===kk)?.[1]||LEISTE_NAME[kk]}</option>`).join('')}</select>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="lreset">Ursprüngliche Leiste</button></div>
     <label>App-Icon (Home-Bildschirm)</label>${bildWahl('appIcon',ICOPT,APPICON_STD)}
     ${icAnleitung()}
     <details class="lfd" style="margin-top:14px" ${einst.tierBild&&einst.tierBild!=='app'||einst.entdBild&&einst.entdBild!=='wie'?'open':''}><summary>Weitere Bild-Einstellungen (Ausnahmen)</summary>
@@ -6330,7 +6422,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.26 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.27 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6346,6 +6438,9 @@ function einstellungen(ber){
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   // 2.25: Schnellknöpfe der Startseite wählen
+  // 2.27: Plätze der unteren Leiste (doppelte Wahl = Plätze tauschen)
+  $$('[data-leiste]').forEach(sel=>sel.onchange=()=>{const l=leiste().slice(),i=+sel.dataset.leiste,alt=l[i],j=l.indexOf(sel.value);if(j>=0&&j!==i)l[j]=alt;l[i]=sel.value;einst.leiste=l;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=l[k]);toast('Untere Leiste gespeichert')});
+  const lr=$('#lreset');if(lr)lr.onclick=()=>{delete einst.leiste;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=LEISTE_STD[k]);toast('Ursprüngliche Leiste')};
   $$('[data-schnell]').forEach(sel=>sel.onchange=()=>{const l=schnellKnoepfe().slice();l[+sel.dataset.schnell]=sel.value;einst.schnell=l;spar();toast('Schnellknopf gespeichert')});
   const sr=$('#sreset');if(sr)sr.onclick=()=>{einst.schnell=null;spar();einstellungen('darst');toast('Ursprüngliche Schnellknöpfe')};
   // Online teilen
@@ -6854,7 +6949,7 @@ document.addEventListener('click',e=>{
 });
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
-darstellung();route();gemeinsamLaden();
+darstellung();leisteZeichnen();route();gemeinsamLaden();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
