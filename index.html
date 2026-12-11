@@ -475,7 +475,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .lexkopf img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:18px;background:#eef3ef}
 .steck{width:100%;border-collapse:collapse;margin:6px 0 12px}.steck td{padding:7px 4px;border-bottom:1px solid var(--line)}.steck td:first-child{width:38%}
 .wuss{background:#fff6dc;border-color:#f1dc9a;color:#1d2b24}
-/* 2.72 Tierseite neu: randloses Titelbild, runde Knöpfe, Fakten-Kacheln, Rote-Liste-Skala, ruhige Listen */
+/* 2.74 Tierseite neu: randloses Titelbild, runde Knöpfe, Fakten-Kacheln, Rote-Liste-Skala, ruhige Listen */
 .tsh{position:relative;margin:-16px -16px 0;height:min(82vw,360px);background:linear-gradient(160deg,#cfe6d3,#8fbf95);overflow:hidden}
 .tsh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;border-radius:0;background:none}
 .tsbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.85}
@@ -486,7 +486,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .tsti .tstg span{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:3px 11px;font-size:13px;font-weight:800}
 .tsmen{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--green);font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 @media(min-width:672px){.tsh{margin:0;border-radius:20px}}
-.tsk{margin:18px 0 16px}.tsk .pk.on span{background:var(--green);color:#fff;border-color:var(--green)}
+.pknopf.tsk{margin:20px 0 16px}.tsk .pk.on span{background:var(--green);color:#fff;border-color:var(--green)}
 .tsf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .tsf>div[hidden]{display:none}.tsf>div{flex:1 1 28%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
 .tsf small,.tsrl small{display:block;color:var(--mute);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
@@ -6124,7 +6124,7 @@ async function wikiKurz(titel){
 // 2.69: Titelbild der Tierseite im Bildstil der App (fehlt es, Emoji und später Wikipedia-Foto)
 function lexKopfBild(n,g,e){const b=tierBild(n,g);return b.startsWith('<img')?`<div class="lxbild">${b}</div>`:`<div class="em" id="lxem">${e}</div>`}
 // ============================================================
-//   2.72 Tierseite neu: Titelbild randlos, runde Knöpfe, Fakten-Kacheln, Rote Liste, «Wo zu sehen» offen
+//   2.74 Tierseite neu: Titelbild randlos, runde Knöpfe, Fakten-Kacheln, Rote Liste, «Wo zu sehen» offen
 // ============================================================
 const IUCN_K={'Nicht gefährdet':'LC','Potenziell gefährdet':'NT','Gefährdet':'VU','Stark gefährdet':'EN','Vom Aussterben bedroht':'CR','In der Natur ausgestorben':'EW','Ausgestorben':'EX','Zu wenig bekannt':'DD'};
 const artTyp=x=>x==='Verwandte'?'Verwandte Art':x;
@@ -6292,7 +6292,7 @@ function artenSeite(k){
 async function artBilder(){
   for(const el of $$('[data-aw]')){const w=await wikiKurz(el.dataset.aw);if(w?.bild&&el.isConnected)el.innerHTML=`<img src="${esc(w.bild)}" alt="" loading="lazy">`}
 }
-// Seite einer einzelnen Art / Unterart / Rasse (2.72 im gleichen Aufbau wie die Tierseite)
+// Seite einer einzelnen Art / Unterart / Rasse (2.74 im gleichen Aufbau wie die Tierseite)
 async function artSeite({a,p}){
   const [name,typ,w,info]=a,t=lexFinde(p);
   seite('lex',name);
@@ -8067,7 +8067,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.73 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.74 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
