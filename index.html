@@ -810,6 +810,15 @@ const ART = {
   streichel:{name:'Streichelzoo',      farbe:'#d07a2a', ic:'🐐'},
   aquarium: {name:'Aquarium',          farbe:'#1b6fa8', ic:'🐠'},
   safari:   {name:'Safari-Park',       farbe:'#b8862b', ic:'🦒'},
+  // 2.46: neue, feinere Parkarten (Bild pro Art, sonst Bild der Haupt-Art)
+  wildgehege:{name:'Wildgehege / Hirschpark',farbe:'#7a8f3a',ic:'🦌',haupt:'tierpark'},
+  baeren:   {name:'Bären- und Wolfspark',farbe:'#7a5236',ic:'🐻',haupt:'tierpark'},
+  greif:    {name:'Greifvogelpark / Falknerei',farbe:'#8a6a3a',ic:'🦅',haupt:'vogel'},
+  bauernhof:{name:'Bauernhof / Erlebnishof',farbe:'#b5523a',ic:'🐄',haupt:'streichel'},
+  vivarium: {name:'Vivarium / Reptilienzoo',farbe:'#4f7d3a',ic:'🦎',haupt:'aquarium'},
+  schmetterling:{name:'Schmetterlingshaus',farbe:'#b0569a',ic:'🦋',haupt:'andere'},
+  affen:    {name:'Affenpark',         farbe:'#8a5a2b', ic:'🐒',haupt:'zoo'},
+  natur:    {name:'Naturzentrum / Museum',farbe:'#3f7d6a',ic:'🔭',haupt:'andere'},
   andere:   {name:'Anderes',           farbe:'#6d6f6c', ic:'🐾'}
 };
 
@@ -1003,8 +1012,17 @@ function sterne(v){if(v==null)return '<span class="muted">noch keine</span>';con
 // ---------- OpenStreetMap: Art des Parks bestimmen ----------
 function artVon(t){
   const z=t.zoo||'', n=(t.name||'').toLowerCase();
+  // 2.46: feinere Arten zuerst (nach Name)
+  if(/schmetterling|papillon|farfall|butterfl|insekt/.test(n))return 'schmetterling';
+  if(/reptil|terrar|vivari|schlange|krokodil|rettili|reptile/.test(n))return 'vivarium';
+  if(/greifvogel|falkn|adlerwarte|adler-|adlerpark|rapaces|rapaci|falconry/.test(n)||/falconry/.test(z))return 'greif';
+  if(/b[äa]ren(?!schl)|wolf(s)?park|wolfsgehege|bear|orso|loup/.test(n))return 'baeren';
+  if(/affen|singe|monkey|scimmi/.test(n))return 'affen';
+  if(/bauernhof|erlebnishof|archehof|arche-hof|ferme|fattoria|alpaka|lama-|kamelhof|gnadenhof/.test(n)||/farm/.test(z))return 'bauernhof';
+  if(/naturzentr|naturama|museum|naturstation|besucherzentr/.test(n))return 'natur';
+  if(/hirsch|wildgehege|damwild|rotwild|cerf/.test(n))return 'wildgehege';
   if(t.tourism==='aquarium'||/aquarium/.test(z))return 'aquarium';
-  if(/petting/.test(z)||/streichel/.test(n))return 'streichel';
+  if(/petting/.test(z)||/streichel|kinderzoo|kleintier/.test(n))return 'streichel';
   if(/bird|aviary|falconry/.test(z)||/vogel|bird|storch|greif|falk|adler/.test(n))return 'vogel';
   if(/safari/.test(z)||/safari/.test(n))return 'safari';
   if(/wildlife|enclosure/.test(z)||/tierpark|wildpark|wildgehege|hirschpark|wildnis/.test(n))return 'tierpark';
@@ -1466,7 +1484,7 @@ const BSTILE={R:['Realistisch',0],H:['Hyperrealistisch',10],N:['Anime',20],T:['C
 const BTIERE=[['Braunbaer','🐻 Braunbär'],['Rotfuchs','🦊 Rotfuchs'],['Steinbock','🐐 Steinbock'],['Eisvogel','🐦 Eisvogel'],['Rothirsch','🦌 Rothirsch'],['Pinguine','🐧 Pinguine'],['Giraffen','🦒 Giraffen'],['Luchs','🐱 Luchs'],['Flamingos','🦩 Flamingos'],['Seeotter','🦦 Seeotter']];
 let startTierZufall=null;
 // 2.26: Startbild-Stil (wie Bildstil der App, ausser anders gewählt)
-function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if((st==='K'&&!BSTILE.K)||(st==='E'&&!BSTILE.E))st='T';return st}
+function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if((st==='K'&&!BSTILE.K)||(st==='E'&&!BSTILE.E)||(st==='P'&&!BSTILE.P))st='T';return st}
 function istStreifen(){return !!BSTILE[startStilAkt()]}
 function startBalken(){
   const st=startStilAkt();
@@ -1812,10 +1830,11 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('vollk
 // --- Detailseite Park ---
 // Park-Seite (neu): Titelbild, runde Schnellknöpfe, Notenleiste, Info-Kasten, Liste mit Unterseiten
 // 2.31: Typisches Tierbild pro Parkart im Bildstil der App (wenn kein Foto da ist)
-const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen'};
+const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen',
+  wildgehege:'damhirsch',baeren:'braunbaer',greif:'steinadler',bauernhof:'kuh',vivarium:'chamaeleon',schmetterling:'tagpfauenauge',affen:'berberaffe',natur:'eichhoernchen'};
 function artBild(x){
   if(typeof parkPlatzhalter==='function'){const u=parkPlatzhalter(x);if(u)return u}   // Platzhalter-Bilder (eigener Thread)
-  if(appStil()==='E')return '';   // Stil «Emoji»: kein Tierbild als Ersatz
+  if(appStil()==='E'||appStil()==='P')return '';   // Stil «Emoji»: kein Tierbild als Ersatz
   const sl=ART_TIER[x.art]||ART_TIER.andere;
   for(const st of [ersatzStil(appStil()||'T'),'T'])if(/^[RHNTK]$/.test(st)&&tbHat(st,sl))return `tierbilder/${st}/${sl}.webp`;
   return '';
@@ -5002,8 +5021,10 @@ function vzDazu(d,su){
 function vzArt(s){
   const t=s[4]||'',n=s[1]||'';
   if(/Aquarium/.test(t))return artVon({tourism:'aquarium',name:n});
+  // 2.46: feinere Arten nach Name (z. B. Falknerei, Bauernhof, Vivarium)
+  const fein=artVon({name:n});if(fein!=='andere'&&fein!=='aquarium'&&fein!=='natur')return fein;
+  if(/Museum|Naturzentrum/.test(t)&&!/voli[eè]re|vogel/i.test(n))return /aquarium|vivarium/i.test(n)?'aquarium':'natur';
   if(/Vogel|Naturzentrum/.test(t)||/voli[eè]re|vogel/i.test(n))return 'vogel';
-  if(/Museum/.test(t))return /aquarium|vivarium/i.test(n)?'aquarium':'andere';
   const a=artVon({tourism:'zoo',name:n});
   return /Tierpark|Tierstandort/.test(t)&&a==='zoo'?'tierpark':a;
 }
@@ -5224,13 +5245,13 @@ function zooListe(pid){
 // ============================================================
 // --- Bild-Stil der Tiere (Einstellung «Bilder der Tiere»): emoji | gruppe | symbol | foto | R | H | N | T ---
 // 2.17: Eigene Tierbilder von Roman in 4 Stilen, Ordner tierbilder/R, /H, /N, /T (Dateiname = tbSlug(Tiername).webp)
-const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon',K:'📖 Kinderbuch',E:'😀 Emoji'};
+const TBSTIL={R:'📷 Realistisch',H:'✨ Hyperrealistisch',N:'🌸 Anime',T:'🎨 Cartoon',K:'📖 Kinderbuch',E:'😀 Emoji',P:'🤩 Emoji+'};
 // 2.26: Bildstil der App (gilt überall, einzelne Orte können abweichen)
-const APPSTILE=[['R','Realistisch'],['H','Hyperrealistisch'],['N','Anime'],['T','Cartoon'],['K','Kinderbuch'],['E','Emoji']];
+const APPSTILE=[['R','Realistisch'],['H','Hyperrealistisch'],['N','Anime'],['T','Cartoon'],['K','Kinderbuch'],['E','Emoji'],['P','Emoji+']];
 const appStil=()=>einst.bildStil||'';
 // Fehlen Kinderbuch-Bilder, nimmt die App Cartoon (beim Pass: Bilderbuch)
 // 2.31: Emoji-Stil ohne eigene Bilder: Cartoon (beim Pass: Abenteuer-Sticker)
-const ersatzStil=(st,ort)=>st==='K'?(ort==='pass'?'B':'T'):st==='E'?(ort==='pass'?'C':'T'):st;
+const ersatzStil=(st,ort)=>st==='K'?(ort==='pass'?'B':'T'):(st==='E'||st==='P')?(ort==='pass'?'C':'T'):st;
 // Dateiname aus dem Tiernamen: Kleinbuchstaben, ä = ae, ö = oe, ü = ue, ß = ss, Akzente weg, sonst Bindestrich
 const tbSlug=n=>String(n||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -5270,11 +5291,14 @@ function parkPlatzhalter(x){
   let h=0;for(const c of String(x.id||x.name||''))h=(h*31+c.charCodeAt(0))>>>0;
   const st=appStil()||'E';
   // Alle Varianten dieser Parkart in einem Stil (z. B. zoo-1 … zoo-4); eine davon fest pro Park
-  const wahl=f=>{const v=(PBL[f]||[]).filter(d=>d.startsWith(art+'-')).sort();return v.length?`parkbilder/${f}/${v[h%v.length]}.webp`:''};
+  // 2.46: zuerst ein Bild pro Parkart (z. B. streichel.webp: alle Streichelzoos gleich), dann Varianten, dann Bild der Haupt-Art
+  const wahl1=(f,a)=>{const L=PBL[f]||[];if(L.includes(a))return `parkbilder/${f}/${a}.webp`;const v=L.filter(d=>d.startsWith(a+'-')).sort();return v.length?`parkbilder/${f}/${v[h%v.length]}.webp`:''};
+  const wahl=f=>wahl1(f,art)||(ART[art].haupt?wahl1(f,ART[art].haupt):'');
   // Reihenfolge: gewählter Stil → (Kinderbuch: Cartoon) → Tierbild der Parkart → Emoji-Parkbild
-  for(const f of [st,...(st==='K'?['T']:[])]){const u=wahl(f);if(u)return u}
+  // Emoji+ ohne Bild → Emoji
+  for(const f of [st,...(st==='K'?['T']:st==='P'?['E']:[])]){const u=wahl(f);if(u)return u}
   // Noch keine Parkbilder in diesem Stil: typisches Tierbild der Parkart im gleichen Stil, sonst Emoji-Parkbild
-  if(st!=='E'){const sl=ART_TIER[art],ts=ersatzStil(st);if(TBL&&/^[RHNTK]$/.test(ts)&&tbHat(ts,sl))return `tierbilder/${ts}/${sl}.webp`}
+  if(st!=='E'&&st!=='P'){const sl=ART_TIER[art]||ART_TIER.andere,ts=ersatzStil(st);if(TBL&&/^[RHNTK]$/.test(ts)&&tbHat(ts,sl))return `tierbilder/${ts}/${sl}.webp`}
   return wahl('E');
 }
 // Stil-Angabe für ein Kachel-Feld: Farbe, dazu Platzhalterbild falls vorhanden
@@ -7219,7 +7243,7 @@ function einstellungen(ber){
     ['foto','📷 Fotos (Wikipedia)',lwF?`<img src="${esc(lwF)}" alt="">`:em('📷'),'braucht beim ersten Mal Internet'],
     ...Object.entries(TBSTIL).map(([k,t])=>[k,t,tierBild('Löwe','Säugetier',null,k),anzTxt(k)])];
   // 2.26: «Wie Bildstil der App» als erste Wahl bei den Ausnahmen
-  const APPOPT=[...(appStil()?[]:[['','Noch nicht gewählt',em('🎨'),'Tippe hier und wähle einen Stil']]),...APPSTILE.map(([k,t])=>[k,TBSTIL[k],tierBild('Löwe','Säugetier',null,k),k==='K'&&!tbAnz('K')?'Bilder folgen, bis dahin Cartoon':k==='E'&&!tbAnz('E')?'Eigene Emoji-Bilder folgen, bis dahin normale Emojis':''])];
+  const APPOPT=[...(appStil()?[]:[['','Noch nicht gewählt',em('🎨'),'Tippe hier und wähle einen Stil']]),...APPSTILE.map(([k,t])=>[k,TBSTIL[k],tierBild('Löwe','Säugetier',null,k),k==='K'&&!tbAnz('K')?'Bilder folgen, bis dahin Cartoon':(k==='E'||k==='P')&&!tbAnz(k)?'Park-Bilder da, Tierbilder folgen (bis dahin Emojis)':''])];
   const TBOPT2=[['app','🔁 Wie Bildstil der App',tierBild('Löwe','Säugetier',null,appStil()||'emoji'),appStil()?TBSTIL[appStil()]:'noch nicht gewählt'],...TBOPT];
   // Startbalken: Vorschau pro Stil, Tier und Welt
   const stA=einst.startStil||'R',tI=Math.max(0,BTIERE.findIndex(b=>b[0]===einst.startTier));
@@ -7320,7 +7344,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.48 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.49 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
