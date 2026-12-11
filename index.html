@@ -492,6 +492,16 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .et.unbek{background:#f1f1ee;border-style:dashed}.et.unbek .em,.et.unbek img{opacity:.45;filter:grayscale(1)}
 .et.nein{background:#f6eaea;border-color:#e3b9b9}.et.nein .em,.et.nein img{opacity:.35;filter:grayscale(1)}
 .et .hinw{font-size:11px;font-weight:800;color:#8a6d1e}.et.nein .hinw{color:#a33131}
+/* 2.89: Entdecker Schritt für Schritt (Kacheln wie Tierwelt) */
+.epk{position:relative}.epk .tbs,.epk .tbf,.epk .tbc{display:block;width:100%;height:124px;object-fit:contain;background:#fbf3e6;margin:0 0 4px;border-radius:0}
+.epk.on{border:2.5px solid #3f8a2a;background:#eef8ea}.epk small em{color:#3f8a2a;font-style:normal;font-weight:800}
+.epk .epck{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:2.5px solid #d6d0c2;background:#fff;display:grid;place-items:center;font:inherit;font-weight:900;font-size:18px;color:#fff;cursor:pointer;padding:0;box-shadow:0 1px 3px #0002}
+.epk.on .epck{background:#3f8a2a;border-color:#3f8a2a}.epk.part .epck{border-color:#3f8a2a;color:#3f8a2a}
+.epk .eparten{display:flex;justify-content:space-between;align-items:center;gap:6px;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,#3f8a2a 8%,var(--card));padding:9px 10px;font:inherit;font-weight:800;font-size:13px;color:var(--green);cursor:pointer;min-height:44px;margin-top:auto;text-align:left}
+.eptyp{align-self:flex-start;background:color-mix(in srgb,var(--line) 70%,var(--card));border-radius:8px;padding:1px 7px;font-size:11.5px;font-weight:800;margin:2px 10px 0;color:var(--mute)}.et .eptyp{align-self:center;margin:0}
+.epk .epbal{height:6px;border-radius:4px;background:var(--line);margin:0 10px 10px;overflow:hidden}.epk .epbal i{display:block;height:100%;background:#3f8a2a}
+.epkopf{margin:18px 0 4px;font-size:1.25rem}.epkopf small,.epkat small{font-weight:700;color:var(--mute);font-size:13px}.epkat{margin:12px 0 8px;font-size:1rem}
+@media(prefers-color-scheme:dark){.epk.on{background:#1f3a24}.epk .tbs,.epk .tbf,.epk .tbc{background:#2a332e}}
 .chip.unbek{opacity:.55;border-style:dashed}.chip.bek{background:#e2f4e5;border-color:#9fd1a8}
 .ptstat{border-radius:14px;padding:10px 12px;margin:8px 0 12px;font-size:14px;background:var(--card);border:1px solid var(--line)}
 .lfr{display:flex;align-items:center;gap:8px}.lfr>span{font-weight:800;font-size:13px;color:var(--mute);min-width:62px}.lfr .chips{margin:4px 0;flex:1;min-width:0}
@@ -7447,63 +7457,155 @@ function zooAlleTiere(pid){
   const abc=(a,b)=>a.n.localeCompare(b.n,'de');
   return {halt:[...halt.values()].sort(abc),wild:[...wild.values()].sort(abc),vz:si!=null?VZ.s[si]:null};
 }
+// ============================================================
+//   2.89: Entdecker wie die Tierwelt: Tiergruppe › Untergruppe › Kategorie › Tier › Arten
+// ============================================================
+// Art/Unterart → Lexikon-Tier (aus ARTEN). Arten mit eigenem Lexikon-Eintrag bleiben eigene Tiere.
+let ART_ELT=null;
+function artEltern(n){
+  if(!ART_ELT){ART_ELT=new Map();Object.entries(ARTEN).forEach(([p,l])=>l.forEach(a=>{const k=tkey(a[0]),lt=lexFinde(a[0]);
+    if(lt&&tkey(lt.n)===k)return;if(!ART_ELT.has(k))ART_ELT.set(k,{p,typ:a[1],n:a[0]})}))}
+  return ART_ELT.get(tkey(n))||null;
+}
+// Alle Arten und Formen eines Tiers (ohne solche mit eigenem Lexikon-Eintrag)
+const artenDesTiers=t=>(ARTEN[t]||[]).filter(a=>artEltern(a[0])?.p===t).map(a=>({n:a[0],typ:a[1]}));
+// Reihenfolge wie in der Tierwelt
+let EP_ORD=null;
+const epOrd=(g,u,k)=>{if(!EP_ORD){EP_ORD={};let nr=0;TIERWELT.forEach(([g,,,,ul])=>ul.forEach(([u,,kl])=>kl.forEach(([k])=>EP_ORD[g+'|'+u+'|'+k]=nr++)))}
+  return EP_ORD[g+'|'+u+'|'+k]??TWORD[g+'|'+u+'|'+k]??9000};
+const gOrd=g=>{const i=TIERWELT.findIndex(x=>x[0]===g);return i<0?500+(g==='Weitere Tiere'?50:0):i};
+// Pfad eines Tiers für die Entdecker-Listen: {g,u,k,tier,art,typ,...}
+const EP_CACHE=new Map();
+function entPfad(n){
+  const k=tkey(n);if(EP_CACHE.has(k))return EP_CACHE.get(k);
+  let r,sicher=true;const ae=artEltern(n);
+  if(ae){const p=twPfad({n:ae.p});r={g:p.g,gi:p.gi,u:p.u,ui:p.ui,k:p.k,ki:p.ki,nr:p.nr,tier:ae.p,art:n,typ:ae.typ}}
+  else{const lt=lexFinde(n);let p=TWPFAD[k]||(lt&&TWPFAD[tkey(lt.n)]);
+    if(!p&&VZ){const i=VZ.key.get(k),t=i!=null?VZ.t[i]:null;
+      if(t&&t[8]&&TWPFAD[tkey(t[8])])p=TWPFAD[tkey(t[8])];
+      else if(t&&t[5]&&t[5]!=='Noch nicht eingeordnet'){const u=t[6]||'Weitere',kk=t[7]||u;
+        p={g:t[5],gi:VZGI[t[5]]||twIc(t[5]),u,ui:VZGI[t[5]]||twIc(t[5]),k:kk,ki:famIc(kk),nr:epOrd(t[5],u,kk)}}}
+    if(!p){sicher=!!VZ;const g=tierGruppe(n);p={g,gi:VZGI[g]||twIc(g),u:'Noch nicht eingeordnet',ui:'❔',k:'Noch nicht eingeordnet',ki:'❔',nr:99999}}
+    r={g:p.g,gi:p.gi,u:p.u,ui:p.ui,k:p.k,ki:p.ki,nr:p.nr,tier:n,art:'',typ:''}}
+  if(sicher)EP_CACHE.set(k,r);
+  return r;
+}
+// Baum aus Einträgen [{n,k,pf}]: Kinder auf Ebene Q.length (0 Gruppe, 1 Untergruppe, 2 Kategorie, 3 Tier)
+const EP_LV=['g','u','k','tier'];
+const epIm=(pf,Q)=>(!Q[0]||pf.g===Q[0])&&(!Q[1]||pf.u===Q[1])&&(!Q[2]||pf.k===Q[2])&&(!Q[3]||pf.tier===Q[3]);
+function epKinder(E,Q){
+  const f=EP_LV[Q.length],m=new Map();
+  E.forEach(e=>{if(!epIm(e.pf,Q))return;const v=e.pf[f];
+    if(!m.has(v))m.set(v,{n:v,ic:[e.pf.gi,e.pf.ui,e.pf.ki,''][Q.length],l:[],nr:Q.length===0?gOrd(v):e.pf.nr});
+    const x=m.get(v);x.l.push(e);if(Q.length&&e.pf.nr<x.nr)x.nr=e.pf.nr});
+  return [...m.values()].sort((a,b)=>Q.length===3?a.n.localeCompare(b.n,'de'):(a.nr-b.nr)||a.n.localeCompare(b.n,'de'));
+}
+// Ebenen mit nur einem Unterordner überspringen (wie in der Tierwelt), höchstens bis zur Kategorie
+function epTiefer(E,P,bis=3){let Q=[...P];while(Q.length<bis){const k=epKinder(E,Q);if(k.length===1)Q=[...Q,k[0].n];else break}return Q}
+// Brotkrumen: «Alle › Säugetiere › Raubtiere» (nur Ebenen mit einer echten Wahl), letzter Teil = Titel
+function epBrot(E,Q,wurzel){
+  const st=[0];for(let j=1;j<Q.length;j++)if(j===3||epKinder(E,Q.slice(0,j)).length>1)st.push(j);
+  const IC='<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
+  return st.map(j=>`<a href="#" data-epb="${j}">${j===0?IC+wurzel:esc(GRTXT[Q[j-1]]||Q[j-1])}</a>`).join('<i>›</i>');
+}
+// Bild einer Ordner-Kachel (Kategoriebild, sonst Emoji)
+const epOrdnerBild=(n,ic)=>{let kb=kachelBild(n,ic);const m=kb.match(/src="([^"]+)"/);if(m)kb=kb.replace('<img ',`<img style="background-image:url('${m[1]}')" `);return kb};
+const epZahl=(z,wort1,wortN)=>z+' '+(z===1?wort1:wortN);
+
 // Auswahl in ein Element zeichnen. sel = Set mit den gewählten Schlüsseln (tkey). geaendert() nach jeder Änderung.
+// 2.89: Schritt für Schritt wie in der Tierwelt; ein Tier ganz wählen oder genauer eine Art.
 async function tierAuswahl(box,pid,sel,geaendert){
   box.innerHTML='<p class="muted"><span class="spin"></span> Tiere werden gesammelt …</p>';
   await vzLaden();
-  let d=zooAlleTiere(pid),q='';
-  const offen=new Set();   // welche Gruppen aufgeklappt sind (bleibt beim Neuzeichnen)
+  let d=zooAlleTiere(pid),q='',P=[],E=[];
+  const info=new Map();    // Schlüssel → {n,k,pf} (Tiere des Zoos)
+  const extra=new Map();   // zusätzlich gewählte Tiere/Arten, die nicht in der Zoo-Liste stehen
   const QN={'📋':'Zoo-Tierliste','⭐':'Bewertung','📷':'Sichtungen','🗺️':'OpenStreetMap','📚':'Tierverzeichnis'};
-  const gi=g=>{const i=GRUPPE_ORD.indexOf(g);return i<0?50:i};
-  const kopf=()=>{const n=d.halt.filter(x=>sel.has(x.k)).length,qs={};d.halt.forEach(x=>x.q.forEach(c=>qs[c]=(qs[c]||0)+1));
+  const neuE=()=>{E=d.halt.map(x=>({n:x.n,k:x.k,pf:entPfad(x.n)}));info.clear();E.forEach(e=>info.set(e.k,e));
+    // schon gewählte Arten (z. B. aus der Liste) kennen, damit sie richtig gezählt werden
+    sel.forEach(k=>{if(info.has(k)||extra.has(k))return;const ae=artEltern(k);if(ae&&E.some(e=>e.pf.tier===ae.p))extra.set(k,{n:ae.n,k,pf:entPfad(ae.n)})})};
+  neuE();
+  const kennen=n=>{const k=tkey(n);if(!info.has(k)&&!extra.has(k))extra.set(k,{n,k,pf:entPfad(n)});return k};
+  const allesBek=()=>[...E,...extra.values()];
+  const gewIn=Q=>allesBek().filter(e=>sel.has(e.k)&&epIm(e.pf,Q)).length;
+  // Arten eines Tiers: aus dem Lexikon und aus der Zoo-Liste
+  const artenVonT=t=>{const m=new Map();artenDesTiers(t).forEach(a=>m.set(tkey(a.n),{...a,imZoo:info.has(tkey(a.n))}));
+    E.forEach(e=>{if(e.pf.tier===t&&e.pf.art&&!m.has(e.k))m.set(e.k,{n:e.n,typ:e.pf.typ,imZoo:true})});return [...m.values()]};
+  // Wählen: ganzes Tier ODER bestimmte Arten
+  const tierWahl=t=>{const k=kennen(t);if(sel.has(k))sel.delete(k);else{sel.add(k);artenVonT(t).forEach(a=>sel.delete(tkey(a.n)))}};
+  const artWahl=(n,t)=>{const k=kennen(n);if(sel.has(k))sel.delete(k);else{sel.add(k);sel.delete(tkey(t))}};
+  const wahl=n=>{const pf=entPfad(n);pf.art?artWahl(n,pf.tier):tierWahl(n)};
+  const gruppeWahl=(Q,an)=>{if(an)E.filter(e=>epIm(e.pf,Q)).forEach(e=>sel.add(e.k));else allesBek().filter(e=>epIm(e.pf,Q)).forEach(e=>sel.delete(e.k))};
+  const kopf=()=>{const qs={};d.halt.forEach(x=>x.q.forEach(c=>qs[c]=(qs[c]||0)+1));
     return `<p class="muted" style="margin:0 0 6px">${d.halt.length?`<b>${d.halt.length} Tiere</b> gespeichert. Quellen: `+Object.entries(qs).map(([c,z])=>`${c} ${QN[c]} ${z}`).join(' · '):''}</p>
       ${d.vz&&!d.halt.some(x=>x.q.has('📚'))&&d.vz[10]?`<p class="muted" style="margin:0 0 6px">📚 Im Verzeichnis ist die Tierliste noch offen (rund ${d.vz[10]} Arten).</p>`:''}
-      ${d.halt.length?`<div class="row" style="margin:0 0 6px;align-items:center"><button type="button" class="btn alt" data-taa="1">☑️ Alle wählen</button><button type="button" class="btn alt" data-taa="0">◻️ Keine</button></div>
-      <p style="font-weight:900;margin:4px 0" class="tazahl">${n} von ${d.halt.length} gewählt</p>
-      <input class="taq" placeholder="🔍 In der Liste suchen, z. B. Affe" autocomplete="off" value="${esc(q)}">
-      ${d.halt.length>15?'<p class="muted" style="margin:6px 0">Tippe auf eine Gruppe, um ihre Tiere zu sehen.</p>':''}`:''}`};
-  const liste=()=>{
-    const pass=x=>!q||tkey(x.n).includes(q);
-    const gr=new Map();d.halt.filter(pass).forEach(x=>{const g=tierGruppe(x.n);if(!gr.has(g))gr.set(g,[]);gr.get(g).push(x)});
-    const chip=(x,w)=>`<button type="button" class="chip ${sel.has(x.k)?'on':''}" ${w?'data-taw':'data-ta'}="${esc(x.k)}">${sel.has(x.k)?'✓ ':''}${taEm(x.n)} ${esc(x.n)}</button>`;
-    const wild=d.wild.filter(pass);
-    const gks=[...gr.keys()].sort((a,b)=>gi(a)-gi(b)||a.localeCompare(b,'de'));
-    // Eine Gruppe als aufklappbarer Kasten: Kopf mit Zahl, innen «Ganze Gruppe» und die Tiere
-    const kasten=(g,l)=>{const n=l.filter(x=>sel.has(x.k)).length,auf=q||offen.has(g)||gks.length===1;
-      return `<details class="tagr" data-tg="${esc(g)}" ${auf?'open':''}><summary><span>${VZGI[g]||twIc(g)}</span><span class="tgn">${esc(GRTXT[g]||g)}</span>
-        <span class="tgz ${n&&n===l.length?'voll':''}">${n} von ${l.length}</span><span class="tgp">›</span></summary>
-        <div class="tgi"><div class="row"><button type="button" class="btn alt" data-tgv="1">☑️ Ganze Gruppe</button><button type="button" class="btn alt" data-tgv="0">◻️ Keine</button></div>
-        <div class="chips">${l.map(x=>chip(x)).join('')}</div></div></details>`};
-    return (gks.map(g=>kasten(g,gr.get(g))).join('')
-      ||(d.halt.length?'<p class="muted">Kein Tier passt zur Suche.</p>':`<div class="status">Für diesen Park sind noch keine Tiere gespeichert. Tipp: Auf der Park-Seite unter «Tiere in diesem Park» eine Tierliste anlegen. Einzelne Tiere kannst du auch nach dem Erstellen hinzufügen.</div>`))
-      +(wild.length?`<details class="tagr" ${q?'open':''}><summary><span>🔭</span><span class="tgn">Frei lebend in der Umgebung</span><span class="tgz">${wild.length}</span><span class="tgp">›</span></summary>
+      ${d.halt.length?`<input class="taq" type="search" placeholder="🔍 Tier suchen, z. B. Affe" autocomplete="off" value="${esc(q)}">
+      <p style="font-weight:900;margin:8px 0 4px" class="tazahl"></p><div class="row" style="margin:0 0 10px"><button type="button" class="btn alt" data-taa="1">☑️ Alle wählen</button><button type="button" class="btn alt" data-taa="0">◻️ Keine</button></div>`:''}`};
+  // Kachel für einen Ordner (Gruppe, Untergruppe, Kategorie)
+  const ordnerK=(Q,x)=>{const n=gewIn([...Q,x.n]),alle=x.l.length&&x.l.every(e=>sel.has(e.k));
+    return `<div class="twk epk ${alle?'on':n?'part':''}" role="button" tabindex="0" data-epo="${esc(x.n)}">${epOrdnerBild(x.n,x.ic)}<b>${esc(GRTXT[x.n]||x.n)}</b>
+      <small>${epZahl(x.l.length,'Art','Arten')}${n?` · <em>${n} gewählt</em>`:''}</small>
+      <button type="button" class="epck" data-epg="${esc(x.n)}" aria-label="ganze Gruppe wählen">${alle?'✓':n?'–':''}</button></div>`};
+  // Kachel für ein Tier: antippen = ganzes Tier wählen; «Arten genauer» = eine Ebene tiefer
+  const tierK=t=>{const k=tkey(t),ar=artenVonT(t),ag=ar.filter(a=>sel.has(tkey(a.n))),an=sel.has(k);
+    const unter=an?'✓ gewählt':ag.length===1?esc(ag[0].n)+' gewählt':ag.length?ag.length+' Arten gewählt':'';
+    return `<div class="twk epk ${an?'on':ag.length?'part':''}" role="button" tabindex="0" data-ept="${esc(t)}">${tierBild(t,undefined,'entd')}<b>${esc(t)}</b><small>${unter?`<em>${unter}</em>`:'&nbsp;'}</small>
+      <span class="epck">${an?'✓':ag.length?'–':''}</span>${ar.length?`<button type="button" class="eparten" data-epa="${esc(t)}">🔬 ${epZahl(ar.length,'Art','Arten')} genauer <span>›</span></button>`:''}</div>`};
+  const artK=(a,t)=>{const an=sel.has(tkey(a.n));
+    return `<div class="twk epk ${an?'on':''}" role="button" tabindex="0" data-epw="${esc(a.n)}">${tierBild(t,undefined,'entd')}<b>${esc(a.n)}</b><span class="eptyp">${esc(a.typ||'Art')}${a.imZoo?' · 📋 im Zoo':''}</span><small>&nbsp;</small><span class="epck">${an?'✓':''}</span></div>`};
+  const inhalt=()=>{
+    if(!d.halt.length)return `<div class="status">Für diesen Park sind noch keine Tiere gespeichert. Tipp: Auf der Park-Seite unter «Tiere in diesem Park» eine Tierliste anlegen. Einzelne Tiere kannst du auch nach dem Erstellen hinzufügen.</div>`;
+    if(q){// Suche: alle passenden Tiere und Arten flach
+      const tiere=[...new Set(E.filter(e=>!e.pf.art).map(e=>e.pf.tier))].filter(t=>tkey(t).includes(q)).sort((a,b)=>a.localeCompare(b,'de'));
+      const ar=[];new Set(E.map(e=>e.pf.tier)).forEach(t=>artenVonT(t).forEach(a=>{if(tkey(a.n).includes(q))ar.push([a,t])}));
+      return tiere.length||ar.length?`<div class="twgrid">${tiere.map(tierK).join('')}${ar.map(([a,t])=>artK(a,t)).join('')}</div>`:'<p class="muted">Kein Tier passt zur Suche.</p>'}
+    let h='';
+    if(P.length===4){// Arten eines Tiers
+      const t=P[3],ar=artenVonT(t),Q=epTiefer(E,P.slice(0,3));
+      h+=`<div class="twtitel"><nav class="twbrot" aria-label="Pfad">${epBrot(E,[...Q,t],'Alle')}</nav><h2>${esc(t)}</h2><span>${epZahl(ar.length,'Art oder Form','Arten und Formen')}</span></div>
+        <div class="twgrid"><div class="twk epk ${sel.has(tkey(t))?'on':''}" role="button" tabindex="0" data-ept="${esc(t)}">${tierBild(t,undefined,'entd')}<b>${esc(t)} (irgendein)</b><small>egal welche Art</small><span class="epck">${sel.has(tkey(t))?'✓':''}</span></div>
+        ${ar.map(a=>artK(a,t)).join('')}</div>`;
+      return h}
+    const Q=epTiefer(E,P);
+    if(Q.length){const akt=Q[Q.length-1],l=E.filter(e=>epIm(e.pf,Q)),n=gewIn(Q);
+      h+=`<div class="twtitel"><nav class="twbrot" aria-label="Pfad">${epBrot(E,Q,'Alle')}</nav><h2>${esc(GRTXT[akt]||akt)}</h2><span>${epZahl(l.length,'Art','Arten')}${n?' · '+n+' gewählt':''}</span></div>
+        <div class="row" style="margin:0 0 10px"><button type="button" class="btn alt" data-tgv="1">☑️ Alle ${l.length} wählen</button><button type="button" class="btn alt" data-tgv="0">◻️ Keine</button></div>`}
+    else if(d.halt.length>6)h+='<p class="muted" style="margin:0 0 8px">Tippe auf eine Gruppe, um tiefer zu gehen. Der Kreis wählt die ganze Gruppe.</p>';
+    if(Q.length<3)h+=`<div class="twgrid">${epKinder(E,Q).map(x=>ordnerK(Q,x)).join('')}</div>`;
+    else{// Kategorie: die Tiere (Arten ohne eigenes Tier in der Liste erscheinen unter ihrem Tier)
+      const sib=epKinder(E,Q.slice(0,2));
+      if(sib.length>1)h+=`<div class="fchips" style="margin-bottom:10px">${sib.map(x=>`<button type="button" class="chip ${x.n===Q[2]?'on':''}" data-epsib="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>`;
+      h+=`<div class="twgrid">${epKinder(E,Q).map(x=>tierK(x.n)).join('')}</div>`}
+    const wild=Q.length?[]:d.wild;
+    if(wild.length)h+=`<details class="tagr" style="margin-top:12px"><summary><span>🔭</span><span class="tgn">Frei lebend in der Umgebung</span><span class="tgz">${wild.length}</span><span class="tgp">›</span></summary>
         <div class="tgi"><p class="muted" style="margin:0 0 6px">Wildbeobachtungen: Diese Tiere leben frei, es sind keine Zootiere.</p>
-        <div class="chips">${wild.map(x=>TA_WILD_WAEHLBAR?chip(x,1):`<span class="chip" style="opacity:.6;cursor:default">${taEm(x.n)} ${esc(x.n)}</span>`).join('')}</div></div></details>`:'');
+        <div class="chips">${wild.map(x=>`<span class="chip" style="opacity:.6;cursor:default">${taEm(x.n)} ${esc(x.n)}</span>`).join('')}</div></div></details>`;
+    return h};
+  const zahl=()=>{const z=box.querySelector('.tazahl');if(z){const n=allesBek().filter(e=>sel.has(e.k)).length;z.textContent=n+' '+(n===1?'Tier':'Tiere')+' gewählt'}};
+  const fertig=()=>{zahl();geaendert&&geaendert()};
+  const geh=Q=>{P=Q;zeichne();const t=box.querySelector('.taliste');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})};
+  const zeichne=()=>{const t=box.querySelector('.taliste');if(!t)return;t.innerHTML=inhalt();binden();zahl()};
+  const binden=()=>{const t=box.querySelector('.taliste');
+    t.querySelectorAll('[data-epo]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-epg]'))return;geh([...epTiefer(E,P),c.dataset.epo])});
+    t.querySelectorAll('[data-epg]').forEach(b=>b.onclick=e=>{e.stopPropagation();const Q=[...epTiefer(E,P),b.dataset.epg];
+      gruppeWahl(Q,!E.filter(x=>epIm(x.pf,Q)).every(x=>sel.has(x.k)));zeichne();fertig()});
+    t.querySelectorAll('[data-ept]').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-epa]'))return;tierWahl(c.dataset.ept);zeichne();fertig()});
+    t.querySelectorAll('[data-epa]').forEach(b=>b.onclick=e=>{e.stopPropagation();const pf=E.find(x=>x.pf.tier===b.dataset.epa)?.pf;
+      q='';const qi=box.querySelector('.taq');if(qi)qi.value='';geh(pf?[pf.g,pf.u,pf.k,b.dataset.epa]:[...epTiefer(E,P),b.dataset.epa])});
+    t.querySelectorAll('[data-epw]').forEach(c=>c.onclick=()=>{wahl(c.dataset.epw);zeichne();fertig()});
+    t.querySelectorAll('[data-epb]').forEach(a=>a.onclick=e=>{e.preventDefault();const Q=P.length===4?[...epTiefer(E,P.slice(0,3)),P[3]]:epTiefer(E,P);geh(Q.slice(0,+a.dataset.epb))});
+    t.querySelectorAll('[data-epsib]').forEach(c=>c.onclick=()=>{geh([...epTiefer(E,P).slice(0,2),c.dataset.epsib])});
+    t.querySelectorAll('[data-tgv]').forEach(b=>b.onclick=()=>{gruppeWahl(epTiefer(E,P),b.dataset.tgv==='1');zeichne();fertig()});
+    t.querySelectorAll('.epk').forEach(c=>c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}});
   };
-  const binden=()=>{
-    box.querySelectorAll('[data-ta],[data-taw]').forEach(c=>c.onclick=()=>{const k=c.dataset.ta||c.dataset.taw;sel.has(k)?sel.delete(k):sel.add(k);
-      const x=d.halt.find(y=>y.k===k)||d.wild.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n;grZahl(c.closest('.tagr'));zahl();geaendert&&geaendert()});
-    box.querySelectorAll('.tagr').forEach(det=>{
-      det.ontoggle=()=>{if(q)return;det.open?offen.add(det.dataset.tg):offen.delete(det.dataset.tg)};
-      det.querySelectorAll('[data-tgv]').forEach(b=>b.onclick=()=>{
-        // alle sichtbaren Tiere dieser Gruppe wählen bzw. abwählen
-        det.querySelectorAll('[data-ta]').forEach(c=>{const k=c.dataset.ta;b.dataset.tgv==='1'?sel.add(k):sel.delete(k);
-          const x=d.halt.find(y=>y.k===k);c.classList.toggle('on',sel.has(k));c.textContent=(sel.has(k)?'✓ ':'')+taEm(x.n)+' '+x.n});
-        grZahl(det);zahl();geaendert&&geaendert()})});
-  };
-  // Zahl im Kopf einer Gruppe neu berechnen
-  const grZahl=det=>{if(!det)return;const cs=[...det.querySelectorAll('[data-ta]')],n=cs.filter(c=>sel.has(c.dataset.ta)).length,z=det.querySelector('.tgz');
-    if(z){z.textContent=n+' von '+cs.length;z.classList.toggle('voll',!!n&&n===cs.length)}};
-  const zahl=()=>{const z=box.querySelector('.tazahl');if(z)z.textContent=d.halt.filter(x=>sel.has(x.k)).length+' von '+d.halt.length+' gewählt'};
-  const alles=()=>{box.innerHTML=kopf()+'<div class="taliste">'+liste()+'</div>';
-    box.querySelectorAll('[data-taa]').forEach(b=>b.onclick=()=>{d.halt.forEach(x=>b.dataset.taa==='1'?sel.add(x.k):sel.delete(x.k));box.querySelector('.taliste').innerHTML=liste();binden();zahl();geaendert&&geaendert()});
-    const qi=box.querySelector('.taq');if(qi)qi.oninput=()=>{q=tkey(qi.value);box.querySelector('.taliste').innerHTML=liste();binden()};
-    binden()};
-  if(d.halt.length<=15)new Set(d.halt.map(x=>tierGruppe(x.n))).forEach(g=>offen.add(g));
+  const alles=()=>{box.innerHTML=kopf()+'<div class="taliste"></div>';
+    box.querySelectorAll('[data-taa]').forEach(b=>b.onclick=()=>{gruppeWahl([],b.dataset.taa==='1');zeichne();fertig()});
+    const qi=box.querySelector('.taq');if(qi)qi.oninput=()=>{q=tkey(qi.value.trim());zeichne()};
+    zeichne()};
   alles();
   // Gehege aus OpenStreetMap im Hintergrund nachladen, danach neu zeichnen
-  if(!bew[pid]?.osmStand&&navigator.onLine&&(finde(pid)||parks[pid]))parkTiereOSM(pid).then(r=>{if(r&&r.length&&box.isConnected){d=zooAlleTiere(pid);alles()}});
-  return ()=>d;
+  if(!bew[pid]?.osmStand&&navigator.onLine&&(finde(pid)||parks[pid]))parkTiereOSM(pid).then(r=>{if(r&&r.length&&box.isConnected){d=zooAlleTiere(pid);neuE();alles()}});
+  return ()=>({...d,halt:[...d.halt,...[...extra.values()].filter(x=>!info.has(x.k)).map(x=>({n:x.n,k:x.k,q:new Set()}))]});
 }
 // Park suchen (in der Nähe, gespeichert, Verzeichnis Schweiz + Nachbarländer), auch ohne Internet
 function parkSuche(q){
@@ -7574,7 +7676,7 @@ function listeNeu(){
 async function liste(id){
   const l=listen.find(x=>x.id===id);if(!l){location.hash='entd';return}
   seite('entd',(pers(l.person)?pers(l.person).sym+' ':'')+l.name);
-  if(l.park)await vzLaden();
+  await vzLaden();   // 2.89: auch ohne Park (Gruppen der Tiere)
   const samml=tierSammlung();
   const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
   const n=l.tiere.filter(t=>t.ok).length;
@@ -7587,15 +7689,40 @@ async function liste(id){
   // Park: bekannte Tiere zuerst (jeder Status nur einmal berechnet, nur so viele wie nötig)
   if(ps){const ja=[],rest=[];for(const v of vor){const s=st(v);if(s==='ja')ja.push(v);else if(s!=='nein'&&rest.length<50)rest.push(v)}vor=[...ja,...rest]}
   const web=l.park&&(finde(l.park)||parks[l.park]);
+  // 2.89: Tiere geordnet wie in der Tierwelt: Kacheln Schritt für Schritt oder alle auf einer Seite
+  const etK=(t,i)=>{const pf=entPfad(t.n);return `<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(pf.art?pf.tier:t.n,undefined,'entd')}
+      <b>${esc(t.n)}</b>${pf.art?`<span class="eptyp">${esc(pf.typ)} · ${esc(pf.tier)}</span>`:''}${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
+      <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`};
+  const EL=l.tiere.map((t,i)=>({n:t.n,k:tkey(t.n),i,t,pf:entPfad(t.n)}));
+  const eAns=LS.get('entdans','kacheln');
+  liste.pfad??={};
+  let eP=liste.pfad[id]||[];if(eP.length&&!EL.some(e=>epIm(e.pf,eP)))eP=liste.pfad[id]=[];
+  const eQ=epTiefer(EL,eP);
+  const okZ=x=>x.filter(e=>e.t.ok).length;
+  const eSort=x=>[...x].sort((a,b)=>a.pf.tier.localeCompare(b.pf.tier,'de')||(a.pf.art?1:0)-(b.pf.art?1:0)||a.n.localeCompare(b.n,'de'));
+  const eGrid=x=>`<div class="entd">${eSort(x).map(e=>etK(e.t,e.i)).join('')}</div>`;
+  let eBox='';
+  if(!EL.length)eBox='';
+  else if(eAns==='alle'){
+    epKinder(EL,[]).forEach(g=>{eBox+=`<h3 class="epkopf">${g.ic} ${esc(GRTXT[g.n]||g.n)} <small>${okZ(g.l)} von ${g.l.length} entdeckt</small></h3>`;
+      epKinder(EL,[g.n]).forEach(u=>epKinder(EL,[g.n,u.n]).forEach(k=>{eBox+=`<h4 class="epkat">${k.ic} ${u.n!==k.n?esc(u.n)+' › ':''}${esc(k.n)} <small>· ${okZ(k.l)} von ${k.l.length}</small></h4>`+eGrid(k.l)}))})}
+  else{
+    if(eQ.length){const x=EL.filter(e=>epIm(e.pf,eQ)),akt=eQ[eQ.length-1];
+      eBox+=`<div class="twtitel"><nav class="twbrot" aria-label="Pfad">${epBrot(EL,eQ,'Alle Gruppen')}</nav><h2>${esc(GRTXT[akt]||akt)}</h2><span>${okZ(x)} von ${x.length} entdeckt${okZ(x)===x.length?' 🎉':''}</span></div>`}
+    if(eQ.length<3)eBox+=`<div class="twgrid">${epKinder(EL,eQ).map(x=>{const z=okZ(x.l);
+      return `<div class="twk epk ${z===x.l.length?'on':''}" role="button" tabindex="0" data-elo="${esc(x.n)}">${epOrdnerBild(x.n,x.ic)}<b>${esc(GRTXT[x.n]||x.n)}</b><small><em>${z} von ${x.l.length}</em> entdeckt${z===x.l.length?' 🎉':''}</small><div class="epbal"><i style="width:${Math.round(z/x.l.length*100)}%"></i></div></div>`}).join('')}</div>`;
+    else{const sib=epKinder(EL,eQ.slice(0,2));
+      if(sib.length>1)eBox+=`<div class="fchips" style="margin-bottom:10px">${sib.map(x=>`<button type="button" class="chip ${x.n===eQ[2]?'on':''}" data-epsib="${esc(x.n)}">${esc(x.n)} ${okZ(x.l)}/${x.l.length}</button>`).join('')}</div>`;
+      eBox+=eGrid(EL.filter(e=>epIm(e.pf,eQ)))}
+  }
   $('#view').innerHTML=`<p class="muted" style="margin-top:0">${listeIc(l)} ${esc(listeInfo(l))}</p>
     <div class="prog big"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div>
     <p style="text-align:center;font-weight:900;margin:6px 0 14px">${n} von ${l.tiere.length} entdeckt ${n&&n===l.tiere.length?'🎉':''}</p>
     ${ps?`<div class="ptstat" id="ptstat">${ps.hatDaten?`🔍 <b>Im Park bekannt:</b> ${l.tiere.filter(t=>st(t.n)==='ja').length} von ${l.tiere.length} Tieren auf der Liste. Grau = nicht bestätigt, bitte prüfen.`:'🔍 Für diesen Park ist noch keine Tierliste bekannt. Ob es die Tiere dort gibt, bitte auf der Website prüfen.'}
       ${web?` <a href="${webLink(web)}" target="_blank" rel="noopener">🌐 Website</a>`:''}${ps.osmGeprueft||(liste.versucht?.has(l.park)&&!liste.laeuft)?'':'<br><span class="muted"><span class="spin"></span> Suche Gehege in OpenStreetMap …</span>'}</div>`:''}
     <div class="chips scroll" style="margin:0 0 8px"><span class="muted" style="align-self:center;font-weight:700">Bilder:</span>${ESTILE.map(([v,t])=>`<button class="chip ${tierStil('entd')===v?'on':''}" data-est="${v}">${t}</button>`).join('')}</div>
-    <div class="entd">${l.tiere.map((t,i)=>`<div class="et ${t.ok?'ok':''} ${!t.ok&&st(t.n)==='nein'?'nein':!t.ok&&ps&&st(t.n)!=='ja'?'unbek':''}" data-et="${i}">${fotos[i]?`<img src="${fotos[i]}" alt="">`:tierBild(t.n,undefined,'entd')}
-      <b>${esc(t.n)}</b>${!t.ok&&st(t.n)==='nein'?'<span class="hinw">✗ gibt es hier nicht</span>':!t.ok&&ps&&st(t.n)!=='ja'?'<span class="hinw">❓ nicht bestätigt</span>':''}${t.ok?`<small>${esc([t.woName,t.am&&datumCH(t.am).replace(/^\w+, /,'')].filter(Boolean).join(' · '))}</small>`:'<small>tippen zum Abhaken</small>'}
-      <span class="hk">${t.ok?'✓':''}</span><button class="x" data-ex="${i}" aria-label="entfernen">✕</button></div>`).join('')}</div>
+    ${EL.length?`<div class="chips" style="margin:0 0 8px"><span class="muted" style="align-self:center;font-weight:700">Ansicht:</span>${[['kacheln','Kacheln'],['alle','Alle Tiere']].map(([v,t])=>`<button class="chip ${eAns===v?'on':''}" data-eans="${v}">${t}</button>`).join('')}</div>`:''}
+    <div id="entdbox" style="margin-bottom:16px">${eBox}</div>
     <h3>Tier hinzufügen</h3>
     <form id="ef" class="row" style="margin-top:0"><input id="ei" list="eil" placeholder="Tierart, z. B. Pinguin" style="flex:3 1 180px"><button class="btn alt">➕</button></form>
     <datalist id="eil">${alleTiernamen().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
@@ -7606,6 +7733,12 @@ async function liste(id){
     <div class="aktl" id="eakt" hidden>${l.park&&planBildEintrag(l.park)?'<button class="btn alt" id="epl">🗺️ Tiere auf dem Parkplan</button>':''}<button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
     ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
   $$('[data-lpe]').forEach(c=>c.onclick=()=>{l.person=c.dataset.lpe;spar();liste(id)});
+  // 2.89: Gruppen Schritt für Schritt
+  const eGeh=Q=>{liste.pfad[id]=Q;liste(id).then(()=>{const bx=$('#entdbox');if(bx&&bx.getBoundingClientRect().top<0)bx.scrollIntoView({block:'start'})})};
+  $$('[data-elo]').forEach(c=>{c.onclick=()=>eGeh([...eQ,c.dataset.elo]);c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}});
+  $$('#entdbox [data-epb]').forEach(a=>a.onclick=e=>{e.preventDefault();eGeh(eQ.slice(0,+a.dataset.epb))});
+  $$('#entdbox [data-epsib]').forEach(c=>c.onclick=()=>eGeh([...eQ.slice(0,2),c.dataset.epsib]));
+  $$('[data-eans]').forEach(c=>c.onclick=()=>{LS.set('entdans',c.dataset.eans);liste(id)});
   // Bildstil der Tiere im Entdecker (gilt auch für den Pass)
   $$('[data-est]').forEach(c=>c.onclick=()=>{einst.entdBild=c.dataset.est;spar();liste(id)});
   $('#eko').onclick=()=>{if(!personen.length){personDialog(null,()=>liste(id));return}
@@ -7627,9 +7760,9 @@ async function liste(id){
   if(ps&&!ps.osmGeprueft&&!liste.laeuft&&!liste.versucht.has(l.park)){liste.laeuft=1;liste.versucht.add(l.park);parkTiereOSM(l.park).then(o=>{liste.laeuft=0;if(location.hash==='#liste-'+id)liste(id)})}
   $$('[data-et]').forEach(el=>el.onclick=()=>{const t=l.tiere[+el.dataset.et];t.ok?zuruecksetzenDialog(l,t):abhakenDialog(l,t)});
   if($('#epl'))$('#epl').onclick=()=>location.hash='lplan-'+id;
-  $('#ebe').onclick=()=>{$('.entd').classList.toggle('edit');
+  $('#ebe').onclick=()=>{$$('.entd').forEach(x=>x.classList.toggle('edit'));
     const nn=$('#ebe').dataset.on?null:1;$('#ebe').dataset.on=nn||'';$('#ebe').textContent=nn?'✓ Fertig':'✏️ Bearbeiten';
-    if(!nn){const t=$('#lnm');if(t){l.name=t.value.trim()||l.name;spar();liste(id)}}else $('.entd').insertAdjacentHTML('beforebegin',`<label>Name der Liste</label><input id="lnm" value="${esc(l.name)}">`)};
+    if(!nn){const t=$('#lnm');if(t){l.name=t.value.trim()||l.name;spar();liste(id)}}else $('#entdbox').insertAdjacentHTML('beforebegin',`<label>Name der Liste</label><input id="lnm" value="${esc(l.name)}">`)};
   $('#ers').onclick=()=>{const b=$('#ers');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
     l.tiere.forEach(t=>{t.ok=false;delete t.wo;delete t.woName;delete t.am});spar();liste(id)};
   $('#edl').onclick=()=>{const b=$('#edl');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
@@ -9085,7 +9218,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.92 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.93 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
