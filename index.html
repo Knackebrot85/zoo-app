@@ -4609,6 +4609,7 @@ async function zooExport(){
 }
 // ============================================================
 //   Tierverzeichnis Schweiz (Datenpaket von Roman, Datei tierwelt-ch.json) + Süddeutschland (tierwelt-sued.json)
+//   + Nachbarländer (tierwelt-nachbar.json: Hessen/Rheinland-Pfalz/Saarland, Westösterreich, Norditalien, Ostfrankreich, Liechtenstein)
 //   Standorte, 2148 Tiere und 4028 Nachweise (wer hält welches Tier, laut welcher Quelle)
 //   Wird erst bei Bedarf geladen und dann vom Offline-Speicher bereitgehalten.
 // ============================================================
@@ -4621,9 +4622,10 @@ const taEm=n=>{const e=lexFinde(n)?.e;if(e&&e!=='🐾')return e;const g=tierGrup
 function vzLaden(){
   if(VZ)return Promise.resolve(VZ);
   const holen=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-  vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json')]).then(([d,su])=>{
+  vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json'),holen('tierwelt-nachbar.json')]).then(([d,su,nb])=>{
     if(!d)return null;
     if(su)vzDazu(d,su);
+    if(nb)vzDazu(d,nb);   // Nachbarländer gleich anhängen wie Süddeutschland
     // Schweizer Schreibweise: ss statt ß (alter Name bleibt als Suchbegriff)
     d.t.forEach(t=>{if(/ß/.test(t[0])){t[1]=[...(t[1]||[]),t[0]];t[0]=t[0].replace(/ß/g,'ss')}if(t[8]&&/ß/.test(t[8]))t[8]=t[8].replace(/ß/g,'ss')});
     d.s.forEach(x=>{if(/ß/.test(x[1]))x[1]=x[1].replace(/ß/g,'ss')});
@@ -4634,7 +4636,7 @@ function vzLaden(){
     VZ=d;return d}).catch(()=>{vzLaedt=null;return null});
   return vzLaedt;
 }
-// Süddeutschland (Datei tierwelt-sued.json) an das Schweizer Verzeichnis anhängen
+// Weiteres Verzeichnis (Süddeutschland, Nachbarländer) an das Schweizer Verzeichnis anhängen
 //   Standorte: [id, name, ort, land, typ, offen, quelle, hinweis, lat, lon, artenZahl]
 //   k: Koordinaten der Schweizer Standorte; gleiche Tiere werden über den Namen zusammengelegt
 function vzDazu(d,su){
@@ -4643,7 +4645,6 @@ function vzDazu(d,su){
   const key=new Map();d.t.forEach((t,i)=>[t[0],...t[1]].forEach(n=>{const k=tkey(n);if(!key.has(k))key.set(k,i)}));
   const zu=su.t.map(t=>{const i=key.get(tkey(t[0]));if(i!=null){if(!d.t[i][8]&&t[8])d.t[i][8]=t[8];return i}d.t.push(t);key.set(tkey(t[0]),d.t.length-1);return d.t.length-1});
   su.n.forEach(n=>d.n.push([n[0]+s0,zu[n[1]],n[2],n[3]||'']));
-  d.sued=su.s.length;
 }
 // Parks aus dem Verzeichnis, damit sie auch ohne Internet in Liste und Karte erscheinen
 function vzArt(s){
@@ -4654,6 +4655,8 @@ function vzArt(s){
   const a=artVon({tourism:'zoo',name:n});
   return /Tierpark|Tierstandort/.test(t)&&a==='zoo'?'tierpark':a;
 }
+// Ländernamen für die Adresse von Verzeichnis-Standorten
+const VZLAND={DE:'Deutschland',AT:'Österreich',IT:'Italien',FR:'Frankreich',LI:'Liechtenstein'};
 let vzPC=null;
 function vzParks(){
   if(!VZ)return [];
@@ -4661,7 +4664,7 @@ function vzParks(){
   const andere=[...osm,...Object.values(parks).filter(x=>x.quelle!=='vz')];
   const l=[];
   VZ.s.forEach(s=>{if(s[8]==null||!s[5])return;
-    const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:nameMitOrt(s[1],s[2]),ort:s[2],adresse:s[2]+(s[3]==='DE'?', Deutschland':''),
+    const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:nameMitOrt(s[1],s[2]),ort:s[2],adresse:s[2]+(VZLAND[s[3]]?', '+VZLAND[s[3]]:''),
       zeiten:'',web:'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:''};
     // Gibt es den Park schon aus OpenStreetMap? Dann nicht doppelt zeigen, nur verknüpfen.
     const sw=vzWorte(s[1]);
@@ -4754,17 +4757,17 @@ async function vzSeite(i){
     <h2>📍 Wo zu sehen (${pro.size})</h2>
     <div class="list">${[...pro.entries()].map(([s,ty])=>{const S=VZ.s[s];return `<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(S[1])}${S[5]?'':' <span class="muted">(geschlossen)</span>'}</div><div class="s">${esc(S[2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div><div class="s"><a href="${esc(S[6])}" target="_blank" rel="noopener">🌐 ${esc(webKurz(S[6]))}</a></div></div></div>`}).join('')||'<p class="muted">Kein Standort erfasst.</p>'}</div>
     <div class="row"><a class="btn alt" href="${wiki}" target="_blank" rel="noopener">📖 Wikipedia</a><a class="btn alt" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(t[2]||t[0])}" target="_blank" rel="noopener">🖼️ Bilder suchen</a></div>
-    <p class="muted" style="font-size:13px">Aus dem Tierverzeichnis Schweiz und Süddeutschland (öffentlich belegter Arbeitsstand). Ein Eintrag belegt keinen tagesaktuellen Bestand.</p>`;
+    <p class="muted" style="font-size:13px">Aus dem Tierverzeichnis Schweiz und Nachbarländer (öffentlich belegter Arbeitsstand). Ein Eintrag belegt keinen tagesaktuellen Bestand.</p>`;
   // Foto aus Wikipedia (über den wissenschaftlichen oder deutschen Namen)
   const w=await wikiKurz(t[2]||t[0]);const em=$('#lxem');if(w?.bild&&em)em.outerHTML=`<img src="${esc(w.bild)}" alt="">`;
 }
-// Abschnitt auf der Lexikon-Tierseite: Wo zu sehen (Schweiz und Süddeutschland)
+// Abschnitt auf der Lexikon-Tierseite: Wo zu sehen (Schweiz und Nachbarländer)
 async function vzLexAbschnitt(name){
   const box=$('#vzlex');if(!box||!await vzLaden())return;
   const ids=VZ.lex.get(tkey(name))||[];if(!ids.length)return;
   const pro=new Map();ids.forEach(i=>VZ.proT[i].forEach(n=>{const N=VZ.n[n];if(!VZ.s[N[0]][5])return;if(!pro.has(N[0]))pro.set(N[0],new Set());pro.get(N[0]).add(N[2])}));
   if(!pro.size)return;
-  box.innerHTML=`<details class="lfd"><summary>📚 Wo zu sehen – Schweiz und Süddeutschland (${pro.size} Orte)</summary><div class="list" style="margin-top:8px">${[...pro.entries()].sort((a,b)=>VZ.s[a[0]][2].localeCompare(VZ.s[b[0]][2],'de')).map(([s,ty])=>`<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(VZ.s[s][1])}</div><div class="s">${esc(VZ.s[s][2])} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div><div class="s"><a href="${esc(VZ.s[s][6])}" target="_blank" rel="noopener">🌐 ${esc(webKurz(VZ.s[s][6]))}</a></div></div></div>`).join('')}</div>
+  box.innerHTML=`<details class="lfd"><summary>📚 Wo zu sehen – Schweiz und Nachbarländer (${pro.size} Orte)</summary><div class="list" style="margin-top:8px">${[...pro.entries()].sort((a,b)=>VZ.s[a[0]][2].localeCompare(VZ.s[b[0]][2],'de')).map(([s,ty])=>`<div class="card" style="padding:8px 12px"><div style="flex:1"><div class="t" style="font-size:15px">${esc(VZ.s[s][1])}</div><div class="s">${esc(VZ.s[s][2])}${VZLAND[VZ.s[s][3]]&&VZ.s[s][3]!=='DE'?' ('+VZLAND[VZ.s[s][3]]+')':''} · ${[...ty].map(c=>VZTYP[c][0]+' '+VZTYP[c][1]).join(' · ')}</div><div class="s"><a href="${esc(VZ.s[s][6])}" target="_blank" rel="noopener">🌐 ${esc(webKurz(VZ.s[s][6]))}</a></div></div></div>`).join('')}</div>
     ${ids.length>1||VZ.t[ids[0]][0]!==name?`<p class="muted">Im Verzeichnis als: ${ids.map(i=>esc(VZ.t[i][0])).join(', ')}</p>`:''}</details>`;
 }
 // Verzeichnis-Tiere für die Tierwelt (Ansicht «📚 Alle»): Tiere, die es im Lexikon nicht gibt
@@ -5196,7 +5199,7 @@ function lexikon(){
     <div class="chips" style="margin:8px 0 4px">${Object.entries(ANS).map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}</div>
     <div class="chips" style="margin-bottom:4px"><button class="chip ${det||vzM?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
     <p class="muted" style="margin:0 0 6px">Ordner = Schritt für Schritt nach Tiergruppen · Liste = alle mit Überschriften · A–Z = alphabetisch. «Mit Arten» zeigt auch Arten und Rassen, «Alle» auch Tiere aus dem Verzeichnis.</p></details>
-    ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz und Süddeutschland (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
+    ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz und Nachbarländer (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
     <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen (auch «Katzen», «Adler» …)" style="flex:3 1 200px" autocomplete="off"><button class="btn alt">🔎</button></form>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
     <details ${aktiv>(f.z?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
@@ -5507,7 +5510,7 @@ function zooAlleTiere(pid){
   // OpenStreetMap: Lexikon-Tiere in den Gehege-Namen und Arten, die nicht im Lexikon sind
   const osmT=b.osmTiere||[];
   if(osmT.length){TIERDATEN.forEach(t=>{if(osmT.some(o=>tierInText(t.n,o)))dazu(halt,t.n,'🗺️')});parkTierStatus(pid).extra.forEach(n=>dazu(halt,n,'🗺️'))}
-  // Tierverzeichnis Schweiz und Süddeutschland
+  // Tierverzeichnis Schweiz und Nachbarländer
   const si=VZ?vzStandort(pid):null;
   if(si!=null)VZ.proS[si].forEach(i=>{const x=VZ.n[i];dazu(x[2]==='W'?wild:halt,vzName(x[1]),x[2]==='W'?'🔭':'📚')});
   halt.forEach((v,k)=>wild.delete(k));
@@ -5572,7 +5575,7 @@ async function tierAuswahl(box,pid,sel,geaendert){
   if(!bew[pid]?.osmStand&&navigator.onLine&&(finde(pid)||parks[pid]))parkTiereOSM(pid).then(r=>{if(r&&r.length&&box.isConnected){d=zooAlleTiere(pid);alles()}});
   return ()=>d;
 }
-// Park suchen (in der Nähe, gespeichert, Verzeichnis Schweiz + Süddeutschland), auch ohne Internet
+// Park suchen (in der Nähe, gespeichert, Verzeichnis Schweiz + Nachbarländer), auch ohne Internet
 function parkSuche(q){
   const m=new Map();[...alle(),...Object.values(parks),...vzParks()].forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x)});
   const w=tkey(q).split(/\s+/).filter(Boolean);
@@ -6502,7 +6505,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.29 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.30 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6580,7 +6583,7 @@ const HILFE=[
   ['Kann ich die Startseite anpassen?','Ja. Einstellungen → Darstellung → «Schnellknöpfe auf der Startseite»: 4 Knöpfe frei wählen. Das Bild oben wählst du unter Einstellungen → Startbild.'],
   ['Willkommen nochmals ansehen','<button class="btn alt" id="willk" style="margin-top:4px">Willkommen zeigen</button>']]],
  ['Parks finden','pin',[
-  ['Wie finde ich Parks in meiner Nähe?','Unten auf <b>Nähe</b> tippen und die Ortung erlauben. Oben wählst du Umkreis, Länder oder Weltweit und die Art des Parks. Auch ohne Internet erscheinen die Parks aus dem Verzeichnis Schweiz und Süddeutschland.'],
+  ['Wie finde ich Parks in meiner Nähe?','Unten auf <b>Nähe</b> tippen und die Ortung erlauben. Oben wählst du Umkreis, Länder oder Weltweit und die Art des Parks. Auch ohne Internet erscheinen die Parks aus dem Verzeichnis Schweiz und Nachbarländer (Süddeutschland, Westösterreich, Norditalien, Ostfrankreich).'],
   ['Wie suche ich einen bestimmten Park?','Auf der Startseite ins Suchfeld tippen. Schon beim Tippen erscheinen Vorschläge. Du kannst auch einen Link zur Website des Parks einfügen.'],
   ['Wie starte ich die Route?','Park öffnen → runder Knopf <b>Route</b>. Dann TomTom GO, Google Maps oder GPX (Navi-Datei, z. B. für TomTom MyDrive) wählen.'],
   ['Ein Park fehlt. Was tun?','Mehr → <b>Park erfassen</b>. Name, Ort und Art eintragen, den Ort auf der Karte antippen.'],
