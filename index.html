@@ -1649,9 +1649,10 @@ function willkommen(){
     o.querySelectorAll('[data-wkp]').forEach((p,j)=>p.classList.toggle('on',j===i));
     o.querySelector('#wkknopf').innerHTML=i<WILLK.length-1
       ?'<button class="btn" id="wkweiter">Weiter</button>'
-      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>';
+      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button><button class="btn alt" id="wkkonto">👤 Ich habe schon ein Konto</button>';
     const w=o.querySelector('#wkweiter');if(w)w.onclick=()=>band.scrollTo({left:band.clientWidth*(i+1),behavior:'smooth'});
     const l=o.querySelector('#wklos');if(l)l.onclick=zu;
+    const kk=o.querySelector('#wkkonto');if(kk)kk.onclick=()=>{LS.set('willk',1);o.remove();location.hash='login'};
     const r=o.querySelector('#wkort');if(r)r.onclick=async()=>{r.disabled=true;r.textContent='Bitte warten …';try{await ortung()}catch(e){}zu()};
   };
   band.addEventListener('scroll',()=>zeig(Math.round(band.scrollLeft/band.clientWidth)),{passive:true});
@@ -4919,11 +4920,12 @@ function onlineFehler(e){const m=String(e?.message||e||'');
   if(/abort/i.test(m))return 'Keine Antwort (Zeit abgelaufen).';
   if(/failed to fetch|networkerror|load failed|network/i.test(m))return 'Keine Verbindung. Internet und Projekt-Adresse prüfen.';
   if(/pin gesperrt/i.test(m)){const mi=+(m.match(/gesperrt (\d+)/i)?.[1]||15);return `Zu viele falsche Versuche. Bitte in ${mi} ${mi===1?'Minute':'Minuten'} nochmals versuchen. PIN vergessen? Frag den Admin.`}
+  if(/ger(ä|ae)te-link ung/i.test(m))return 'Dieser Code gilt nicht mehr (nach 10 Minuten abgelaufen). Bitte auf dem anderen Gerät einen neuen zeigen lassen.';
   if(/einladung ung/i.test(m))return 'Diese Einladung gilt nicht mehr (abgelaufen oder gelöscht). Bitte um einen neuen Link.';
   if(/name oder pin/i.test(m))return 'Name oder PIN falsch.';
   if(/schon vergeben/i.test(m))return 'Diesen Namen gibt es schon. Bitte «Anmelden» tippen.';
   if(/pin zu kurz/i.test(m))return 'Der PIN muss aus 4 bis 8 Ziffern bestehen.';
-  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|zt_tierinfo|zt_einladung|gen_salt|crypt/i.test(m))return /could not find|does not exist|schema cache|PGRST202/i.test(m)?'Für «Nutzer», «Admin», «Gruppen», «Einladung» oder «Geteilte Tiere» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen. (Details: '+m+')':'Datenbank-Fehler: '+m;
+  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|zt_tierinfo|zt_einladung|zt_login|zt_geraetlink|gen_salt|crypt/i.test(m))return /could not find|does not exist|schema cache|PGRST202/i.test(m)?'Für «Nutzer», «Admin», «Gruppen», «Einladung» oder «Geteilte Tiere» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen. (Details: '+m+')':'Datenbank-Fehler: '+m;
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -5451,6 +5453,59 @@ grant execute on function zt_einladung_neu(text, text, text, text) to anon;
 grant execute on function zt_einladung_info(text) to anon;
 grant execute on function zt_einladung_annehmen(text, text, text, boolean) to anon;
 
+-- ===== Version 2.79: Anmelden auf einem anderen Gerät =====
+-- Weg 1: nur Name + PIN (PIN-Sperre gilt), gibt das Familien-Passwort an das Gerät zurück
+create or replace function zt_login(p_name text, p_pin text) returns table(pw text, anzeige text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare p text; n text;
+begin
+  select g.passwort into p from zt_geheim g where g.id = 1;
+  n := zt_pruefe(p, p_name, p_pin);
+  return query select p, u.anzeige from zt_nutzer u where u.name = n;
+end $$;
+
+-- Weg 2: Code vom angemeldeten Gerät (10 Minuten gültig), das neue Gerät gibt nur noch den PIN ein
+create table if not exists zt_geraetlink (token text primary key, nutzer text not null references zt_nutzer(name) on delete cascade,
+  gueltig_bis timestamptz not null);
+alter table zt_geraetlink enable row level security;
+
+create or replace function zt_geraetlink_neu(pw text, p_name text, p_pin text) returns table(token text, gueltig_bis timestamptz)
+language plpgsql security definer set search_path = public, extensions as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin); t text := encode(gen_random_bytes(12), 'hex'); b timestamptz := now() + interval '10 minutes';
+begin
+  delete from zt_geraetlink x where x.gueltig_bis < now();
+  insert into zt_geraetlink (token, nutzer, gueltig_bis) values (t, n, b);
+  return query select t, b;
+end $$;
+
+create or replace function zt_geraetlink_info(p_token text) returns table(anzeige text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+begin
+  if not exists (select 1 from zt_geraetlink x where x.token = p_token and x.gueltig_bis > now()) then raise exception 'Geräte-Link ungültig'; end if;
+  return query select u.anzeige from zt_geraetlink x join zt_nutzer u on u.name = x.nutzer where x.token = p_token;
+end $$;
+
+create or replace function zt_geraetlink_annehmen(p_token text, p_pin text) returns table(pw text, name text, anzeige text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare p text; n text;
+begin
+  select x.nutzer into n from zt_geraetlink x where x.token = p_token and x.gueltig_bis > now();
+  if n is null then raise exception 'Geräte-Link ungültig'; end if;
+  select g.passwort into p from zt_geheim g where g.id = 1;
+  n := zt_pruefe(p, n, p_pin);
+  delete from zt_geraetlink x where x.token = p_token;
+  return query select p, u.name, u.anzeige from zt_nutzer u where u.name = n;
+end $$;
+
+grant execute on function zt_login(text, text) to anon;
+grant execute on function zt_geraetlink_neu(text, text, text) to anon;
+grant execute on function zt_geraetlink_info(text) to anon;
+grant execute on function zt_geraetlink_annehmen(text, text) to anon;
+
 -- Supabase: Liste der Funktionen sofort auffrischen
 notify pgrst, 'reload schema';`;
 }
@@ -5507,7 +5562,11 @@ const famBewAn=pid=>freiAn('bew')&&(bew[pid]||{}).fam!==false;
 const famBesAn=v=>freiAn('log')&&!!v&&v.fam!==false;
 
 // --- Abgleich der eigenen Daten ---
-const SYNC={favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
+// 2.79: Einstellungen mit abgleichen, ohne die gerätebezogenen (Darstellung, Kachelgrösse, Google-Schlüssel, App-Symbol, Freigaben)
+const EINST_GERAET=['darst','kachel','gkey','appIcon','frei','v'];
+const einstTeil=()=>Object.fromEntries(Object.entries(einst).filter(([k])=>!EINST_GERAET.includes(k)));
+function einstSetzen(v){if(!v||typeof v!=='object'||Array.isArray(v))return;Object.entries(v).forEach(([k,w])=>{if(!EINST_GERAET.includes(k))einst[k]=w});LS.set('einst',einst);try{darstellung();leisteZeichnen()}catch(e){}}
+const SYNC={einst:[()=>einstTeil(),v=>einstSetzen(v)],favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
   wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v],geloescht:[()=>geloescht,v=>geloescht=v]};
 const hashJ=o=>{const s=JSON.stringify(o??null);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+':'+h};
 let SST=LS.get('syncstand',{hash:{},stand:{}});
@@ -5573,7 +5632,7 @@ async function anmelden(name,pin,neu){
   if(name.length<2){toast('Bitte einen Namen eingeben.');return}
   if(!/^\d{4,8}$/.test(pin)){toast('Der PIN muss aus 4 bis 8 Ziffern bestehen.');return}
   try{const anz=await rpc(neu?'zt_registrieren':'zt_anmelden',{pw:ONL.pw,p_name:name,p_pin:pin});
-    ONL.user={name,pin,anzeige:anz||name};LS.set('online',ONL);SST={hash:{},stand:{}};LS.set('syncstand',SST);
+    ONL.user={name,pin,anzeige:anz||name};LS.set('online',ONL);SST={hash:{},stand:{}};if(!neu)SST.hash.einst=hashJ(einstTeil());LS.set('syncstand',SST);
     // eigene Freigaben vom Server holen (gleich auf allen Geräten)
     try{const f=await rpc('zt_freigaben_laden',auth())||[];if(f.length){einst.frei={bew:[],log:[],stat:[],sicht:[],entd:[]};f.forEach(x=>einst.frei[x.bereich]=x.empfaenger||[]);LS.set('einst',einst)}}catch(e){}
     await ichLaden();toast(neu?'✓ Nutzer erstellt':'✓ Angemeldet');await syncAlles(false);
@@ -5599,7 +5658,7 @@ function nutzerHTML(){
   const meineG=GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied');
   const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
   return `<label style="margin-top:14px">👤 Angemeldet als ${esc(ONL.user.anzeige||ONL.user.name)}</label>
-    <div class="row" style="margin-top:0"><button class="btn alt" id="nusync">🔄 Jetzt abgleichen</button><button class="btn alt" id="nuab">Abmelden</button></div>
+    <div class="row" style="margin-top:0"><button class="btn" data-geraet>📲 Neues Gerät verbinden</button><button class="btn alt" id="nusync">🔄 Jetzt abgleichen</button><button class="btn alt" id="nuab">Abmelden</button></div>
     <p class="muted">Nutzer der Familie: ${NLISTE.map(esc).join(', ')||'–'}${ONL.user.admin?' · Du bist ⭐ Admin':''}</p>
     <label>👪 Wer darf was sehen?</label>
     <p class="muted" style="margin:0 0 6px">Standard: niemand. Einzelne Bewertungen oder Besuche kannst du dort mit «🙈 Nicht teilen» ausnehmen. Fotos werden nie geteilt.</p>
@@ -5754,7 +5813,7 @@ async function gruppeBeitreten(text){
     if(location.hash.startsWith('#einst'))einstellungen();else location.hash='einst-gruppen'}catch(e){toast(onlineFehler(e))}
 }
 // QR-Code auswerten: Einrichtungs-Link oder Gruppen-Einladung
-function qrAuswerten(t){if(/gruppe=/.test(t))gruppeBeitreten(t);else onlineCodeEinfuegen(t)}
+function qrAuswerten(t){const m=String(t||'').match(/#((?:geraet|einladung)=[A-Za-z0-9_\-]+)/);if(m){location.hash=m[1];return}if(/gruppe=/.test(t))gruppeBeitreten(t);else onlineCodeEinfuegen(t)}
 // Einladungs-Link aus der Adresszeile (…#gruppe=ABC123)
 function gruppeAusLink(code){history.replaceState(null,'',location.pathname);home();if(!onlineAn()){LS.set('gruppencode',code);altLinkHinweis();return}gruppeBeitreten(code)}
 async function gruppeDialog(id){
@@ -5827,6 +5886,7 @@ async function qrScannen(fertig){
 }
 // Einrichtungs-Link / Code einfügen (für die App auf dem Home-Bildschirm)
 function onlineCodeEinfuegen(text){
+  const g=String(text||'').match(/#((?:geraet|einladung)=[A-Za-z0-9_\-]+)/);if(g){location.hash=g[1];return}   // 2.79
   const m=String(text||'').match(/online=([A-Za-z0-9_\-]+)/)||String(text||'').trim().match(/^([A-Za-z0-9_\-]{20,})$/);
   if(!m){toast('Kein gültiger Einrichtungs-Link.');return}
   location.hash='online='+m[1];
@@ -8733,7 +8793,8 @@ function einstellungen(ber){
     <p class="muted">Bewertungen, Besuche und Zoo-Tierlisten mit der Familie teilen. Fotos bleiben auf dem Gerät.</p>
     ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
     ${onlineAn()?nutzerHTML()
-      :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
+      :`<div class="box" style="margin-top:10px"><b>👤 Schon ein Konto?</b><br>Mit Name und PIN anmelden, dann ist alles wie auf deinem anderen Gerät.<div class="row"><button class="btn" data-go="login">Anmelden</button></div></div>
+      <label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
       <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>
       <div class="row" style="margin-top:0"><button class="btn" id="oqr">📷 QR-Code scannen</button></div>
       <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
@@ -8753,7 +8814,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.78 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.79 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9967,7 +10028,7 @@ function familieSeite(){
       ||'<div class="leer">Noch keine Gruppe. Gründe eine Gruppe, z. B. «Familie», und lade dann alle mit einem Link ein.</div>'}
     ${anfr.map(g=>`<div class="card" data-gz="${esc(g.id)}"><div class="dot" style="background:#fdf0cc">📨</div><div style="flex:1"><div class="t">Anfragen<span class="badge">${g.anfragen}</span></div><div class="s">für «${esc(g.name)}»: bitte bestätigen</div></div><span class="pf">›</span></div>`).join('')}
     ${mg.length?`<div class="card" data-go="familie-ich"><div class="dot" style="background:#eee">🙋</div><div style="flex:1"><div class="t">Was ich teile</div><div class="s">Wählen, was deine Gruppen von dir sehen</div></div><span class="pf">›</span></div>`:''}</div>
-    <div class="row">${leite.length?'<button class="btn" id="fein">📨 Person einladen</button>':''}<button class="btn alt" id="fneu">👥 Neue Gruppe</button></div>
+    <div class="row">${leite.length?'<button class="btn" id="fein">📨 Person einladen</button>':''}<button class="btn alt" id="fneu">👥 Neue Gruppe</button><button class="btn alt" data-geraet>📲 Neues Gerät verbinden</button></div>
     <p class="hinweis">🔒 Fotos werden nie geteilt. Jede Person wählt selbst, was ihre Gruppen sehen.<br>Angemeldet als <b>${esc(ONL.user.anzeige||ONL.user.name)}</b>${ONL.user.admin?' · ⭐ Admin':''} · <a href="#" data-pinvg>PIN vergessen?</a></p></div>`;
   $$('[data-gz]').forEach(k=>k.onclick=()=>gruppeDialog(k.dataset.gz));
   const e=$('#fein');if(e)e.onclick=()=>{if(leite.length===1){einladenDialog(leite[0].id);return}
@@ -10032,6 +10093,105 @@ function familieIch(){
   zeichne();
 }
 
+// ============================================================
+//   2.79: Anmelden auf einem anderen Gerät
+//   Weg 1: Name + PIN direkt (Adresse der Familien-Datenbank steht fest in der App, FEST unten)
+//   Weg 2: QR/Link vom alten Gerät (10 Minuten gültig), danach nur noch den PIN
+//   Mit kommen: alle Daten wie bisher + Einstellungen (ohne gerätebezogene). Fotos bleiben auf dem Gerät.
+// ============================================================
+// Öffentliche Adresse und Publishable key der Familien-Datenbank (dürfen öffentlich sein, schützen tut das Familien-Passwort)
+const FEST={url:'',key:''};
+const zielDB=()=>ONL.url&&ONL.key?{url:ONL.url,key:ONL.key}:(FEST.url&&FEST.key?FEST:null);
+const geraetLink=t=>location.origin+location.pathname+'#geraet='+b64u(JSON.stringify({u:ONL.url,k:ONL.key,t}));
+let GLINK=null;   // offener Geräte-Link {u,k,t,anzeige}
+
+// gemeinsamer Abschluss nach jedem Anmelden auf diesem Gerät
+async function nachLogin(z,pw,name,pin,anzeige){
+  const wechsel=ONL.user&&tkey(ONL.user.name)!==tkey(name);
+  ONL={...ONL,url:z.url,key:z.key,pw,user:{name,pin,anzeige:anzeige||name}};LS.set('online',ONL);
+  SST={hash:{},stand:{}};
+  // Einstellungen vom Konto sollen die Standard-Einstellungen dieses Geräts ersetzen (nicht umgekehrt)
+  SST.hash.einst=hashJ(einstTeil());LS.set('syncstand',SST);
+  try{const f=await rpc('zt_freigaben_laden',auth())||[];if(f.length){einst.frei={bew:[],log:[],stat:[],sicht:[],entd:[]};f.forEach(x=>einst.frei[x.bereich]=x.empfaenger||[]);LS.set('einst',einst)}}catch(e){}
+  await ichLaden();onlineLaden(true);
+  await syncAlles(true);
+  return wechsel;
+}
+function loginSeite(){
+  seite('login','Anmelden');
+  const z=zielDB();
+  if(angemeldet()){$('#view').innerHTML=`<div class="einl"><div class="gross">✅</div><h2>Du bist angemeldet</h2><p>als <b>${esc(ONL.user.anzeige||ONL.user.name)}</b></p><a class="btn" href="#">Zur Startseite</a><a class="btn alt" href="#einst-online">Online und Nutzer</a></div>`;return}
+  $('#view').innerHTML=`<div class="einl"><div class="gross">👋</div><h2>Schon ein Konto?</h2>
+    <p>Melde dich an. Dann ist alles wie auf deinem anderen Gerät.</p>
+    ${z?`<form id="lgf"><input id="lgn" placeholder="Dein Name" autocomplete="off" maxlength="30" value="${esc(LS.get('loginname','')||'')}">
+      <input id="lgp" placeholder="PIN" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+      <button class="btn" id="lgok">Anmelden</button></form>`
+      :`<div class="box">Auf diesem Gerät fehlt noch die Adresse der Familien-Datenbank. Nimm den Weg mit dem QR-Code vom anderen Gerät.</div>`}
+    <button class="btn alt" id="lgqr">📷 QR vom anderen Gerät scannen</button>
+    <p class="muted">Auf dem anderen Gerät: Mehr → Einstellungen → «Online und Nutzer» → «📲 Neues Gerät verbinden».</p>
+    <p><a href="#" data-pinvg>PIN vergessen?</a></p>
+    <p class="muted">Neu in der Familie? Dann brauchst du einen Einladungs-Link (Mehr → Familie und Gruppen → Person einladen).</p></div>`;
+  $('#lgqr').onclick=()=>qrScannen(qrAuswerten);
+  const f=$('#lgf');if(f)f.onsubmit=async e=>{e.preventDefault();
+    const name=$('#lgn').value.trim(),pin=$('#lgp').value.trim(),k=$('#lgok');
+    if(name.length<2){toast('Bitte deinen Namen eingeben.');return}
+    if(!/^\d{4,8}$/.test(pin)){toast('Der PIN hat 4 bis 8 Ziffern.');return}
+    k.disabled=true;k.textContent='⏳ Bitte warten …';
+    try{const r=(await rpc('zt_login',{p_name:name,p_pin:pin},z))?.[0];if(!r?.pw)throw new Error('Name oder PIN falsch');
+      LS.set('loginname',name);await nachLogin(z,r.pw,name,pin,r.anzeige);loginFertig()}
+    catch(x){toast(onlineFehler(x));k.disabled=false;k.textContent='Anmelden'}};
+}
+function loginFertig(){
+  history.replaceState(null,'',location.pathname+'#angemeldet');
+  seite('login','Willkommen zurück');darstellung();try{leisteZeichnen()}catch(e){}
+  const n=(a,e,m)=>a===1?'1 '+e:a+' '+m;
+  const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
+  const z=[[`${n(nb,'Bewertung','Bewertungen')}, ${n(besuche.length,'Besuch','Besuche')}`],
+    [`Wunschliste (${wunsch.length}), Favoriten (${favs.length}), Listen (${listen.length})`],
+    [`${n(sicht.length,'Sichtung','Sichtungen')}, ${n(personen.length,'Person','Personen')}`],
+    ['Einstellungen: Startseite, Kacheln, Bildstil, Gewichte']];
+  $('#view').innerHTML=`<div class="einl"><div class="gross">✅</div><h2>Hallo ${esc(ONL.user.anzeige||ONL.user.name)}!</h2>
+    <div class="ckl"><b class="k">Von deinem Konto geholt</b>${z.map(([t])=>`<div class="cp ok"><span class="hk">✓</span><span class="tx" style="color:inherit">${esc(t)}</span></div>`).join('')}</div>
+    <p class="muted">📷 Fotos bleiben auf dem Gerät, wo du sie gemacht hast.<br>Änderst du später etwas, kommt es automatisch auf deine anderen Geräte.</p>
+    <a class="btn" href="#">Los geht's</a></div>`;
+}
+
+// --- Weg 2: altes Gerät zeigt QR, neues Gerät scannt und gibt nur den PIN ein ---
+async function geraetVerbinden(){
+  if(!angemeldet()){toast('Zuerst anmelden.');return}
+  const d=dialog(`<h3 style="margin-top:0">📲 Neues Gerät verbinden</h3><p><span class="spin"></span> Code wird erstellt …</p>`);
+  let r=null;try{r=(await rpc('zt_geraetlink_neu',auth()))?.[0]}catch(e){d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">📲 Neues Gerät verbinden</h3><p>✗ ${esc(onlineFehler(e))}</p><div class="row"><button class="btn" id="gvz">Schliessen</button></div>`;d.querySelector('#gvz').onclick=()=>d.remove();return}
+  const u=geraetLink(r.token);let qr='';
+  try{const q=qrcode(0,'L');q.addData(u);q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}
+  d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">📲 Neues Gerät verbinden</h3>
+    <p>Auf dem neuen Gerät die Kamera auf diesen Code halten und den Link öffnen.</p>
+    ${qr?`<div style="max-width:240px;margin:0 auto;background:#fff;padding:8px;border-radius:12px">${qr}</div>`:''}
+    <p class="muted">✓ Gilt 10 Minuten, nur für dein Konto (${esc(ONL.user.anzeige||ONL.user.name)}).<br>Danach auf dem neuen Gerät nur noch deinen <b>PIN</b> eingeben.</p>
+    <div class="row"><button class="btn alt" id="gvk">📋 Link kopieren</button><button class="btn" id="gvz">Schliessen</button></div>`;
+  d.querySelector('#gvz').onclick=()=>d.remove();
+  d.querySelector('#gvk').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('Link kopiert')}catch(e){prompt('Link kopieren:',u)}};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-geraet]');if(b){e.preventDefault();geraetVerbinden()}});
+async function geraetAusLink(code){
+  let d=null;try{d=JSON.parse(ub64u(code))}catch(e){}
+  history.replaceState(null,'',location.pathname+'#login');LS.set('willk',1);document.querySelector('.wk')?.remove();
+  seite('login','Anmelden');
+  if(!d||!d.u||!d.k||!d.t){toast('Der Link ist unvollständig.');loginSeite();return}
+  $('#view').innerHTML='<div class="einl"><p><span class="spin"></span> Wird geprüft …</p></div>';
+  try{const r=(await rpc('zt_geraetlink_info',{p_token:d.t},{url:d.u,key:d.k}))?.[0];if(!r)throw new Error('Geräte-Link ungültig');GLINK={...d,anzeige:r.anzeige}}
+  catch(e){$('#view').innerHTML=`<div class="einl"><div class="gross">😕</div><h2>Der Code geht nicht mehr</h2><p>${esc(onlineFehler(e))}</p><p class="muted">Auf dem anderen Gerät einfach einen neuen Code zeigen lassen (gilt 10 Minuten).</p><a class="btn" href="#login">Mit Name und PIN anmelden</a></div>`;return}
+  $('#view').innerHTML=`<div class="einl"><div class="gross">📲</div><h2>Als ${esc(GLINK.anzeige)} anmelden</h2>
+    <p>Gib deinen PIN ein. Dann ist alles wie auf deinem anderen Gerät.</p>
+    <form id="glf"><input id="glp" placeholder="PIN" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><button class="btn" id="glok">Anmelden</button></form>
+    <p><a href="#" data-pinvg>PIN vergessen?</a></p></div>`;
+  $('#glf').onsubmit=async e=>{e.preventDefault();const pin=$('#glp').value.trim(),k=$('#glok');
+    if(!/^\d{4,8}$/.test(pin)){toast('Der PIN hat 4 bis 8 Ziffern.');return}
+    k.disabled=true;k.textContent='⏳ Bitte warten …';
+    try{const r=(await rpc('zt_geraetlink_annehmen',{p_token:GLINK.t,p_pin:pin},{url:GLINK.u,key:GLINK.k}))?.[0];if(!r?.pw)throw new Error('Geräte-Link ungültig');
+      LS.set('loginname',r.anzeige);await nachLogin({url:GLINK.u,key:GLINK.k},r.pw,r.name,pin,r.anzeige);GLINK=null;loginFertig()}
+    catch(x){toast(onlineFehler(x));k.disabled=false;k.textContent='Anmelden'}};
+}
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
@@ -10054,6 +10214,8 @@ function route(){
   if(h.startsWith('gruppe='))return gruppeAusLink(h.slice(7).toUpperCase());
   if(h.startsWith('einladung='))return einladungAusLink(location.hash.slice(11));
   if(h==='einl')return einladungZeigen();
+  if(h.startsWith('geraet='))return geraetAusLink(location.hash.slice(8));
+  if(h==='login')return loginSeite();
   if(h==='familie-ich')return familieIch();
   if(h.startsWith('familie-g-'))return familieGruppe(h.slice(10));
   if(h.startsWith('familie-p-'))return familiePerson(h.slice(10));
