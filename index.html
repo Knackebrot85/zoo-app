@@ -470,6 +470,50 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .lexkopf img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:18px;background:#eef3ef}
 .steck{width:100%;border-collapse:collapse;margin:6px 0 12px}.steck td{padding:7px 4px;border-bottom:1px solid var(--line)}.steck td:first-child{width:38%}
 .wuss{background:#fff6dc;border-color:#f1dc9a;color:#1d2b24}
+/* 2.72 Tierseite neu: randloses Titelbild, runde Knöpfe, Fakten-Kacheln, Rote-Liste-Skala, ruhige Listen */
+.tsh{position:relative;margin:-16px -16px 0;height:min(82vw,360px);background:linear-gradient(160deg,#cfe6d3,#8fbf95);overflow:hidden}
+.tsh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;border-radius:0;background:none}
+.tsbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.85}
+.tsh>.em{position:absolute;inset:0;display:grid;place-items:center;font-size:120px}
+.tsti{margin:14px 0 0}.tsti h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.01em}
+.tsti i{display:block;color:var(--mute);font-size:15px;margin-top:2px}.tsti i:empty{display:none}
+.tsti .tstg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tsti .tstg span{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:3px 11px;font-size:13px;font-weight:800}
+.tsmen{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--green);font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+@media(min-width:672px){.tsh{margin:0;border-radius:20px}}
+.tsk{margin:18px 0 16px}.tsk .pk.on span{background:var(--green);color:#fff;border-color:var(--green)}
+.tsf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.tsf>div[hidden]{display:none}.tsf>div{flex:1 1 28%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
+.tsf small,.tsrl small{display:block;color:var(--mute);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.tsf b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.tsrl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 6px}
+.tsrl .sk{display:flex;gap:4px;margin:8px 0 6px}.tsrl .sk span{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:5px 0;border-radius:6px;background:var(--line);color:var(--mute)}
+.tsrl .sk span.a{color:#fff;transform:scale(1.1)}
+.tsrl .sk .LC.a,.tsrl .sk .NT.a{background:#4a9a5c}.tsrl .sk .VU.a{background:#e08a1a}.tsrl .sk .EN.a{background:#d1602b}.tsrl .sk .CR.a{background:#c0392b}.tsrl .sk .EW.a,.tsrl .sk .EX.a{background:#333}
+.tsh3{font-size:18px;margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tsh3 a,.tsh3 button{font-size:14px;font-weight:800;color:var(--green);text-decoration:none;background:none;border:0;padding:6px 0;cursor:pointer;font-family:inherit}
+.tstx p{margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tstx.auf p{-webkit-line-clamp:unset}
+.tstx .wl{background:none;border:0;padding:6px 0;color:var(--green);font:inherit;font-weight:800;cursor:pointer}
+.tstx .qu{font-size:12.5px;color:var(--mute)}.tstx .qu a{color:var(--green);font-weight:700}
+.tswu{background:var(--card);border:1px solid var(--line);border-left:4px solid #f2a900;border-radius:12px;padding:10px 12px;margin:14px 0 0}
+.tswu small{display:block;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#a07000;margin-bottom:2px}
+.tsl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tsl>*{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:48px;color:inherit;text-decoration:none}
+.tsl>:last-child{border-bottom:0}
+.tsl>* b{font-weight:800;flex:0 1 auto;min-width:0}.tsl>* span{color:var(--mute);font-size:14px;text-align:right;min-width:0}
+#tswo-box>* b,.dlgbox .tsl>* b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tswo-box>* span,.dlgbox .tsl>* span{flex:0 0 auto}
+.tsl>[data-go],.tsl>a,.tsl>button{cursor:pointer}.tsl>button{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left}
+.tsl .zz{justify-content:center;color:var(--green);font-weight:800}
+.tsl .lks{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px}.tsl .lks a{color:var(--green);font-weight:700;font-size:14px;padding:4px 0;text-decoration:none}
+.tsl details{display:block;padding:0}.tsl details summary{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;list-style:none;margin:0}
+.tsl details summary::-webkit-details-marker{display:none}.tsl details p{margin:0 14px 12px;color:var(--mute);font-size:14px}
+.tskar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -2px}
+.tskar>div{flex:0 0 132px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.tskar .ab{height:84px;display:grid;place-items:center;font-size:36px;background:#eef3ef}.tskar .ab img{width:100%;height:84px;object-fit:cover;display:block}
+.tskar p{margin:7px 9px 9px;font-size:13.5px;font-weight:800;line-height:1.2}.tskar p small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+.msicht.leer{display:flex;align-items:center;gap:12px;cursor:pointer}.msicht.leer .c{flex:0 0 40px;height:40px;border-radius:50%;background:#eef3ef;display:grid;place-items:center;color:var(--green);font-weight:900}
+.tssec .msicht{margin:0}
 /* helle Kästen: immer dunkle Schrift (auch im Dunkelmodus) */
 .qgut,.qfalsch,.et.ok,.et.unbek,.et.nein,.chip.bek{color:#1d2b24}.et.ok small,.et.unbek small,.et.nein small{color:#4d5a52}
 .et .hk{color:#fff}
@@ -3948,14 +3992,16 @@ async function tierSeite(k){
 // Kasten «Meine Sichtungen» auf der Tierseite: Fotos, letzte Sichtungen, Parks
 async function meineSichtFuellen(s,name){
   const el=$('#msicht');if(!el)return;
-  if(!s){el.innerHTML=`<div class="msicht"><h3>Meine Sichtungen</h3><p class="muted" style="margin:4px 0 10px">Noch nicht gesehen.</p><button class="btn alt" id="msneu" style="width:100%">📷 Sichtung erfassen</button></div>`}
+  const neuT=el.classList.contains('tssec');
+  if(!s){el.innerHTML=neuT?`<div class="msicht leer" id="msneu" role="button"><div class="c">0</div><div style="flex:1"><b>Noch nicht gesehen</b><br><span class="muted" style="font-size:13.5px">Tippe hier, wenn du es entdeckst.</span></div><span class="muted">›</span></div>`
+    :`<div class="msicht"><h3>Meine Sichtungen</h3><p class="muted" style="margin:4px 0 10px">Noch nicht gesehen.</p><button class="btn alt" id="msneu" style="width:100%">📷 Sichtung erfassen</button></div>`}
   else{
     const urls=(await Promise.all(s.fotos.slice(0,12).map(fotoUrl)));
     const pn=id=>(finde(id)||parks[id])?.name||zooName(id);
     const sl=[...s.sicht].sort((a,b)=>((b.datum||'')+(b.zeit||'')).localeCompare((a.datum||'')+(a.zeit||'')));
     const MONK=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
     const zeig=LS.get('msichtalle','')===s.name?sl:sl.slice(0,3);
-    el.innerHTML=`<div class="msicht"><h3>Meine Sichtungen</h3>
+    el.innerHTML=`<div class="msicht">${neuT?'':'<h3>Meine Sichtungen</h3>'}
       <div class="muted" style="font-size:14px">${s.sicht.length}× gesehen · ${s.fotos.length} ${s.fotos.length===1?'Foto':'Fotos'} · in ${s.parks.size} ${s.parks.size===1?'Park':'Parks'}</div>
       ${urls.some(Boolean)?`<div class="fstrip">${urls.map((u,i)=>u?`<img src="${u}" alt="" data-fk="${s.fotos[i]}">`:'').join('')}</div>`:''}
       ${zeig.map(v=>{const d=v.datum?new Date(v.datum+'T12:00'):null;return `<div class="lb" data-go="sicht-${v.id}"><div class="kal">${d?`<b>${d.getDate()}</b><small>${MONK[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small>`:'<b>?</b>'}</div>
@@ -6001,19 +6047,21 @@ function wdMenge(cl){const w=[];(cl||[]).forEach(c=>{const v=c.mainsnak?.dataval
   const f=x=>ein==='m'?(x<1?(Math.round(x*1000)/10).toLocaleString('de-CH')+' cm':(Math.round(x*100)/100).toLocaleString('de-CH')+' m')
     :(x<1?(Math.round(x*10000)/10).toLocaleString('de-CH')+' g':x>=1000?(Math.round(x/100)/10).toLocaleString('de-CH')+' t':(Math.round(x*10)/10).toLocaleString('de-CH')+' kg');
   const a=Math.min(...z),b=Math.max(...z);return a===b?f(a):f(a)+' bis '+f(b)}
-async function steckNetz(w,wiss){
+async function steckNetz(w,wiss){const d=await steckDaten(w,wiss);return d?steckHtml(d):''}
+const steckHtml=d=>(d.iucn?`<tr><td><b>Gefährdung</b></td><td>${esc(d.iucn)}</td></tr>`:'')+(d.l?`<tr><td><b>Grösse</b></td><td>${esc(d.l)}</td></tr>`:'')+(d.m?`<tr><td><b>Gewicht</b></td><td>${esc(d.m)}</td></tr>`:'');
+// Wikidata-Steckbrief als Objekt {iucn,l,m,wiss}; wird pro Tier gemerkt
+async function steckDaten(w,wiss){
   const c=LS.get('wdsteck',{}),k=tkey(w||wiss);
-  const bau=d=>(d.iucn?`<tr><td><b>Gefährdung</b></td><td>${esc(d.iucn)}</td></tr>`:'')+(d.l?`<tr><td><b>Grösse</b></td><td>${esc(d.l)}</td></tr>`:'')+(d.m?`<tr><td><b>Gewicht</b></td><td>${esc(d.m)}</td></tr>`:'');
-  if(c[k])return bau(c[k]);if(!navigator.onLine)return '';
+  if(c[k]&&('wiss' in c[k]||!navigator.onLine))return c[k];if(!navigator.onLine)return null;
   // Wikidata-Nummer über den Wikipedia-Artikel, sonst über den wissenschaftlichen Namen
   let q='';
   const j=await holeJSON(`https://de.wikipedia.org/w/api.php?action=query&prop=pageprops&titles=${encodeURIComponent(w)}&redirects=1&format=json&origin=*`);
   q=j&&Object.values(j.query?.pages||{})[0]?.pageprops?.wikibase_item||'';
   if(!q&&wiss&&/ /.test(wiss)){const s=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(wiss)}&language=en&type=item&limit=1&format=json&origin=*`);q=s?.search?.[0]?.id||''}
-  if(!q)return '';
-  const d=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=claims&format=json&origin=*`);const cl=d?.entities?.[q]?.claims;if(!cl)return '';
-  const r={iucn:IUCN[cl.P141?.[0]?.mainsnak?.datavalue?.value?.id]||'',l:wdMenge(cl.P2043)||wdMenge(cl.P2048),m:wdMenge(cl.P2067)};
-  c[k]=r;const ks=Object.keys(c);if(ks.length>800)delete c[ks[0]];LS.set('wdsteck',c);return bau(r)}
+  if(!q)return null;
+  const d=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=claims&format=json&origin=*`);const cl=d?.entities?.[q]?.claims;if(!cl)return null;
+  const r={iucn:IUCN[cl.P141?.[0]?.mainsnak?.datavalue?.value?.id]||'',l:wdMenge(cl.P2043)||wdMenge(cl.P2048),m:wdMenge(cl.P2067),wiss:cl.P225?.[0]?.mainsnak?.datavalue?.value||''};
+  c[k]=r;const ks=Object.keys(c);if(ks.length>800)delete c[ks[0]];LS.set('wdsteck',c);return r}
 async function wikiKurz(titel){
   const c=LS.get('lexcache',{});if(c[titel])return fixBild(titel,c[titel]);
   const hol=async t=>{const j=await holeJSON('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));return j&&j.extract&&j.type!=='disambiguation'?j:null};
@@ -6026,6 +6074,108 @@ async function wikiKurz(titel){
 }
 // 2.69: Titelbild der Tierseite im Bildstil der App (fehlt es, Emoji und später Wikipedia-Foto)
 function lexKopfBild(n,g,e){const b=tierBild(n,g);return b.startsWith('<img')?`<div class="lxbild">${b}</div>`:`<div class="em" id="lxem">${e}</div>`}
+// ============================================================
+//   2.72 Tierseite neu: Titelbild randlos, runde Knöpfe, Fakten-Kacheln, Rote Liste, «Wo zu sehen» offen
+// ============================================================
+const IUCN_K={'Nicht gefährdet':'LC','Potenziell gefährdet':'NT','Gefährdet':'VU','Stark gefährdet':'EN','Vom Aussterben bedroht':'CR','In der Natur ausgestorben':'EW','Ausgestorben':'EX','Zu wenig bekannt':'DD'};
+const artTyp=x=>x==='Verwandte'?'Verwandte Art':x;
+const iucnText=s=>(s||'').replace(/^[^A-Za-zÄÖÜäöü]+/,'').trim();
+// Titelbild: eigenes Foto, sonst Bild im Bildstil, sonst Emoji (Wikipedia-Foto kommt später)
+function tsKopf(name,foto,g,e,wiss,tags){
+  // Das ganze Bild bleibt immer sichtbar (Romans Wunsch); die freie Fläche füllt eine weiche Kopie
+  let b,src=foto||'';
+  if(!src){const tb=tierBild(name,g);src=tb.startsWith('<img')?(tb.match(/src="([^"]+)"/)||[])[1]||'':''}
+  b=src?`<div class="tsbg" style="background-image:url('${esc(src)}')"></div><img class="nofit" src="${esc(src)}" alt="" onerror="this.outerHTML='<div class=em id=lxem>${e}</div>'">`:`<div class="em" id="lxem">${e}</div>`;
+  return `<div class="tsh">${b}<button class="tsmen" id="tsmen" aria-label="Weitere Aktionen">⋯</button></div>
+    <div class="tsti"><h1>${esc(name)}</h1><i id="tswiss">${esc(wiss||'')}</i><div class="tstg">${tags.filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`;
+}
+// Titelbild nachträglich setzen (z. B. Wikipedia-Foto)
+function tsBildSetzen(src){
+  const h=$('.tsh');if(!h||!src)return;
+  h.querySelectorAll('.tsbg,img,.em').forEach(x=>x.remove());
+  h.insertAdjacentHTML('afterbegin',`<div class="tsbg" style="background-image:url('${esc(src)}')"></div><img class="nofit" src="${esc(src)}" alt="">`);
+}
+// Runde Knöpfe unter dem Titelbild
+function tsKnoepfe(s,mitWo,mitQuiz){
+  const rk=(id,ic,txt,on)=>`<button class="pk${on?' on':''}" id="${id}"><span>${ic}</span>${txt}</button>`;
+  return `<div class="pknopf tsk">${rk('tsges','👁',s?s.sicht.length+'× gesehen':'Gesehen',!!s)}${rk('tsli','➕','Auf Liste')}${mitWo?rk('tswo','📍','Wo sehen'):''}${mitQuiz?rk('tsqz','🎯','Quiz'):''}${rk('tsteil','📤','Teilen')}</div>`;
+}
+function tsKnoepfeAn(s,name,t){
+  const neu=()=>{const lt=lexFinde(name);LS.set('neutier',{name:s?.name||name,herkunft:s?.herkunft||lt?.h||'',gruppe:s?.gruppe||lt?.g||''});location.hash='sicht-neu'};
+  $('#tsges').onclick=()=>s?$('#msicht')?.scrollIntoView({behavior:'smooth',block:'start'}):neu();
+  $('#tsli').onclick=()=>aufListeDialog(name);
+  if($('#tswo'))$('#tswo').onclick=()=>$('#tswoh')?.scrollIntoView({behavior:'smooth',block:'start'});
+  if($('#tsqz'))$('#tsqz').onclick=()=>{qEinstSetzen({spiel:'quiz',thema:'gruppe:'+t.g});location.hash='quiz'};
+  $('#tsteil').onclick=async()=>{const url=location.href.split('#')[0]+'#lex-'+encodeURIComponent(tkey(name));
+    if(navigator.share){try{await navigator.share({title:name,text:name+' in der Zoo-App',url})}catch(e){}return}
+    try{await navigator.clipboard.writeText(url);toast('Link kopiert')}catch(e){toast(url)}};
+}
+// Menü «⋯»: seltene Aktionen
+function tsMenue(name,t,w){
+  const adm=ONL.user?.admin&&fixFuer(name)&&angemeldet();
+  const d=dialog(`<h3 style="margin-top:0">${esc(name)}</h3>
+    <button class="btn alt" style="width:100%;margin:4px 0" data-m="bild">🖼️ Bild korrigieren</button>
+    ${t?.eigen?'<button class="btn alt" style="width:100%;margin:4px 0" data-m="ed">✏️ Bearbeiten</button><button class="btn alt" style="width:100%;margin:4px 0;color:var(--red);border-color:var(--red)" data-m="del">🗑️ Entfernen</button>':''}
+    ${adm?'<button class="btn alt" style="width:100%;margin:4px 0" data-m="undo">↩️ Letzte Änderung rückgängig (Admin)</button>':''}
+    <button class="btn alt" style="width:100%;margin:10px 0 0" data-m="x">Schliessen</button>`);
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=async()=>{const m=b.dataset.m;d.remove();
+    if(m==='bild')bildDialog(name,w||name);
+    if(m==='ed')tierDialog({...TFIX[tkey(name)]},TFIX[tkey(name)]);
+    if(m==='del')tierEntfernenDialog(name);
+    if(m==='undo'){try{await rpc('zt_tierinfo_zurueck',{...auth(),p_schluessel:tkey(fixFuer(name).n||name)});tfixZuletzt=0;await tierFixLaden();toast('Rückgängig gemacht');route()}catch(er){toast(onlineFehler(er))}}});
+}
+// Rote-Liste-Skala
+function tsRoteListe(txt){
+  const tx=iucnText(txt),k=IUCN_K[tx];if(!tx)return '';
+  const sk=['LC','NT','VU','EN','CR','EW'];
+  return `<div class="tsrl"><small>Gefährdung (Rote Liste)</small>${k&&k!=='DD'?`<div class="sk">${sk.map(x=>`<span class="${x}${x===k||(k==='EX'&&x==='EW')?' a':''}">${x}</span>`).join('')}</div>`:''}<b>${esc(tx)}</b></div>`;
+}
+// Kurztext von Wikipedia
+function tsText(box,w){
+  if(!box)return;
+  if(!w){box.innerHTML='<p class="muted">Keine Infos von Wikipedia gefunden (kein Netz oder anderer Name).</p>';return}
+  box.innerHTML=`<p>${esc(w.text)}</p><button class="wl" type="button">Weiterlesen</button><div class="qu">Quelle: Wikipedia${w.url?` · <a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzer Artikel</a>`:''}</div>`;
+  const p=box.querySelector('p'),wl=box.querySelector('.wl');
+  requestAnimationFrame(()=>{if(p.scrollHeight<=p.clientHeight+2)wl.hidden=true});
+  wl.onclick=()=>{const a=box.classList.toggle('auf');wl.textContent=a?'Weniger':'Weiterlesen'};
+}
+// «Wo zu sehen»: die 3 nächsten Orte, «Alle» im Fenster
+async function tsWo(name){
+  const box=$('#tswo-box');if(!box||!await vzLaden()){$('#tswosec')?.remove();$('#tswo')?.remove();return}
+  const ids=VZ.lex.get(tkey(name))||VZ.lex.get(tkey(lexFinde(name)?.n||''))||[];
+  const pro=new Map();ids.forEach(i=>VZ.proT[i].forEach(n=>{const N=VZ.n[n];if(!VZ.s[N[0]][5])return;if(!pro.has(N[0]))pro.set(N[0],new Set());pro.get(N[0]).add(N[2])}));
+  if(!pro.size){$('#tswosec')?.remove();$('#tswo')?.remove();return}
+  // Park in der App zu jedem Ort suchen (für den Sprung auf die Park-Seite)
+  vzParks();const pk=new Map();[...alle(),...Object.values(parks),...vzParks()].forEach(x=>{if(x?.vz&&!pk.has(x.vz))pk.set(x.vz,x)});
+  const l=[...pro.keys()].map(si=>{const S=VZ.s[si],p=pk.get(S[0]),ll=p?.lat!=null?p:S[8]!=null?{lat:S[8],lon:S[9]}:null;
+    return {si,S,p,km:pos&&ll?dist(pos,ll):null}});
+  if(pos)l.sort((a,b)=>(a.km??1e9)-(b.km??1e9));else l.sort((a,b)=>a.S[1].localeCompare(b.S[1],'de'));
+  const zeile=o=>{const land=VZLAND[o.S[3]]&&o.S[3]!=='CH'?' ('+VZLAND[o.S[3]]+')':'',r=o.km!=null?(o.km<10?o.km.toFixed(1).replace('.',','):Math.round(o.km))+' km':esc(o.S[2])+land;
+    return o.p?`<div data-go="park-${esc(o.p.id)}"><b>${esc(nameMitOrt(o.S[1],o.S[2]))}</b><span>${r} ›</span></div>`
+      :`<a href="${esc(o.S[6])}" target="_blank" rel="noopener"><b>${esc(nameMitOrt(o.S[1],o.S[2]))}</b><span>${r} ›</span></a>`};
+  $('#tswoh').innerHTML=`Wo zu sehen ${l.length>3?`<button type="button" id="tswoa">Alle ${l.length} ›</button>`:''}`;
+  box.innerHTML=l.slice(0,3).map(zeile).join('')+(pos?'':'<button type="button" class="zz" id="tsstand">Nächste Orte zuerst zeigen</button>');
+  const st=$('#tsstand');if(st)st.onclick=async()=>{await ortung();route()};
+  const a=$('#tswoa');if(a)a.onclick=()=>{const d=dialog(`<h3 style="margin-top:0">${esc(name)}: wo zu sehen (${l.length})</h3><p class="muted" style="margin-top:0">Schweiz und Nachbarländer${pos?', nächste zuerst':''}.</p>
+    <div class="tsl" style="max-height:60vh;overflow:auto">${l.map(zeile).join('')}</div><div class="row"><button class="btn alt" id="tswox" style="width:100%">Schliessen</button></div>`);
+    d.querySelector('#tswox').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>d.remove()))};
+}
+// Arten als Karussell
+function tsArten(t){
+  const l=ARTEN[t.n];if(!l)return '';
+  return `<h3 class="tsh3">Arten und Unterarten <a href="#arten-${esc(encodeURIComponent(tkey(t.n)))}">Alle ${l.length} ›</a></h3>
+    <div class="tskar">${l.map(a=>`<div data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}"><div class="ab" data-aw="${esc(a[2])}">${t.e}</div><p>${esc(a[0])}<small>${esc(artTyp(a[1]))}</small></p></div>`).join('')}</div>`;
+}
+// Ruhige Liste «Mehr erfahren» (ersetzt die Chips)
+function tsMehr(name,wiki,gruppe){
+  const u=encodeURIComponent,frage=`Erzähl mir 5 spannende Fakten über das Tier «${name}» (für Kinder und Erwachsene). Antworte auf Deutsch (Schweiz), einfach und kurz.`;
+  const a=(href,t)=>`<a href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
+  return `<h3 class="tsh3">Mehr erfahren</h3><div class="tsl">
+    <div><b>KI fragen</b><span class="lks">${a('https://chatgpt.com/?q='+u(frage),'ChatGPT')}${a('https://claude.ai/new?q='+u(frage),'Claude')}${a('https://www.perplexity.ai/search?q='+u(frage),'Perplexity')}</span></div>
+    <div><b>Tier bestimmen</b><span class="lks">${a('https://www.inaturalist.org/taxa/search?locale=de&q='+u(name),'iNaturalist')}${gruppe==='Vogel'?a('https://merlin.allaboutbirds.org/','Merlin'):''}${a('https://lens.google.com/','Google Lens')}</span></div>
+    <div><b>Lesen</b><span class="lks">${a('https://de.wikipedia.org/wiki/'+u((wiki||name).replace(/ /g,'_')),'Wikipedia')}${a('https://klexikon.zum.de/index.php?search='+u(name),'Klexikon')}</span></div></div>
+    <p class="muted" style="font-size:13px;margin:6px 2px 0">Bei «KI fragen» ist die Frage schon ausgefüllt.</p>`;
+}
 async function lexSeite(k){
   if(!lexFinde(k)){const ar=artFinde(k);if(ar)return artSeite(ar)}
   // nicht im Lexikon: im Tierverzeichnis suchen
@@ -6034,34 +6184,47 @@ async function lexSeite(k){
   const name=t?.n||s?.name||decodeURIComponent(k).replace(/^./,c=>c.toUpperCase());
   seite('lex',name);
   const foto=s?.fotos?.[0]?await fotoUrl(s.fotos[0]):null;
-  const zeile=(a,b)=>b?`<tr><td><b>${a}</b></td><td>${esc(b)}</td></tr>`:'';
+  const g=t?.g||s?.gruppe,p=twPfad({n:name,g});
+  const sd=LS.get('wdsteck',{})[tkey(t?.w||name)]||{};
+  const kurz=x=>(x||'').replace(/ \(.*\)$/,'');
+  const spanne=x=>(x||'').replace(/ (m|cm|kg|g|t) bis (.*) \1$/,' bis $2 $1');
+  const kach=[['Lebt in',t?.k?.join(', ')],['Frisst',t&&kurz(NAHRUNG[t.nah])],['Herkunft',t?.h||s?.herkunft],['Grösse',spanne(sd.l),'tsfl'],['Gewicht',spanne(sd.m),'tsfm']];
+  const pfad=[p.g,p.u,p.k].filter((x,i,a)=>x&&a.indexOf(x)===i);
+  const auch=(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase()));
   $('#view').innerHTML=`
-    <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:lexKopfBild(name,t?.g||s?.gruppe,t?.e||TIERIC[s?.gruppe]||'🐾')}</div>
-    <div id="msicht"></div>
-    <table class="steck">${(()=>{const p=twPfad({n:name,g:t?.g||s?.gruppe});return zeile('Tierwelt',[p.g,p.u,p.k].filter((x,i,a)=>a.indexOf(x)===i).join(' › '))+zeile('Stamm',p.stamm)+zeile('Klasse',p.klasse)})()}${zeile('Wissenschaftlich',t?.wiss)}${zeile('Auch genannt',(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase())).join(', '))}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}<tbody id="lxwd"></tbody></table>
-    ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
-    ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
-    <div id="vzlex"></div>
-    <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
-    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button></div>
-    <div class="row"><button class="btn alt" id="lxbild">🖼️ Bild korrigieren</button>${t?.eigen?'<button class="btn alt" id="lxed">✏️ Bearbeiten</button><button class="btn alt" id="lxdel">🗑️ Entfernen</button>':''}${!t?'<button class="btn" id="lxnadd">➕ Zum Lexikon hinzufügen</button>':''}</div>
-    ${fixHinweis(name)}${ONL.user?.admin&&fixFuer(name)&&angemeldet()?'<p><a href="#" id="lxundo">↩️ Letzte Änderung rückgängig (Admin)</a></p>':''}
-    ${!t?'<div id="lxnetz"></div>':''}
-    ${appLinks(name,t?.w,t?.g||s?.gruppe)}`;
-  $('#lxbild').onclick=()=>bildDialog(name,t?.w||name);
-  if($('#lxed'))$('#lxed').onclick=()=>tierDialog({...TFIX[tkey(name)]},TFIX[tkey(name)]);
-  if($('#lxdel'))$('#lxdel').onclick=()=>tierEntfernenDialog(name);
+    ${tsKopf(name,foto,g,t?.e||TIERIC[s?.gruppe]||'🐾',t?.wiss||sd.wiss,[p.k!=='Noch nicht eingeordnet'?p.k:p.g,t?.k?.[0]])}
+    ${tsKnoepfe(s,!!t,!!(t&&TIERIC[t.g]))}
+    ${t?`<div class="tsf" id="tsf">${kach.map(([a,b,id])=>`<div${id?` id="${id}"`:''}${!b&&id?' hidden':''}><small>${a}</small><b>${esc(b||'')}</b></div>`).join('')}</div>
+    <div id="tsrl">${tsRoteListe(sd.iucn)}</div>`:''}
+    ${!t?'<div id="lxnetz"></div><div class="row"><button class="btn" id="lxnadd">➕ Zum Lexikon hinzufügen</button></div>':''}
+    <h3 class="tsh3">Kurz erklärt</h3><div class="tstx" id="wiki"><p class="muted"><span class="spin"></span> Infos von Wikipedia werden geladen …</p></div>
+    ${t?.fakt?`<div class="tswu"><small>Wusstest du?</small>${esc(t.fakt)}</div>`:''}
+    ${t?`<div id="tswosec"><h3 class="tsh3" id="tswoh">Wo zu sehen</h3><div class="tsl" id="tswo-box"><div><span class="muted"><span class="spin"></span> Orte werden gesucht …</span></div></div></div>`:''}
+    <h3 class="tsh3">Meine Sichtungen</h3><div class="tssec" id="msicht"></div>
+    ${t?tsArten(t):''}
+    <h3 class="tsh3">Einordnung</h3><div class="tsl">
+      <div><b>Tierwelt</b><span>${esc(pfad.join(' › '))}</span></div>
+      ${p.stamm?`<div><b>Stamm</b><span>${esc(p.stamm)}</span></div>`:''}${p.klasse?`<div><b>Klasse</b><span>${esc(p.klasse)}</span></div>`:''}
+      <div id="tswz"${t?.wiss||sd.wiss?'':' hidden'}><b>Wissenschaftlich</b><span><i>${esc(t?.wiss||sd.wiss||'')}</i></span></div>
+      ${auch.length?`<details><summary><b>Auch genannt</b><span>${esc(auch.slice(0,2).join(', '))}${auch.length>2?' …':''} ›</span></summary><p>${esc(auch.join(', '))}</p></details>`:''}
+    </div>
+    ${fixHinweis(name)}
+    ${tsMehr(name,t?.w,g)}`;
+  $('#tsmen').onclick=()=>tsMenue(name,t,t?.w);
+  tsKnoepfeAn(s,name,t);
   if($('#lxnadd'))$('#lxnadd').onclick=()=>{netzSuche(name);$('#lxnetz')?.scrollIntoView({behavior:'smooth'})};
   if(!t&&navigator.onLine&&(einst.netzSuche||'immer')!=='knopf')netzSuche(name);
-  if($('#lxundo'))$('#lxundo').onclick=async e=>{e.preventDefault();try{await rpc('zt_tierinfo_zurueck',{...auth(),p_schluessel:tkey(fixFuer(name).n||name)});tfixZuletzt=0;await tierFixLaden();toast('Rückgängig gemacht');route()}catch(er){toast(onlineFehler(er))}};
   meineSichtFuellen(s,name);
-  $('#lxl').onclick=()=>aufListeDialog(name);
-  if($('#vzlex'))vzLexAbschnitt(t?.n||name);
-  steckNetz(t?.w||name,t?.wiss).then(z=>{const b=$('#lxwd');if(b&&z)b.innerHTML=z}).catch(()=>{});
+  if(t){tsWo(t.n);artBilder()}
+  // Grösse, Gewicht, Gefährdung und lateinischer Name von Wikidata nachladen
+  if(t)steckDaten(t.w||name,t.wiss).then(d=>{if(!d||!$('#tsrl'))return;
+    if(d.l&&$('#tsfl')){$('#tsfl').hidden=false;$('#tsfl b').textContent=spanne(d.l)}
+    if(d.m&&$('#tsfm')){$('#tsfm').hidden=false;$('#tsfm b').textContent=spanne(d.m)}
+    if(d.iucn&&$('#tsrl'))$('#tsrl').innerHTML=tsRoteListe(d.iucn);
+    const wz=t.wiss||d.wiss;if(wz){if($('#tswiss'))$('#tswiss').textContent=wz;if($('#tswz')){$('#tswz').hidden=false;$('#tswz i').textContent=wz}}}).catch(()=>{});
   const w=await wikiKurz(t?.w||name);const box=$('#wiki');if(!box)return;
-  if(w){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(w.text)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
-    if(!foto&&w.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(w.bild)}" alt="">`}
-  else box.innerHTML='<span class="muted">Keine Infos von Wikipedia gefunden (kein Netz oder anderer Name).</span>';
+  tsText(box,w);
+  if(!foto&&w?.bild&&$('#lxem'))tsBildSetzen(w.bild);
 }
 // Übersicht: alle Arten / Unterarten / Rassen eines Tiers, mit Fotos von Wikipedia
 function artenSeite(k){
@@ -6080,7 +6243,7 @@ function artenSeite(k){
 async function artBilder(){
   for(const el of $$('[data-aw]')){const w=await wikiKurz(el.dataset.aw);if(w?.bild&&el.isConnected)el.innerHTML=`<img src="${esc(w.bild)}" alt="" loading="lazy">`}
 }
-// Seite einer einzelnen Art / Unterart / Rasse
+// Seite einer einzelnen Art / Unterart / Rasse (2.72 im gleichen Aufbau wie die Tierseite)
 async function artSeite({a,p}){
   const [name,typ,w,info]=a,t=lexFinde(p);
   seite('lex',name);
@@ -6088,27 +6251,27 @@ async function artSeite({a,p}){
   const foto=s?.fotos?.[0]?await fotoUrl(s.fotos[0]):null;
   const geschw=(ARTEN[p]||[]).filter(x=>x!==a);
   $('#view').innerHTML=`
-    <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||'🐾'}</div>`}</div>
-    <h2 style="margin:12px 0 4px">${esc(name)}</h2>
-    <div id="msicht"></div>
-    <table class="steck"><tr><td><b>Das ist</b></td><td>${ARTTYP[typ]||esc(typ)}</td></tr>
-      <tr><td><b>Gehört zu</b></td><td><a href="#lex-${esc(encodeURIComponent(tkey(p)))}">${t?.e||''} ${esc(p)}</a></td></tr>
-      ${t?`<tr><td><b>Tiergruppe</b></td><td>${esc(t.g)}</td></tr>`:''}</table>
-    <div class="box wuss"><b>🔬 Kurz erklärt</b><br>${esc(info)}</div>
-    <div id="wiki" class="box"><span class="spin"></span> Infos von Wikipedia werden geladen …</div>
-    <div class="row"><button class="btn" id="lxl">➕ Auf Entdecker-Liste</button></div>
-    <div class="row"><button class="btn alt" id="lxbild">🖼️ Bild korrigieren</button></div>${fixHinweis(name)}
-    ${appLinks(name,null,t?.g)}
-    ${geschw.length?`<h3>Weitere zu «${esc(p)}»</h3><div class="chips" style="flex-wrap:wrap">${geschw.map(x=>`<button class="chip" data-go="lex-${esc(encodeURIComponent(tkey(x[0])))}">${esc(x[0])}</button>`).join('')}</div>
-      <div class="row"><button class="btn alt" data-go="arten-${esc(encodeURIComponent(tkey(p)))}">🔬 Alle Arten mit Fotos</button></div>`:''}`;
+    ${tsKopf(name,foto,'',t?.e||'🐾','',[artTyp(typ),p?'von '+p:''])}
+    ${tsKnoepfe(s,false,false)}
+    <div class="tswu" style="margin-top:0"><small>Kurz erklärt</small>${esc(info)}</div>
+    <h3 class="tsh3">Von Wikipedia</h3><div class="tstx" id="wiki"><p class="muted"><span class="spin"></span> Infos von Wikipedia werden geladen …</p></div>
+    <h3 class="tsh3">Meine Sichtungen</h3><div class="tssec" id="msicht"></div>
+    ${geschw.length?`<h3 class="tsh3">Weitere zu «${esc(p)}» <a href="#arten-${esc(encodeURIComponent(tkey(p)))}">Alle ›</a></h3>
+      <div class="tskar">${geschw.map(x=>`<div data-go="lex-${esc(encodeURIComponent(tkey(x[0])))}"><div class="ab" data-aw="${esc(x[2])}">${t?.e||'🐾'}</div><p>${esc(x[0])}<small>${esc(artTyp(x[1]))}</small></p></div>`).join('')}</div>`:''}
+    <h3 class="tsh3">Einordnung</h3><div class="tsl">
+      <div><b>Das ist</b><span>${esc(artTyp(typ))}</span></div>
+      <div data-go="lex-${esc(encodeURIComponent(tkey(p)))}"><b>Gehört zu</b><span>${esc(p)} ›</span></div>
+      ${t?`<div><b>Tiergruppe</b><span>${esc(t.g)}</span></div>`:''}</div>
+    ${fixHinweis(name)}
+    ${tsMehr(name,w,t?.g)}`;
+  $('#tsmen').onclick=()=>tsMenue(name,null,w);
+  tsKnoepfeAn(s,name,t);
   meineSichtFuellen(s,name);
-  $('#lxl').onclick=()=>aufListeDialog(name);
-  if($('#vzlex'))vzLexAbschnitt(t?.n||name);
-  $('#lxbild').onclick=()=>bildDialog(name,w);
+  artBilder();
+  // Bild: eigenes Foto, sonst Wikipedia-Foto der Art (genauer als das Bild der Gattung)
   const wk=await wikiKurz(w);const box=$('#wiki');if(!box)return;
-  if(wk){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(wk.text)}</p>${wk.url?`<a href="${esc(wk.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
-    if(!foto&&wk.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(wk.bild)}" alt="">`}
-  else box.innerHTML='<span class="muted">Keine Infos von Wikipedia gefunden (kein Netz?).</span>';
+  tsText(box,wk);
+  if(!foto&&wk?.bild)tsBildSetzen(wk.bild);
 }
 // Tier auf eine Entdecker-Liste setzen
 function aufListeDialog(name){
