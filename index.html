@@ -714,6 +714,18 @@ label.chk{font-weight:600;margin:0}
 .msicht .fstrip{display:flex;gap:8px;overflow-x:auto;margin:10px -2px 4px;padding:0 2px}
 .msicht .fstrip img{width:84px;height:84px;object-fit:cover;border-radius:12px;flex:none;cursor:pointer}
 .msicht .lb{margin:8px 0 0;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+/* Tierwelt-Kopf und Entdecker (Block 4 Teil 2) */
+.lfd.zu>summary{display:none}
+.lfd.zu{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 12px 10px;margin:4px 0 10px}
+.lfd.zu:not([open]){display:none}
+.lfd.zu .zuh{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin:6px 0 4px}
+.lfd.zu .zuh button{border:0;background:none;color:var(--green);font:inherit;font-weight:800;cursor:pointer}
+#lxf.hsuch{margin-bottom:10px}
+.aktl{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:6px 0 12px}
+.aktl[hidden]{display:none}
+.aktl .btn{border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);justify-content:flex-start;box-shadow:none;margin:0;width:100%}
+.aktl .btn:last-child{border-bottom:0}
+.aktl #edl{color:#c0392b}
 </style>
 </head>
 <body>
@@ -5507,19 +5519,23 @@ function lexikon(){
     +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
   // Kopf: Ansicht, Suche, Zoo, weitere Filter
   const ANS={ordner:'🗂️ Ordner',liste:'📋 Liste',az:'🔤 A–Z'};
-  let html=`<details class="lfd" style="margin-bottom:6px"><summary>👁️ Ansicht: ${ANS[ansicht]||ANS.ordner} · ${vzM?'📚 Alle (Verzeichnis)':det?'🔬 Mit Arten':'📖 Einfach'}</summary>
+  const lxAuf=LS.get('lxauf','');
+  let html=`<form id="lxf" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="lxs" type="search" enterkeyhint="search" placeholder="Tier suchen (auch «Katzen», «Adler» …)" autocomplete="off"></div></form>
+    <div class="fchips"><button class="chip ${aktiv?'on':''}" id="lxfb">${FIL_IC}Filter${aktiv?`<span class="bad">${aktiv}</span>`:''}</button>
+      <button class="chip" id="lxab">${(ANS[ansicht]||ANS.ordner).split(' ').slice(1).join(' ')} · ${vzM?'Alle':det?'Mit Arten':'Einfach'}</button>
+      ${f.z?`<button class="chip on" id="lxzx">${esc(zooName(f.z))} ✕</button>`:''}</div>
+    <details id="lxans" class="lfd zu" ${lxAuf==='ans'?'open':''}><summary>Ansicht</summary><div class="zuh"><span>Ansicht</span><button type="button" data-lxzu>Fertig</button></div>
     <div class="chips" style="margin:8px 0 4px">${Object.entries(ANS).map(([v,t])=>`<button class="chip ${ansicht===v?'on':''}" data-la="${v}">${t}</button>`).join('')}</div>
     <div class="chips" style="margin-bottom:4px"><button class="chip ${det||vzM?'':'on'}" data-lm="einfach">📖 Einfach</button><button class="chip ${det?'on':''}" data-lm="detail">🔬 Mit Arten</button><button class="chip ${vzM?'on':''}" data-lm="vz">📚 Alle (Verzeichnis)</button></div>
     <p class="muted" style="margin:0 0 6px">Ordner = Schritt für Schritt nach Tiergruppen · Liste = alle mit Überschriften · A–Z = alphabetisch. «Mit Arten» zeigt auch Arten und Rassen, «Alle» auch Tiere aus dem Verzeichnis.</p></details>
     ${vzM?`<p class="muted" style="margin:0 0 6px">${VZ?'Mit allen '+VZ.t.length+' Tieren aus dem Tierverzeichnis Schweiz und Nachbarländer (Zoos, Tierparks, Aquarien). 📚 = nur im Verzeichnis, ohne Steckbrief.':'<span class="spin"></span> Tierverzeichnis wird geladen …'}</p>`:''}
-    <form id="lxf" class="row" style="margin-top:0"><input id="lxs" placeholder="Tier suchen (auch «Katzen», «Adler» …)" style="flex:3 1 200px" autocomplete="off"><button class="btn alt">🔎</button></form>
+    <details id="lxfil" class="lfd zu" ${lxAuf==='fil'?'open':''}><summary>Filter</summary><div class="zuh"><span>Filter</span><button type="button" data-lxzu>Fertig</button></div>
     <div class="lfr"><span>🏞️ Im Zoo</span><div class="row" style="margin:0;flex:1"><select id="lfz" style="flex:1"><option value="">Alle Zoos</option>${zl.map(p=>`<option value="${esc(p)}" ${p===f.z?'selected':''}>${esc(zooName(p))} (${zooTiere(p).length})</option>`).join('')}</select>${f.z?`<button class="btn alt" data-go="zt-${esc(f.z)}">✏️ Liste</button>`:''}</div></div>
-    <details ${aktiv>(f.z?1:0)?'open':''} class="lfd"><summary>⚙️ Weitere Filter${aktiv?' ('+aktiv+' aktiv)':''}</summary>
     ${reihe('k','Lebt in',KONT.map(k=>[k,k]))}
     ${reihe('h','Herkunft',[['Einheimisch','🇨🇭 Einheimisch'],['Europa','🇪🇺 Europa'],['Exotisch','🌍 Exotisch']])}
     ${reihe('nah','Frisst',[['Fleisch','🥩 Fleisch'],['Pflanzen','🌿 Pflanzen'],['Allesfresser','🍽️ Alles'],['Insekten','🐛 Insekten'],['Fisch','🐟 Fisch'],['Kleintiere','🦐 Kleintiere']])}
     ${reihe('s','Gesehen',[['ja','✓ schon gesehen'],['nein','noch nicht']])}</details>
-    ${aktiv?'<p class="muted" style="margin:4px 0"><a href="#" id="lfreset">Filter zurücksetzen</a></p>':''}<div id="lxhaupt">`;
+    ${aktiv?'<p class="muted" style="margin:0 0 8px"><a href="#" id="lfreset">Filter zurücksetzen</a></p>':''}<div id="lxhaupt">`;
   // Zählen pro Ebene
   const zahl=(g,u,k)=>basis.filter(t=>t.p.g===g&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
   const kinder=(g,u)=>{
@@ -5592,6 +5608,11 @@ function lexikon(){
     // Überschriften ohne sichtbare Tiere ausblenden
     let h=[],n=0;const fertig=()=>{h.forEach(x=>x.style.display=n?'':'none')};
     $$('#lxhaupt .lexgrid > *').forEach(d=>{if(d.classList.contains('twkopf')){fertig();h=[d];n=0}else if(d.classList.contains('famkopf')){if(h.length&&h[h.length-1].classList.contains('famkopf')){fertig();h=h.filter(x=>x.classList.contains('twkopf'));}h.push(d);n=0}else if(d.style.display!=='none')n++});fertig()};
+  // Ansicht / Filter auf- und zuklappen (bleibt beim Neuzeichnen offen)
+  const lxKlapp=w=>{const neu=LS.get('lxauf','')===w?'':w;LS.set('lxauf',neu);$('#lxans').open=neu==='ans';$('#lxfil').open=neu==='fil'};
+  $('#lxfb').onclick=()=>lxKlapp('fil');$('#lxab').onclick=()=>lxKlapp('ans');
+  $$('[data-lxzu]').forEach(b=>b.onclick=()=>{LS.set('lxauf','');$('#lxans').open=false;$('#lxfil').open=false});
+  const zx=$('#lxzx');if(zx)zx.onclick=()=>{f.z='';LS.set('lexfilter',f);lexikon()};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(!q)return;
     // unbekanntes Tier: gleich im Netz suchen statt leere Seite
     if(!lexFinde(q)&&!artFinde(q)&&!tierSammlung()[tkey(q)]){const v=aehnlicheTiere(q,2);if(v.length===1){location.hash='lex-'+encodeURIComponent(tkey(v[0].n));return}}
@@ -6009,8 +6030,8 @@ async function liste(id){
     ${ps&&ps.hatDaten?'<p class="muted" style="margin:0 0 4px">Grün = im Park bekannt · gestrichelt = nicht bestätigt</p>':''}
     <div class="chips scroll">${vor.slice(0,50).map(v=>`<button class="chip ${st(v)==='ja'?'bek':ps&&ps.hatDaten?'unbek':''}" data-ev="${esc(v)}">${st(v)==='ja'?'✓ ':''}${tierEmoji(v)} ${esc(v)}</button>`).join('')}</div>
     ${l.park?'<div class="row"><button class="btn" id="eal">📋 Alle Tiere dieses Zoos</button></div>':''}
-    <div class="row"><button class="btn" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button></div>
-    <div class="row"><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
+    <div class="row"><button class="btn alt" id="edr">🖨️ Für Kinder drucken</button><button class="btn alt" id="emehr" aria-expanded="false">⋯ Weitere Aktionen</button></div>
+    <div class="aktl" id="eakt" hidden><button class="btn alt" id="ebe">✏️ Bearbeiten</button><button class="btn alt" id="eko">📋 Kopie für …</button><button class="btn alt" id="ers">↺ Alles zurücksetzen</button><button class="btn alt" id="edl">🗑️ Liste löschen</button></div>
     ${personen.length?`<label>Gehört</label><div class="chips"><button class="chip ${l.person?'':'on'}" data-lpe="">👨‍👩‍👧 allen</button>${personen.map(p=>`<button class="chip ${l.person===p.id?'on':''}" data-lpe="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}</div>`:''}`;
   $$('[data-lpe]').forEach(c=>c.onclick=()=>{l.person=c.dataset.lpe;spar();liste(id)});
   $('#eko').onclick=()=>{if(!personen.length){personDialog(null,()=>liste(id));return}
@@ -6039,6 +6060,7 @@ async function liste(id){
   $('#edl').onclick=()=>{const b=$('#edl');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicher? Nochmals tippen';return}
     listen=listen.filter(x=>x!==l);spar();location.hash='entd'};
   $('#edr').onclick=()=>passDialog(l);
+  $('#emehr').onclick=()=>{const a=$('#eakt');a.hidden=!a.hidden;$('#emehr').setAttribute('aria-expanded',String(!a.hidden));if(!a.hidden)a.scrollIntoView({behavior:'smooth',block:'nearest'})};
   const eal=$('#eal');if(eal)eal.onclick=()=>{
     const sel=new Set(l.tiere.map(t=>tkey(t.n)));let daten=null;
     const d=dialog(`<h3 style="margin-top:0">📋 Tiere in ${esc(parkName(l.park)||'diesem Park')}</h3><p class="muted" style="margin-top:-6px">Häkchen = auf der Liste. Schon entdeckte Tiere bleiben immer drauf.</p><div id="tadl"></div>
@@ -6874,8 +6896,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.44 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
-    <p class="muted" style="margin-top:4px">Version 2.43 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.46 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
