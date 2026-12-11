@@ -82,6 +82,17 @@ main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0
 #tabbar .tab.on{color:var(--green)}
 @media(prefers-color-scheme:dark){#tabbar .tab.on{color:#7cc26a}}
 main{padding-bottom:calc(var(--safe-b) + 96px)!important}
+/* 2.35 */
+/* 2.35: Reiter (Segment-Leiste) und Formular-Kästen */
+.seg{display:flex;background:color-mix(in srgb,var(--line) 70%,transparent);border-radius:13px;padding:3px;gap:3px;margin:14px 0 12px;position:sticky;top:var(--kt,64px);z-index:5}
+.seg button{flex:1;min-width:0;border:0;background:none;border-radius:10px;padding:9px 4px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--green)}
+@media(prefers-color-scheme:dark){.seg button.on{color:#9fd59a}}
+.fkast{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px 14px;margin-bottom:12px}
+.fkast h3{margin:12px 0 2px;font-size:17px}
+.fkast #pickmap{margin-top:10px}
+.savebar{position:sticky;bottom:calc(var(--safe-b) + 78px);z-index:5;display:flex;gap:10px;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.savebar .btn{flex:1}
 /* 2.28 */
 /* 2.28: Suchen – Zuletzt gesucht / angesehen */
 .zkopf{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}.zkopf h3{margin:0}
@@ -1661,6 +1672,17 @@ function artBild(x){
   for(const st of [ersatzStil(appStil()||'T'),'T'])if(/^[RHNTK]$/.test(st)&&tbHat(st,sl))return `tierbilder/${st}/${sl}.webp`;
   return '';
 }
+// 2.35: Auswahl «Angaben bearbeiten» (Park-Seite und Park-Infos)
+function angabenDialog(id){
+  const zl=(ic,farbe,t,s,go)=>`<div class="card" data-go="${go}"><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted" style="font-size:22px">›</span></div>`;
+  const d=dialog(`<h3 style="margin-top:0">Angaben bearbeiten</h3><div class="list">
+      ${zl('✏️','#5b5e58','Selbst korrigieren','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
+      ${zl('🔗','#2a7ab0','Aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere','link-'+esc(id))}
+      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen','abgl-'+esc(id))}
+    </div><div class="row"><button class="btn alt" id="pez">Schliessen</button></div>`);
+  d.querySelector('#pez').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()));
+  window.addEventListener('hashchange',()=>d.remove(),{once:true});   // bei Seitenwechsel schliessen
+}
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('park',x.name);verlaufMerken('gesehen',id); // 2.28: für «Zuletzt angesehen»
@@ -1711,12 +1733,7 @@ async function park(id){
   // Eigenes Titelfoto wählen
   $('#phcam').onclick=async()=>{const f=await fotoWaehlen();if(f){merke(id);const bb=B(id);if(bb.titel)DB.del(bb.titel);bb.titel=f;spar();park(id)}};
   // Angaben bearbeiten: Auswahl
-  $('#pedit').onclick=()=>{const d=dialog(`<h3 style="margin-top:0">Angaben bearbeiten</h3><div class="list">
-      ${zl('✏️','#5b5e58','Selbst korrigieren','Adresse, Zeiten, Website, Preise',`data-go="neu-${esc(id)}"`)}
-      ${zl('🔗','#2a7ab0','Aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere',`data-go="link-${esc(id)}"`)}
-      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen',`data-go="abgl-${esc(id)}"`)}
-    </div><div class="row"><button class="btn alt" id="pez">Schliessen</button></div>`);
-    d.querySelector('#pez').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()))};
+  $('#pedit').onclick=()=>angabenDialog(id);
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
   vzLaden().then(d=>{if(!d)return;
@@ -1841,38 +1858,43 @@ async function findeWikidata(x){
 async function info(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('info',x.name);
-  const a=ART[x.art]||ART.andere,b=bew[id];
+  const a=ART[x.art]||ART.andere,b=bew[id],itab=LS.get('infotab','zp');
   $('#view').innerHTML=`
     <div class="galerie" id="gal">${x.bild?`<img src="${esc(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild))}" alt="">`:''}<p class="muted" id="galtxt"><span class="spin"></span>Bilder werden gesucht …</p></div>
     <p><span class="tag" style="background:${a.farbe};color:#fff;border:0">${a.ic} ${a.name}</span>${x.km!=null?` <b>${km(x.km)}</b> entfernt`:''}</p>
     <div id="beschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="fakten" id="fakten"></div>
-    <h2>🕒 Öffnungszeiten</h2>
+    <div class="seg" role="tablist">${[['zp','Zeiten & Preise'],['dok','Dokumente'],['anf','Anfahrt']].map(([k,t])=>`<button role="tab" data-itab="${k}" class="${itab===k?'on':''}">${t}</button>`).join('')}</div>
+    <section data-isek="zp" ${itab==='zp'?'':'hidden'}>
     ${linkWartetBox(id)}
-    <div class="row" style="margin-top:0"><button class="btn" data-go="abgl-${esc(id)}">✨ Online abgleichen</button><button class="btn alt" data-go="link-${esc(id)}">🔗 Infos aus Link übernehmen</button></div>
+    <h3>Öffnungszeiten</h3>
     <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>
-    <h2>🎟️ Eintrittspreise</h2>
-    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Tippe oben auf «Online abgleichen».</span>'}</div>
+    <h3>Eintrittspreise</h3>
+    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Unten bei «Angaben bearbeiten» kannst du sie online suchen lassen.</span>'}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">✏️ Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>
-    <h2>📎 Preise, Speisekarte und Dokumente</h2>
-    <p class="muted">Tipp: Mit «🔗 Infos aus Link übernehmen» (oben) füllt die App diese Rubriken selbst aus einer Webseite.</p>
-    <p class="muted">Text eintippen, Link zur Website-Seite speichern oder Fotos/PDFs hinzufügen (Kamera, Fotoalbum oder Dateien). Tipp iPhone: Auf einem Foto kannst du Text lange antippen und kopieren («Live Text»).</p>
+    </section>
+    <section data-isek="dok" ${itab==='dok'?'':'hidden'}>
+    <p class="muted" style="margin-top:0">Preise, Speisekarte, Parkplan und mehr: Text, Link, Fotos oder PDFs speichern.</p>
     <div id="dokus"></div>
-    <h2>📍 Standort und Google-Bewertung</h2>
+    </section>
+    <section data-isek="anf" ${itab==='anf'?'':'hidden'}>
     <iframe class="gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(x.name+' '+(x.ort||x.adresse||''))}&ll=${x.lat},${x.lon}&z=14&hl=de&output=embed" title="Karte mit Google-Bewertung"></iframe>
     <p class="muted">Oben links in der Karte zeigt Google den Park mit Sternen und Anzahl Bewertungen.</p>
     <div class="box" id="gbox"></div>
     <p>${esc(x.adresse||'')}</p>
     ${naviKnoepfe(x)}
-    <h2>🌐 Kontakt und Links</h2>
-    <div class="row" style="margin-top:0"><a class="btn" href="${webLink(x)}" target="_blank" rel="noopener">🌐 ${x.web?'Website öffnen':'Website suchen'}</a>
+    <div class="row" style="margin-top:0"><a class="btn alt" href="${webLink(x)}" target="_blank" rel="noopener">🌐 ${x.web?'Website öffnen':'Website suchen'}</a>
       ${x.tel?`<a class="btn alt" href="tel:${esc(x.tel)}">📞 Anrufen</a>`:''}
       <a class="btn alt" href="${gBew(x)}" target="_blank" rel="noopener">⭐ Google-Bewertungen</a></div>
     <div id="wlinks"></div>
-    <div class="row"><button class="btn alt" data-go="neu-${esc(id)}">✏️ Angaben korrigieren / ergänzen</button></div>
+    </section>
+    <div class="row"><button class="btn alt" id="iedit">✏️ Angaben bearbeiten</button></div>
     <p class="muted" id="quelle">Daten: OpenStreetMap-Mitwirkende</p>`;
   dokusZeigen(id);googleBox(id,x);
+  // Reiter wechseln (Wahl wird gemerkt)
+  $$('[data-itab]').forEach(t=>t.onclick=()=>{LS.set('infotab',t.dataset.itab);$$('[data-itab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-isek]').forEach(sk=>sk.hidden=sk.dataset.isek!==t.dataset.itab)});
+  $('#iedit').onclick=()=>angabenDialog(id);
   preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.textContent=preisText(B(id).preise)});
   // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
   const q=await findeWikidata(x);
@@ -6507,15 +6529,19 @@ function neuPark(id){
   const x=id?(parks[id]||finde(id)):null;
   seite('neu',x?'Angaben korrigieren':'Park erfassen');
   $('#view').innerHTML=`
+    <div class="fkast"><h3>Park</h3>
     <label for="n">Name *</label><input id="n" placeholder="z. B. Vogelpark Sonnenhalde" value="${esc(x?.name||'')}">
-    <label for="k">Art</label><select id="k">${Object.entries(ART).map(([k,v])=>`<option value="${k}" ${x?.art===k?'selected':''}>${v.ic} ${v.name}</option>`).join('')}</select>
+    <label>Art</label><input type="hidden" id="k" value="${esc(x?.art||'zoo')}"><div class="chips">${Object.entries(ART).map(([k,v])=>`<button type="button" class="chip ${(x?.art||'zoo')===k?'on':''}" data-nart="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    <label for="i">Kurzbeschreibung</label><textarea id="i" placeholder="Was gibt es dort? (freiwillig)">${esc(x?.beschr||'')}</textarea></div>
+    <div class="fkast"><h3>Ort</h3>
     <label for="a">Adresse</label><input id="a" placeholder="Strasse, PLZ Ort" value="${esc(x?.adresse||'')}">
-    <label for="z">Öffnungszeiten</label><input id="z" value="${esc(x?.zeiten||'')}">
+    <p class="muted" style="margin:8px 0 0">Karte verschieben, bis der rote Punkt auf dem Eingang ist.</p><div id="pickmap"></div></div>
+    <div class="fkast"><h3>Kontakt</h3>
+    <label for="z">Öffnungszeiten</label><input id="z" placeholder="z. B. Mo-So 09:00-18:00" value="${esc(x?.zeiten||'')}">
     <label for="t">Telefon</label><input id="t" type="tel" value="${esc(x?.tel||'')}">
-    <label for="w">Website</label><input id="w" type="url" placeholder="https://" value="${esc(x?.web||'')}">
-    <label for="i">Kurzbeschreibung</label><textarea id="i">${esc(x?.beschr||'')}</textarea>
-    <label>Position: Karte verschieben, bis der rote Punkt auf dem Eingang ist</label><div id="pickmap"></div>
-    <div class="row"><button class="btn" id="save">💾 Speichern</button>${x?.quelle==='eigen'?'<button class="btn alt" id="del">🗑️ Löschen</button>':''}</div>`;
+    <label for="w">Website</label><input id="w" type="url" placeholder="https://" value="${esc(x?.web||'')}"></div>
+    <div class="savebar">${x?.quelle==='eigen'?'<button class="btn alt" id="del">🗑️ Löschen</button>':''}<button class="btn" id="save">💾 Speichern</button></div>`;
+  $$('[data-nart]').forEach(c=>c.onclick=()=>{$('#k').value=c.dataset.nart;$$('[data-nart]').forEach(u=>u.classList.toggle('on',u===c))});
   const c=x?[x.lat,x.lon]:pos?[pos.lat,pos.lon]:[47.0,8.3];
   karte=L.map('pickmap').setView(c,x||pos?15:7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(karte);
@@ -6666,7 +6692,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.35 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.38 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
