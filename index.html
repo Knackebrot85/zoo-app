@@ -4133,6 +4133,7 @@ function umbrueche(c,ph){
 }
 // Inhalt Seite für Seite (A4) in Bilder umwandeln. Jede Seite einzeln, damit das iPhone nicht zu grosse Bilder rechnen muss.
 //   proSeite(leinwand, nr, anzahl, hoeheMm) wird für jede Seite aufgerufen
+const LEERBILD='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 async function seitenRendern(html,opt,proSeite,abbruch){
   // aussen: unsichtbar neben dem Bildschirm; innen: der Inhalt (wird von html2pdf kopiert)
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm';
@@ -4146,8 +4147,9 @@ async function seitenRendern(html,opt,proSeite,abbruch){
     const c=await wk.get('container');const ps=await wk.get('pageSize');ov=c.parentNode;
     const ph=ps.inner.px.height;umbrueche(c,ph);const gesamt=c.scrollHeight,n=Math.max(1,Math.ceil((gesamt-4)/ph));
     // Jedes Bild merken: wo es liegt und wie gross es ist (Grösse fest, damit nichts verrutscht, wenn es ausgeblendet wird)
-    const leer='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
     const o0=c.getBoundingClientRect().top;
+    c.querySelectorAll('img').forEach(im=>{if(!(im.complete&&im.naturalWidth)){const r=im.getBoundingClientRect();
+      if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';im.removeAttribute('srcset');im.setAttribute('src',LEERBILD)}});
     const bilder=[...c.querySelectorAll('img')].map(im=>{const r=im.getBoundingClientRect();
       if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';
       return {im,src:im.getAttribute('src'),t:r.top-o0,b:r.bottom-o0}});
@@ -4156,9 +4158,10 @@ async function seitenRendern(html,opt,proSeite,abbruch){
       if(abbruch?.())throw new Error('abgebrochen');
       const h=Math.min(ph,gesamt-i*ph);
       // Nur Bilder dieser Seite behalten, alle anderen vorübergehend leer (das iPhone muss sonst für jede Seite alle Bilder neu laden)
-      bilder.forEach(x=>{const da=x.b>i*ph-2&&x.t<i*ph+h+2;if(!x.src)return;const soll=da?x.src:leer;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
-      const cv=await html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:i*ph,width:c.offsetWidth,height:h,
-        ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)});
+      bilder.forEach(x=>{const da=x.b>i*ph-2&&x.t<i*ph+h+2;if(!x.src)return;const soll=da?x.src:LEERBILD;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
+      const cv=await mitZeit(html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:i*ph,width:c.offsetWidth,height:h,
+        ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)}),45000,null);
+      if(!cv)throw new Error('Seite '+(i+1)+' dauert zu lange (über 45 Sekunden).');
       await proSeite(cv,i+1,n,h/ph*275);
       cv.width=cv.height=0;   // Speicher freigeben
     }
@@ -6608,14 +6611,30 @@ function passDialog(l){
 }
 // Entdecker-Pass für Kinder (A4): Tiere zum Abhaken, Parkplan wenn vorhanden
 async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
-  if(d){d.onclick=null;d.querySelector('.dlgbox').innerHTML='<p><span class="spin"></span> Pass wird vorbereitet …</p>'}
+  try{return await entdeckerDruck2(l,art,bilder,modus,d)}
+  catch(e){console.error(e);ausgabeFehler(d,'Pass vorbereiten',e)}
+}
+// Fehler im Dialog zeigen (mit Text für Claude), statt still hängen zu bleiben
+function ausgabeFehler(d,schritt,e){
+  d=d&&d.isConnected?d:dialog('');const box=d.querySelector('.dlgbox');d.onclick=null;
+  const txt=(e&&(e.message||e.name))||String(e);
+  box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>Schritt: <b>${esc(schritt)}</b></p><p class="muted" style="word-break:break-word">${esc(txt)}</p>
+    <p class="muted">Bitte diese Meldung an Claude schicken (Bildschirmfoto).</p><div class="row"><button class="btn" data-zu>OK</button></div>`;
+  box.querySelector('[data-zu]').onclick=()=>d.remove();
+}
+async function entdeckerDruck2(l,art,bilder,modus,d){
+  if(d){d.onclick=null;d.querySelector('.dlgbox').innerHTML='<p id="austa"><span class="spin"></span> Pass wird vorbereitet …</p>'}
+  const sta=t=>{const e=d?.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
-  if(tierStil('druck')==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
+  if(tierStil('druck')==='foto'&&navigator.onLine){sta('Tierfotos werden geholt …');await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))])}
+  sta('Eigene Fotos werden geladen …');
   // Eigene Fotos und Parkplan aus dem Speicher (mit Zeitlimit: der Fotospeicher antwortet auf dem iPhone manchmal nicht)
-  const fotos=await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[]);
+  const fotos=(await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[])).map(u=>typeof u==='string'?u:null);
+  sta('Seiten werden zusammengestellt …');
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
-  if(pd)plan=pd.typ==='netz'?pd.url:await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
+  if(pd)plan=pd.typ==='netz'?(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(pd.url||'')?pd.url:''):await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
+  if(plan&&typeof plan!=='string')plan='';
   const html=`<div class="dp ep">
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig${bilder.quadrat?' q':''}" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
@@ -7698,7 +7717,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.61 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.62 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
