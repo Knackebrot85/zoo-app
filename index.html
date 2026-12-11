@@ -2280,14 +2280,35 @@ function googleBox(id,x){
 }
 
 // Preise aus Text lesen, ohne zu speichern (z. B. «Erwachsene CHF 26.–* ab 20 Jahren», «Kinder 4 bis 15 Jahre: 13 €», «Kleinkinder gratis»)
-// Ergebnis: {erw:{p:'CHF 26.–',von:'20',bis:''}, kind:{…}, …}
-const PREIS_REGELN=[['fam',/famil/i],['abo',/jahres|abo\b|abonnement|saisonkarte|saisonpass/i],['senior',/senior|ahv|rentner|pension/i],['student',/student|studierend|lernend|legi|azubi/i],
-  ['klein',/kleinkind|baby|unter [2-6]\s*j|bis [2-5]\s*j|\b0\s*(?:[–-]|bis)\s*[2-5]\b/i],['jugend',/jugend|teen|junior/i],['kind',/kind|child|schüler|enfant|bambin/i],['erw',/erwachsen|adult|ab 1[6-8]|\bnormal\b|vollpreis/i]];
-const BETRAG_RE=/(?:CHF|SFr\.?|Fr\.|€|EUR)\s*(\d+(?:[.,]\d{1,2})?(?:\.–|\.-|,–|,-)?)|(\d+(?:[.,]\d{2}|\.–|\.-|,–|,-))\s*(?:CHF|Fr\.?|€|EUR)?|(\d+)\s*(?:CHF|Fr\.|€|EUR|Franken|Euro)(?![a-zäöü])/i;
+// Regel (Roman, 11.12.2026): Ein Preis zählt nur mit Währung (CHF, Fr., €, EUR) oder als «gratis».
+// Ergebnis: {erw:{p:'CHF 26.–',von:'20',bis:''}, kind:{…}, …}; zusätzlich ._saison = Text der gewählten Saison
+const PREIS_REGELN=[['fam',/famil/i],['abo',/jahres|abo\b|abonnement|saisonkarte|saisonpass/i],['senior',/senior|ahv|rentner|pension/i],['student',/student|studierend|lernend|legi|azubi|schüler\*?innen und stud/i],
+  ['klein',/kleinkind|baby|unter [2-6]\s*j|bis [2-5]\s*j|\b0\s*(?:[–-]|bis)\s*[2-5]\b/i],['jugend',/jugend|teen|junior/i],['kind',/kind|child|schüler|enfant|bambin/i],['erw',/erwachsen|adult|ab 1[6-8]|\bnormal\b|vollpreis|einzelperson/i]];
+// Betrag nur mit Währung davor oder danach (auch «CHF 1'850.00», «24,00 €», «26.– Fr.»)
+const BETRAG_RE=/(?:CHF|SFr\.?|Fr\.|€|EUR)\s*(\d{1,3}(?:'\d{3})?(?:[.,]\d{1,2})?(?:\.–|\.-|,–|,-)?)|(\d{1,3}(?:'\d{3})?(?:[.,]\d{1,2}|\.–|\.-|,–|,-)?)\s*(?:CHF|Fr\.|€|EUR|Franken|Euro)(?![a-zäöü])/i;
 const GRATIS_RE=/\b(gratis|kostenlos|frei|free|gratuit|gratuito)\b/i;
-const ALTER_RE=/\d{1,2}\s*(?:[–-]|bis)\s*\d{1,2}\s*(?:J|Jahr)|\b(?:ab|bis|unter)\s*\d{1,2}\s*(?:J|Jahr)/i;
+const ALTER_RE=/\d{1,2}\s*(?:[–-]|bis)\s*(?:einschl\.?\s*|inkl\.?\s*|und mit\s*)?\d{1,2}\s*(?:J|Jahr)|\b(?:ab|bis|unter)\s*\d{1,2}\s*(?:J|Jahr)/i;
 const JAHRES_RE=/jahreskarte|jahresabo|saisonkarte|jahrespass|abonnement|saisonpass|mitglied/i;
-const GRUPPE_RE=/gruppe|schule|klasse|firmen|vereine|kita|\bab \d{2} personen/i;
+const GRUPPE_RE=/gruppe|schule|klasse|firmen|vereine|kita|\bab \d{1,3} (?:personen|kindern|erwachsenen|teilnehm)/i;
+// Zeilen, die kein Eintritt sind (Restaurant, Führungen, Anlässe …)
+const KEIN_EINTRITT_RE=/menü|menu|brunch|pommes|glace|getränk|kaffee|führung|kurs\b|workshop|geburtstag|parkplatz|parkgebühr|parkieren|miete|gutschein|tierparkerlebnis|erlebnis\b|übernachtung|spende|naturfranken|artenschutzfranken|artenschutzeuro|patenschaft|ponyreiten|reiten|exkl\. zooeintritt|zzgl\./i;
+const SAISON_RE=/saison|sommer|winter|hochsaison|nebensaison|hauptsaison|vorsaison|nachsaison/i;
+const MONATE=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
+// Passt eine Saison-Überschrift zum heutigen Datum? true / false / null (= kein Datum erkannt)
+function saisonPasst(z,jetzt=new Date()){
+  const t=z.toLowerCase();
+  const d=t.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})?\s*(?:bis|–|-)\s*(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/);
+  if(d){const j=jetzt.getFullYear(),y=v=>v?(v.length===2?2000+ +v:+v):null;
+    let von=new Date(y(d[3])??j,d[2]-1,d[1]),bis=new Date(y(d[6])??j,d[5]-1,d[4],23,59);
+    if(!d[3]&&!d[6]&&bis<von){if(jetzt>=von)bis.setFullYear(j+1);else von.setFullYear(j-1)}   // über Neujahr
+    if(!d[3]&&d[6]){von.setFullYear(bis.getFullYear());if(von>bis)von.setFullYear(bis.getFullYear()-1)}
+    return jetzt>=von&&jetzt<=bis}
+  const m=t.match(new RegExp('('+MONATE.join('|')+')\\s*(?:bis|–|-)\\s*('+MONATE.join('|')+')'));
+  if(m){const a=MONATE.indexOf(m[1]),b=MONATE.indexOf(m[2]),x=jetzt.getMonth();return a<=b?x>=a&&x<=b:x>=a||x<=b}
+  if(/winter/.test(t))return [10,11,0,1,2].includes(jetzt.getMonth());
+  if(/sommer/.test(t))return [3,4,5,6,7,8,9].includes(jetzt.getMonth());
+  return null;
+}
 function preisZeilen(t){
   // Zeilen zusammenfügen, wenn Kategorie und Betrag (oder das Alter) auf zwei Zeilen stehen
   const z=String(t).split(/\n+/).map(s=>s.trim()).filter(Boolean),out=[];
@@ -2300,33 +2321,52 @@ function preisZeilen(t){
   return out;
 }
 function preiseLesen(t){
-  const out={},eur=/€|EUR/.test(t)&&!/CHF|SFr|Fr\.\s*\d/.test(t);
+  const bloecke=[{saison:'',passt:null,p:{}}];let blk=bloecke[0];
   let bereich='';   // '' = Tageseintritt, 'abo' = Jahreskarten, 'gruppe' = Gruppen/Schulen (wird übersprungen)
   for(const z of preisZeilen(t)){
     const m=z.match(BETRAG_RE),gratis=!m&&GRATIS_RE.test(z);
     if(!m&&!gratis){
+      if(z.length>=100)continue;
+      // Saison-Überschrift (z. B. «Hauptsaison (14.03. bis 17.10.2027)»): neuer Block
+      if(SAISON_RE.test(z)&&!JAHRES_RE.test(z)){blk={saison:z,passt:saisonPasst(z),p:{}};bloecke.push(blk);bereich='';continue}
       // Zwischentitel ohne Betrag bestimmen den Bereich
-      if(JAHRES_RE.test(z)&&z.length<80)bereich='abo';else if(GRUPPE_RE.test(z)&&z.length<80)bereich='gruppe';
-      else if(/tageseintritt|einzeleintritt|eintritt|tagesticket|einzelticket|tickets?\b|preise/i.test(z)&&z.length<60)bereich='';
+      if(GRUPPE_RE.test(z))bereich='gruppe';else if(JAHRES_RE.test(z))bereich='abo';
+      else if(/tageseintritt|einzeleintritt|eintritt|tageskarte|tagesticket|einzelticket|tickets?\b|preise/i.test(z))bereich='';
       continue}
+    if(z.length>320||/\buhr\b/i.test(z)||KEIN_EINTRITT_RE.test(z))continue;
+    if(JAHRES_RE.test(z)&&!GRUPPE_RE.test(z))bereich='abo';   // «Jahreskarten Einzelperson CHF 170.–» = Titel und Preis in einer Zeile
     if(bereich==='gruppe'||(GRUPPE_RE.test(z)&&!/famil/i.test(z)))continue;
     let betrag='gratis';
-    if(m){betrag=(m[1]||m[2]||m[3]).replace(/,–$|,-$/,'.–').replace(/\.-$/,'.–');betrag=(/€|EUR|Euro/i.test(z)||eur?'EUR ':'CHF ')+betrag}
-    // in Jahreskarten-Abschnitten zählt nur der erste Betrag (als Jahresabo)
+    if(m){const zahl=(m[1]||m[2]).replace(/'/g,'').replace(/,–$|,-$/,'.–').replace(/\.-$/,'.–');betrag=(/€|EUR|Euro/i.test(m[0])?'EUR ':'CHF ')+zahl}
+    // Jahreskarten: Erwachsene/Einzelperson als Jahresabo, sonst der erste Betrag
     let f=null;
-    if(bereich==='abo'||JAHRES_RE.test(z)){if(!out.abo)f='abo'}
-    else for(const [k,re] of PREIS_REGELN)if(k!=='abo'&&re.test(z)){f=k;break}
-    if(!f||out[f])continue;
+    if(bereich==='abo'||JAHRES_RE.test(z)){const erw=/erwachsen|einzelperson|adult/i.test(z);if(!blk.p.abo||(erw&&!blk.p.abo.erw))f='abo'}
+    else{
+      // Kategorie im Text vor dem Betrag suchen (sonst zählt «gilt nicht für Familienkarten» als Familie)
+      const vorne=(m?z.slice(0,m.index):z).slice(0,90)||z;
+      for(const [k,re] of PREIS_REGELN)if(k!=='abo'&&re.test(vorne)){f=k;break}}
+    if(!f||(blk.p[f]&&f!=='abo'))continue;
+    // «gratis» nur bei kurzen Zeilen für Kinder/Kleinkinder (nicht «Familien mit Karte X kostenlos»)
+    if(!m&&!((f==='klein'||f==='kind')&&z.length<80))continue;
     const e={p:betrag,von:'',bis:''};
-    // Alter erkennen («6–15 Jahre», «4 bis 15 Jahre», «ab 65», «bis 25»); den Betrag vorher entfernen
-    const ohne=m?z.replace(m[0],' '):z;
-    const a=ohne.match(/(\d{1,2})\s*(?:[–-]|bis)\s*(\d{1,2})\s*(?:J|Jahr)/i)||ohne.match(/\b(\d{1,2})\s*[–-]\s*(\d{1,2})\b(?!\s*[.,]\d)/);
+    if(f==='abo')e.erw=/erwachsen|einzelperson|adult/i.test(z);
+    // Alter erkennen («6–15 Jahre», «4 bis einschl. 14 Jahre», «ab 16 bis und mit 19», «ab 65», «bis 25»); den Betrag vorher entfernen
+    const ohne=(m?z.replace(m[0],' '):z).replace(/(\d{1,2})\s*(?:[–-]|bis)\s*(?:einschl\.?|inkl\.?|und mit)\s*(\d{1,2})/i,'$1 bis $2');
+    const a=ohne.match(/(\d{1,2})\s*(?:[–-]|bis)\s*(\d{1,2})\s*(?:J|Jahr)/i)||ohne.match(/\bab\s*(\d{1,2})\s*bis\s*(\d{1,2})\b/i)||ohne.match(/\b(\d{1,2})\s*[–-]\s*(\d{1,2})\b(?!\s*[.,]\d)/);
     const ab=ohne.match(/\bab\s*(\d{1,2})\b/i),bis=ohne.match(/\b(?:bis|unter)\s*(\d{1,2})\b/i);
     if(f!=='fam'&&f!=='abo'){
       if(a&&+a[1]<+a[2]&&+a[2]<100){e.von=a[1];e.bis=a[2]}
       else{if(ab)e.von=ab[1];if(bis)e.bis=bis[1]}}
-    out[f]=e;
+    blk.p[f]=e;
   }
+  // Mehrere Saisons: die heutige nehmen, sonst die erste mit Preisen; Jahresabo aus jedem Block übernehmen
+  const voll=bloecke.filter(b=>Object.keys(b.p).length);
+  if(!voll.length)return {};
+  const wahl=voll.find(b=>b.passt===true)||voll.find(b=>b.passt!==false)||voll[0];
+  const out={...wahl.p};
+  voll.forEach(b=>Object.entries(b.p).forEach(([k,v])=>{if(!out[k])out[k]=v}));
+  if(out.abo)delete out.abo.erw;
+  if(voll.length>1&&wahl.saison)Object.defineProperty(out,'_saison',{value:wahl.saison,enumerable:false});
   return out;
 }
 // Preise aus kopiertem Text erkennen und beim Park speichern (gibt die Anzahl zurück)
@@ -7636,7 +7676,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.57 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.58 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -7794,7 +7834,7 @@ const LR={
   // Abschnitte, die fast nie Park-Infos enthalten
   laerm:/^(cookies?|datenschutz|impressum|newsletter|teilen|folgen sie|social|weitere infos|helfen sie mit|mithelfen|unterst[üu]tzen|spenden|haben sie (andere |noch )?fragen|oft gestellte fragen|kontakt|bildung|forschung|artenschutz|lebensr[äa]ume|jobs?|karriere|presse|men[üu]karte|navigation|suche|sprache|login|warenkorb|w[äa]hlen sie|weitere verpflegungsorte|das k[öo]nnte sie auch interessieren|mehr entdecken|verwandte)/i
 };
-const PREIS_RE=/(?:CHF|Fr\.|SFr\.?|€|EUR)\s*\d|\d+(?:[.,]\d{2}|\.–|\.-)\s*(?:CHF|Fr\.|€|EUR)?\b/i;
+const PREIS_RE=/(?:CHF|Fr\.|SFr\.?|€|EUR)\s*\d|\d(?:[.,]\d{1,2}|\.–|\.-|,–|,-)?\s*(?:CHF|Fr\.|€|EUR|Franken|Euro)(?![a-zäöü])/i;   // nur mit Währung
 const ZEIT_RE=/\b\d{1,2}(?:[.:]\d{2})?\s*(?:[–-]|bis)\s*\d{1,2}(?:[.:]\d{2})?\s*(?:uhr|h)\b|\b\d{1,2}[.:]\d{2}\s*(?:uhr|h)?\b|\bab\s+\d{1,2}(?:[.:]\d{2})?\s*uhr\b/i;
 const istLink=q=>/^(https?:\/\/|www\.)\S+$/i.test(q)||/^[a-z0-9-]+(\.[a-z0-9-]+)+\/\S*$/i.test(q);
 const linkHost=u=>{try{return new URL(/^https?:/i.test(u)?u:'https://'+u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}};
@@ -8195,7 +8235,10 @@ async function abglSuchen(pid,o={}){
       let pt=a.funde.filter(f=>f.ziel==='preise').map(f=>(f.h||'')+'\n'+f.zeilen.join('\n')).join('\n');
       // Seite heisst «Preise» o. ä., aber nichts erkannt: ganzen Text lesen
       if(!pt&&/preis|eintritt|tarif|ticket|price|admission/i.test(decodeURIComponent(u)))pt=htmlText(h);
-      if(pt){const p=preiseLesen(pt),n=Object.keys(p).length;if(n&&(!best||n>best.n))best={n,p,quelle:u}}
+      // Zusätzlich den ganzen Text lesen (Preise stehen nicht immer unter einer Überschrift «Preise»)
+      const p1=pt?preiseLesen(pt):{},p2=preiseLesen(htmlText(h)),n1=Object.keys(p1).length,n2=Object.keys(p2).length;
+      const p=n2>n1&&n2>=2?p2:p1,n=Object.keys(p).length;
+      if(n&&(!best||n>best.n))best={n,p,quelle:u}
       a.funde.filter(f=>f.ziel==='zeiten').forEach(f=>{if(!zeiten.some(z=>z.h===f.h&&z.zeilen.join('|')===f.zeilen.join('|')))zeiten.push({...f,quelle:u})});
       if(/datum\s+(wählen|auswählen)|wählen sie (ein|das|ihr) datum|besuchsdatum|select (a |your )?date|tagesaktuelle preise|dynamische preise|preise (je|variieren) nach (tag|datum)/i.test(htmlText(h)))datum=datum||u;
     }
@@ -8203,7 +8246,7 @@ async function abglSuchen(pid,o={}){
     if(best){
       const liste=Object.entries(best.p).filter(([k,v])=>pnorm(alt[k])!==pnorm(v.p)||(v.von&&v.von!==(alt[k+'Von']||''))||(v.bis&&v.bis!==(alt[k+'Bis']||'')))
         .map(([k,v])=>({k,alt:alt[k]||'',...v}));
-      r.preise={liste,quelle:best.quelle,alle:best.n};
+      r.preise={liste,quelle:best.quelle,alle:best.n,saison:best.p._saison||''};
     }else if(datum)r.hinweise.push(`Auf ${webKurz(datum)} erscheinen die Preise erst nach einer Datumswahl. Das kann die App nicht lesen. Tipp: Seite öffnen, Preise markieren, kopieren und bei «Park-Infos» → «Preise» einfügen.`);
     else r.hinweise.push('Auf der Website habe ich keine Eintrittspreise erkannt.');
     if(zeiten.length){
@@ -8296,7 +8339,7 @@ function abglVorschau(pid,r,nurTiere){
   const nichts=!pl.length&&!zt&&!r.tiere.length;
   box.innerHTML=`${r.hinweise.filter(h=>!nurTiere||!/Preise|Website konnte/.test(h)).map(h=>`<div class="status" style="margin:8px 0">ℹ️ ${esc(h)}</div>`).join('')}
     ${nichts?`<div class="status" style="margin:8px 0">Nichts Neues gefunden.${r.preise?.alle&&!nurTiere?' Die Preise stimmen mit der Website überein.':''}</div>`:''}
-    ${pl.length?`<h2>🎟️ Eintrittspreise</h2><p class="muted" style="margin-top:0">Quelle: <a href="${esc(r.preise.quelle)}" target="_blank" rel="noopener">${esc(webKurz(r.preise.quelle))}</a></p>
+    ${pl.length?`<h2>🎟️ Eintrittspreise</h2><p class="muted" style="margin-top:0">Quelle: <a href="${esc(r.preise.quelle)}" target="_blank" rel="noopener">${esc(webKurz(r.preise.quelle))}</a>${r.preise.saison?'<br>Mehrere Saisons gefunden, gewählt: «'+esc(r.preise.saison)+'»':''}</p>
       <div class="box">${pl.map((p,i)=>`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-ap="${i}" checked>
         <span style="flex:1"><b>${esc(PN[p.k]||p.k)}</b>${alter(p)?' <span class="muted">· '+alter(p)+'</span>':''}<br>${p.alt&&pnorm(p.alt)!==pnorm(p.p)?`<span class="muted" style="text-decoration:line-through">${esc(p.alt)}</span> → `:''}<b>${esc(p.p)}</b></span></label>`).join('')}</div>`:''}
     ${zt?`<h2>🕒 Öffnungszeiten</h2><label class="chk box" style="display:block;padding:10px 12px"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-az checked> <b>${zt.alt?'Neue Zeiten von der Website':'Von der Website übernehmen'}</b></span>
