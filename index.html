@@ -4028,17 +4028,24 @@ function s1Einpassen(root,leinwand){
     p.style.marginBottom=(-p.offsetHeight*(1-z))+'px';
   });
 }
+// Zeitlimit: wartet höchstens ms Millisekunden, dann geht es trotzdem weiter
+const mitZeit=(pr,ms,wert)=>Promise.race([pr,new Promise(ok=>setTimeout(()=>ok(wert),ms))]);
+// Bilder fürs Drucken/PDF: «loading=lazy» weg (Safari lädt sonst unsichtbare Bilder nie und wartet ewig), dann höchstens 6 s warten
+function bilderBereit(root){
+  const l=[...root.querySelectorAll('img')];l.forEach(i=>{if(i.loading==='lazy')i.loading='eager'});
+  return mitZeit(Promise.all(l.map(i=>i.complete&&i.naturalWidth?null:i.decode().catch(()=>{}))),6000);
+}
 // Direkt drucken (Drucken-Fenster des Browsers)
 async function druckeHTML(html,opt={}){
   const d=$('#druck');d.innerHTML=html;
   if(opt.s1){d.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:186mm';s1Einpassen(d,false);d.style.cssText=''}
-  await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
+  await bilderBereit(d);
   window.print();
 }
 // iPhone / iPad erkennen (iPad meldet sich teils als Mac mit Touch)
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // Hilfsprogramme für PDF und Bild: liegen im Ordner «pdf/» (gehen auch offline), sonst aus dem Netz
-function skriptLaden(src){return new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)})}
+function skriptLaden(src){return mitZeit(new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)}),20000,false)}
 async function pdfHilfeLaden(){
   for(const [g,datei,netz] of [['html2canvas','pdf/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],
     ['jspdf','pdf/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],
@@ -4070,21 +4077,31 @@ function umbrueche(c,ph){
 }
 // Inhalt Seite für Seite (A4) in Bilder umwandeln. Jede Seite einzeln, damit das iPhone nicht zu grosse Bilder rechnen muss.
 //   proSeite(leinwand, nr, anzahl, hoeheMm) wird für jede Seite aufgerufen
-async function seitenRendern(html,opt,proSeite){
+async function seitenRendern(html,opt,proSeite,abbruch){
   // aussen: unsichtbar neben dem Bildschirm; innen: der Inhalt (wird von html2pdf kopiert)
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm';
   const inh=document.createElement('div');inh.style.cssText='width:186mm;background:#fff;color:#1d2b24';inh.innerHTML=html;box.append(inh);document.body.append(box);
   let ov=null;
   try{
-    await Promise.all([...inh.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    await bilderBereit(inh);
     if(opt.s1)s1Einpassen(inh,true);
     // html2pdf baut eine unsichtbare Kopie in A4-Breite, die Seitenumbrüche setzen wir selbst
     const wk=html2pdf().set({margin:[11,12,11,12],jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:[]}}).from(inh).toContainer();
     const c=await wk.get('container');const ps=await wk.get('pageSize');ov=c.parentNode;
     const ph=ps.inner.px.height;umbrueche(c,ph);const gesamt=c.scrollHeight,n=Math.max(1,Math.ceil((gesamt-4)/ph));
+    // Jedes Bild merken: wo es liegt und wie gross es ist (Grösse fest, damit nichts verrutscht, wenn es ausgeblendet wird)
+    const leer='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    const o0=c.getBoundingClientRect().top;
+    const bilder=[...c.querySelectorAll('img')].map(im=>{const r=im.getBoundingClientRect();
+      if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';
+      return {im,src:im.getAttribute('src'),t:r.top-o0,b:r.bottom-o0}});
+    const zahl=IOS?1.6:2;   // iPhone: etwas kleiner rechnen, spart Speicher
     for(let i=0;i<n;i++){
+      if(abbruch?.())throw new Error('abgebrochen');
       const h=Math.min(ph,gesamt-i*ph);
-      const cv=await html2canvas(c,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,x:0,y:i*ph,width:c.offsetWidth,height:h,
+      // Nur Bilder dieser Seite behalten, alle anderen vorübergehend leer (das iPhone muss sonst für jede Seite alle Bilder neu laden)
+      bilder.forEach(x=>{const da=x.b>i*ph-2&&x.t<i*ph+h+2;if(!x.src)return;const soll=da?x.src:leer;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
+      const cv=await html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:i*ph,width:c.offsetWidth,height:h,
         ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)});
       await proSeite(cv,i+1,n,h/ph*275);
       cv.width=cv.height=0;   // Speicher freigeben
@@ -4093,17 +4110,23 @@ async function seitenRendern(html,opt,proSeite){
 }
 // Ausgeben: modus 'pdf', 'jpg' oder 'druck'. name ohne Endung. d = offenes Dialogfenster (oder null)
 async function ausgeben(modus,html,name,opt={},d=null){
+  // iPhone/iPad als App auf dem Home-Bildschirm: Drucken-Fenster geht dort nicht → PDF machen, dann «Teilen» → «Drucken»
+  const app=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone;
+  if(modus==='druck'&&IOS&&app){modus='pdf';opt={...opt,furDruck:1}}
   if(modus==='druck'){d?.remove();return druckeHTML(html,opt)}
   name=(name||'Dokument').replace(/[\\/:*?"<>|]/g,'-').trim();
   d=d||dialog('');
   const box=d.querySelector('.dlgbox');d.onclick=null;   // während der Arbeit nicht aus Versehen schliessen
-  box.innerHTML=`<h3 style="margin-top:0">${modus==='pdf'?'📄 PDF':'🖼️ Bild'} wird erstellt …</h3><p id="austa"><span class="spin"></span> Hilfsprogramm wird geladen …</p><div class="aubar"><div id="aubar"></div></div>`;
+  let ab=false;
+  box.innerHTML=`<h3 style="margin-top:0">${modus==='pdf'?'📄 PDF':'🖼️ Bild'} wird erstellt …</h3><p id="austa"><span class="spin"></span> Hilfsprogramm wird geladen …</p><div class="aubar"><div id="aubar"></div></div>
+    ${opt.furDruck?'<p class="muted">Auf iPhone/iPad geht Drucken über das PDF: danach «Teilen» → «Drucken».</p>':''}<div class="row"><button class="btn alt" data-abb>Abbrechen</button></div>`;
+  box.querySelector('[data-abb]').onclick=()=>{ab=true;d.remove()};
   const sta=t=>{const e=box.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
   if(!await pdfHilfeLaden()){box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>Das Hilfsprogramm für PDF und Bilder konnte nicht geladen werden. Bitte einmal mit Internet öffnen, danach geht es auch offline.</p><div class="row"><button class="btn" data-zu>OK</button></div>`;box.querySelector('[data-zu]').onclick=()=>d.remove();return}
   const dateien=[];let pdf=null;
   try{
     if(modus==='pdf')pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
-    await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{
+    await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{if(ab)throw new Error('abgebrochen');
       sta(`Seite ${nr} von ${n} …`);const bar=box.querySelector('#aubar');if(bar)bar.style.width=Math.round(nr/n*100)+'%';
       if(pdf){if(nr>1)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',12,11,186,hmm,undefined,'FAST');return}
       // Bild: ganze A4-Seite mit weissem Rand, damit es beim Drucken passt
@@ -4111,11 +4134,13 @@ async function ausgeben(modus,html,name,opt={},d=null){
       const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,Math.round(12*k),Math.round(11*k));
       const b=await new Promise(ok=>pc.toBlob(ok,'image/jpeg',.9));pc.width=pc.height=0;
       dateien.push(new File([b],name+(n>1?' – Seite '+nr:'')+'.jpg',{type:'image/jpeg'}));
-    });
+    },()=>ab);
     if(pdf)dateien.push(new File([pdf.output('blob')],name+'.pdf',{type:'application/pdf'}));
   }catch(e){
+    if(ab)return;   // selber abgebrochen
     box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>${esc(e.message||String(e))}</p><p class="muted">Versuche es nochmals oder wähle «Direkt drucken».</p><div class="row"><button class="btn" data-zu>OK</button></div>`;
     box.querySelector('[data-zu]').onclick=()=>d.remove();return}
+  if(ab)return;
   dateiAnbieten(dateien,d);
 }
 // Fertige Datei(en) anbieten. Wichtig fürs iPhone: «Teilen» braucht einen frischen Fingertipp, darum ein eigener Knopf.
@@ -6531,9 +6556,10 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
   if(tierStil('druck')==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
-  const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
+  // Eigene Fotos und Parkplan aus dem Speicher (mit Zeitlimit: der Fotospeicher antwortet auf dem iPhone manchmal nicht)
+  const fotos=await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[]);
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
-  if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
+  if(pd)plan=pd.typ==='netz'?pd.url:await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
   const html=`<div class="dp ep">
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig${bilder.quadrat?' q':''}" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
