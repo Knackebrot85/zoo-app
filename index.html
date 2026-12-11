@@ -1617,9 +1617,11 @@ async function park(id){
       ${!x.adresse&&!zt&&!b?.zeitenWeb&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben korrigieren».</p>':''}
     </div>
     ${linkWartetBox(id)}
+    <div id="abglbox"></div>
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="list">
       ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Karte, Zeiten, Preise, Parkplan','info-'+esc(id))}
+      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen','abgl-'+esc(id))}
       ${zl('🔗','#2a7ab0','Infos aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere','link-'+esc(id))}
       ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste','zt-'+esc(id))}
       ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
@@ -1627,6 +1629,7 @@ async function park(id){
     </div>
     ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}</p>`}`;
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
+  abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
   vzLaden().then(d=>{if(!d)return;
     // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
     if(!x.web&&vzWeb(id)){const u=vzWeb(id),pw=$('#pweb span');if(pw)pw.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(webKurz(u))}</a> <span class="muted">(laut Verzeichnis)</span>`;const k=$('#pwk');if(k)k.dataset.href=u}
@@ -1757,11 +1760,11 @@ async function info(id){
     <div class="fakten" id="fakten"></div>
     <h2>🕒 Öffnungszeiten</h2>
     ${linkWartetBox(id)}
-    <div class="row" style="margin-top:0"><button class="btn" data-go="link-${esc(id)}">🔗 Infos aus Link übernehmen</button></div>
+    <div class="row" style="margin-top:0"><button class="btn" data-go="abgl-${esc(id)}">✨ Online abgleichen</button><button class="btn alt" data-go="link-${esc(id)}">🔗 Infos aus Link übernehmen</button></div>
     <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>
     <h2>🎟️ Eintrittspreise</h2>
-    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Tippe auf «Preise bearbeiten» und dort auf «🔎 Preise auf der Website suchen».</span>'}</div>
+    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Tippe oben auf «Online abgleichen».</span>'}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">✏️ Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>
     <h2>📎 Preise, Speisekarte und Dokumente</h2>
     <p class="muted">Tipp: Mit «🔗 Infos aus Link übernehmen» (oben) füllt die App diese Rubriken selbst aus einer Webseite.</p>
@@ -1851,26 +1854,60 @@ function googleBox(id,x){
   if(einst.gkey&&!box.dataset.auto&&(!b.googleStand||Date.now()-new Date(b.googleStand)>30*864e5)){box.dataset.auto=1;hol()}
 }
 
-// Preise aus kopiertem Text erkennen (z. B. «Erwachsene CHF 14.00», «Kinder 6–15 J. 7.–»)
-function preiseErkennen(id,t,still){
-  const b=B(id);let n=0;
-  const regeln=[['fam',/famil/i],['abo',/jahres|abo\b|abonnement|saisonkarte/i],['senior',/senior|ahv|rentner|pension/i],['student',/student|studierend|lernend|legi/i],
-    ['klein',/kleinkind|unter [3-6] j|0\s*[–-]\s*[3-5]/i],['jugend',/jugend|teen|junior/i],['kind',/kind|child|schüler/i],['erw',/erwachsen|adult|ab 1[6-8]/i]];
-  for(const z of t.split(/\n+/)){
-    const m=z.match(/(?:CHF|Fr\.?|SFr\.?|€|EUR)\s*(\d+(?:[.,]\d{1,2})?(?:\.–|\.-)?)|(\d+(?:[.,]\d{2}|\.–|\.-))\s*(?:CHF|Fr\.?|€|EUR)?/i);
-    if(!m)continue;
-    const betrag=(m[1]||m[2]).replace(/\.-$/,'.–');
-    const w=/€|EUR/i.test(z)?'EUR ':'CHF ';
-    for(const [f,re] of regeln)if(re.test(z)&&!b.preise['_'+f]){
-      b.preise[f]=w+betrag;b.preise['_'+f]=1;n++;
-      // Alter erkennen: «6–15 Jahre», «ab 65», «bis 25»
-      const a=z.match(/(\d{1,2})\s*[–-]\s*(\d{1,2})\s*(?:J|Jahr)/i)||z.match(/(\d{1,2})\s*[–-]\s*(\d{1,2})(?!\s*[.,]\d)/);
-      const ab=z.match(/ab\s*(\d{1,2})\b/i),bis=z.match(/(?:bis|unter)\s*(\d{1,2})\b/i);
-      if(a&&+a[1]<+a[2]&&+a[2]<100){b.preise[f+'Von']=a[1];b.preise[f+'Bis']=a[2]}
-      else{if(ab)b.preise[f+'Von']=ab[1];if(bis)b.preise[f+'Bis']=bis[1]}
-      break}
+// Preise aus Text lesen, ohne zu speichern (z. B. «Erwachsene CHF 26.–* ab 20 Jahren», «Kinder 4 bis 15 Jahre: 13 €», «Kleinkinder gratis»)
+// Ergebnis: {erw:{p:'CHF 26.–',von:'20',bis:''}, kind:{…}, …}
+const PREIS_REGELN=[['fam',/famil/i],['abo',/jahres|abo\b|abonnement|saisonkarte|saisonpass/i],['senior',/senior|ahv|rentner|pension/i],['student',/student|studierend|lernend|legi|azubi/i],
+  ['klein',/kleinkind|baby|unter [2-6]\s*j|bis [2-5]\s*j|\b0\s*(?:[–-]|bis)\s*[2-5]\b/i],['jugend',/jugend|teen|junior/i],['kind',/kind|child|schüler|enfant|bambin/i],['erw',/erwachsen|adult|ab 1[6-8]|\bnormal\b|vollpreis/i]];
+const BETRAG_RE=/(?:CHF|SFr\.?|Fr\.|€|EUR)\s*(\d+(?:[.,]\d{1,2})?(?:\.–|\.-|,–|,-)?)|(\d+(?:[.,]\d{2}|\.–|\.-|,–|,-))\s*(?:CHF|Fr\.?|€|EUR)?|(\d+)\s*(?:CHF|Fr\.|€|EUR|Franken|Euro)(?![a-zäöü])/i;
+const GRATIS_RE=/\b(gratis|kostenlos|frei|free|gratuit|gratuito)\b/i;
+const ALTER_RE=/\d{1,2}\s*(?:[–-]|bis)\s*\d{1,2}\s*(?:J|Jahr)|\b(?:ab|bis|unter)\s*\d{1,2}\s*(?:J|Jahr)/i;
+const JAHRES_RE=/jahreskarte|jahresabo|saisonkarte|jahrespass|abonnement|saisonpass|mitglied/i;
+const GRUPPE_RE=/gruppe|schule|klasse|firmen|vereine|kita|\bab \d{2} personen/i;
+function preisZeilen(t){
+  // Zeilen zusammenfügen, wenn Kategorie und Betrag (oder das Alter) auf zwei Zeilen stehen
+  const z=String(t).split(/\n+/).map(s=>s.trim()).filter(Boolean),out=[];
+  const kat=s=>PREIS_REGELN.some(([,re])=>re.test(s)),geld=s=>BETRAG_RE.test(s)||GRATIS_RE.test(s);
+  for(let i=0;i<z.length;i++){let s=z[i];
+    if(kat(s)&&!geld(s)&&s.length<70&&z[i+1]&&geld(z[i+1])&&!kat(z[i+1])){s+=' '+z[++i]}
+    else if(kat(s)&&!geld(s)&&s.length<70&&z[i+1]&&ALTER_RE.test(z[i+1])&&!kat(z[i+1])&&z[i+2]&&geld(z[i+2])&&!kat(z[i+2])){s+=' '+z[++i]+' '+z[++i]}
+    if(geld(s)&&z[i+1]&&ALTER_RE.test(z[i+1])&&!geld(z[i+1])&&!kat(z[i+1])&&z[i+1].length<50){s+=' '+z[++i]}
+    out.push(s)}
+  return out;
+}
+function preiseLesen(t){
+  const out={},eur=/€|EUR/.test(t)&&!/CHF|SFr|Fr\.\s*\d/.test(t);
+  let bereich='';   // '' = Tageseintritt, 'abo' = Jahreskarten, 'gruppe' = Gruppen/Schulen (wird übersprungen)
+  for(const z of preisZeilen(t)){
+    const m=z.match(BETRAG_RE),gratis=!m&&GRATIS_RE.test(z);
+    if(!m&&!gratis){
+      // Zwischentitel ohne Betrag bestimmen den Bereich
+      if(JAHRES_RE.test(z)&&z.length<80)bereich='abo';else if(GRUPPE_RE.test(z)&&z.length<80)bereich='gruppe';
+      else if(/tageseintritt|einzeleintritt|eintritt|tagesticket|einzelticket|tickets?\b|preise/i.test(z)&&z.length<60)bereich='';
+      continue}
+    if(bereich==='gruppe'||(GRUPPE_RE.test(z)&&!/famil/i.test(z)))continue;
+    let betrag='gratis';
+    if(m){betrag=(m[1]||m[2]||m[3]).replace(/,–$|,-$/,'.–').replace(/\.-$/,'.–');betrag=(/€|EUR|Euro/i.test(z)||eur?'EUR ':'CHF ')+betrag}
+    // in Jahreskarten-Abschnitten zählt nur der erste Betrag (als Jahresabo)
+    let f=null;
+    if(bereich==='abo'||JAHRES_RE.test(z)){if(!out.abo)f='abo'}
+    else for(const [k,re] of PREIS_REGELN)if(k!=='abo'&&re.test(z)){f=k;break}
+    if(!f||out[f])continue;
+    const e={p:betrag,von:'',bis:''};
+    // Alter erkennen («6–15 Jahre», «4 bis 15 Jahre», «ab 65», «bis 25»); den Betrag vorher entfernen
+    const ohne=m?z.replace(m[0],' '):z;
+    const a=ohne.match(/(\d{1,2})\s*(?:[–-]|bis)\s*(\d{1,2})\s*(?:J|Jahr)/i)||ohne.match(/\b(\d{1,2})\s*[–-]\s*(\d{1,2})\b(?!\s*[.,]\d)/);
+    const ab=ohne.match(/\bab\s*(\d{1,2})\b/i),bis=ohne.match(/\b(?:bis|unter)\s*(\d{1,2})\b/i);
+    if(f!=='fam'&&f!=='abo'){
+      if(a&&+a[1]<+a[2]&&+a[2]<100){e.von=a[1];e.bis=a[2]}
+      else{if(ab)e.von=ab[1];if(bis)e.bis=bis[1]}}
+    out[f]=e;
   }
-  PREISK.forEach(([f])=>delete b.preise['_'+f]);
+  return out;
+}
+// Preise aus kopiertem Text erkennen und beim Park speichern (gibt die Anzahl zurück)
+function preiseErkennen(id,t,still){
+  const b=B(id);b.preise??={};const p=preiseLesen(t);let n=0;
+  for(const [f,e] of Object.entries(p)){b.preise[f]=e.p;if(e.von)b.preise[f+'Von']=e.von;if(e.bis)b.preise[f+'Bis']=e.bis;n++}
   if(n)b.preise.stand=heute();spar();return n;
 }
 
@@ -1888,12 +1925,8 @@ function preisEditor(id,box,nachher){
   box.querySelectorAll('[data-pv]').forEach(i=>i.oninput=()=>{p[i.dataset.pv+'Von']=i.value.replace(/\D/g,'');sp()});
   box.querySelectorAll('[data-pb]').forEach(i=>i.oninput=()=>{p[i.dataset.pb+'Bis']=i.value.replace(/\D/g,'');sp()});
   box.querySelector('[data-std]').onclick=()=>{PREISK.forEach(([k,,v,bi])=>{if(!p[k+'Von']&&!p[k+'Bis']){if(v)p[k+'Von']=v;if(bi)p[k+'Bis']=bi}});sp();preisEditor(id,box,nachher)};
-  box.querySelector('[data-web]').onclick=async()=>{
-    const knopf=box.querySelector('[data-web]');knopf.textContent='Suche läuft …';
-    const n=await preiseVonWebsite(id,x);
-    knopf.textContent='🔎 Preise auf der Website suchen';
-    if(n>0){toast(n+' Preis(e) gefunden. Bitte kurz prüfen!');sp();preisEditor(id,box,nachher)}
-  };
+  // Preise suchen = Online-Abgleich (liest auch Unterseiten, zeigt bisher → neu zum Bestätigen)
+  box.querySelector('[data-web]').onclick=()=>{merke(id);location.hash='abgl-'+id};
 }
 // Website über einen Durchreich-Dienst laden (Browser dürfen fremde Seiten sonst nicht lesen)
 // Website über einen Durchreich-Dienst laden (Browser dürfen fremde Seiten sonst nicht lesen).
@@ -4757,7 +4790,9 @@ function zooListe(pid){
   $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter), die Entdecker-Listen und das Quiz. 🌐 = online für alle, 👥 = in der Datei für alle, 📱 = nur auf diesem Gerät.</p>
     <div class="box" id="vzbox"><span class="spin"></span> Tierverzeichnis wird geladen …</div>
     <h2>Tiere hinzufügen</h2>
-    <div class="row" style="margin-top:0"><label class="btn sun" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
+    <div class="row" style="margin-top:0"><button class="btn" data-go="abglt-${esc(pid)}">✨ Automatisch ausfüllen</button></div>
+    <p class="muted" style="margin:4px 0 0">Sucht im Tierverzeichnis, auf zootierliste.de, auf der Website des Parks und in OpenStreetMap. Du bestätigst danach jedes Tier.</p>
+    <div class="row"><label class="btn alt" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
       <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
     <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tieren (Unterseiten werden mitgelesen)" value="${esc(webAdr(x))}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
     <form id="zaf" class="row"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">➕</button></form>
@@ -4861,6 +4896,7 @@ function tierFotosLaden(){
 //   Geteilt mit allen über Supabase (Tabelle zt_tierinfo), wenn online eingerichtet und angemeldet
 // ============================================================
 einst.netzSuche??='immer';
+einst.autoAbgl??='vorschlag';
 let TFIX=LS.get('tierfix',{});
 // Einträge, die noch nicht hochgeladen sind (z. B. weil offline)
 let TFIX_WARTE=LS.get('tierfixwarte',[]);
@@ -6376,6 +6412,8 @@ function einstellungen(ber){
     <p class="muted" style="margin:6px 0 0">Das Startbild stellst du unter Einstellungen → Startbild ein, den Pass-Stil beim Pass selbst.</p>
     </details>
     <label>Tiere im Netz suchen (Tierwelt)</label>${wahl('netzSuche',[['immer','🌐 Immer mitsuchen'],['leer','Nur wenn nichts gefunden'],['knopf','Nur mit Knopf']])}
+    <label>Park-Infos und Tiere online prüfen</label>${wahl('autoAbgl',[['vorschlag','✨ Automatisch, mit Vorschlag'],['knopf','Nur mit Knopf'],['auto','Automatisch übernehmen']])}
+    <p class="muted" style="margin:4px 0 0">Beim Öffnen eines Parks sucht die App höchstens alle 3 Monate nach neuen Preisen, Öffnungszeiten und Tieren.</p>
     <p class="muted" style="margin:4px 0 0">Symbolbild und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert. Realistisch, Hyperrealistisch, Anime und Cartoon sind in der App und gehen auch offline. Fehlt ein Bild, siehst du das Emoji.</p>
     </section>
     <section data-eb="start" ${ber==="start"?"":"hidden"}>
@@ -6422,7 +6460,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.27 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.30 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6908,12 +6946,234 @@ new MutationObserver(ms=>{for(const m of ms){
   m.addedNodes.forEach(n=>{if(n.nodeType===1)symAlle(n);else if(n.nodeType===3&&n.parentElement?.matches(SYM_SEL))symErsetzen(n.parentElement)});
 }}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
+// ============================================================
+//   Online-Abgleich: Park-Infos (Preise, Öffnungszeiten) und Tiere im Park automatisch aus dem Netz suchen.
+//   Quellen: Website des Parks (Startseite + passende Unterseiten), Tierverzeichnis, zootierliste.de, OpenStreetMap.
+//   Nichts wird ohne Bestätigung geändert (ausser Einstellung «Automatisch übernehmen»).
+// ============================================================
+const ABGL_ERG={};              // Ergebnisse dieser Sitzung pro Park (damit nicht doppelt gesucht wird)
+const SEITEN_CACHE=new Map();   // gelesene Seiten dieser Sitzung
+// (gleichzeitige Anfragen für dieselbe Seite werden zusammengelegt)
+function seiteLadenC(u){if(!SEITEN_CACHE.has(u))SEITEN_CACHE.set(u,seiteLaden(u).then(h=>{if(!h)SEITEN_CACHE.delete(u);return h}));return SEITEN_CACHE.get(u)}
+// Mehrere Seiten gleichzeitig laden, aber höchstens n auf einmal (sonst blockt der Durchreich-Dienst)
+async function mitLimit(l,n,fn){const out=[];let i=0;await Promise.all(Array.from({length:Math.min(n,l.length)},async()=>{while(i<l.length){const j=i++;out[j]=await fn(l[j])}}));return out}
+// Wann wurde ein Park zuletzt abgeglichen? (eigener Speicher, damit keine leeren Bewertungen entstehen)
+const abglGesehen=pid=>{const s=LS.get('abglStand',{});s[pid]=new Date().toISOString();LS.set('abglStand',s)};
+const abglFaellig=pid=>{const s=LS.get('abglStand',{})[pid];return !s||Date.now()-new Date(s)>90*864e5};
+
+// Links auf derselben Website nach Wörtern bewerten und die besten zurückgeben
+const ABGL_INFO=[[/preis|eintritt|tarif|ticket|price|admission|prix|prezzi|biglietti/,3],[/öffnungszeit|oeffnungszeit|offnungszeit|opening|hours|horaires|orari/,3],[/besuch|planen|visit|anreise|info/,1],[/shop|gutschein|newsletter|login|spende|jobs|stellen|medien|presse|datenschutz|impressum|kontakt|restaurant|gastro|event|kindergeburtstag/,-4]];
+const ABGL_TIERE=[[/unsere-tiere|unsere tiere|tierwelt|tiere|tierlexikon|tierarten|animals|animaux|animali|bewohner|tierportr/,3],[/anlage|gehege|lebensr|bereich|kontinent|afrika|asien|europa|amerika|australien|aquarium|vogel/,1],[/shop|gutschein|patenschaft|spende|futter|tierpfleg|jobs|news|datenschutz|impressum|tierarzt|tierschutz|tierisch|kinder/,-4]];
+function abglLinks(h,url,regeln,max){
+  let doc,host;try{doc=new DOMParser().parseFromString(h,'text/html');host=new URL(url).host.replace(/^www\./,'')}catch(e){return []}
+  const m=new Map();
+  doc.querySelectorAll('a[href]').forEach(a=>{let u;try{u=new URL(a.getAttribute('href'),url)}catch(e){return}
+    if(!/^https?:$/.test(u.protocol)||u.host.replace(/^www\./,'')!==host||/\.(pdf|jpe?g|png|webp|zip|docx?)$/i.test(u.pathname))return;
+    u.hash='';const t=(a.textContent+' '+decodeURIComponent(u.pathname)).toLowerCase();
+    let p=0;regeln.forEach(([r,w])=>{if(r.test(t))p+=w});
+    if(p>0&&u.href.replace(/\/$/,'')!==url.replace(/\/$/,''))m.set(u.href,Math.max(m.get(u.href)||0,p))});
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,max).map(e=>e[0]);
+}
+
+// zootierliste.de: Tierliste eines Zoos online lesen (die Liste kommt dort erst per JavaScript, darum über Jina mit Warten)
+async function ztlTiere(id){
+  try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),45000);
+    const r=await fetch('https://r.jina.ai/https://www.zootierliste.de/zoosmap.php?showzoo='+id,{signal:ab.signal,headers:{'X-Return-Format':'html','X-Wait-For-Selector':'#liste a','X-Timeout':'30'}});clearTimeout(tm);
+    if(!r.ok)return null;const h=await r.text();
+    const ta=document.createElement('textarea');
+    const l=[...h.matchAll(/art=\d+"[^>]*>([^<]{2,90})<\/a>/g)].map(m=>{ta.innerHTML=m[1];return ta.value.replace(/\s*\(.*$/,'').replace(/ß/g,'ss').trim()}).filter(Boolean);
+    if(!l.length)return null;
+    return [...new Set(l.map(n=>{const v=VZ?.key.get(tkey(n));return v!=null?vzName(v):(lexFinde(n)?.n||n)}))];
+  }catch(e){return null}
+}
+
+const pnorm=v=>String(v||'').toLowerCase().replace(/\s+/g,'').replace(/(\.–|\.-|\.00|,00|,–|,-)$/,'');
+
+// --- Suchen (ohne etwas zu ändern). o.infos=false: nur Tiere. o.schritt(text): Fortschritt anzeigen ---
+async function abglSuchen(pid,o={}){
+  const x=finde(pid)||parks[pid];const sch=o.schritt||(()=>{});
+  const r={preise:null,zeiten:null,tiere:[],hinweise:[],seiten:[],infos:o.infos!==false,stand:new Date().toISOString()};
+  if(!x)return r;
+  await vzLaden();
+  let web=webAdr(x)||vzWeb(pid);if(web&&!/^https?:/i.test(web))web='https://'+web;
+  let start=null;
+  if(web){sch('Website wird gelesen …');start=await seiteLadenC(web);
+    if(start)r.seiten.push(web);
+    else r.hinweise.push('Die Website konnte nicht gelesen werden. Im Büro- oder Schulnetz ist das oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen.'+(seiteFehler.length?' (Technik: '+seiteFehler.join(' · ')+')':''))}
+  else r.hinweise.push('Keine Website bekannt. Trage sie unter «Angaben korrigieren» ein, dann findet die App auch Preise und Öffnungszeiten.');
+
+  // ---- 1. Preise und Öffnungszeiten ----
+  if(r.infos&&start){
+    sch('Unterseiten mit Preisen und Öffnungszeiten werden gelesen …');
+    const seiten=[[web,start]];
+    (await mitLimit(abglLinks(start,web,ABGL_INFO,5),3,async u=>[u,await seiteLadenC(u)])).forEach(([u,h])=>{if(h){seiten.push([u,h]);r.seiten.push(u)}});
+    let best=null,datum=null;const zeiten=[];
+    for(const [u,h] of seiten){
+      const a=linkAnalyse(h,u);
+      // Preis-Abschnitte (mit Überschrift, damit «Jahreskarten» oder «Gruppen» erkannt werden)
+      let pt=a.funde.filter(f=>f.ziel==='preise').map(f=>(f.h||'')+'\n'+f.zeilen.join('\n')).join('\n');
+      // Seite heisst «Preise» o. ä., aber nichts erkannt: ganzen Text lesen
+      if(!pt&&/preis|eintritt|tarif|ticket|price|admission/i.test(decodeURIComponent(u)))pt=htmlText(h);
+      if(pt){const p=preiseLesen(pt),n=Object.keys(p).length;if(n&&(!best||n>best.n))best={n,p,quelle:u}}
+      a.funde.filter(f=>f.ziel==='zeiten').forEach(f=>{if(!zeiten.some(z=>z.h===f.h&&z.zeilen.join('|')===f.zeilen.join('|')))zeiten.push({...f,quelle:u})});
+      if(/datum\s+(wählen|auswählen)|wählen sie (ein|das|ihr) datum|besuchsdatum|select (a |your )?date|tagesaktuelle preise|dynamische preise|preise (je|variieren) nach (tag|datum)/i.test(htmlText(h)))datum=datum||u;
+    }
+    const alt=bew[pid]?.preise||{};
+    if(best){
+      const liste=Object.entries(best.p).filter(([k,v])=>pnorm(alt[k])!==pnorm(v.p)||(v.von&&v.von!==(alt[k+'Von']||''))||(v.bis&&v.bis!==(alt[k+'Bis']||'')))
+        .map(([k,v])=>({k,alt:alt[k]||'',...v}));
+      r.preise={liste,quelle:best.quelle,alle:best.n};
+    }else if(datum)r.hinweise.push(`Auf ${webKurz(datum)} erscheinen die Preise erst nach einer Datumswahl. Das kann die App nicht lesen. Tipp: Seite öffnen, Preise markieren, kopieren und bei «Park-Infos» → «Preise» einfügen.`);
+    else r.hinweise.push('Auf der Website habe ich keine Eintrittspreise erkannt.');
+    if(zeiten.length){
+      const z=zeiten.slice(0,4),text=z.map(f=>(f.h&&!/^[öo]ffnungszeit/i.test(f.h)?f.h+'\n':'')+f.zeilen.join('\n')).join('\n').trim();
+      const altT=bew[pid]?.zeitenWeb?.text||'';
+      if(pnorm(text)!==pnorm(altT))r.zeiten={text,alt:altT,quelle:z[0].quelle};
+    }
+  }
+
+  // ---- 2. Tiere im Park ----
+  const q=new Map();
+  const dazu=(n,s)=>{if(!n)return;const l=lexFinde(n),name=l?l.n:n,k=tkey(name);if(!q.has(k))q.set(k,{n:name,src:new Set()});q.get(k).src.add(s)};
+  sch('Tierverzeichnis wird durchsucht …');
+  const si=vzStandort(pid);
+  if(si!=null){
+    const halt=VZ.proS[si].map(i=>VZ.n[i]).filter(n=>n[2]!=='W');
+    halt.forEach(n=>dazu(vzName(n[1]),'vz'));
+    // Verzeichnis kennt den Zoo, hat aber noch keine Liste: zootierliste.de online fragen
+    const s=VZ.s[si];
+    if(!halt.length&&/^100\d{5}$/.test(String(s[0]))){
+      sch('zootierliste.de wird gefragt (kann 30 Sekunden dauern) …');
+      const l=await ztlTiere(s[0]);if(l)l.forEach(n=>dazu(n,'ztl'));else r.hinweise.push('zootierliste.de hat keine Tierliste geliefert.');
+    }
+  }
+  if(start){
+    sch('Tier-Seiten der Website werden gelesen …');
+    const tl=abglLinks(start,web,ABGL_TIERE,3),seiten=[];
+    (await mitLimit(tl,3,async u=>[u,await seiteLadenC(u)])).forEach(([u,h])=>{if(h)seiten.push([u,h])});
+    const us=[...new Set(seiten.flatMap(([u,h])=>unterseiten(h,u)))].filter(u=>!seiten.some(s=>s[0]===u)).slice(0,8);
+    (await mitLimit(us,3,async u=>[u,await seiteLadenC(u)])).forEach(([u,h])=>{if(h)seiten.push([u,h])});
+    seiten.forEach(([u])=>{if(!r.seiten.includes(u))r.seiten.push(u)});
+    for(const [,h] of seiten){
+      const t=htmlText(h);[...tiereImText(t),...vzImText(t)].forEach(n=>dazu(n,'webt'));
+      // Überschriften und Bildtexte, die zu einem bekannten Tier passen
+      kandidatenAusHTML(h).forEach(n=>{const l=lexFinde(n)||lexFinde(n.replace(/(en|n|e|s)$/,''));
+        const v=VZ?.key.get(tkey(n))??VZ?.key.get(tkey(n.replace(/(en|n|s)$/,'')));
+        if(l)dazu(l.n,'webt');else if(v!=null)dazu(vzName(v),'webt')});
+    }
+    // keine Tier-Seite gefunden: Startseite nur als schwacher Hinweis
+    if(!seiten.length)tiereImText(htmlText(start)).forEach(n=>dazu(n,'web'));
+  }
+  if(navigator.onLine){sch('OpenStreetMap wird gefragt …');const om=await parkTiereOSM(pid);if(om)tiereImText(om.join('\n')).forEach(n=>dazu(n,'osm'))}
+  const schon=new Set(zooTiere(pid).map(tkey)),nicht=new Set((bew[pid]?.nichtDa||[]).map(tkey));
+  r.tiere=[...q.values()].filter(t=>!schon.has(tkey(t.n))).map(t=>{const s=t.src;
+    // sicher = Verzeichnis, zootierliste, Tier-Seite der Website oder mindestens 2 Quellen; «gibt es hier nicht» bleibt unsicher
+    const sicher=!nicht.has(tkey(t.n))&&(s.has('vz')||s.has('ztl')||s.has('webt')||s.size>=2);
+    return {n:t.n,src:[...s],sicher}}).sort((a,b)=>(b.sicher-a.sicher)||a.n.localeCompare(b.n,'de'));
+  sch('Fertig');
+  return r;
+}
+// Kurzfassung für den Hinweis «Neue Angaben gefunden»
+function abglZahl(r){const n=[];if(r.preise?.liste.length)n.push(r.preise.liste.length+' Preis'+(r.preise.liste.length>1?'e':''));if(r.zeiten)n.push('Öffnungszeiten');
+  const t=r.tiere.filter(x=>x.sicher).length;if(t)n.push(t+' Tiere');return n}
+
+// --- Gewähltes speichern ---
+function abglUebernehmen(pid,r,preise,zeitJa,tiere){
+  merke(pid);const b=B(pid);b.preise??={};const teile=[];
+  if(preise.length){preise.forEach(p=>{b.preise[p.k]=p.p;if(p.von)b.preise[p.k+'Von']=p.von;if(p.bis)b.preise[p.k+'Bis']=p.bis});b.preise.stand=heute();b.preise.quelle=r.preise.quelle;teile.push(preise.length+' Preise')}
+  if(zeitJa&&r.zeiten){b.zeitenWeb={text:r.zeiten.text,quelle:r.zeiten.quelle,stand:heute()};teile.push('Öffnungszeiten')}
+  if(tiere.length){b.zooTiere=[...new Set([...(b.zooTiere||[]),...tiere])];b.nichtDa=(b.nichtDa||[]).filter(x=>!tiere.some(n=>tkey(n)===tkey(x)));b.zooStand=new Date().toISOString();teile.push(tiere.length+' Tiere')}
+  spar();try{onlineMerk(pid)}catch(e){}
+  abglGesehen(pid);delete ABGL_ERG[pid];
+  return teile.join(', ');
+}
+
+// --- Seite «Online abgleichen» (#abgl-<park>) bzw. nur Tiere (#abglt-<park>) ---
+async function abglSeite(pid,nurTiere){
+  const x=finde(pid)||parks[pid];if(!x){location.hash='';return}
+  seite('info',nurTiere?'Tiere automatisch suchen':'Online abgleichen');
+  const ziel=location.hash;
+  $('#view').innerHTML=`<p>Die App sucht im Netz nach ${nurTiere?'den Tieren':'Preisen, Öffnungszeiten und Tieren'} von <b>${esc(x.name)}</b>. Danach siehst du alles zum Prüfen. Ohne dein OK wird nichts geändert.</p>
+    <div class="box" id="abglst"></div><div id="abglres"></div>`;
+  let r=ABGL_ERG[pid];
+  if(!r||(!nurTiere&&!r.infos)){
+    const schritte=[];
+    const sch=t=>{schritte.push(t);const st=$('#abglst');if(st&&location.hash===ziel)st.innerHTML=schritte.map((s,i)=>`<div style="padding:2px 0">${i<schritte.length-1||s==='Fertig'?'✓':'<span class="spin"></span>'} ${esc(s)}</div>`).join('')};
+    if(!navigator.onLine){$('#abglst').innerHTML='Keine Internetverbindung. Bitte später nochmals versuchen.';return}
+    r=await abglSuchen(pid,{infos:!nurTiere,schritt:sch});ABGL_ERG[pid]=r;
+  }
+  if(location.hash!==ziel)return;
+  $('#abglst').innerHTML=`✓ ${r.seiten.length} Seite${r.seiten.length===1?'':'n'} gelesen · Stand ${new Date(r.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}`;
+  abglVorschau(pid,r,nurTiere);
+}
+function abglVorschau(pid,r,nurTiere){
+  const box=$('#abglres');if(!box)return;
+  const PN=Object.fromEntries(PREISK.map(([k,n])=>[k,n]));
+  const QT={vz:'📚 Verzeichnis',ztl:'📋 zootierliste.de',webt:'🌐 Tier-Seite',web:'🌐 Startseite',osm:'🗺️ OpenStreetMap'};
+  const alter=p=>p.von&&p.bis?p.von+'–'+p.bis+' J.':p.von?'ab '+p.von+' J.':p.bis?'bis '+p.bis+' J.':'';
+  const pl=nurTiere?[]:(r.preise?.liste||[]),zt=nurTiere?null:r.zeiten;
+  const nichts=!pl.length&&!zt&&!r.tiere.length;
+  box.innerHTML=`${r.hinweise.filter(h=>!nurTiere||!/Preise|Website konnte/.test(h)).map(h=>`<div class="status" style="margin:8px 0">ℹ️ ${esc(h)}</div>`).join('')}
+    ${nichts?`<div class="status" style="margin:8px 0">Nichts Neues gefunden.${r.preise?.alle&&!nurTiere?' Die Preise stimmen mit der Website überein.':''}</div>`:''}
+    ${pl.length?`<h2>🎟️ Eintrittspreise</h2><p class="muted" style="margin-top:0">Quelle: <a href="${esc(r.preise.quelle)}" target="_blank" rel="noopener">${esc(webKurz(r.preise.quelle))}</a></p>
+      <div class="box">${pl.map((p,i)=>`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-ap="${i}" checked>
+        <span style="flex:1"><b>${esc(PN[p.k]||p.k)}</b>${alter(p)?' <span class="muted">· '+alter(p)+'</span>':''}<br>${p.alt&&pnorm(p.alt)!==pnorm(p.p)?`<span class="muted" style="text-decoration:line-through">${esc(p.alt)}</span> → `:''}<b>${esc(p.p)}</b></span></label>`).join('')}</div>`:''}
+    ${zt?`<h2>🕒 Öffnungszeiten</h2><label class="chk box" style="display:block;padding:10px 12px"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-az checked> <b>${zt.alt?'Neue Zeiten von der Website':'Von der Website übernehmen'}</b></span>
+      <div style="white-space:pre-line;margin:6px 0 0 32px;font-size:14px">${esc(zt.text.split('\n').slice(0,14).join('\n'))}</div>
+      <div class="muted" style="margin:6px 0 0 32px;font-size:13px">Quelle: ${esc(webKurz(zt.quelle))}${zt.alt?' · ersetzt die bisherigen Zeiten von der Website':''}</div></label>`:''}
+    ${r.tiere.length?`<h2>🐾 Tiere <span class="muted" style="font-weight:400;font-size:15px">· ${r.tiere.length} neu</span></h2>
+      <p class="muted" style="margin-top:0">Häkchen weg bei allem, was nicht stimmt. Unsichere Vorschläge (nur eine schwache Quelle) stehen unten, ohne Häkchen.</p>
+      <div class="chips"><button class="chip" id="aall">Alle</button><button class="chip" id="anone">Keine</button></div>
+      <div class="box" style="max-height:60vh;overflow:auto">${r.tiere.map((t,i)=>`${i&&!t.sicher&&r.tiere[i-1].sicher?'<div class="muted" style="padding:8px 0 2px;font-weight:800">Unsicher</div>':''}<label class="chk" style="display:flex;gap:8px;padding:5px 0;align-items:center"><input type="checkbox" data-at="${i}" ${t.sicher?'checked':''}> <span style="font-size:20px">${taEm(t.n)}</span>
+        <span style="flex:1">${esc(t.n)}<br><span class="muted" style="font-size:12px">${t.src.map(s=>QT[s]||s).join(' · ')}</span></span></label>`).join('')}</div>`:''}
+    <div class="row">${nichts?'':'<button class="btn" id="aok">✓ Übernehmen</button>'}<button class="btn alt" id="anoch">🔄 Nochmals suchen</button><button class="btn alt" id="ax">${nichts?'Zurück':'Abbrechen'}</button></div>
+    <p class="muted" style="font-size:13px">Ohne Gewähr: Preise und Zeiten vor dem Besuch auf der Website prüfen. Tierlisten sind ein öffentlich belegter Arbeitsstand.</p>`;
+  const cb=s=>[...box.querySelectorAll(s)];
+  const aa=$('#aall');if(aa)aa.onclick=()=>cb('[data-at]').forEach(c=>c.checked=true);
+  const an=$('#anone');if(an)an.onclick=()=>cb('[data-at]').forEach(c=>c.checked=false);
+  $('#ax').onclick=()=>{abglGesehen(pid);history.back()};
+  $('#anoch').onclick=()=>{delete ABGL_ERG[pid];SEITEN_CACHE.clear();abglSeite(pid,nurTiere)};
+  const ok=$('#aok');if(ok)ok.onclick=()=>{
+    const p=pl.filter((x,i)=>box.querySelector(`[data-ap="${i}"]`)?.checked);
+    const z=!!box.querySelector('[data-az]')?.checked;
+    const t=r.tiere.filter((x,i)=>box.querySelector(`[data-at="${i}"]`)?.checked).map(x=>x.n);
+    if(!p.length&&!z&&!t.length){toast('Nichts angehakt.');return}
+    const msg=abglUebernehmen(pid,r,p,z,t);
+    toast('✓ Übernommen: '+msg);history.back();
+  };
+}
+
+// --- Hinweis auf der Park-Seite: automatisch prüfen (Einstellung «autoAbgl») ---
+async function abglBanner(pid){
+  if(!$('#abglbox'))return;
+  const zeig=r=>{const box=$('#abglbox'),n=abglZahl(r);if(!box||!n.length||decodeURIComponent(location.hash.slice(1))!=='park-'+pid)return;
+    box.innerHTML=`<div class="box" data-go="abgl-${esc(pid)}" style="cursor:pointer;display:flex;gap:12px;align-items:center;border:2px solid var(--green);margin:10px 0">
+      <span style="font-size:26px">✨</span><span style="flex:1"><b>Neue Angaben gefunden</b><br><span class="muted">${esc(n.join(' · '))} · antippen zum Prüfen</span></span><span class="muted" style="font-size:22px">›</span></div>`};
+  if(ABGL_ERG[pid]){if(ABGL_ERG[pid].infos)zeig(ABGL_ERG[pid]);return}
+  const modus=einst.autoAbgl||'vorschlag';
+  if(modus==='knopf'||!navigator.onLine||!abglFaellig(pid))return;
+  // höchstens einmal pro Woche und Park im Hintergrund suchen
+  const v=LS.get('abglVersuch',{});if(v[pid]&&Date.now()-v[pid]<7*864e5)return;
+  v[pid]=Date.now();LS.set('abglVersuch',v);
+  await vzLaden();const x=finde(pid)||parks[pid];if(!x||(!webAdr(x)&&!vzWeb(pid)&&vzStandort(pid)==null))return;
+  const r=await abglSuchen(pid,{});ABGL_ERG[pid]=r;
+  if(!abglZahl(r).length){abglGesehen(pid);return}
+  if(modus==='auto'){
+    const msg=abglUebernehmen(pid,r,r.preise?.liste||[],!!r.zeiten,r.tiere.filter(t=>t.sicher).map(t=>t.n));
+    if(msg)toastKnopf('✨ Automatisch ergänzt: '+msg,'Ansehen',()=>location.hash='info-'+pid);
+    return}
+  zeig(r);
+}
+window.__t=Object.assign(window.__t||{},{ztlTiere,abglSuchen,preiseLesen});
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
   if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
   if(h.startsWith('info-'))return info(h.slice(5));
   if(h.startsWith('link-'))return linkSeite(h.slice(5));
+  if(h.startsWith('abglt-'))return abglSeite(h.slice(6),true);
+  if(h.startsWith('abgl-'))return abglSeite(h.slice(5),false);
   if(h.startsWith('besuch-neu-'))return besuch(null,h.slice(11));
   if(h.startsWith('besuch-'))return besuch(h.slice(7));
   if(h.startsWith('neu-'))return neuPark(h.slice(4));
