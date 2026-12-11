@@ -500,7 +500,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 /* 2.73: Bild füllt die obere Hälfte der Kachel; Rand in der Farbe der Bildecke */
 .twk .em{font-size:52px;height:124px;display:grid;place-items:center;background:#fbf3e6}.twk img.kbs{display:block;width:100%;height:124px;object-fit:contain;background-color:#fbf3e6;background-size:4000%;background-position:0 0;margin:0 0 4px}
 .twk b{font-size:15px;line-height:1.15;padding:4px 10px 0;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12.5px;padding:0 10px 10px}
-.twtitel{margin:4px 0 8px}.twtitel a{font-weight:800;color:var(--green);text-decoration:none;font-size:15px}.twtitel h2{font-size:26px;margin:2px 0 0;line-height:1.15}.twtitel span{color:var(--mute);font-size:14px}
+.twbrot{display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;margin:2px 0 4px;scrollbar-width:none;font-size:15px}.twbrot::-webkit-scrollbar{display:none}.twbrot a{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--green);text-decoration:none;padding:8px 2px;min-height:40px;box-sizing:border-box}.twbrot a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}.twbrot i{color:var(--mute);font-style:normal;font-weight:700}.twbrot em{font-style:normal;font-weight:700;color:var(--mute);padding:0 4px}.twtitel{margin:4px 0 8px}.twtitel a{font-weight:800;color:var(--green);text-decoration:none;font-size:15px}.twtitel h2{font-size:26px;margin:2px 0 0;line-height:1.15}.twtitel span{color:var(--mute);font-size:14px}
 .twfort{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:15px}.twfort .bal{flex:1;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.twfort .bal i{display:block;height:100%;background:var(--leaf);border-radius:5px}
 .lxsheet label{display:block;font-weight:800;color:var(--mute);font-size:14px;margin:14px 0 6px}
 .ntk{display:flex;gap:12px;align-items:flex-start}.ntb{flex:0 0 96px;height:96px;border-radius:12px;overflow:hidden;background:#eef3ee;display:flex;align-items:center;justify-content:center}.ntb img{width:100%;height:100%;object-fit:contain}.ntb .em{font-size:44px}.ntt{flex:1;min-width:0}.ntt .btn{margin-top:6px}
@@ -6575,8 +6575,12 @@ function fixHinweis(n){const f=fixFuer(n);if(!f)return '';
 // --- Tierwelt (Lexikon): Ordner wie auf dem Computer, Liste mit Überschriften oder A–Z ---
 // Filter-Blatt der Tierwelt offen? (wird beim Seitenwechsel geschlossen)
 let lxBlatt=false,lxBlattY=0;
+// 2.82: Tierwelt neu geöffnet (nicht zurück von einer Tierseite) → bei allen Tierwelten beginnen
+let twOben=false;
+window.addEventListener('hashchange',e=>{if(location.hash==='#lex'&&!/#(lex|arten|tier|vz)-/.test(e.oldURL||''))twOben=true});
 function lexikon(){
   seite('lex','Tierwelt');
+  if(twOben){twOben=false;LS.set('twpfad',[])}
   const samml=tierSammlung();
   const namen=new Map();TIERDATEN.forEach(t=>namen.set(tkey(t.n),{n:t.n,e:t.e,g:t.g,d:t}));
   Object.values(samml).forEach(t=>{if(!namen.has(tkey(t.name))&&!lexFinde(t.name))namen.set(tkey(t.name),{n:t.name,e:TIERIC[t.gruppe]||'🐾',g:t.gruppe,d:{h:t.herkunft}})});
@@ -6649,7 +6653,10 @@ function lexikon(){
     // gleiche Namen hintereinander (z. B. Elefanten › Elefanten) nur einmal
     const D=pfadL.filter((x,j,a)=>j===a.length-1||x[0]!==a[j+1][0]);
     if(P.length){const akt=D[D.length-1],zur=D[D.length-2]||D[0];
-      html+=`<div class="twtitel"><a href="#" data-tw="${zur[1]}">‹ ${esc(zur[0])}</a><h2>${esc(GRTXT[akt[0]]||akt[0])}</h2>${akt[0]==='Haustierformen'?'<p class="muted" style="margin:2px 0 0;font-size:14px">Rassen und Zuchtformen, die der Mensch aus Wildtieren gezüchtet hat.</p>':''}<span>${tiereTxt(zahl(P[0],P[1],P[2]),gzahl(P[0],P[1],P[2]),P[0]==='Haustierformen')}</span></div>`}
+      const BROT_IC='<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>';
+      // Brotkrumen: «Alle Tierwelten › Vögel › Greifvögel» – jeder Teil antippbar (ausser dem aktuellen)
+      const brot=D.slice(0,-1).map(([n,i])=>`<a href="#" data-tw="${i}">${i===0?BROT_IC+'Alle Tierwelten':esc(GRTXT[n]||n)}</a>`).join('<i>›</i>');
+      html+=`<div class="twtitel"><nav class="twbrot" aria-label="Pfad">${brot}</nav><h2>${esc(GRTXT[akt[0]]||akt[0])}</h2>${akt[0]==='Haustierformen'?'<p class="muted" style="margin:2px 0 0;font-size:14px">Rassen und Zuchtformen, die der Mensch aus Wildtieren gezüchtet hat.</p>':''}<span>${tiereTxt(zahl(P[0],P[1],P[2]),gzahl(P[0],P[1],P[2]),P[0]==='Haustierformen')}</span></div>`}
     else{const gz=gesB.size,z=basis.length;
       html+=`<div class="twfort">✓ <span>Gesehen: <b>${gz}</b> von ${z} Arten</span><div class="bal"><i style="width:${z?Math.max(gz?2:0,Math.round(gz/z*100)):0}%"></i></div></div>`}
     if(P.length<3){
@@ -8753,7 +8760,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.78 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.82 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10068,7 +10075,7 @@ window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
 $('#home').onclick=()=>{location.hash=''}; // 2.24: direkt zur Startseite
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(location.hash==='#'+z)route();else location.hash=z;return}
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(z==='lex'&&location.hash==='#lex')twOben=true;if(location.hash==='#'+z)route();else location.hash=z;return}
   const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
   const gb=e.target.closest('[data-geb]');if(gb){einst.gebiet=gb.dataset.geb;spar();if(gb.dataset.geb==='laender'&&!gb.dataset.suchen)naeheAnzeigen();else naehe(false);return}
   const ld=e.target.closest('[data-land]');if(ld){const c=ld.dataset.land;einst.laender=einst.laender.includes(c)?einst.laender.filter(x=>x!==c):[...einst.laender,c];spar();ld.classList.toggle('on');return}
