@@ -1298,7 +1298,8 @@ function ausOSM(el){
   const adr=[[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),[t['addr:postcode'],t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return {id:'osm-'+el.type+'-'+el.id,quelle:'osm',lat,lon,art:artVon(t),name:t.name?nameMitOrt(t.name,t['addr:city']):'Tierpark ohne Namen',
     adresse:adr,ort:t['addr:city']||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||t['contact:phone']||'',
-    beschr:t['description:de']||t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''};
+    beschr:t['description:de']||t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||'',
+    alias:[...new Set(['name:de','alt_name','official_name','short_name','loc_name','old_name'].flatMap(k=>String(t[k]||'').split(';')).map(s=>s.trim()).filter(s=>s&&s!==t.name))]};   // 2.89: Zusatznamen
 }
 let fehler=[];   // Fehlermeldungen der Kartendienste (für die Fehlersuche)
 async function ladeOSM(){
@@ -1328,7 +1329,7 @@ async function ladeOSM(){
       if(!r.ok){fehler.push(s.split('/')[2]+': Antwort '+r.status);continue}
       const j=await r.json();
       osm=j.elements.map(ausOSM).filter(x=>x.lat&&!(x.quelle==='osm'&&x.name==='Tierpark ohne Namen'&&x.art==='andere'));
-      LS.set('osmcache',{pos,radius:einst.radius,gebiet:g,osm});fehler=[];return true;
+      LS.set('osmcache',{pos,radius:einst.radius,gebiet:g,osm});fehler=[];try{doppelZusammen()}catch(e){}return true;
     }catch(e){fehler.push(s.split('/')[2]+': '+(e.name==='AbortError'?'keine Antwort (Zeitlimit)':e.message))}
   }
   // Ersatzweg: Ortssuche von OpenStreetMap (Nominatim) nach Stichwörtern
@@ -1391,9 +1392,11 @@ function alle(){
   const m=new Map();
   vzParks().forEach(x=>{if(einst.gebiet!=='laender'||einst.laender.includes(x.land))m.set(x.id,x)});
   osm.forEach(x=>m.set(x.id,x));Object.values(parks).forEach(x=>m.set(x.id,{...m.get(x.id),...x}));
+  // 2.89: derselbe Park nur einmal (z. B. «Zoo Basel» aus dem Verzeichnis und «Zoologischer Garten Basel» aus OpenStreetMap)
+  const dw=typeof doppelWeg==='function'?doppelWeg([...m.values()]):new Set();dw.forEach(id=>m.delete(id));
   return [...m.values()].map(x=>({...x,km:pos?dist(pos,x):null})).sort((a,b)=>(a.km??1e9)-(b.km??1e9));
 }
-const finde = id => alle().find(x=>x.id===id)||vzParks().find(x=>x.id===id);
+const finde = id => alle().find(x=>x.id===id)||vzParks().find(x=>x.id===id)||osm.find(x=>x.id===id);
 // Park dauerhaft speichern (sobald er bewertet, gewünscht oder besucht wird)
 function merke(id){const x=finde(id);if(x&&!parks[id]){const {km:_,...p}=x;parks[id]=p;LS.set('parks',parks)}}
 const B = id => (bew[id] ??= {p:{},tiere:[],fazit:'',google:'',preise:{},titel:null,doku:{}});
@@ -2095,7 +2098,8 @@ async function suchen(q){
   const box=$('#sres');if(!box)return;
   const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   // 1) eigene / bereits geladene Parks
-  const lokal=alle().filter(x=>zeigbar(x)&&w.every(t=>(x.name+' '+(x.ort||'')+' '+(x.adresse||'')).toLowerCase().includes(t)));
+  await vzLaden();   // 2.89: Verzeichnis mit Zusatznamen (z. B. «Zolli»)
+  const lokal=alle().filter(x=>zeigbar(x)&&w.every(t=>parkSuchText(x).includes(t)));
   box.innerHTML=(lokal.length?lokal.map(zeile).join(''):'')+`<p class="muted" id="sl"><span class="spin"></span>Suche weltweit …</p>`;
   // 2) weltweit über Nominatim (Ortssuche von OpenStreetMap)
   const j=await holeJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=20&extratags=1&addressdetails=1&accept-language=de&q=${encodeURIComponent(q)}`,15000);
@@ -2108,9 +2112,12 @@ async function suchen(q){
     if(einst.artAus.includes(artVon(t)))continue;   // ausgeblendete Parkart
     const id='osm-'+e.osm_type+'-'+e.osm_id;if(lokal.some(x=>x.id===id))continue;
     const a=e.address||{};
-    neu.push({id,quelle:'osm',lat:+e.lat,lon:+e.lon,art:artVon(t),name:t.name,
+    const nx={id,quelle:'osm',lat:+e.lat,lon:+e.lon,art:artVon(t),name:t.name,
       adresse:[[a.road,a.house_number].filter(Boolean).join(' '),[a.postcode,a.village||a.town||a.city].filter(Boolean).join(' '),a.country].filter(Boolean).join(', '),
-      ort:a.village||a.town||a.city||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||'',beschr:t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''});
+      ort:a.village||a.town||a.city||'',zeiten:t.opening_hours||'',web:t.website||t['contact:website']||'',tel:t.phone||'',beschr:t.description||'',wiki:t.wikipedia||'',wikidata:t.wikidata||'',bild:t.image||''};
+    // 2.89: Park schon in der Liste (anderer Name, gleicher Ort)? Dann nicht doppelt zeigen
+    if(lokal.some(x=>gleicherPark(x,nx))||neu.some(x=>gleicherPark(x,nx)))continue;
+    neu.push(nx);
   }
   // Treffer merken, damit die Detailseite sie findet
   neu.forEach(n=>{if(!osm.some(o=>o.id===n.id))osm.push(n)});
@@ -2809,21 +2816,37 @@ function preisEditor(id,box,nachher){
 // 1. Jina Reader (r.jina.ai): liefert die fertig aufgebaute Seite, auch Inhalte, die erst per JavaScript kommen.
 // 2. Falls das nicht klappt: Jina als Text (Markdown), wird hier in einfaches HTML umgewandelt.
 // 3. Alte Dienste als Reserve (waren im Dezember 2026 ausgefallen oder kostenpflichtig).
+// 2.89: Jina (Lesedienst) erlaubt ohne Schlüssel nur 20 Abrufe pro Minute und Internet-Anschluss.
+//   Im Mobilfunk teilen sich oft viele Handys eine Adresse, darum kam auf dem iPhone oft «429 zu viele Anfragen».
+//   Die App verteilt die Abrufe darum (höchstens 15 pro Minute); mit einem eigenen, kostenlosen Schlüssel sind es 400.
+let jinaZeiten=[];
+async function jinaPlatz(){const lim=einst.jinaKey?400:15;
+  for(let i=0;i<20;i++){const t=Date.now();jinaZeiten=jinaZeiten.filter(z=>t-z<60000);if(jinaZeiten.length<lim){jinaZeiten.push(t);return}
+    await new Promise(w=>setTimeout(w,Math.min(15000,60000-(t-jinaZeiten[0])+100)))}}
+const jinaOpt=(u,opt)=>/^https:\/\/r\.jina\.ai\//.test(u)&&einst.jinaKey?{...opt,headers:{...(opt?.headers||{}),Authorization:'Bearer '+einst.jinaKey}}:opt;
+async function netzHol(u,opt,sek){
+  const jina=/^https:\/\/r\.jina\.ai\//.test(u);
+  for(let v=0;v<3;v++){
+    if(jina)await jinaPlatz();
+    const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);
+    try{const r=await fetch(u,{...jinaOpt(u,opt),signal:ab.signal});
+      if(r.status===429&&v<2){clearTimeout(tm);await new Promise(w=>setTimeout(w,(v+1)*8000));continue}   // zu viele Anfragen: kurz warten
+      const t=r.ok?await r.text():null;clearTimeout(tm);return {status:r.status,text:t}}
+    catch(e){clearTimeout(tm);return {status:e.name==='AbortError'?'Zeitüberschreitung':'blockiert',text:null}}
+  }
+  return {status:429,text:null};
+}
 let seiteFehler=[];
 async function seiteLaden(url){
   seiteFehler=[];
-  const hol=async(u,opt,name,sek)=>{
-    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);let r=await fetch(u,{...opt,signal:ab.signal});
-      if(r.status===429){await new Promise(w=>setTimeout(w,4000));r=await fetch(u,{...opt,signal:ab.signal})}   // 2.80: zu viele Anfragen
-      clearTimeout(tm);
-      if(!r.ok){seiteFehler.push(name+': '+r.status);return null}
-      const t=await r.text();if(t.length>200)return t;seiteFehler.push(name+': leer');return null}
-    catch(e){seiteFehler.push(name+': '+(e.name==='AbortError'?'Zeitüberschreitung':'blockiert'));return null}};
+  const hol=async(u,opt,name,sek)=>{const r=await netzHol(u,opt,sek);
+    if(r.text==null){seiteFehler.push(name+': '+r.status);return null}
+    if(r.text.length>200)return r.text;seiteFehler.push(name+': leer');return null};
   const j='https://r.jina.ai/'+url;
   let t=await hol(j,{headers:{'X-Return-Format':'html'}},'Jina',25);
-  if(t&&/<(body|div|p|h1|h2)[\s>]/i.test(t))return t;
-  t=await hol(j,{},'Jina-Text',25);
-  if(t)return mdZuHtml(t);
+  if(t)return /<(body|div|p|h1|h2)[\s>]/i.test(t)?t:mdZuHtml(t);
+  // nur bei Zeitüberschreitung nochmals als Text versuchen (bei «zu viele Anfragen» hilft das nicht)
+  if(/Zeitüberschreitung|blockiert|5\d\d/.test(seiteFehler.join(' '))){t=await hol(j,{},'Jina-Text',25);if(t)return mdZuHtml(t)}
   for(const [px,n] of [[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),'allorigins'],[u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),'codetabs']]){
     t=await hol(px(url),{},n,12);if(t)return t;
   }
@@ -5826,7 +5849,7 @@ const famBesAn=v=>freiAn('log')&&!!v&&v.fam!==false;
 
 // --- Abgleich der eigenen Daten ---
 // 2.87: Einstellungen mit abgleichen, ohne die gerätebezogenen (Darstellung, Kachelgrösse, Google-Schlüssel, App-Symbol, Freigaben)
-const EINST_GERAET=['darst','kachel','gkey','appIcon','frei','v'];
+const EINST_GERAET=['darst','kachel','gkey','jinaKey','appIcon','frei','v'];
 const einstTeil=()=>Object.fromEntries(Object.entries(einst).filter(([k])=>!EINST_GERAET.includes(k)));
 function einstSetzen(v){if(!v||typeof v!=='object'||Array.isArray(v))return;Object.entries(v).forEach(([k,w])=>{if(!EINST_GERAET.includes(k))einst[k]=w});LS.set('einst',einst);try{darstellung();leisteZeichnen()}catch(e){}}
 const SYNC={einst:[()=>einstTeil(),v=>einstSetzen(v)],favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
@@ -5864,7 +5887,7 @@ async function syncPull(){
     const v=dirty?(k==='geloescht'?loeschMischen(r.daten,lok):mischen(r.daten,lok)):r.daten;if(v==null)continue;set(v);
     SST.stand[k]=r.geaendert;SST.hash[k]=dirty?'geaendert':hashJ(v);neu=true}
   LS.set('syncstand',SST);
-  if(neu){loeschListeAnwenden();spar();return true}return false;
+  if(neu){loeschListeAnwenden();try{doppelZusammen()}catch(e){}spar();return true}return false;
 }
 async function syncPush(){
   let n=0;
@@ -6294,7 +6317,7 @@ function vzLaden(){
   const holen=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
   vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json'),holen('tierwelt-nachbar.json'),holen('parkpreise.json')]).then(([d,su,nb,pp])=>{
     if(!d)return null;
-    d.pp=pp?.p||{};d.ppStand=pp?.stand||'';   // 2.80: recherchierte Website und Preise pro Standort
+    d.pp=pp?.p||{};d.ppStand=pp?.stand||'';d.pnamen=pp?.namen||{};d.pdoppel=pp?.doppel||{};   // 2.89: Zusatznamen (z. B. «Zolli») und doppelte Einträge   // 2.80: recherchierte Website und Preise pro Standort
     if(su)vzDazu(d,su);
     if(nb)vzDazu(d,nb);   // Nachbarländer gleich anhängen wie Süddeutschland
     // Schweizer Schreibweise: ss statt ß (alter Name bleibt als Suchbegriff)
@@ -6332,18 +6355,110 @@ function vzArt(s){
 // Ländernamen für die Adresse von Verzeichnis-Standorten
 const VZLAND={DE:'Deutschland',AT:'Österreich',IT:'Italien',FR:'Frankreich',LI:'Liechtenstein'};
 let vzPC=null;
+// ============================================================
+// 2.89: Doppelte Parks erkennen und zusammenführen
+//   Derselbe Park kann aus OpenStreetMap, dem Verzeichnis und der Suche kommen,
+//   z. B. «Zoo Basel» und «Zoologischer Garten Basel» (im Volksmund «Zolli»).
+// ============================================================
+// Gleichbedeutende Wörter: «Zoologischer Garten» heisst einfach «Zoo»
+const PARKSYN=[[/zoologisch(e[rns]?)?[\s-]+(botanische[rn]?\s+)?(stadt)?garten|jardin zoologique|parc zoologique|giardino zoologico/g,'zoo']];
+const parkKernC=new Map();
+function parkKern(n){const k=String(n||'');if(parkKernC.has(k))return parkKernC.get(k);
+  let t=tkey(k).normalize('NFC');PARKSYN.forEach(([r,z])=>t=t.replace(r,z));
+  const w=vzWorte(t);parkKernC.set(k,w);return w}
+// Alle Namen eines Parks (Hauptname + Zusatznamen + Zusatznamen aus dem Verzeichnis)
+const parkAlias=x=>[...(x?.alias||[]),...(VZ?.pnamen?.[x?.vz]||[])];
+const parkSuchText=x=>tkey([x.name,x.ort,x.adresse,...parkAlias(x)].join(' '));
+// Sind a und b derselbe Park?
+function gleicherPark(a,b){
+  if(!a||!b)return false;if(a.id&&a.id===b.id)return true;
+  if(a.vz&&b.vz&&(VZ?.pdoppel?.[a.vz]||a.vz)===(VZ?.pdoppel?.[b.vz]||b.vz))return true;
+  if(a.lat==null||b.lat==null)return false;
+  const d=dist(a,b);if(d>3)return false;
+  const ort=new Set([...vzWorte(a.ort||''),...vzWorte(b.ort||'')]);
+  const na=parkKern(a.name),nb=parkKern(b.name);
+  const wa=new Set([...na,...parkAlias(a).flatMap(parkKern)]),wb=[...nb,...parkAlias(b).flatMap(parkKern)];
+  // gemeinsamer Eigenname (z. B. «Hellabrunn», «Goldau»)
+  if(wb.some(w=>wa.has(w)&&!ort.has(w)&&w.length>=4))return true;
+  if(a.art!==b.art)return false;
+  // Nur der Ort steht im Namen (z. B. «Zoo Basel» / «Zoologischer Garten Basel»): gleiche Parkart, nah beieinander
+  const ohneEigen=n=>n.every(w=>ort.has(w));
+  if(ohneEigen(na)&&ohneEigen(nb)&&d<1.5)return true;
+  return d<0.25&&(ohneEigen(na)||ohneEigen(nb));
+}
+// Doppel in einer Liste ausblenden: gespeicherte Parks vor OpenStreetMap vor Verzeichnis
+let dpC=null;
+function doppelWeg(l){
+  const k=[osm.length,osm[0]?.id,Object.keys(parks).length,VZ?1:0,l.length].join('|');
+  if(dpC?.k===k)return dpC.weg;
+  const rang=x=>parks[x.id]?0:x.quelle==='vz'?2:1;
+  const s=[...l].filter(x=>x.lat!=null).sort((a,b)=>rang(a)-rang(b)),weg=new Set(),bleib=[];
+  for(const x of s){const g=bleib.find(y=>Math.abs(y.lat-x.lat)<0.03&&Math.abs(y.lon-x.lon)<0.045&&gleicherPark(y,x));
+    if(g&&!parks[x.id]){weg.add(x.id);if(x.vz&&!g.vz)g.vz=x.vz}else bleib.push(x)}
+  dpC={k,weg};return weg;
+}
+// Eigene Daten zweier Bewertungen zusammenlegen: nichts geht verloren, fehlende Angaben werden ergänzt
+function bewMischen(z,q){
+  const leer=w=>w==null||w===''||(Array.isArray(w)&&!w.length)||(typeof w==='object'&&!Array.isArray(w)&&!Object.keys(w).length);
+  const schl=o=>o&&typeof o==='object'?(o.name?'n:'+tkey(o.name):o.n?'n:'+tkey(o.n):o.id?'i:'+o.id:JSON.stringify(o)):JSON.stringify(o);
+  for(const [k,v] of Object.entries(q||{})){const w=z[k];
+    if(leer(w)){z[k]=v;continue}
+    if(leer(v))continue;
+    if(Array.isArray(w)&&Array.isArray(v)){const s=new Set(w.map(schl));v.forEach(x=>{if(!s.has(schl(x))){w.push(x);s.add(schl(x))}});continue}
+    if(typeof w==='object'&&typeof v==='object'&&!Array.isArray(w)&&!Array.isArray(v)){bewMischen(w,v);continue}
+    // Texte (Fazit, Rezension, Notizen) beide behalten
+    if(typeof w==='string'&&typeof v==='string'&&v.length>20&&!w.includes(v)&&/fazit|rezension|notiz|text|tipp/i.test(k))z[k]=w+'\n\n'+v;
+  }
+  return z;
+}
+// Alle eigenen Daten von Park «alt» auf Park «neu» umhängen
+function parkUmziehen(alt,neu){
+  if(!alt||!neu||alt===neu)return;
+  if(bew[alt]){bew[neu]=bew[neu]?bewMischen(bew[neu],bew[alt]):bew[alt];delete bew[alt]}
+  besuche.forEach(v=>{if(v.park===alt)v.park=neu});
+  sicht.forEach(v=>{if(v.park===alt)v.park=neu});
+  listen.forEach(l=>{if(l.park===alt)l.park=neu;(l.tiere||[]).forEach(t=>{if(t.wo===alt)t.wo=neu})});
+  wunsch=[...new Set(wunsch.map(i=>i===alt?neu:i))];favs=[...new Set(favs.map(i=>i===alt?neu:i))];
+  const pa=parks[alt],pn=parks[neu]||(()=>{const x=finde(neu);if(!x)return pa?{...pa,id:neu}:null;const {km:_,...p}=x;return p})();
+  if(pn){if(pa){pn.vz=pn.vz||pa.vz;['web','tel','zeiten','adresse','ort','wiki','wikidata','bild'].forEach(f=>{if(!pn[f]&&pa[f])pn[f]=pa[f]});
+      if(pa.name&&tkey(pa.name)!==tkey(pn.name))pn.alias=[...new Set([...(pn.alias||[]),pa.name,...(pa.alias||[])])]}
+    parks[neu]=pn}
+  delete parks[alt];
+  const zu=LS.get('parkzu',{});zu[alt]=neu;Object.keys(zu).forEach(k=>{if(zu[k]===alt)zu[k]=neu});LS.set('parkzu',zu);
+  ['abglStand','titelnr','webbild','titelkand','webGef'].forEach(s=>{const o=LS.get(s,null);if(o&&typeof o==='object'&&o[alt]!=null&&o[neu]==null){o[neu]=o[alt];LS.set(s,o)}});
+}
+// Beim Start, nach dem Laden von OpenStreetMap und nach dem Abgleich: doppelte eigene Parks zusammenführen
+function doppelZusammen(){
+  if(!VZ)return 0;
+  const ids=new Set([...Object.keys(parks),...Object.keys(bew),...besuche.map(v=>v.park),...wunsch,...favs,...sicht.map(v=>v.park),...listen.map(l=>l.park)].filter(Boolean));
+  const zu=LS.get('parkzu',{});let n=0;
+  // früher schon zusammengeführt (z. B. Daten kamen vom anderen Gerät nochmals)
+  ids.forEach(id=>{let z=zu[id],i=0;while(z&&zu[z]&&i++<5)z=zu[z];if(z&&z!==id){parkUmziehen(id,z);n++}});
+  // feste Doppel aus dem Verzeichnis
+  [...ids].forEach(id=>{const m=/^vzs-(.+)$/.exec(id);const k=m&&VZ.pdoppel?.[m[1]];if(k){parkUmziehen(id,'vzs-'+k);n++}});
+  const daten=id=>(bew[id]?4:0)+besuche.filter(v=>v.park===id).length+(favs.includes(id)?1:0)+(wunsch.includes(id)?1:0);
+  const P=[...new Set([...Object.keys(parks),...Object.keys(bew),...besuche.map(v=>v.park),...wunsch,...favs])].map(id=>{const x=parks[id]||finde(id);return x?{...x,id}:null}).filter(x=>x&&x.lat!=null);
+  const weg=new Set();
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];
+    if(weg.has(a.id)||weg.has(b.id)||!gleicherPark(a,b))continue;
+    // Es bleibt der Park mit mehr eigenen Daten, bei Gleichstand der aus OpenStreetMap
+    const da=daten(a.id),db=daten(b.id);
+    const [bl,wg]=da!==db?(da>db?[a,b]:[b,a]):(a.quelle==='vz'&&b.quelle!=='vz'?[b,a]:[a,b]);
+    parkUmziehen(wg.id,bl.id);weg.add(wg.id);n++}
+  if(n){dpC=null;vzPC=null;spar()}
+  return n;
+}
 function vzParks(){
   if(!VZ)return [];
   if(vzPC&&vzPC.osm===osm&&vzPC.n===Object.keys(parks).length)return vzPC.l;
   const andere=[...osm,...Object.values(parks).filter(x=>x.quelle!=='vz')];
   const l=[];
-  VZ.s.forEach(s=>{if(s[8]==null||!s[5])return;
+  VZ.s.forEach(s=>{if(s[8]==null||!s[5]||VZ.pdoppel?.[s[0]])return;
     const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:nameMitOrt(s[1],s[2]),ort:s[2],adresse:s[2]+(VZLAND[s[3]]?', '+VZLAND[s[3]]:''),
-      zeiten:'',web:VZ.pp?.[s[0]]?.web||'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:''};
+      zeiten:'',web:VZ.pp?.[s[0]]?.web||'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:'',alias:VZ.pnamen?.[s[0]]||[]};
     // Gibt es den Park schon aus OpenStreetMap? Dann nicht doppelt zeigen, nur verknüpfen.
-    const sw=vzWorte(s[1]);
-    const nah=andere.filter(o=>o.lat!=null&&dist(o,x)<3);
-    const gleich=nah.find(o=>{const ow=new Set(vzWorte(o.name));return sw.some(w=>ow.has(w))})||nah.find(o=>dist(o,x)<0.4);
+    // 2.89: auch «Zoo Basel» = «Zoologischer Garten Basel» (gleicherPark)
+    const gleich=andere.find(o=>o.lat!=null&&gleicherPark(o,x));
     if(gleich){if(!gleich.vz)gleich.vz=s[0];return}
     l.push(x)});
   vzPC={osm,n:Object.keys(parks).length,l};
@@ -7509,7 +7624,8 @@ async function tierAuswahl(box,pid,sel,geaendert){
 function parkSuche(q){
   const m=new Map();[...alle(),...Object.values(parks),...vzParks()].forEach(x=>{if(x&&x.id&&!m.has(x.id))m.set(x.id,x)});
   const w=tkey(q).split(/\s+/).filter(Boolean);
-  const l=[...m.values()].filter(x=>{const t=tkey([x.name,x.ort,x.adresse].join(' '));return w.every(v=>t.includes(v))});
+  const dw=doppelWeg([...m.values()]);
+  const l=[...m.values()].filter(x=>!dw.has(x.id)&&w.every(v=>parkSuchText(x).includes(v)));
   return l.sort((a,b)=>(a.km??1e9)-(b.km??1e9)||String(a.name).localeCompare(String(b.name),'de')).slice(0,30);
 }
 function parkSucheHTML(q){
@@ -9050,6 +9166,9 @@ function einstellungen(ber){
     <div class="fkast"><h3>Tiere im Netz suchen (Tierwelt)</h3>${segE('netzSuche',[['immer','Immer'],['leer','Wenn nichts da'],['knopf','Mit Knopf']],'immer')}</div>
     <div class="fkast"><h3>Park-Infos und Tiere online prüfen</h3>${segE('autoAbgl',[['vorschlag','Mit Vorschlag'],['knopf','Mit Knopf'],['auto','Übernehmen']],'vorschlag')}
     <p class="muted" style="margin:6px 0 0">Beim Öffnen eines Parks sucht die App höchstens alle 3 Monate nach neuen Preisen, Öffnungszeiten und Tieren.</p></div>
+    <div class="fkast"><h3>Lese-Schlüssel für Websites (optional)</h3>
+    <p class="muted" style="margin:4px 0 6px">Die App liest Park-Websites über den Dienst Jina. Ohne Schlüssel sind nur rund 15 Seiten pro Minute erlaubt, darum dauert die Suche manchmal lange. Mit einem kostenlosen Schlüssel von <a href="https://jina.ai/reader" target="_blank" rel="noopener">jina.ai</a> geht es schneller. Der Schlüssel bleibt nur auf diesem Gerät.</p>
+    <input id="jk" placeholder="jina_…" value="${esc(einst.jinaKey||'')}" autocomplete="off"></div>
     </section>
     <section data-eb="bew" ${ber==="bew"?"":"hidden"}>
     <div class="fkast"><h3>Wie stark zählt jede Gruppe?</h3>
@@ -9101,6 +9220,7 @@ function einstellungen(ber){
   $$('[data-gd]').forEach(b=>b.onclick=()=>{const k=b.dataset.gd,n=+b.dataset.n;einst.gew[k]=gw(k)===n?n-1:n;spar();
     $$(`[data-gd="${k}"]`).forEach(d=>d.classList.toggle('on',+d.dataset.n<=gw(k)));b.closest('.gwz').querySelector('.gzahl').textContent='×'+gw(k)});
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
+  if($('#jk'))$('#jk').onchange=e=>{einst.jinaKey=e.target.value.trim();spar();toast(einst.jinaKey?'Lese-Schlüssel gespeichert':'Lese-Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   // 2.25: Schnellknöpfe der Startseite wählen
   // 2.27: Plätze der unteren Leiste (doppelte Wahl = Plätze tauschen)
@@ -9658,8 +9778,8 @@ function abglLinks(h,url,regeln,max){
 
 // zootierliste.de: Tierliste eines Zoos online lesen (die Liste kommt dort erst per JavaScript, darum über Jina mit Warten)
 async function ztlTiere(id){
-  try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),45000);
-    const r=await fetch('https://r.jina.ai/https://www.zootierliste.de/zoosmap.php?showzoo='+id,{signal:ab.signal,headers:{'X-Return-Format':'html','X-Wait-For-Selector':'#liste a','X-Timeout':'30'}});clearTimeout(tm);
+  try{await jinaPlatz();const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),45000);
+    const r=await fetch('https://r.jina.ai/https://www.zootierliste.de/zoosmap.php?showzoo='+id,{signal:ab.signal,headers:einst.jinaKey?{Authorization:'Bearer '+einst.jinaKey,'X-Return-Format':'html','X-Wait-For-Selector':'#liste a','X-Timeout':'30'}:{'X-Return-Format':'html','X-Wait-For-Selector':'#liste a','X-Timeout':'30'}});clearTimeout(tm);
     if(!r.ok)return null;const h=await r.text();
     const ta=document.createElement('textarea');
     const l=[...h.matchAll(/art=\d+"[^>]*>([^<]{2,90})<\/a>/g)].map(m=>{ta.innerHTML=m[1];return ta.value.replace(/\s*\(.*$/,'').replace(/ß/g,'ss').trim()}).filter(Boolean);
@@ -9909,8 +10029,7 @@ function newsDatumLesen(s){
 }
 // Text über einen Durchreich-Dienst holen (wie seiteLaden, aber ohne Umbau in HTML)
 async function newsText(url){
-  const hol=async(u,opt,sek)=>{try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);
-    const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);if(!r.ok)return null;const t=await r.text();return t.length>100?t:null}catch(e){return null}};
+  const hol=async(u,opt,sek)=>{const r=await netzHol(u,opt,sek);return r.text&&r.text.length>100?r.text:null};   // 2.89: mit Jina-Bremse
   return await hol('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},25)
     ||await hol('https://r.jina.ai/'+url,{},25)
     ||await hol('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},12)
@@ -10001,8 +10120,9 @@ function newsAktualisieren(o={}){
       newsDB.stand[x.id]=g?Date.now():Date.now()-NEWS_ALTER+3600e3;
       fertig++;const st=$('#nst');if(st)st.textContent=`Suche News … ${fertig} von ${faellig.length} Parks`;
     }};
+    // 2.90: Tierbabys zuerst (bis 500 km), danach die Parks im eingestellten Umkreis
+    if(!o.pid){const b=await babySuche({jetzt:o.jetzt});neu+=b.neu;ok+=b.ok}
     await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
-    if(!o.pid){const b=await babySuche({jetzt:o.jetzt});neu+=b.neu;ok+=b.ok}   // 2.90
     if(!o.pid)newsDB.lauf=Date.now();newsSpar();
     return {neu,ok,zahl:faellig.length};
   })();
@@ -10098,11 +10218,11 @@ function newsSeite(baby){
   $('#nak').onclick=async()=>{
     if(!navigator.onLine){toast('Offline: News können gerade nicht geladen werden.');return}
     const b=$('#nak');b.disabled=true;b.textContent='Suche läuft …';
-    const e=await newsAktualisieren({jetzt:true});
+    const e=baby?await babySuche({jetzt:true}):await newsAktualisieren({jetzt:true});   // 2.90: auf der Seite Tierbabys nur Tierbabys
     if(location.hash!==hs)return;
     newsSeite(baby);toast(e.ok?(e.neu?`${e.neu} neue Meldungen`:'Keine neuen Meldungen'):'News konnten nicht geladen werden. Später nochmals versuchen.');
   };
-  if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf)$('#nak').click();   // erster Besuch: gleich suchen
+  if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf&&!babyLauf)$('#nak').click();   // erster Besuch: gleich suchen
 }
 // Park-Seite: News dieses Parks
 async function parkNews(id){
@@ -10131,7 +10251,7 @@ function newsStart(){
 //   2.90: Tierbabys immer aus allen Parks im Umkreis von 500 km
 //   Fast alle Parks im Verzeichnis liegen so nah. Darum fragt die App nicht jeden Park einzeln ab,
 //   sondern sucht mit wenigen breiten Suchen (Deutsch, Französisch, Italienisch)
-//   und ordnet die Treffer über den Parknamen zu. Dazu prüft sie bei jedem Lauf 8 Parks einzeln.
+//   und ordnet die Treffer über den Parknamen zu. Dazu prüft sie bei jedem Lauf 6 Parks einzeln.
 // ============================================================
 const BABY_KM=500;
 // [Suchwort, Sprache, Land]
@@ -10206,10 +10326,10 @@ function babySuche(o={}){
         if(!pp.has(x.id))pp.set(x.id,[]);pp.get(x.id).push(it)});
       pp.forEach((v,id)=>{neu+=newsRein(id,v)})}};
     await Promise.all([arb(),arb(),arb()]);
-    // 2) Jeweils 8 Parks einzeln, die am längsten nicht geprüften zuerst (alle Parks kommen der Reihe nach dran)
+    // 2) Jeweils 6 Parks einzeln, die am längsten nicht geprüften zuerst (alle Parks kommen der Reihe nach dran)
     newsDB.bstand??={};
     const nb=new Set(newsParks().map(x=>x.id));
-    const rot=[...m.keys()].filter(id=>!nb.has(id)).sort((a,b)=>(newsDB.bstand[a]||0)-(newsDB.bstand[b]||0)).slice(0,8);
+    const rot=[...m.keys()].filter(id=>!nb.has(id)).sort((a,b)=>(newsDB.bstand[a]||0)-(newsDB.bstand[b]||0)).slice(0,6);
     let j=0;
     const arb2=async()=>{while(j<rot.length){const id=rot[j++],x=m.p.get(id);
       const l=await babyGoogle(newsSuchwort(x)+' (Nachwuchs OR geboren OR Jungtier OR Tierbaby OR naissance OR nascita)','de','CH',180);
@@ -10591,6 +10711,7 @@ async function geraetAusLink(code){
 
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
+  {const zu=LS.get('parkzu',{});const m=/^(park|bewerten|info|abgl|abglt|besuch-neu)-(.+)$/.exec(h);if(m&&zu[m[2]]){location.replace('#'+m[1]+'-'+encodeURIComponent(zu[m[2]]));return}}   // 2.89
   if(h.startsWith('park-'))return park(h.slice(5));
   if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
   if(h.startsWith('info-'))return info(h.slice(5));
@@ -10652,7 +10773,7 @@ tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
 if(!LS.get('willk',0)){if(!ERSTER_START)LS.set('willk',1);else if(!location.hash)setTimeout(willkommen,400)}
 // Verzeichnis im Hintergrund laden; danach Liste neu zeichnen (zeigt Parks auch offline)
-vzLaden().then(d=>{if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen();if(d&&!location.hash.slice(1))home()});
+vzLaden().then(d=>{if(d&&doppelZusammen())toast('Doppelte Parks zusammengeführt, deine Bewertungen sind beim gleichen Park.');if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen();if(d&&!location.hash.slice(1))home()});
 // Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Hinweis, wenn kein Netz da ist
