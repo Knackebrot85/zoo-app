@@ -4089,7 +4089,7 @@ const mitZeit=(pr,ms,wert)=>Promise.race([pr,new Promise(ok=>setTimeout(()=>ok(w
 // Bilder fürs Drucken/PDF: «loading=lazy» weg (Safari lädt sonst unsichtbare Bilder nie und wartet ewig), dann höchstens 6 s warten
 function bilderBereit(root){
   const l=[...root.querySelectorAll('img')];l.forEach(i=>{if(i.loading==='lazy')i.loading='eager'});
-  return mitZeit(Promise.all(l.map(i=>i.complete&&i.naturalWidth?null:i.decode().catch(()=>{}))),6000);
+  return mitZeit(Promise.all(l.map(i=>i.complete&&i.naturalWidth?null:i.decode().catch(()=>{}))),3000);
 }
 // Direkt drucken (Drucken-Fenster des Browsers)
 async function druckeHTML(html,opt={}){
@@ -4102,7 +4102,10 @@ async function druckeHTML(html,opt={}){
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // Hilfsprogramme für PDF und Bild: liegen im Ordner «pdf/» (gehen auch offline), sonst aus dem Netz
 function skriptLaden(src){return mitZeit(new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)}),20000,false)}
-async function pdfHilfeLaden(){
+// Nur einmal laden, auch wenn mehrmals gleichzeitig aufgerufen
+let pdfHilfeP=null;
+function pdfHilfeLaden(){if(!pdfHilfeP)pdfHilfeP=pdfHilfeLaden2().then(ok=>{if(!ok)pdfHilfeP=null;return ok});return pdfHilfeP}
+async function pdfHilfeLaden2(){
   for(const [g,datei,netz] of [['html2canvas','pdf/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],
     ['jspdf','pdf/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],
     ['html2pdf','pdf/html2pdf.min.js','https://unpkg.com/html2pdf.js@0.10.2/dist/html2pdf.min.js']]){
@@ -4118,9 +4121,11 @@ function umbrueche(c,ph){
   const platz=(el,h)=>{const s=document.createElement('div');s.style.cssText='height:'+h+'px;margin:0;padding:0';return s};
   for(const el of [...c.querySelectorAll('*')]){
     if(!el.isConnected)continue;
-    const cs=getComputedStyle(el),r=el.getBoundingClientRect(),o=oben(),t=r.top-o,b=r.bottom-o;if(!r.height)continue;
+    const cs=getComputedStyle(el);
     const vor=/page|always/.test(cs.breakBefore+cs.pageBreakBefore),nach=/page|always/.test(cs.breakAfter+cs.pageBreakAfter),
       ganz=/avoid/.test(cs.breakInside+cs.pageBreakInside);
+    if(!vor&&!nach&&!ganz)continue;
+    const r=el.getBoundingClientRect(),o=oben(),t=r.top-o,b=r.bottom-o;if(!r.height)continue;
     const elt=el.parentElement,pd=elt?getComputedStyle(elt).display:'block',raster=/grid|flex/.test(pd);
     const schieben=d=>{if(d<1)return;
       if(raster){const zeile=[...elt.children].filter(k=>Math.abs(k.getBoundingClientRect().top-r.top)<2);
@@ -4153,7 +4158,7 @@ async function seitenRendern(html,opt,proSeite,abbruch){
     const bilder=[...c.querySelectorAll('img')].map(im=>{const r=im.getBoundingClientRect();
       if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';
       return {im,src:im.getAttribute('src'),t:r.top-o0,b:r.bottom-o0}});
-    const zahl=IOS?1.6:2;   // iPhone: etwas kleiner rechnen, spart Speicher
+    const zahl=IOS?1.4:1.7;   // iPhone: etwas kleiner rechnen, spart Speicher
     // Schneller: mehrere Seiten auf einmal rechnen (ein Durchgang statt einer pro Seite), dann in Seiten zerschneiden.
     //   iPhone: höchstens 5 Seiten pro Durchgang (Bildgrösse-Grenze von Safari)
     const K=IOS?5:10;
@@ -4162,7 +4167,7 @@ async function seitenRendern(html,opt,proSeite,abbruch){
       const s1=Math.min(n,s0+K),y0=s0*ph,hk=Math.min(gesamt,s1*ph)-y0;
       // Nur Bilder dieser Seiten behalten, alle anderen vorübergehend leer (sonst müssen alle Bilder jedes Mal neu geladen werden)
       bilder.forEach(x=>{const da=x.b>y0-2&&x.t<y0+hk+2;if(!x.src)return;const soll=da?x.src:LEERBILD;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
-      const cv=await mitZeit(html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:y0,width:c.offsetWidth,height:hk,
+      const cv=await mitZeit(html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:4000,x:0,y:y0,width:c.offsetWidth,height:hk,
         ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)}),30000+15000*(s1-s0),null);
       if(!cv)throw new Error('Seite '+(s0+1)+' dauert zu lange.');
       // In einzelne Seiten zerschneiden
@@ -4197,7 +4202,7 @@ async function ausgeben(modus,html,name,opt={},d=null){
     if(modus==='pdf')pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
     await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{if(ab)throw new Error('abgebrochen');
       sta(`Seite ${nr} von ${n} …`);const bar=box.querySelector('#aubar');if(bar)bar.style.width=Math.round(nr/n*100)+'%';
-      if(pdf){if(nr>1)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',12,11,186,hmm,undefined,'FAST');return}
+      if(pdf){if(nr>1)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',12,11,186,hmm,undefined,'FAST');return}
       // Bild: ganze A4-Seite mit weissem Rand, damit es beim Drucken passt
       const k=cv.width/186,pc=document.createElement('canvas');pc.width=Math.round(210*k);pc.height=Math.round(297*k);
       const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,Math.round(12*k),Math.round(11*k));
@@ -4237,6 +4242,7 @@ function dateiAnbieten(dateien,d){
 }
 // Auswahl: PDF-Datei, Bild (JPG) oder direkt drucken. machHTML liefert den Inhalt (darf async sein).
 function ausgabeWahl(titel,name,machHTML,opt={}){
+  pdfHilfeLaden();   // im Hintergrund vorladen
   const d=dialog(`<h3 style="margin-top:0">${titel}</h3><p style="margin:0">Wie möchtest du es haben?</p>
     <div class="awahl">
       <button class="btn" data-aw="pdf">📄 PDF-Datei<small>zum Sichern, Senden und Drucken${IOS?' · empfohlen':''}</small></button>
@@ -6582,6 +6588,7 @@ function passBilderLaden(stil){
 }
 // Auswahl-Dialog für den Pass: Stil, Welt, Entdeckerin/Entdecker, Figur
 function passDialog(l){
+  pdfHilfeLaden();   // im Hintergrund vorladen, damit «PDF» sofort startet
   const vor=LS.get('passwahl',{});
   const w={stil:PSTILE.some(p=>p[0]===vor.stil)?vor.stil:(appStil()?ersatzStil(appStil(),'pass'):'R'),welt:vor.welt||'wald',art:pers(l.person)?.bild||vor.art||'',figur:''};
   const d=dialog('<p><span class="spin"></span> Bilder werden geladen …</p>');
@@ -6637,7 +6644,8 @@ async function entdeckerDruck2(l,art,bilder,modus,d){
   const sta=t=>{const e=d?.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
-  if(tierStil('druck')==='foto'&&navigator.onLine){sta('Tierfotos werden geholt …');await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))])}
+  if(tierStil('druck')==='foto'&&navigator.onLine){sta('Tierfotos werden geholt …');const lc=LS.get('lexcache',{}),fehlt=l.tiere.map(t=>lexFinde(t.n)?.w||t.n).filter(w=>!lc[w]);
+    if(fehlt.length)await mitZeit(Promise.all(fehlt.map(w=>wikiKurz(w).catch(()=>null))),3000)}
   sta('Eigene Fotos werden geladen …');
   // Eigene Fotos und Parkplan aus dem Speicher (mit Zeitlimit: der Fotospeicher antwortet auf dem iPhone manchmal nicht)
   const fotos=(await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[])).map(u=>typeof u==='string'?u:null);
@@ -7727,7 +7735,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.65 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.66 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
