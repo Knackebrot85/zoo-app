@@ -82,6 +82,7 @@ main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0
 #tabbar .tab.on{color:var(--green)}
 @media(prefers-color-scheme:dark){#tabbar .tab.on{color:#7cc26a}}
 main{padding-bottom:calc(var(--safe-b) + 96px)!important}
+body.ohneleiste #tabbar{display:none}body.ohneleiste main{padding-bottom:calc(var(--safe-b) + 24px)!important}body.ohneleiste .savebar{bottom:calc(var(--safe-b) + 8px)}
 /* 2.36 */
 /* 2.36: Bewerten – Kopf mit Note im Kreis und Fortschritt */
 .bkopf{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px}
@@ -390,7 +391,11 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 
 /* Info-Seite: Bildergalerie, Karte, Kennzahlen */
 .galerie{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 6px;scroll-snap-type:x mandatory}
-.galerie img{height:200px;max-width:85vw;object-fit:contain;border-radius:16px;scroll-snap-align:start;flex:none;background:var(--line)}
+.galerie:empty{display:none}
+.ihero{position:relative;height:190px;border-radius:18px;overflow:hidden;margin-bottom:12px;background-size:cover;background-position:center;display:grid;place-items:center;font-size:64px}
+.ihero .ov{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.6))}.ihero .tx{position:absolute;left:14px;right:14px;bottom:12px;color:#fff}
+.ihero small{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.92}.ihero b{display:block;font-size:22px;line-height:1.2}
+.galerie img{height:140px;max-width:85vw;object-fit:contain;border-radius:16px;scroll-snap-align:start;flex:none;background:var(--line)}
 .gmap{width:100%;height:280px;border:0;border-radius:16px;display:block}
 .fakten{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 .fakten div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -474,11 +479,17 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .qo{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font:inherit;font-size:18px;font-weight:800;color:inherit;padding:8px;cursor:pointer}
 .qo.gut{background:#dff3dc;border-color:#3f8a2a}.qo.falsch{background:#fbe0e0;border-color:#c2405a}
 .qgut{background:#eef8ea;border-color:#bfe0b4;margin-top:12px}.qfalsch{background:#fdf0f0;border-color:#efc5c5;margin-top:12px}
-.jr .jh{background:linear-gradient(135deg,#6f8fe0,#3a4fa3);color:#fff;border-radius:18px;padding:16px 18px}
+.jr .jh{background:linear-gradient(135deg,var(--green),var(--leaf));background-size:cover;background-position:center;color:#fff;border-radius:18px;padding:16px 18px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
 .jr .jh .k{font-weight:800;opacity:.85;letter-spacing:.08em;text-transform:uppercase;font-size:13px}.jr .jh h1{margin:4px 0 0;font-size:26px;color:#fff}
 .jks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .jk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column}
-.jk span{font-size:24px}.jk b{font-size:28px;line-height:1.1}.jk small{color:var(--mute);font-size:12px}
+.jk span{font-size:24px}.jk b{font-size:28px;line-height:1.1;color:var(--green)}
+.jbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px 12px;margin:12px 0}.jbox h3{margin:10px 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.jtb{display:flex;flex-wrap:wrap;gap:10px}.jtb>div{width:76px;text-align:center;font-size:13px;font-weight:700;line-height:1.2}
+.jti{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 4px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--line) 50%,var(--card));font-size:34px}.jti img{width:100%;height:100%;object-fit:cover}
+.jpz{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.jbox h3+.jpz{border-top:0}
+.jpz .bi{width:56px;height:42px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:22px;background-size:cover;background-position:center}
+.jpz .t{flex:1;min-width:0;font-weight:700}.jpz small{display:block;color:var(--mute);font-weight:400;font-size:13px}.jk small{color:var(--mute);font-size:12px}
 .jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .jb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
 .jb i{font-style:normal;font-size:13px;color:var(--mute);font-weight:800}.jb b{font-size:17px}.jb span{color:var(--mute);font-size:13px}
@@ -513,7 +524,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .alk img,.alk .ph{width:100%;height:55mm;object-fit:contain;display:block}.alk .ph{display:grid;place-items:center;font-size:50pt;background:linear-gradient(160deg,#e3f0e6,#a9d0b0)}
 .alk .b{padding:2.5mm 3.5mm;font-size:9pt;line-height:1.4}.alk .b b{font-size:12pt}.alk .no{font-style:italic;margin-top:1mm}.alk .ff{margin-top:1.5mm;font-size:8pt;color:#5b6b62}
 .dp .foot{margin-top:5mm;font-size:7pt;color:#8a978f;display:flex;justify-content:space-between}
-.dp.jr .jh h1{font-size:24pt}.dp.jr .jks{gap:3mm}.dp.jr .jk{border-color:#dfe8e2}.dp.jr .jb{border-color:#dfe8e2}.dp.jr h3{color:#3a4fa3}
+.dp.jr .jh h1{font-size:24pt}.dp.jr .jks{gap:3mm}.dp.jr .jk{border-color:#dfe8e2}.dp.jr .jb{border-color:#dfe8e2}.dp.jr h3{color:#1f5f4a}
 .dp.jr .jf img{border-radius:8px}.dp.jr .jt span{border-color:#dfe8e2}
 .offen{display:inline-block;font-size:13px;font-weight:800;border-radius:9px;padding:1px 8px;margin-top:3px}
 .offen.ja{background:#e2f4e5;color:#1f6b35}.offen.nein{background:#fbe6e6;color:#a33131}
@@ -680,7 +691,11 @@ label.chk{font-weight:600;margin:0}
 /* 2.37: News aus Parks */
 .nliste{display:flex;flex-direction:column;gap:8px}
 .nz{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-decoration:none;color:inherit}
-.nk{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.nk{flex:none;width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font-size:26px;overflow:hidden}.nk img{width:100%;height:100%;object-fit:cover;display:block}
+.npill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;margin-bottom:3px}
+a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a2f55}
+.leerbox{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px}.leerbox>img,.leerbox>.em{width:110px;height:110px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-size:54px;background:color-mix(in srgb,var(--line) 50%,var(--card))}
+.leerbox b{display:block;font-size:18px;margin:10px 0 4px}.leerbox p{color:var(--mute);margin:0 0 12px}
 .nt{flex:1;min-width:0}.nt b{display:block;font-size:15.5px;line-height:1.3}.nt small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
 .nneu{flex:none;background:#e0563b;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
 .nkarte{flex:none;width:240px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;scroll-snap-align:start}
@@ -1302,6 +1317,8 @@ function seite(name,titel){
   document.body.classList.toggle('home',name==='home');
   $('.hkr')?.remove();
   document.body.classList.toggle('vollkarte',name==='karte'); // 2.28
+  // Eingabe-Seiten ohne untere Leiste (mehr Platz, kein Abbruch aus Versehen)
+  document.body.classList.toggle('ohneleiste',/^#(bewerten-|besuch-|sicht-|neu($|-))/.test(location.hash));
   $('.kfl')?.remove();$('.kbk')?.remove();
   tabAktiv();
   if(karte){karte.remove();karte=null}
@@ -1518,7 +1535,7 @@ function homeKacheln(){
     <div class="hero${startBalken()?' bild':''}${startBalken()&&istStreifen()?' strip':''}"${startBalken()?` style="--hb:url('${startBalken()}')"`:''}><b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b><span>${nb} ${nb===1?'Park':'Parks'} bewertet · ${besuche.length} ${besuche.length===1?'Besuch':'Besuche'} · ${wunsch.length} auf der Wunschliste</span>
     <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
     <form id="hs" class="row" style="margin:-8px 0 20px"><div class="vw"><input id="hq" placeholder="🔎 Park suchen oder Link einfügen" autocomplete="off"></div><button class="btn">Suchen</button></form>
-    ${kEdit?`<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen${einst.kAnord==='seiten'?', auch auf eine andere Seite. Mit «➕ Neue Seite» machst du eine leere Seite':''}. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>`:''}
+    ${kEdit?`<div class="row" style="margin-top:-8px"><button class="btn sun" id="kfertig">✓ Fertig</button></div><p class="muted">Kachel festhalten und an den neuen Platz ziehen${einst.kAnord==='seiten'?', auch auf eine andere Seite. Mit «Neue Seite» machst du eine leere Seite':''}. Mit 👁 ein- oder ausblenden. Einstellungen bleibt immer sichtbar.</p>`:''}
     ${einst.kAnord==='seiten'&&!kEdit?'<div id="kseiten" class="kseiten"></div><div class="kdots" id="kdots"></div>':kEdit&&einst.kAnord==='seiten'?kSeitenEditor():`<div id="kwrap"><div class="tiles ${kEdit?'edit':''}">${kachelListe().filter(([k])=>kEdit||!einst.kAus.includes(k)).map(kwHTML).join('')}</div></div>`}
     ${kEdit?'':`<p class="muted" style="text-align:center;margin-top:14px">${einst.kAus.length?`<a href="#" id="kalle">➕ ${einst.kAus.length} weitere Kacheln zeigen</a> · `:''}<a href="#" id="kbearb">✏️ Kacheln anordnen</a> · oder eine Kachel lange gedrückt halten</p>`}
     <div class="status">${pos?`📍 <b>${esc(pos.name)}</b> · Umkreis ${einst.radius} km`:'Noch kein Standort. Tippe auf <b>«In der Nähe»</b> und erlaube die Ortung.'}</div>`;
@@ -1881,7 +1898,8 @@ function zuletztZeigen(){
   const ps=LS.get('gesehen',[]).map(finde).filter(x=>x&&zeigbar(x)).map(x=>({...x,km:x.km??(pos&&x.lat!=null?dist(pos,x):null)}));
   box.innerHTML=(qs.length?`<div class="zkopf"><h3>Zuletzt gesucht</h3><button id="zqweg">Löschen</button></div><div class="chips">${qs.map((q,i)=>`<button class="chip" data-zq="${i}">${esc(q)}</button>`).join('')}</div>`:'')
     +(ps.length?`<div class="zkopf"><h3>Zuletzt angesehen</h3><button id="zpweg">Löschen</button></div><div class="list">${ps.map(zeile).join('')}</div>`:'')
-    +(!qs.length&&!ps.length?'<p class="muted">Gib den Namen eines Parks oder einen Ort ein, z. B. «Tierpark Bern».</p>':'')
+    +(!qs.length&&!ps.length?(()=>{const n=alle().filter(x=>x.km!=null&&zeigbar(x)).slice(0,4);
+      return n.length?`<div class="zkopf"><h3>In deiner Nähe</h3></div><div class="list">${n.map(zeile).join('')}</div>`:'<p class="muted">Gib den Namen eines Parks oder einen Ort ein, z. B. «Tierpark Bern».</p>'})():'')
     +'<p class="muted" style="margin-top:14px">Tipp: Du kannst auch einen Link von einer Park-Website einfügen.</p>';
   box.querySelectorAll('[data-zq]').forEach(c=>c.onclick=()=>{const q=qs[+c.dataset.zq];$('#sq').value=q;box.innerHTML='';suchen(q)});
   const qw=$('#zqweg');if(qw)qw.onclick=()=>{LS.set('suchverlauf',[]);zuletztZeigen()};
@@ -2174,8 +2192,8 @@ async function info(id){
   seite('info',x.name);
   const a=ART[x.art]||ART.andere,b=bew[id],itab=LS.get('infotab','zp');
   $('#view').innerHTML=`
-    <div class="galerie" id="gal">${x.bild?`<img src="${esc(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild))}" alt="">`:''}<p class="muted" id="galtxt"><span class="spin"></span>Bilder werden gesucht …</p></div>
-    <p><span class="tag" style="background:${a.farbe};color:#fff;border:0">${a.ic} ${a.name}</span>${x.km!=null?` <b>${km(x.km)}</b> entfernt`:''}</p>
+    <div class="ihero" style="${typeof phStyle==='function'?phStyle(x,a,2):'background-color:'+a.farbe}" data-pbild="${esc(id)}">${typeof phIc==='function'?phIc(x,a):''}<div class="ov"></div><div class="tx"><small>${esc(a.name)}${x.km!=null?' · '+km(x.km):''}</small><b>${esc(x.name)}</b></div></div>
+    <div class="galerie" id="gal">${x.bild?`<img src="${esc(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild))}" alt="">`:''}</div>
     <div id="beschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="fakten" id="fakten"></div>
     <div class="seg" role="tablist">${[['zp','Zeiten & Preise'],['dok','Dokumente'],['anf','Anfahrt']].map(([k,t])=>`<button role="tab" data-itab="${k}" class="${itab===k?'on':''}">${t}</button>`).join('')}</div>
@@ -2186,7 +2204,7 @@ async function info(id){
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>
     <h3>Eintrittspreise</h3>
     <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Unten bei «Angaben bearbeiten» kannst du sie online suchen lassen.</span>'}</div>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">✏️ Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>
     </section>
     <section data-isek="dok" ${itab==='dok'?'':'hidden'}>
     <p class="muted" style="margin-top:0">Preise, Speisekarte, Parkplan und mehr: Text, Link, Fotos oder PDFs speichern.</p>
@@ -2205,14 +2223,14 @@ async function info(id){
     </section>
     <div class="row"><button class="btn alt" id="iedit">✏️ Angaben bearbeiten</button></div>
     <p class="muted" id="quelle">Daten: OpenStreetMap-Mitwirkende</p>`;
-  dokusZeigen(id);googleBox(id,x);
+  dokusZeigen(id);googleBox(id,x);pbildLaden();
   // Reiter wechseln (Wahl wird gemerkt)
   $$('[data-itab]').forEach(t=>t.onclick=()=>{LS.set('infotab',t.dataset.itab);$$('[data-itab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-isek]').forEach(sk=>sk.hidden=sk.dataset.isek!==t.dataset.itab)});
   $('#iedit').onclick=()=>angabenDialog(id);
   preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.textContent=preisText(B(id).preise)});
   // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
   const q=await findeWikidata(x);
-  const gal=$('#gal'),gtxt=$('#galtxt');if(!gal)return;
+  const gal=$('#gal');if(!gal)return;
   const bilder=[];
   let ent=null;
   if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);ent=d?.entities?.[q]}
@@ -2241,8 +2259,6 @@ async function info(id){
     if(j?.originalimage?.source&&!bilder.length)bilder.push(j.thumbnail?.source||j.originalimage.source)}
   if(!$('#gal'))return;
   if(bilder.length)gal.insertAdjacentHTML('beforeend',bilder.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join(''));
-  gtxt?.remove();
-  if(!gal.querySelector('img'))gal.innerHTML='<p class="muted">Keine freien Bilder gefunden. Eigene Fotos kannst du beim Bewerten hinzufügen.</p>';
   if(q)$('#quelle').innerHTML='Daten: OpenStreetMap, Wikidata, Wikipedia, Bilder: Wikimedia Commons (freie Lizenzen)';
 }
 
@@ -6265,12 +6281,12 @@ function entdecker(){
   seite('entd','Entdecker');
   const ml=meineListen();
   $('#view').innerHTML=`${personenLeiste(entdecker)}
-    <p class="muted">${personen.length?'Wähle oben, wer entdeckt. Jede Person hat eigene Listen.':'Tipp: Mit «➕ Person» bekommt jedes Kind seine eigenen Listen.'} Im Park abhaken, fürs Album übernehmen oder ausdrucken.</p>
+    <p class="muted">${personen.length?'Wähle oben, wer entdeckt. Jede Person hat eigene Listen.':'Tipp: Mit «Person» bekommt jedes Kind seine eigenen Listen.'} Im Park abhaken, fürs Album übernehmen oder ausdrucken.</p>
     <div class="row" style="margin-top:0"><button class="btn" data-go="liste-neu">➕ Neue Liste${person&&pers(person)?' für '+esc(pers(person).name):''}</button></div>
     ${ml.length?`<div class="list">${ml.map(l=>{const n=l.tiere.filter(t=>t.ok).length;return `<div class="card" data-go="liste-${l.id}"><div class="dot" style="background:#3f8a2a">${listeIc(l)}</div>
       <div style="flex:1"><div class="t">${esc(l.name)} ${person?'':persChip(l.person)}</div><div class="s">${esc(listeInfo(l))}</div>
       <div class="prog"><div style="width:${l.tiere.length?n/l.tiere.length*100:0}%"></div></div><div class="s">${n} von ${l.tiere.length} entdeckt${n&&n===l.tiere.length?' 🎉':''}</div></div></div>`}).join('')}</div>`
-    :'<div class="status">Noch keine Liste. Tippe auf «➕ Neue Liste».</div>'}${famEntdHTML()}`;
+    :`<div class="leerbox">${tierBild('Rotfuchs','Säugetier')}<b>Noch keine Liste</b><p>Mach eine Liste mit Tieren, die ihr im Park finden wollt. Jedes Kind kann eine eigene haben.</p></div>`}${famEntdHTML()}`;
 }
 function listeNeu(){
   seite('entd','Neue Liste');
@@ -6657,20 +6673,25 @@ function jahrDaten(y){
 }
 async function jahrHTML(d,druck){
   const urls=(await Promise.all(d.fotos.map(fotoUrl))).filter(Boolean);
-  const k=(z,t,e)=>`<div class="jk"><span>${e}</span><b>${z}</b><small>${t}</small></div>`;
+  const k=(z,t)=>`<div class="jk"><b>${z}</b><small>${t}</small></div>`;
+  const sb=startBalken();
+  // Tiere mit Bild (Gruppe aus dem Lexikon, sonst aus der Sichtung)
+  const tg=n=>lexFinde(n)?.g||sicht.find(v=>v.tier===n)?.gruppe||null;
+  const titel=d.bes.length?`${d.parksJ.length} ${d.parksJ.length===1?'Park':'Parks'}, ${d.neuT.length} ${d.neuT.length===1?'neues Tier':'neue Tiere'}`:'Noch keine Besuche';
   return `<div class="${druck?'dp ':''}jr">
-    <div class="jh"><div class="k">Mein Jahr ${d.y}</div><h1>${d.bes.length?'Was für ein Tier-Jahr!':'Noch keine Besuche'}</h1></div>
-    <div class="jks">${k(d.bes.length,'Besuche','🎟️')}${k(d.parksJ.length,'verschiedene Parks','🏞️')}${k(d.tiereJ.size,'Tierarten gesehen','🐾')}${k(d.neuT.length,'neue Tierarten','✨')}${k(d.sv.length,'Sichtungen','👁️')}${k(d.fotos.length?urls.length:0,'Fotos','📷')}</div>
+    <div class="jh"${sb?` style="background-image:linear-gradient(transparent 30%,rgba(0,0,0,.65)),url('${sb}')"`:''}><div class="k">Mein Jahr ${d.y}</div><h1>${titel}</h1></div>
+    <div class="jks">${k(d.bes.length,'Besuche')}${k(d.parksJ.length,'verschiedene Parks')}${k(d.tiereJ.size,'Tierarten gesehen')}${k(d.neuT.length,'neue Tierarten')}${k(d.sv.length,'Sichtungen')}${k(d.fotos.length?urls.length:0,'Fotos')}</div>
+    ${d.neuT.length?`<div class="jbox"><h3>Neu entdeckt</h3><div class="jtb">${d.neuT.map(n=>`<div><span class="jti">${tierBild(n,tg(n))}</span>${esc(n)}</div>`).join('')}</div></div>`:''}
     <div class="jg">
-      ${d.besterPark?`<div class="jb"><i>🏆 Bester Park</i><b>${esc(parkName(d.besterPark[0]))}</b><span>${de1(d.besterPark[1])} ★</span></div>`:''}
-      ${d.proPark[0]?`<div class="jb"><i>🔁 Am meisten besucht</i><b>${esc(parkName(d.proPark[0][0]))}</b><span>${d.proPark[0][1]} Mal</span></div>`:''}
-      ${d.mon?`<div class="jb"><i>📅 Lieblingsmonat</i><b>${d.mon[0]}</b><span>${d.mon[1]} Besuche</span></div>`:''}
-      ${d.anr?`<div class="jb"><i>🚗 Meist unterwegs mit</i><b>${esc(d.anr[0])}</b><span>${d.anr[1]} Mal</span></div>`:''}
-      <div class="jb"><i>🌤️ Wetter-Bilanz</i><b>☀️ ${d.wetter.sonnig} · ☁️ ${d.wetter.bewoelkt} · 🌧️ ${d.wetter.regen}${d.wetter.schnee?' · ❄️ '+d.wetter.schnee:''}</b><span>Tage</span></div>
+      ${d.besterPark?`<div class="jb"><i>Bester Park</i><b>${esc(parkName(d.besterPark[0]))}</b><span>${de1(d.besterPark[1])} ★</span></div>`:''}
+      ${d.proPark[0]?`<div class="jb"><i>Am meisten besucht</i><b>${esc(parkName(d.proPark[0][0]))}</b><span>${d.proPark[0][1]} Mal</span></div>`:''}
+      ${d.mon?`<div class="jb"><i>Lieblingsmonat</i><b>${d.mon[0]}</b><span>${d.mon[1]} Besuche</span></div>`:''}
+      ${d.anr?`<div class="jb"><i>Meist unterwegs mit</i><b>${esc(d.anr[0])}</b><span>${d.anr[1]} Mal</span></div>`:''}
+      <div class="jb"><i>Wetter-Bilanz</i><b>${d.wetter.sonnig} sonnig · ${d.wetter.bewoelkt} bewölkt · ${d.wetter.regen} Regen${d.wetter.schnee?' · '+d.wetter.schnee+' Schnee':''}</b><span>Tage</span></div>
     </div>
-    ${d.neuT.length?`<h3>✨ Neu entdeckt</h3><div class="jt">${d.neuT.map(n=>`<span>${tierEmoji(n)} ${esc(n)}</span>`).join('')}</div>`:''}
-    ${d.parksJ.length?`<h3>🏞️ Unsere Parks</h3><div class="jt">${d.parksJ.map(id=>`<span>${esc(parkName(id))}</span>`).join('')}</div>`:''}
-    ${urls.length?`<h3>📷 Schönste Momente</h3><div class="jf">${urls.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}
+    ${d.parksJ.length?`<div class="jbox"><h3>Unsere Parks</h3>${d.parksJ.map(id=>{const x=finde(id)||parks[id];const n=d.bes.filter(v=>v.park===id).length;const g=gesamt(id);
+      return x?`<div class="jpz">${miniBi(x)}<span class="t">${esc(x.name)}<small>${n} ${n===1?'Besuch':'Besuche'}</small></span>${g!=null?sterne(g):''}</div>`:''}).join('')}</div>`:''}
+    ${urls.length?`<div class="jbox"><h3>Schönste Momente</h3><div class="jf">${urls.map(u=>`<img src="${u}" alt="">`).join('')}</div></div>`:''}
   </div>`;
 }
 async function jahresrueckblick(){
@@ -6678,8 +6699,9 @@ async function jahresrueckblick(){
   const jahre=[...new Set([new Date().getFullYear()+'',...besuche.map(v=>v.datum?.slice(0,4)),...sicht.map(v=>v.datum?.slice(0,4))].filter(Boolean))].sort().reverse();
   const y=LS.get('jahrwahl',jahre[0]);const jj=jahre.includes(y)?y:jahre[0];
   const d=jahrDaten(jj);
-  $('#view').innerHTML=`<div class="chips">${jahre.map(j=>`<button class="chip ${j===jj?'on':''}" data-jw="${j}">${j}</button>`).join('')}</div>
+  $('#view').innerHTML=`<div class="seg pseg" style="margin-bottom:12px">${jahre.slice(0,4).map(j=>`<button type="button" class="${j===jj?'on':''}" data-jw="${j}">${j}</button>`).join('')}</div>
     ${await jahrHTML(d,false)}<div class="row"><button class="btn" id="jdr">📄 Als PDF, Bild oder drucken</button></div>`;
+  pbildLaden();
   $$('[data-jw]').forEach(c=>c.onclick=()=>{LS.set('jahrwahl',c.dataset.jw);jahresrueckblick()});
   $('#jdr').onclick=()=>ausgabeWahl('📅 Jahresrückblick '+jj,'Jahresrückblick '+jj,()=>jahrHTML(d,true));
 }
@@ -6836,7 +6858,7 @@ async function quizFragen(stufe,o={}){
     if(q.bilder)q.bilder=Object.fromEntries(Object.entries(q.bilder).filter(([n])=>q.o.includes(n)))}});
   return aus;
 }
-const QSTUFEN=[['leicht','🐣 Leicht','bekannte Tiere, 3 Antworten'],['kind','🧒 Kinder','Fotos und einfache Fragen'],['profi','🎓 Profis','alle Tiere, Arten und Rassen'],['experte','🏆 Experten','ähnliche Tiere aus derselben Familie']];
+const QSTUFEN=[['leicht','Leicht','bekannte Tiere, 3 Antworten'],['kind','Kinder','Fotos und einfache Fragen'],['profi','Profis','alle Tiere, Arten und Rassen'],['experte','Experten','ähnliche Tiere aus derselben Familie']];
 // ============================================================
 //   Quiz 3.0: Einstellungen, Autofahrt-Modus, neue Spiele, Familien-Duell, Tagesquiz
 // ============================================================
@@ -6956,7 +6978,7 @@ async function quizRunde(stufe){qEinstSetzen({spiel:'quiz',stufe});quizStart({})
 
 // --- Ein Spiel starten: gemeinsamer Rahmen (Fortschritt, Spieler, Punkte, Ende) ---
 async function quizStart({tages}){
-  qStill();const e=qEinst();
+  qStill();document.body.classList.add('ohneleiste');const e=qEinst();
   const spiel=tages?'quiz':e.spiel,stufe=tages?'kind':e.stufe;
   const sp=tages?[]:e.spieler.map(s=>s.tmp?{id:s.id,name:s.name,sym:'🙂',farbe:'#6a4aa8'}:pers(s.id)).filter(Boolean);
   const duell=sp.length>=2&&spiel!=='kreuz';
@@ -7591,11 +7613,11 @@ function einstellungen(ber){
     const warn=`<p class="muted" style="margin:6px 0 0">⚠️ Wichtig: Wenn du die alte App entfernst, löscht das iPhone ihre Daten. Darum zuerst sichern (oder online angemeldet sein) und in der neuen App wieder einlesen.</p>`;
     let s;
     if(ios&&app)s=`<p class="muted" style="margin:0 0 6px">Das iPhone übernimmt das Icon nur beim Hinzufügen. So geht es:</p><ol class="icol">
-      <li>Zuerst Daten sichern: «💾 Daten sichern» antippen (oder online angemeldet sein).</li>
-      <li>«🔗 Link für Safari kopieren» antippen.</li>
+      <li>Zuerst Daten sichern: «Daten sichern» antippen (oder online angemeldet sein).</li>
+      <li>«Link für Safari kopieren» antippen.</li>
       <li>Safari öffnen, oben in die Adresszeile tippen, «Einsetzen und öffnen».</li>
       <li>Unten auf Teilen <b>⬆️</b> → «Zum Home-Bildschirm» → «Hinzufügen». Das neue Icon siehst du schon in der Vorschau.</li>
-      <li>Die neue App öffnen: Einstellungen → Daten sichern → «📂 Einlesen» (oder online anmelden).</li>
+      <li>Die neue App öffnen: Einstellungen → Daten sichern → «Einlesen» (oder online anmelden).</li>
       <li>Alte App: Icon lange drücken → «App entfernen» → bestätigen.</li></ol>${warn}
       <div class="row"><button class="btn alt" data-go="einst-daten">💾 Daten sichern</button><button class="btn" id="icl">🔗 Link für Safari kopieren</button></div>`;
     else if(ios)s=`<ol class="icol"><li>Unten auf Teilen <b>⬆️</b> tippen.</li><li>«Zum Home-Bildschirm» → «Hinzufügen». Das gewählte Icon siehst du in der Vorschau.</li>
@@ -7648,7 +7670,7 @@ function einstellungen(ber){
     ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="ezl gwz"><span class="eic" style="background:${GFARBE[g.k]||'#1f5f4a'}">${{tiere:'🦁',park:'🌳',familie:'👨‍👩‍👧',essen:'🍽️',anreise:'🚗',preis:'🎟️',eigene:'✏️'}[g.k]||'⭐'}</span><span class="t">${esc(g.k==='eigene'?'Eigene':g.name.split(' ')[0])}</span><span class="gdots" role="group" aria-label="Gewicht ${esc(g.name)}">${[1,2,3,4,5].map(n=>`<button type="button" class="${gw(g.k)>=n?'on':''}" data-gd="${g.k}" data-n="${n}" aria-label="${n}"></button>`).join('')}</span><b class="gzahl">×${gw(g.k)}</b></div>`).join('')}
     <p class="muted" style="margin:8px 0 0">Punkt antippen. Den gleichen Punkt nochmals antippen = ein Punkt weniger. Kein Punkt = zählt nicht.</p></div>
     <div class="fkast"><h3>Eigene Kriterien für alle Parks</h3>
-    ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «➕ Eigenes Kriterium erfassen».</p>'}</div>
+    ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «Eigenes Kriterium erfassen».</p>'}</div>
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
     </section>
     <section data-eb="online" ${ber==="online"?"":"hidden"}>
@@ -7659,7 +7681,7 @@ function einstellungen(ber){
       :`<label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
       <div class="row" style="margin-top:0"><input id="onc" placeholder="Link einfügen (…#online=…)" autocomplete="off" style="flex:3 1 200px"><button class="btn alt" id="oncb">Übernehmen</button></div>
       <div class="row" style="margin-top:0"><button class="btn" id="oqr">📷 QR-Code scannen</button></div>
-      <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «📲 Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
+      <p class="muted" style="margin:0">Auf dem verbundenen Gerät: Einstellungen → Online und Nutzer → «Andere Geräte verbinden (QR)». Dann hier scannen.</p>`}
     ${techHier()?`<details class="lfd" style="margin-top:16px"><summary>🔧 Technik (nur für die Einrichtung)</summary>
       <p class="muted">Die Daten liegen in einer kostenlosen Online-Datenbank (Supabase), geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich.</p>
       ${onlineTechHTML()}</details>`:`<p class="muted" style="margin-top:14px">🔧 Die technische Einrichtung ist ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
@@ -7676,7 +7698,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.60 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.61 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -8043,7 +8065,7 @@ async function linkStart(url){
     <div id="lsl">${liste.map(x=>`<button class="btn alt" style="display:block;width:100%;margin:6px 0;text-align:left" data-lsp="${esc(x.id)}">${(ART[x.art]||ART.andere).ic} ${esc(x.name)}${x.ort?' <span class="muted">· '+esc(x.ort)+'</span>':''}</button>`).join('')||'<p class="muted">Kein Park passt automatisch.</p>'}</div>
     <input id="lsq" placeholder="Park suchen …" value="${esc(site)}" style="width:100%;margin:8px 0">
     <div class="row"><button class="btn" id="lss">🔎 Park suchen</button><button class="btn alt" id="lsx">Abbrechen</button></div>
-    <p class="muted">Bei «Park suchen» merkt sich die App den Link. Öffne danach den Park, dort erscheint «🔗 Link übernehmen».</p>`);
+    <p class="muted">Bei «Park suchen» merkt sich die App den Link. Öffne danach den Park, dort erscheint «Link übernehmen».</p>`);
   d.querySelectorAll('[data-lsp]').forEach(k=>k.onclick=()=>{LS.set('linkWartet',{url});d.remove();location.hash='link-'+k.dataset.lsp});
   d.querySelector('#lsx').onclick=()=>d.remove();
   d.querySelector('#lss').onclick=()=>{const q=d.querySelector('#lsq').value.trim()||host;LS.set('linkWartet',{url});LS.set('parksuche',q);d.remove();
@@ -8545,7 +8567,7 @@ function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
 function newsZeile(i,mitPark){
   const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
   return `<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
-    <span class="nt"><b>${esc(i.titel)}</b><small>${[k.n,x?.name,i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(i.titel)}</b><small>${[x?.name,i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
 }
 // Gleiche Meldung bei mehreren Parks nur einmal zeigen
 function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),ges=new Set();
@@ -8565,11 +8587,14 @@ function newsTier(titel){
     for(const v of [w,w.replace(/(en|n|e|s)$/,''),w.replace(/(chen|lein)$/,''),w.replace(/innen$/,'')]){const t=v.length>2&&lexFinde(v);if(t)return t}}
   return null;
 }
-function newsBild(i,gross){const t=i.kat==='baby'?newsTier(i.titel):null;return t?tierBild(t.n,t.g):(gross?'🍼':(NEWS_KAT[i.kat]||NEWS_KAT.andere).ic)}
+// 2.6x: Bild zur Meldung: Tier aus dem Titel, sonst Bild des Parks
+function newsBild(i,gross){const t=newsTier(i.titel);if(t)return tierBild(t.n,t.g);
+  const x=finde(i.pid),u=x&&typeof parkPlatzhalter==='function'?parkPlatzhalter(x):'';
+  return u?`<img src="${u}" alt="">`:(gross?'🍼':(NEWS_KAT[i.kat]||NEWS_KAT.andere).ic)}
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
   const l=newsSichtbar().filter(i=>i.kat==='baby').slice(0,8);if(!l.length)return '';
-  return `<div class="sek"><h2>🍼 Tierbabys</h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
+  return `<div class="sek"><h2>Tierbabys</h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
     return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
       <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
 }
@@ -8584,28 +8609,37 @@ function newsSeite(baby){
   const sicht=alleN.filter(i=>(baby||(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere'))&&(!f.park||i.pid===f.park));
   const zahl=k=>alleN.filter(i=>i.kat===k&&(!f.park||i.pid===f.park)).length;
   const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
+  const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   $('#view').innerHTML=`
-    <p class="muted" id="nst" style="margin-top:0">${pos?`Parks bis ${r} km, dazu deine Favoriten und deine Wunschliste.`:'Kein Standort: nur Favoriten und Wunschliste.'}${newsDB.lauf?' Stand: '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):''}</p>
-    ${nb?`<a class="nbabyhin" href="#babys">🍼 <b>${nb} ${nb===1?'Tierbaby':'Tierbabys'}</b> findest du auf einer eigenen Seite ›</a>`:''}
-    <div class="fchips"${baby?' hidden':''}>
-      <button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
-      ${Object.entries(NEWS_KAT).filter(([k])=>k!=='baby').map(([k,v])=>`<button class="chip${f.kat.includes(k)?' on':''}" data-nkat="${k}">${v.ic} ${v.n}${zahl(k)?` <span class="bad">${zahl(k)}</span>`:''}</button>`).join('')}
+    <div class="fchips">
+      <button class="chip" id="nfil">Filter${f.park||r!==50?' <span class="bad">•</span>':''}</button>
+      ${baby?'':`<button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
+      ${nb?`<a class="chip nbchip" href="#babys">Tierbabys <span class="bad">${nb}</span></a>`:''}
+      ${Object.entries(NEWS_KAT).filter(([k])=>k!=='baby').map(([k,v])=>`<button class="chip${f.kat.includes(k)?' on':''}" data-nkat="${k}">${v.n}${zahl(k)?` <span class="bad">${zahl(k)}</span>`:''}</button>`).join('')}`}
     </div>
-    <div class="row nfil">
-      <select id="npk" aria-label="Park"><option value="">Alle Parks</option>${mitNews.map(x=>`<option value="${esc(x.id)}"${f.park===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
-      <select id="nkm" aria-label="Umkreis">${[25,50,100,200].map(k=>`<option value="${k}"${k===r?' selected':''}>bis ${k} km</option>`).join('')}</select>
-    </div>
+    ${f.park?`<p class="muted" style="margin:0 0 8px">Nur: <b>${esc(finde(f.park)?.name||'')}</b> · <a href="#" id="npx">alle Parks</a></p>`:''}
     <div id="nliste" class="nliste">${sicht.length?sicht.slice(0,150).map(i=>newsZeile(i,true)).join('')
-      :`<div class="leer">${newsDB.lauf?(baby?'Zurzeit keine Tierbabys gemeldet.':'Keine passenden News gefunden.'):'Noch keine News geladen.'} Tippe auf «Jetzt aktualisieren».</div>`}</div>
+      :`<div class="leerbox">${tierBild(baby?'Luchs':'Erdmännchen',null)}<b>${newsDB.lauf?(baby?'Zurzeit keine Tierbabys':'Keine passenden News'):'Noch keine News geladen'}</b><p>Tippe auf «Jetzt aktualisieren».</p></div>`}</div>
     <button class="btn alt" id="nak" style="margin-top:14px">↻ Jetzt aktualisieren</button>
-    <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 6 Stunden)</label>
-    <p class="muted" style="font-size:13px">Quellen: Google News und die Websites der Parks. Die App ordnet die Meldungen nach Stichworten ein, das klappt nicht immer perfekt. Tippe auf eine Meldung, um den ganzen Artikel zu lesen.</p>`;
+    <p class="muted" style="text-align:center;font-size:13px;margin-top:6px">${stand}</p>`;
+  // Fenster «Filter»: Park, Umkreis, automatisch suchen, Quellen
+  $('#nfil').onclick=()=>{$('.sheet')?.remove();if(!$('.shade'))document.body.insertAdjacentHTML('beforeend','<div class="shade"></div>');
+    document.body.insertAdjacentHTML('beforeend',`<div class="sheet" role="dialog" aria-label="Filter"><div class="grab"></div><h3>Filter</h3>
+      <p class="muted" style="margin:0">${pos?`Parks bis ${r} km, dazu deine Favoriten und deine Wunschliste.`:'Kein Standort: nur Favoriten und Wunschliste.'}</p>
+      <label for="npk">Park</label><select id="npk"><option value="">Alle Parks</option>${mitNews.map(x=>`<option value="${esc(x.id)}"${f.park===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      <label for="nkm">Umkreis</label><select id="nkm">${[25,50,100,200].map(k=>`<option value="${k}"${k===r?' selected':''}>bis ${k} km</option>`).join('')}</select>
+      <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 6 Stunden)</label>
+      <p class="muted" style="font-size:13px">Quellen: Google News und die Websites der Parks. Die App ordnet die Meldungen nach Stichworten ein, das klappt nicht immer perfekt. Tippe auf eine Meldung, um den ganzen Artikel zu lesen.</p>
+      <div class="row"><button class="btn" id="nfz">Fertig</button></div></div>`);
+    const zu=()=>{$('.sheet')?.remove();$('.shade')?.remove()};
+    $('.shade').onclick=zu;$('#nfz').onclick=zu;
+    $('#npk').onchange=e=>{f.park=e.target.value;LS.set('newsfilt',f);zu();newsSeite(baby)};
+    $('#nkm').onchange=e=>{einst.newsKm=+e.target.value;spar();zu();newsSeite(baby);newsAktualisieren().then(()=>{if(location.hash===hs)newsSeite(baby)})};
+    $('#nau').onchange=e=>{einst.newsAuto=e.target.checked;spar()}};
+  const npx=$('#npx');if(npx)npx.onclick=e=>{e.preventDefault();f.park='';LS.set('newsfilt',f);newsSeite(baby)};
   // Gesehen merken (für die Markierung «neu»)
   newsDB.gesehen=Date.now();LS.set('news',newsDB);
   $$('[data-nkat]').forEach(b=>b.onclick=()=>{const k=b.dataset.nkat;f.kat=!k?[]:f.kat.includes(k)?f.kat.filter(x=>x!==k):[...f.kat,k];LS.set('newsfilt',f);newsSeite(baby)});
-  $('#npk').onchange=e=>{f.park=e.target.value;LS.set('newsfilt',f);newsSeite(baby)};
-  $('#nkm').onchange=e=>{einst.newsKm=+e.target.value;spar();newsSeite(baby);newsAktualisieren().then(()=>{if(location.hash===hs)newsSeite(baby)})};
-  $('#nau').onchange=e=>{einst.newsAuto=e.target.checked;spar()};
   $('#nak').onclick=async()=>{
     if(!navigator.onLine){toast('Offline: News können gerade nicht geladen werden.');return}
     const b=$('#nak');b.disabled=true;b.textContent='Suche läuft …';
