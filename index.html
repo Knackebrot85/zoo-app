@@ -1538,7 +1538,7 @@ const HUB_TEXT={news:'Neue Tiere, Umbauten, Eröffnungen, Events',babys:'Nachwuc
   bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
   stat:'Zahlen zu deinen Ausflügen',familie:'Gruppen, Personen und was sie mit dir teilen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
 // 2.76: farbige Emoji-Kacheln (gleiches Emoji und gleiche Farbe überall)
-const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📰',babys:'🍼',bew:'👍',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'⭐',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
+const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📣',babys:'🍼',bew:'👍',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'⭐',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
 const emoFarbe=k=>(KACHELN.find(y=>y[0]===k)?.[2]||'#66756d').split(',')[0];
 const emoHell=c=>c+'26'; // Farbe mit 15 % Deckkraft
 function hubKarte(k){const x=KACHELN.find(y=>y[0]===k);if(!x)return'';
@@ -9084,7 +9084,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.88 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.91 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9871,7 +9871,7 @@ const NEWS_KAT={
   umbau:  {n:'Umbau',     ic:'🏗️',f:'#c98512'},
   eroeff: {n:'Eröffnung', ic:'🎉',f:'#2a6687'},
   spezial:{n:'Spezial',   ic:'⭐',f:'#7a5fc4'},
-  andere: {n:'Weitere',   ic:'📰',f:'#6d6f6c'}
+  andere: {n:'Weitere',   ic:'📣',f:'#6d6f6c'}
 };
 // Stichworte: Die erste passende Kategorie gewinnt (Reihenfolge wichtig)
 const NEWS_WORT=[
@@ -10103,9 +10103,9 @@ async function parkNews(id){
   const box=$('#parknews');if(!box)return;
   const zeig=()=>{const l=newsDB.items.filter(i=>i.pid===id);if(!$('#parknews'))return;
     const v=[...l.filter(i=>i.kat!=='andere'),...l.filter(i=>i.kat==='andere')].slice(0,5);
-    $('#parknews').innerHTML=`<div class="sek"><h2>News</h2>${l.length>5?`<a href="#news" id="pnalle">Alle ${l.length} ›</a>`:''}</div>`+
+    $('#parknews').innerHTML=`<div class="sek"><h2>📣 News</h2>${l.length>5?`<a href="#news" id="pnalle">Alle ${l.length} ›</a>`:''}</div>`+
       (v.length?`<div class="nliste">${v.map(i=>newsZeile(i,false)).join('')}</div><button class="btn alt" id="pnsuch" style="margin:10px 0">↻ News suchen</button>`:'');
-    if(!v.length)$('#parknews').innerHTML=`<p class="muted pnleer">📰 ${newsDB.stand[id]?'Keine News aus diesem Park in den letzten 6 Monaten.':'News noch nicht gesucht.'} <a href="#" id="pnsuch">Jetzt suchen</a></p>`;
+    if(!v.length)$('#parknews').innerHTML=`<p class="muted pnleer">📣 ${newsDB.stand[id]?'Keine News aus diesem Park in den letzten 6 Monaten.':'News noch nicht gesucht.'} <a href="#" id="pnsuch">Jetzt suchen</a></p>`;
     const a=$('#pnalle');if(a)a.onclick=()=>{LS.set('newsfilt',{kat:[],park:id})};
     $('#pnsuch').onclick=async ev=>{ev.preventDefault();const b=$('#pnsuch');b.disabled=true;b.textContent='Suche läuft …';newsDB.web[id]=0;
       const e=await newsAktualisieren({pid:id});zeig();if(!e.ok)toast('News konnten nicht geladen werden.')}};
