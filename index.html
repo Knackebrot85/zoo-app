@@ -2855,8 +2855,25 @@ const LXG={S:'Säugetier',V:'Vogel',R:'Reptil',A:'Amphibie',F:'Fisch',I:'Insekt'
 // Nachschlagen über ein Verzeichnis (schnell, auch bei vielen tausend Tieren)
 let LEXIDX=null,LEXIDXN=0;
 const lexFinde=n=>{if(!LEXIDX||LEXIDXN!==TIERDATEN.length){LEXIDX=new Map();LEXIDXN=TIERDATEN.length;
-    TIERDATEN.forEach(t=>{const k=tkey(t.n);if(!LEXIDX.has(k))LEXIDX.set(k,t);(t.a||[]).forEach(x=>{if(!LEXIDX.has(x))LEXIDX.set(x,t)})})}
+    TIERDATEN.forEach(t=>{const k=tkey(t.n);if(!LEXIDX.has(k))LEXIDX.set(k,t);(t.a||[]).forEach(x=>{if(!LEXIDX.has(x))LEXIDX.set(x,t)})});
+    // wissenschaftliche Namen erst am Schluss (deutsche Namen haben Vorrang)
+    TIERDATEN.forEach(t=>{const w=tkey(t.wiss||(/ /.test(t.w||'')&&/^[A-Z][a-z]+ [a-z]+/.test(t.w)?t.w:''));if(w&&/ /.test(w)&&!/×/.test(w)&&!LEXIDX.has(w))LEXIDX.set(w,t)})}
   return LEXIDX.get(tkey(n))};
+// Ähnliche Namen bei Tippfehlern (Damerau-Levenshtein, höchstens 1–2 Fehler)
+function tippAbstand(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;
+  const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=a.length;i++){let zm=max+1;for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);zm=Math.min(zm,d[i][j])}
+    if(zm>max)return max+1}
+  return d[a.length][b.length]}
+const tippNorm=s=>tkey(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/ph/g,'f').replace(/th/g,'t').replace(/[^a-z0-9 ]/g,'');
+function aehnlicheTiere(q,anz=6){q=tippNorm(q);if(q.length<4)return [];const max=q.length<=6?1:2;const l=[];
+  lexFinde('');LEXIDX.forEach((t,k)=>{const kn=tippNorm(k);let a=tippAbstand(q,kn,max);
+    // Wortanfang: «Kaiserpingu» findet «Kaiserpinguin», auch mitten im Namen («pinguin»)
+    if(a>max&&kn.length>q.length)a=Math.min(tippAbstand(q,kn.slice(0,q.length),max),...kn.split(' ').map(w=>tippAbstand(q,w.slice(0,q.length),max)))+0.5;
+    if(a<=max&&!l.some(x=>x.t===t))l.push({t,a})});
+  return l.sort((x,y)=>x.a-y.a||x.t.n.length-y.t.n.length).slice(0,anz).map(x=>x.t)}
 // ============================================================
 //   Tierwelt (nach Romans Struktur): Tiergruppe → Untergruppe → Kategorie → Tierart
 //   Aufbau: [Tiergruppe, Symbol, Stamm, Klasse=Untergruppe?, [[Untergruppe, Symbol, [[Kategorie, Symbol, 'Tier, Tier, …'], …]], …]]
@@ -5044,8 +5061,15 @@ function tierDialog(x,alt){
     <label>Wusstest du? (kurzer Satz)</label><textarea id="tdt" rows="3">${esc(v.fakt)}</textarea>
     <p class="muted" style="font-size:13px">${angemeldet()?'🌐 Wird mit allen Nutzern geteilt.':'Wird auf diesem Gerät gespeichert'+(onlineAn()?' und geteilt, sobald du angemeldet bist.':'.')}</p>
     <div class="row"><button class="btn" id="tdok">💾 Speichern</button><button class="btn alt" id="tdab">Abbrechen</button></div>`);
-  [...d.querySelectorAll('[data-tdk]')].forEach(c=>c.onclick=()=>{c.classList.toggle('on')});
+  [...d.querySelectorAll('[data-tdk]')].forEach(c=>c.onclick=()=>{c.classList.toggle('on');c.dataset.hand=1});
   d.querySelector('#tdab').onclick=()=>d.remove();
+  // automatisch ausfüllen, was noch leer ist (nur bei neuen Tieren, nur online)
+  if(!alt&&navigator.onLine&&(x.inat||x.wiss)){const hin=document.createElement('p');hin.className='muted';hin.style.fontSize='13px';
+    hin.innerHTML='<span class="spin"></span> Herkunft und Lebensraum werden gesucht …';d.querySelector('#tdt').after(hin);
+    autoAusfuellen(x).then(r=>{if(!d.isConnected)return;if(!r){hin.remove();return}
+      const h=d.querySelector('#tdh');if(!h.value&&r.h)h.value=r.h;
+      if(!d.querySelector('[data-tdk].on')&&r.k.length)r.k.forEach(k=>d.querySelector(`[data-tdk="${k}"]`)?.classList.add('on'));
+      hin.textContent='✨ Herkunft und «Lebt in» wurden automatisch ausgefüllt (aus Beobachtungen bei iNaturalist). Bitte prüfen.'}).catch(()=>hin.remove())}
   d.querySelector('#tdok').onclick=async()=>{
     const n=grossAnfang(d.querySelector('#tdn').value.trim()),g=d.querySelector('#tdg').value;
     if(!n){toast('Bitte einen Namen eingeben.');return}if(!g){toast('Bitte eine Tiergruppe wählen.');return}
@@ -5060,6 +5084,20 @@ function tierDialog(x,alt){
     d.remove();await tierFixSpeichern(k,daten);location.hash='lex-'+encodeURIComponent(k);
   };
 }
+// Herkunft und Kontinente aus wilden Beobachtungen (iNaturalist): Schweiz → Einheimisch, Europa → Europa, sonst Exotisch
+const INAT_KONT={Europa:97391,Afrika:97392,Asien:97395,Nordamerika:97394,Südamerika:97389,Australien:97393,Antarktis:97390};
+async function autoAusfuellen(x){
+  let id=x.inat;
+  if(!id){const s=await holeJSON(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(x.wiss)}&per_page=1`);const r=s?.results?.[0];if(r&&tkey(r.name)===tkey(x.wiss))id=r.id}
+  if(!id)return null;
+  const zahl=async p=>(await holeJSON(`https://api.inaturalist.org/v1/observations?taxon_id=${id}&captive=false&per_page=0&${p}`))?.total_results||0;
+  const ks=Object.entries(INAT_KONT);
+  const [ch,...kz]=await Promise.all([zahl('swlat=45.8&swlng=5.9&nelat=47.85&nelng=10.5'),...ks.map(([,p])=>zahl('place_id='+p))]);
+  const summe=kz.reduce((a,b)=>a+b,0);if(!summe)return null;
+  // ein Kontinent zählt ab 3 % der Beobachtungen (mindestens 3)
+  const k=ks.filter((_,i)=>kz[i]>=3&&kz[i]>=summe*0.03).map(([n])=>n);
+  const h=ch>=5?'Einheimisch':k.includes('Europa')?'Europa':k.length?'Exotisch':'';
+  return {h,k}}
 // Eigenes Tier entfernen (für alle)
 function tierEntfernenDialog(n){
   const k=tkey(n),f=TFIX[k];if(!f)return;
@@ -5143,7 +5181,7 @@ function lexikon(){
   // Detailliert: zusätzlich Arten, Unterarten und Rassen
   const det=LS.get('lexmodus','einfach')==='detail';
   const artenZu=t=>det&&ARTEN[t.n]?ARTEN[t.n].filter(a=>!lexFinde(a[0])):[];
-  const sn=t=>esc([tkey(t.n),...(t.d?.a||[]),tkey(t.p.k),tkey(t.p.u)].join(' '));
+  const sn=t=>esc([tkey(t.n),...(t.d?.a||[]),tkey(t.d?.wiss||''),tkey(t.p.k),tkey(t.p.u)].join(' '));
   const karte=t=>`<div class="lx" data-go="${t.vz!=null?'vz-'+t.vz:'lex-'+esc(encodeURIComponent(tkey(t.n)))}" data-n="${sn(t)}">${det&&ARTEN[t.n]?`<span class="anz">🔬${ARTEN[t.n].length}</span>`:''}${t.vz!=null?`<span class="em">${t.e}</span>`:tierBild(t.n,t.g)}<b>${esc(t.n)}${t.d?.eigen?' ⭐':''}</b>${gesehen(tkey(t.n))?'<span class="ok">✓</span>':''}</div>`
     +artenZu(t).map(a=>`<div class="lx art" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}" data-n="${esc(tkey(a[0])+' '+tkey(t.n))}">${tierBild(t.n,t.g)}<b>${esc(a[0])}</b><small>${esc(a[1])}</small>${gesehen(tkey(a[0]))?'<span class="ok">✓</span>':''}</div>`).join('');
   // Kopf: Ansicht, Suche, Zoo, weitere Filter
@@ -5206,7 +5244,7 @@ function lexikon(){
       return h+karte(t)}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div></div>`;
   }
   if(!zl.length)html+='<p class="muted">Tipp: Im Park auf «🐾 Tiere in diesem Zoo» tippen, dann kannst du hier nach Zoo filtern.</p>';
-  html+='<div id="lxnetz"></div>';
+  html+='<div id="lxtipp"></div><div id="lxnetz"></div>';
   $('#view').innerHTML=html;
   tierFixLaden().then(ch=>{if(ch&&location.hash==='#lex'&&!$('#lxs')?.value)lexikon()});
   // Ereignisse
@@ -5227,11 +5265,15 @@ function lexikon(){
   $('#lxs').oninput=e=>{const q=tkey(e.target.value);netzSucheTipp(e.target.value);
     const tr=$('#lxtreffer');if(tr){tr.hidden=!q;$('#lxhaupt').hidden=!!q;if(q)tierFotosLaden()}
     $$(tr&&q?'#lxtreffer .lx':'.lexgrid .lx').forEach(d=>d.style.display=!q||d.dataset.n.includes(q)?'':'none');
+    // nichts gefunden: ähnliche Namen vorschlagen (Tippfehler)
+    const tp=$('#lxtipp');if(tp){const sicht=$$('#lxtreffer .lx').some(d=>d.style.display!=='none');const v=q&&!sicht?aehnlicheTiere(q):[];
+      tp.innerHTML=v.length?`<div class="box"><b>🤔 Meintest du …?</b><div class="chips" style="flex-wrap:wrap;margin-top:6px">${v.map(t=>`<button class="chip" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}">${t.e||''} ${esc(t.n)}</button>`).join('')}</div></div>`:''}
     // Überschriften ohne sichtbare Tiere ausblenden
     let h=[],n=0;const fertig=()=>{h.forEach(x=>x.style.display=n?'':'none')};
     $$('#lxhaupt .lexgrid > *').forEach(d=>{if(d.classList.contains('twkopf')){fertig();h=[d];n=0}else if(d.classList.contains('famkopf')){if(h.length&&h[h.length-1].classList.contains('famkopf')){fertig();h=h.filter(x=>x.classList.contains('twkopf'));}h.push(d);n=0}else if(d.style.display!=='none')n++});fertig()};
   $('#lxf').onsubmit=e=>{e.preventDefault();const q=$('#lxs').value.trim();if(!q)return;
     // unbekanntes Tier: gleich im Netz suchen statt leere Seite
+    if(!lexFinde(q)&&!artFinde(q)&&!tierSammlung()[tkey(q)]){const v=aehnlicheTiere(q,2);if(v.length===1){location.hash='lex-'+encodeURIComponent(tkey(v[0].n));return}}
     if(!lexFinde(q)&&!artFinde(q)&&!tierSammlung()[tkey(q)]&&navigator.onLine){netzSucheTipp(q,true);$('#lxnetz')?.scrollIntoView({behavior:'smooth'});return}
     location.hash='lex-'+encodeURIComponent(tkey(q))};
   tierFotosLaden();
@@ -5247,6 +5289,28 @@ function appLinks(name,wiki,gruppe){
     <p class="muted" style="margin:4px 0 0">Die KI-Frage ist schon ausgefüllt. Ist die App installiert, öffnet sich oft direkt die App.</p></div>`;
 }
 // Wikipedia-Kurztext holen (wird gespeichert, geht danach auch offline)
+// Zusatz-Steckbrief von Wikidata: Gefährdung (Rote Liste), Länge/Höhe, Gewicht. Wird pro Tier gemerkt.
+const IUCN={Q211005:'🟢 Nicht gefährdet',Q719675:'🟡 Potenziell gefährdet',Q278113:'🟠 Gefährdet',Q11394:'🔴 Stark gefährdet',
+  Q219127:'🔴 Vom Aussterben bedroht',Q239509:'⚫ In der Natur ausgestorben',Q237350:'⚫ Ausgestorben',Q3245245:'⚪ Zu wenig bekannt'};
+const WD_EINH={Q11573:[1,'m'],Q174728:[0.01,'m'],Q174789:[0.001,'m'],Q828224:[1000,'m'],Q11570:[1,'kg'],Q41803:[0.001,'kg'],Q191118:[1000,'kg'],Q100995:[0.4536,'kg'],Q218593:[0.0254,'m'],Q3710:[0.3048,'m']};
+function wdMenge(cl){const w=[];(cl||[]).forEach(c=>{const v=c.mainsnak?.datavalue?.value;if(!v)return;const e=WD_EINH[(v.unit||'').split('/').pop()];if(!e)return;w.push([+v.amount*e[0],e[1]])});
+  if(!w.length)return '';const z=w.map(x=>x[0]).filter(x=>x>0),ein=w[0][1];if(!z.length)return '';
+  const f=x=>ein==='m'?(x<1?(Math.round(x*1000)/10).toLocaleString('de-CH')+' cm':(Math.round(x*100)/100).toLocaleString('de-CH')+' m')
+    :(x<1?(Math.round(x*10000)/10).toLocaleString('de-CH')+' g':x>=1000?(Math.round(x/100)/10).toLocaleString('de-CH')+' t':(Math.round(x*10)/10).toLocaleString('de-CH')+' kg');
+  const a=Math.min(...z),b=Math.max(...z);return a===b?f(a):f(a)+' bis '+f(b)}
+async function steckNetz(w,wiss){
+  const c=LS.get('wdsteck',{}),k=tkey(w||wiss);
+  const bau=d=>(d.iucn?`<tr><td><b>Gefährdung</b></td><td>${esc(d.iucn)}</td></tr>`:'')+(d.l?`<tr><td><b>Grösse</b></td><td>${esc(d.l)}</td></tr>`:'')+(d.m?`<tr><td><b>Gewicht</b></td><td>${esc(d.m)}</td></tr>`:'');
+  if(c[k])return bau(c[k]);if(!navigator.onLine)return '';
+  // Wikidata-Nummer über den Wikipedia-Artikel, sonst über den wissenschaftlichen Namen
+  let q='';
+  const j=await holeJSON(`https://de.wikipedia.org/w/api.php?action=query&prop=pageprops&titles=${encodeURIComponent(w)}&redirects=1&format=json&origin=*`);
+  q=j&&Object.values(j.query?.pages||{})[0]?.pageprops?.wikibase_item||'';
+  if(!q&&wiss&&/ /.test(wiss)){const s=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(wiss)}&language=en&type=item&limit=1&format=json&origin=*`);q=s?.search?.[0]?.id||''}
+  if(!q)return '';
+  const d=await holeJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${q}&props=claims&format=json&origin=*`);const cl=d?.entities?.[q]?.claims;if(!cl)return '';
+  const r={iucn:IUCN[cl.P141?.[0]?.mainsnak?.datavalue?.value?.id]||'',l:wdMenge(cl.P2043)||wdMenge(cl.P2048),m:wdMenge(cl.P2067)};
+  c[k]=r;const ks=Object.keys(c);if(ks.length>800)delete c[ks[0]];LS.set('wdsteck',c);return bau(r)}
 async function wikiKurz(titel){
   const c=LS.get('lexcache',{});if(c[titel])return fixBild(titel,c[titel]);
   const hol=async t=>{const j=await holeJSON('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));return j&&j.extract&&j.type!=='disambiguation'?j:null};
@@ -5269,7 +5333,7 @@ async function lexSeite(k){
   $('#view').innerHTML=`
     <div class="lexkopf">${foto?`<img src="${foto}" alt="">`:`<div class="em" id="lxem">${t?.e||TIERIC[s?.gruppe]||'🐾'}</div>`}</div>
     <h2 style="margin:12px 0 4px">${t?.e||''} ${esc(name)}</h2>
-    <table class="steck">${(()=>{const p=twPfad({n:name,g:t?.g||s?.gruppe});return zeile('Tierwelt',[p.g,p.u,p.k].filter((x,i,a)=>a.indexOf(x)===i).join(' › '))+zeile('Stamm',p.stamm)+zeile('Klasse',p.klasse)})()}${zeile('Wissenschaftlich',t?.wiss)}${zeile('Auch genannt',(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase())).join(', '))}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}</table>
+    <table class="steck">${(()=>{const p=twPfad({n:name,g:t?.g||s?.gruppe});return zeile('Tierwelt',[p.g,p.u,p.k].filter((x,i,a)=>a.indexOf(x)===i).join(' › '))+zeile('Stamm',p.stamm)+zeile('Klasse',p.klasse)})()}${zeile('Wissenschaftlich',t?.wiss)}${zeile('Auch genannt',(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase())).join(', '))}${zeile('Lebt in',t?.k.join(', '))}${zeile('Herkunft',t?.h||s?.herkunft)}${zeile('Frisst',t&&NAHRUNG[t.nah])}<tbody id="lxwd"></tbody></table>
     ${t&&ARTEN[t.n]?`<div class="row" style="margin-top:4px"><button class="btn sun" data-go="arten-${esc(encodeURIComponent(tkey(t.n)))}">🔬 ${ARTEN[t.n].length} Arten und Unterarten anzeigen</button></div>`:''}
     ${t?`<div class="box wuss"><b>💡 Wusstest du?</b><br>${esc(t.fakt)}</div>`:''}
     <div id="vzlex"></div>
@@ -5289,6 +5353,7 @@ async function lexSeite(k){
   $('#lxs2').onclick=()=>{LS.set('neutier',{name,herkunft:t?.h||s?.herkunft||'',gruppe:t?.g||s?.gruppe||''});location.hash='sicht-neu'};
   $('#lxl').onclick=()=>aufListeDialog(name);
   if($('#vzlex'))vzLexAbschnitt(t?.n||name);
+  steckNetz(t?.w||name,t?.wiss).then(z=>{const b=$('#lxwd');if(b&&z)b.innerHTML=z}).catch(()=>{});
   const w=await wikiKurz(t?.w||name);const box=$('#wiki');if(!box)return;
   if(w){box.innerHTML=`<b>📖 Wikipedia</b><p style="margin:6px 0">${esc(w.text)}</p>${w.url?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Ganzen Artikel lesen</a>`:''}`;
     if(!foto&&w.bild&&$('#lxem'))$('#lxem').outerHTML=`<img src="${esc(w.bild)}" alt="">`}
