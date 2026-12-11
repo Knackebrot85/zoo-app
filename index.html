@@ -896,6 +896,7 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .saeulen i.o{background:var(--line)}
 .saeulen b{font-size:11px;color:var(--ink)}
 .nbaby{width:250px;border-color:#f3b6cc}
+.nbadge{display:inline-block;vertical-align:middle;margin-left:6px;background:#e7f3e8;color:#2f7a3d;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}
 .nbb{height:84px;display:grid;place-items:center;font-size:44px;background:linear-gradient(160deg,#fbd3e1,#f293b8);position:relative}
 .nbb img{height:72px;width:auto;object-fit:contain}.nbb .em{font-size:44px}
 .nk img{width:34px;height:34px;object-fit:contain}.nk .em{font-size:20px}
@@ -9084,7 +9085,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.91 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.92 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9875,7 +9876,7 @@ const NEWS_KAT={
 };
 // Stichworte: Die erste passende Kategorie gewinnt (Reihenfolge wichtig)
 const NEWS_WORT=[
-  ['baby',/geboren|geburt|nachwuchs|jungtier|jungtiere|\bbaby|babys|küken|kälbchen|\bkalb\b|fohlen|welpen|zwillinge|drillinge|getauft|\btaufe|aufzucht|geschlüpft|schlupf|jungvögel|frischling|kitz/i],
+  ['baby',/naissance|bébé|nouveau-né|est né|sont nés|nascit|cucciol|neonat|è nat[oai]|geboren|geburt|nachwuchs|jungtier|jungtiere|\bbaby|babys|küken|kälbchen|\bkalb\b|fohlen|welpen|zwillinge|drillinge|getauft|\btaufe|aufzucht|geschlüpft|schlupf|jungvögel|frischling|kitz/i],
   ['eroeff',/eröffn|neue[sn]? (anlage|gehege|haus|voliere|aquarium|bereich|welt|halle|spielplatz)|einweihung|eingeweiht|ab sofort (offen|zugänglich)|wiedereröffn/i],
   ['umbau',/umbau|baustelle|bauarbeiten|saniert|sanierung|renovier|neubau|spatenstich|erweiterung|erweitert|abriss|ausbau|grundstein|baugesuch|baubewilligung|bauprojekt|vorübergehend geschlossen/i],
   ['neu',/neuzugang|neuzugänge|eingezogen|zieht ein|ziehen ein|angekommen|ankunft|neue[rns]? (bewohner|tier|tiere|art)|neu im (zoo|tierpark|wildpark)|zugezogen|bekommt zuwachs|zuwachs/i],
@@ -9986,7 +9987,7 @@ function newsAktualisieren(o={}){
   if(newsLauf)return newsLauf;
   newsLauf=(async()=>{
     await vzLaden().catch(()=>null);   // Parks aus dem Verzeichnis müssen geladen sein
-    const ps=o.pid?[finde(o.pid)].filter(Boolean):newsParks().sort((a,b)=>(newsDB.stand[a.id]||0)-(newsDB.stand[b.id]||0));
+    const ps=o.pid?[finde(o.pid)||babyMenge().p.get(o.pid)].filter(Boolean):newsParks().sort((a,b)=>(newsDB.stand[a.id]||0)-(newsDB.stand[b.id]||0));
     const faellig=o.pid?ps:ps.filter(x=>o.jetzt||Date.now()-(newsDB.stand[x.id]||0)>NEWS_ALTER).slice(0,o.jetzt?20:12);
     const fw=new Set([...favs,...wunsch]);let neu=0,ok=0,i=0,fertig=0;
     const arbeiter=async()=>{while(i<faellig.length){const x=faellig[i++];
@@ -10000,6 +10001,8 @@ function newsAktualisieren(o={}){
       newsDB.stand[x.id]=g?Date.now():Date.now()-NEWS_ALTER+3600e3;
       fertig++;const st=$('#nst');if(st)st.textContent=`Suche News … ${fertig} von ${faellig.length} Parks`;
     }};
+    // 2.92: Tierbabys zuerst (bis 500 km), danach die Parks im eingestellten Umkreis
+    if(!o.pid){const b=await babySuche({jetzt:o.jetzt});neu+=b.neu;ok+=b.ok}
     await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
     if(!o.pid)newsDB.lauf=Date.now();newsSpar();
     return {neu,ok,zahl:faellig.length};
@@ -10012,11 +10015,12 @@ function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
 function newsZeile(i,mitPark){
   const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
   return `<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
-    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(i.titel)}</b><small>${[x?.name,i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(i.titel)}</b><small>${[x?.name,i.kat==='baby'?babyKmTxt(i.pid):'',i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
 }
 // Gleiche Meldung bei mehreren Parks nur einmal zeigen
-function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),ges=new Set();
-  return newsDB.items.filter(i=>{if(!pm.has(i.pid))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true})}
+function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),bm=babyMenge(),ges=new Set();
+  // 2.92: Tierbabys immer aus allen Parks bis 500 km (bm), die übrigen News nur aus dem eingestellten Umkreis
+  return newsDB.items.filter(i=>{if(!pm.has(i.pid)&&!(i.kat==='baby'&&(!bm.size||bm.has(i.pid))))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true})}
 // Startseite: Karussell «Neu in der Umgebung»
 function newsStartHtml(){
   const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,5);
@@ -10039,33 +10043,34 @@ function newsBild(i,gross){const t=newsTier(i.titel);if(t)return tierBild(t.n,t.
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
   const l=newsSichtbar().filter(i=>i.kat==='baby').slice(0,8);if(!l.length)return '';
-  return `<div class="sek"><h2>Tierbabys</h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
+  return `<div class="sek"><h2>Tierbabys <span class="nbadge">bis ${BABY_KM} km</span></h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
     return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
-      <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
+      <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,babyKmTxt(i.pid),newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
 }
 // Eigene Seite «News» (baby=true: Seite «Tierbabys»)
 function newsSeite(baby){
   baby=baby===true;const hs=baby?'#babys':'#news';
   seite(baby?'babys':'news',baby?'Tierbabys':'News aus den Parks');
-  const f=Object.assign({kat:[],park:''},LS.get('newsfilt',{}));
+  const f=Object.assign({kat:[],park:'',bkm:0},LS.get('newsfilt',{}));
   const alleN=newsSichtbar().filter(i=>baby?i.kat==='baby':i.kat!=='baby'),r=einst.newsKm||50;
   if(!alleN.some(i=>i.pid===f.park))f.park='';
   const nb=baby?0:newsSichtbar().filter(i=>i.kat==='baby').length;
-  const sicht=alleN.filter(i=>(baby||(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere'))&&(!f.park||i.pid===f.park));
+  const bkmOk=i=>!baby||!f.bkm||!pos||(babyMenge().get(i.pid)??1e9)<=f.bkm;   // 2.92: Tierbabys nach Distanz filtern
+  const sicht=alleN.filter(i=>(baby||(f.kat.length?f.kat.includes(i.kat):i.kat!=='andere'))&&(!f.park||i.pid===f.park)&&bkmOk(i));
   const zahl=k=>alleN.filter(i=>i.kat===k&&(!f.park||i.pid===f.park)).length;
   const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
   const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   $('#view').innerHTML=`
     <div class="fchips">
       <button class="chip" id="nfil">Filter${f.park||r!==50?' <span class="bad">•</span>':''}</button>
-      ${baby?'':`<button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
+      ${baby?(pos?[0,50,100,200].map(k=>`<button class="chip${(f.bkm||0)===k?' on':''}" data-bkm="${k}">${k?'bis '+k+' km':'Alle'}</button>`).join(''):''):`<button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
       ${nb?`<a class="chip nbchip" href="#babys">Tierbabys <span class="bad">${nb}</span></a>`:''}
       ${Object.entries(NEWS_KAT).filter(([k])=>k!=='baby').map(([k,v])=>`<button class="chip${f.kat.includes(k)?' on':''}" data-nkat="${k}">${v.n}${zahl(k)?` <span class="bad">${zahl(k)}</span>`:''}</button>`).join('')}`}
     </div>
     ${f.park?`<p class="muted" style="margin:0 0 8px">Nur: <b>${esc(finde(f.park)?.name||'')}</b> · <a href="#" id="npx">alle Parks</a></p>`:''}
     <div id="nliste" class="nliste">${sicht.length?sicht.slice(0,150).map(i=>newsZeile(i,true)).join('')
       :`<div class="leerbox">${tierBild(baby?'Luchs':'Erdmännchen',null)}<b>${newsDB.lauf?(baby?'Zurzeit keine Tierbabys':'Keine passenden News'):'Noch keine News geladen'}</b><p>Tippe auf «Jetzt aktualisieren».</p></div>`}</div>
-    ${(()=>{const np=newsParks(),zn=id=>alleN.filter(i=>i.pid===id).length;
+    ${baby?babyBox():(()=>{const np=newsParks(),zn=id=>alleN.filter(i=>i.pid===id).length;
       const l=[...np].sort((a,b)=>zn(b.id)-zn(a.id)||(a.km??1e9)-(b.km??1e9));
       return `<div class="vbox nbeob"><h3>Diese Parks beobachte ich</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${pos?`Im Umkreis von ${r} km, dazu Favoriten und Wunschliste.`:'Kein Standort: nur Favoriten und Wunschliste.'}${stand?' '+stand+'.':''}</p>
         ${l.slice(0,5).map(x=>`<div class="vz" data-go="park-${esc(encodeURIComponent(x.id))}">${miniBi(x)}<span class="t"><b>${esc(x.name)}</b><small>${zn(x.id)?zn(x.id)+(zn(x.id)===1?' Meldung':' Meldungen'):'keine neuen'}</small></span></div>`).join('')}
@@ -10076,6 +10081,7 @@ function newsSeite(baby){
     document.body.insertAdjacentHTML('beforeend',`<div class="sheet" role="dialog" aria-label="Filter"><div class="grab"></div><h3>Filter</h3>
       <p class="muted" style="margin:0">${pos?`Parks bis ${r} km, dazu deine Favoriten und deine Wunschliste.`:'Kein Standort: nur Favoriten und Wunschliste.'}</p>
       <label for="npk">Park</label><select id="npk"><option value="">Alle Parks</option>${mitNews.map(x=>`<option value="${esc(x.id)}"${f.park===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+      ${baby?`<p class="muted" style="font-size:13px">Tierbabys sucht die App immer in allen Parks bis ${BABY_KM} km. Der Umkreis unten gilt für die übrigen News.</p>`:''}
       <label for="nkm">Umkreis</label><select id="nkm">${[25,50,100,200].map(k=>`<option value="${k}"${k===r?' selected':''}>bis ${k} km</option>`).join('')}</select>
       <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 6 Stunden)</label>
       <p class="muted" style="font-size:13px">Quellen: Google News und die Websites der Parks. Die App ordnet die Meldungen nach Stichworten ein, das klappt nicht immer perfekt. Tippe auf eine Meldung, um den ganzen Artikel zu lesen.</p>
@@ -10088,15 +10094,16 @@ function newsSeite(baby){
   const npx=$('#npx');if(npx)npx.onclick=e=>{e.preventDefault();f.park='';LS.set('newsfilt',f);newsSeite(baby)};
   // Gesehen merken (für die Markierung «neu»)
   newsDB.gesehen=Date.now();LS.set('news',newsDB);
+  $$('[data-bkm]').forEach(b=>b.onclick=()=>{f.bkm=+b.dataset.bkm;LS.set('newsfilt',f);newsSeite(baby)});
   $$('[data-nkat]').forEach(b=>b.onclick=()=>{const k=b.dataset.nkat;f.kat=!k?[]:f.kat.includes(k)?f.kat.filter(x=>x!==k):[...f.kat,k];LS.set('newsfilt',f);newsSeite(baby)});
   $('#nak').onclick=async()=>{
     if(!navigator.onLine){toast('Offline: News können gerade nicht geladen werden.');return}
     const b=$('#nak');b.disabled=true;b.textContent='Suche läuft …';
-    const e=await newsAktualisieren({jetzt:true});
+    const e=baby?await babySuche({jetzt:true}):await newsAktualisieren({jetzt:true});   // 2.92: auf der Seite Tierbabys nur Tierbabys
     if(location.hash!==hs)return;
     newsSeite(baby);toast(e.ok?(e.neu?`${e.neu} neue Meldungen`:'Keine neuen Meldungen'):'News konnten nicht geladen werden. Später nochmals versuchen.');
   };
-  if(!newsDB.lauf&&navigator.onLine&&!newsLauf)$('#nak').click();   // erster Besuch: gleich suchen
+  if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf&&!babyLauf)$('#nak').click();   // erster Besuch: gleich suchen
 }
 // Park-Seite: News dieses Parks
 async function parkNews(id){
@@ -10115,8 +10122,111 @@ async function parkNews(id){
 }
 // Beim Start im Hintergrund (nach 6 Sekunden), wenn eingeschaltet und fällig
 function newsStart(){
-  setTimeout(()=>{if(einst.newsAuto===false||!navigator.onLine||Date.now()-(newsDB.lauf||0)<NEWS_ALTER)return;
-    newsAktualisieren().then(e=>{if(e.neu&&!location.hash.slice(1))home();else if(location.hash==='#news')newsSeite(false);else if(location.hash==='#babys')newsSeite(true)})},6000);
+  setTimeout(()=>{if(!navigator.onLine)return;
+    const normal=einst.newsAuto!==false&&Date.now()-(newsDB.lauf||0)>=NEWS_ALTER;
+    if(!normal&&Date.now()-(newsDB.blauf||0)<NEWS_ALTER)return;
+    (normal?newsAktualisieren():babySuche()).then(e=>{if(e.neu&&!location.hash.slice(1))home();else if(location.hash==='#news')newsSeite(false);else if(location.hash==='#babys')newsSeite(true)})},6000);
+}
+
+// ============================================================
+//   2.92: Tierbabys immer aus allen Parks im Umkreis von 500 km
+//   Fast alle Parks im Verzeichnis liegen so nah. Darum fragt die App nicht jeden Park einzeln ab,
+//   sondern sucht mit wenigen breiten Suchen (Deutsch, Französisch, Italienisch)
+//   und ordnet die Treffer über den Parknamen zu. Dazu prüft sie bei jedem Lauf 6 Parks einzeln.
+// ============================================================
+const BABY_KM=500;
+// [Suchwort, Sprache, Land]
+const BABY_SUCHEN=[
+  ['Zoo Nachwuchs','de','CH'],['Tierpark OR Wildpark Nachwuchs','de','CH'],
+  ['Zoo Nachwuchs','de','DE'],['Tierpark Nachwuchs','de','DE'],['Wildpark OR Tiergarten Nachwuchs','de','DE'],
+  ['Zoo geboren','de','DE'],['Tierbaby Zoo OR Tierpark','de','DE'],['Vogelpark OR Zoo Küken geschlüpft','de','DE'],
+  ['Zoo OR Tierpark Nachwuchs','de','AT'],
+  ['zoo naissance','fr','FR'],['zoo OR "parc animalier" naissance','fr','CH'],
+  ['zoo OR "parco faunistico" nascita OR cucciolo','it','IT']
+];
+// Alle Parks bis 500 km, egal welches Suchgebiet eingestellt ist (ohne Standort: alle bekannten Parks)
+//   Rückgabe: Map id → km (null ohne Standort); .p = Map id → Park
+let babyPC=null;
+function babyMenge(){
+  const v=vzParks();
+  if(babyPC&&babyPC.v===v&&babyPC.osm===osm&&babyPC.n===Object.keys(parks).length&&babyPC.pos===JSON.stringify(pos)&&babyPC.f===favs.length+'/'+wunsch.length)return babyPC.m;
+  const p=new Map();
+  [...v,...osm,...Object.values(parks)].forEach(x=>{if(x&&x.id&&x.lat!=null&&!p.has(x.id))p.set(x.id,x)});
+  const fw=new Set([...favs,...wunsch]),m=new Map();
+  p.forEach((x,id)=>{const km=pos?dist(pos,x):null;if(km==null||km<=BABY_KM||fw.has(id))m.set(id,km)});
+  m.p=p;babyPC={v,osm,n:Object.keys(parks).length,pos:JSON.stringify(pos),f:favs.length+'/'+wunsch.length,m};
+  return m;
+}
+function babyParks(){const m=babyMenge();return [...m.keys()].map(id=>({...m.p.get(id),km:m.get(id)}))}
+function babyKmTxt(pid){const k=pos?babyMenge().get(pid):null;return k==null?'':(k<10?k.toFixed(1):Math.round(k))+' km'}
+
+// Parkname im Titel finden
+const BABY_TYP=/(^| )(zoo|zoos|zolli|tierpark|wildpark|tiergarten|vogelpark|wildgehege|aquarium|vivarium|bioparc|parc|parco|tierwelt|falknerei|alpenzoo)( |$)/;
+const BABY_NICHT=new Set('museum garten botanischer stadtpark kurpark freizeitpark erlebnis abenteuer familienpark schloss wildgarten bergtierpark tiergehege vogelvoliere freilichtmuseum kleintierzuchtanlage sommerrodelbahn naturkunde staatlichen'.split(' '));
+const babyNorm=s=>' '+String(s||'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z0-9äöüéèàôçì]+/g,' ').trim()+' ';
+let babyIdx=null;
+function babyIndex(m){
+  if(babyIdx&&babyIdx.m===m)return babyIdx;
+  const voll=[],wort=new Map(),orte=new Set();
+  m.p.forEach(x=>{const o=babyNorm(x.ort).trim();if(o)orte.add(o)});
+  m.forEach((km,id)=>{const x=m.p.get(id);
+    const n=babyNorm((x.name||'').replace(/\(.*?\)/g,' ')).trim();if(n.length>=6&&n.includes(' '))voll.push([' '+n+' ',x]);
+    // einzelne Wörter nur, wenn sie genau zu einem Park gehören (z. B. «Hellabrunn», «Wilhelma»)
+    new Set(vzWorte(x.name).map(w=>babyNorm(w).trim())).forEach(w=>{if(w.length<5||BABY_NICHT.has(w))return;wort.set(w,wort.has(w)?null:x)});
+  });
+  voll.sort((a,b)=>b[0].length-a[0].length);   // längste (genaueste) Namen zuerst
+  return babyIdx={m,voll,wort,orte};
+}
+// Zu welchem Park gehört die Meldung? null = zu keinem
+function babyPark(titel){
+  const I=babyIndex(babyMenge()),t=babyNorm(titel);
+  for(const [n,x] of I.voll)if(t.includes(n))return x;
+  const typ=BABY_TYP.test(t);
+  for(const w0 of t.trim().split(' '))for(const w of [w0,w0.replace(/ler$/,'el'),w0.replace(/er$/,'')]){   // «Basler Zoo» → Basel
+    const x=I.wort.get(w);if(x&&(typ||!I.orte.has(w)))return x}
+  return null;
+}
+async function babyGoogle(q,hl,gl,tage){
+  const u=`https://news.google.com/rss/search?q=${encodeURIComponent(q+' when:'+tage+'d')}&hl=${hl}&gl=${gl}&ceid=${gl}:${hl}`;
+  const t=await newsText(u);return t?rssLesen(t):null;
+}
+// Suche: höchstens alle 6 Stunden (o.jetzt = sofort)
+let babyLauf=null;
+function babySuche(o={}){
+  if(babyLauf)return babyLauf;
+  if(!navigator.onLine||(!o.jetzt&&Date.now()-(newsDB.blauf||0)<NEWS_ALTER))return Promise.resolve({neu:0,ok:0});
+  babyLauf=(async()=>{
+    await vzLaden().catch(()=>null);
+    const m=babyMenge(),tage=newsDB.blauf?30:180;   // erster Lauf: ein halbes Jahr zurück
+    let neu=0,ok=0,i=0;
+    // 1) Breite Suchen, Treffer den Parks zuordnen
+    const arb=async()=>{while(i<BABY_SUCHEN.length){const [q,hl,gl]=BABY_SUCHEN[i++];
+      const l=await babyGoogle(q,hl,gl,tage);if(!l)continue;ok++;
+      const pp=new Map();
+      l.forEach(it=>{if(newsKat(it.titel)!=='baby')return;const x=babyPark(it.titel);if(!x)return;
+        if(!pp.has(x.id))pp.set(x.id,[]);pp.get(x.id).push(it)});
+      pp.forEach((v,id)=>{neu+=newsRein(id,v)})}};
+    await Promise.all([arb(),arb(),arb()]);
+    // 2) Jeweils 6 Parks einzeln, die am längsten nicht geprüften zuerst (alle Parks kommen der Reihe nach dran)
+    newsDB.bstand??={};
+    const nb=new Set(newsParks().map(x=>x.id));
+    const rot=[...m.keys()].filter(id=>!nb.has(id)).sort((a,b)=>(newsDB.bstand[a]||0)-(newsDB.bstand[b]||0)).slice(0,6);
+    let j=0;
+    const arb2=async()=>{while(j<rot.length){const id=rot[j++],x=m.p.get(id);
+      const l=await babyGoogle(newsSuchwort(x)+' (Nachwuchs OR geboren OR Jungtier OR Tierbaby OR naissance OR nascita)','de','CH',180);
+      if(l){ok++;newsDB.bstand[id]=Date.now();neu+=newsRein(id,l.filter(it=>newsKat(it.titel)==='baby'))}}};
+    await Promise.all([arb2(),arb2()]);
+    if(ok)newsDB.blauf=Date.now();newsSpar();
+    return {neu,ok};
+  })();
+  return babyLauf.finally(()=>{babyLauf=null});
+}
+// Box unten auf der Seite «Tierbabys»
+function babyBox(){
+  const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
+  const st=newsDB.blauf?' Stand '+new Date(newsDB.blauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':'';
+  return `<div class="vbox nbeob"><h3>So suche ich Tierbabys</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${pos?`Alle ${l.length} Parks im Umkreis von ${BABY_KM} km`:`Alle ${l.length} Parks im Verzeichnis (kein Standort)`}${la?' ('+esc(la)+')':''}, egal welches Suchgebiet eingestellt ist. Automatisch, höchstens alle 6 Stunden. Die übrigen News bleiben beim eingestellten Umkreis (${einst.newsKm||50} km).${st}</p>
+    <button class="btn alt" id="nak" style="width:100%;margin-top:10px">↻ Jetzt aktualisieren</button></div>`;
 }
 
 // ============================================================
