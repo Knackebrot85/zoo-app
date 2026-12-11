@@ -726,6 +726,17 @@ label.chk{font-weight:600;margin:0}
 .aktl .btn{border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);justify-content:flex-start;box-shadow:none;margin:0;width:100%}
 .aktl .btn:last-child{border-bottom:0}
 .aktl #edl{color:#c0392b}
+/* Karussell-Pfeile am PC (nur mit Maus sichtbar) */
+.karw{position:relative}
+.karw>.kpf{display:none}
+@media (hover:hover) and (pointer:fine){
+  .karw>.kpf{display:grid;place-items:center;position:absolute;top:calc(50% - 26px);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.18);cursor:pointer;z-index:3;opacity:0;transition:opacity .15s}
+  .karw:hover>.kpf:not([hidden]){opacity:1}
+  .karw>.kpf[hidden]{display:none}
+  .karw>.kpf.l{left:-6px}.karw>.kpf.r{right:-6px}
+  .karw>.kpf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .karus{cursor:grab}.karus.zieht{cursor:grabbing;scroll-snap-type:none}.karus.zieht *{pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -6412,6 +6423,32 @@ async function jahresrueckblick(){
 // ============================================================
 //   Tier-Quiz
 // ============================================================
+// --- Karussells am PC: Pfeile, Ziehen mit der Maus, Mausrad (2.47) ---
+function karusEinrichten(k){
+  if(k.dataset.kw)return;k.dataset.kw=1;
+  const w=document.createElement('div');w.className='karw';k.parentNode.insertBefore(w,k);w.appendChild(k);
+  const pf=(c,d)=>{const b=document.createElement('button');b.type='button';b.className='kpf '+c;b.setAttribute('aria-label',c==='l'?'Zurück':'Weiter');
+    b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${c==='l'?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+    b.onclick=e=>{e.stopPropagation();k.scrollBy({left:d*Math.max(200,k.clientWidth*.8),behavior:'smooth'})};w.appendChild(b);return b};
+  const l=pf('l',-1),r=pf('r',1);
+  const zeigen=()=>{l.hidden=k.scrollLeft<20;r.hidden=k.scrollLeft+k.clientWidth>=k.scrollWidth-20};
+  k.addEventListener('scroll',zeigen,{passive:true});setTimeout(zeigen,50);
+  // Mausrad: senkrechtes Drehen schiebt das Karussell zur Seite (nur wenn es noch weiter geht)
+  k.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey)return;
+    const max=k.scrollWidth-k.clientWidth;if(max<=0)return;
+    if((e.deltaY<0&&k.scrollLeft<=0)||(e.deltaY>0&&k.scrollLeft>=max-1))return;
+    e.preventDefault();k.scrollLeft+=e.deltaY},{passive:false});
+  // Ziehen mit der Maus (Klick bleibt ein Klick, wenn kaum bewegt)
+  k.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;karZug={k,x0:e.clientX,s0:k.scrollLeft,bewegt:false}});
+  k.addEventListener('click',e=>{if(k.dataset.gezogen){delete k.dataset.gezogen;e.stopPropagation();e.preventDefault()}},true);
+}
+// Ein gemeinsamer Zieh-Zustand für alle Karussells (Fenster-Ereignisse nur einmal angemeldet)
+let karZug=null;
+window.addEventListener('pointermove',e=>{const z=karZug;if(!z)return;const dx=e.clientX-z.x0;
+  if(!z.bewegt&&Math.abs(dx)>6){z.bewegt=true;z.k.classList.add('zieht')}
+  if(z.bewegt)z.k.scrollLeft=z.s0-dx});
+window.addEventListener('pointerup',()=>{const z=karZug;karZug=null;if(z&&z.bewegt){z.k.dataset.gezogen=1;z.k.classList.remove('zieht')}});
+new MutationObserver(()=>document.querySelectorAll('.karus:not([data-kw])').forEach(karusEinrichten)).observe(document.body,{childList:true,subtree:true});
 const mische=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function quizKlassisch(stufe,T){
   const F=[];
@@ -6922,7 +6959,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.46 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.47 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
