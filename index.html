@@ -61,12 +61,42 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--sky)}
 .hidden{display:none!important}
 
-/* Kopfzeile */
-header{position:sticky;top:0;z-index:1000;background:var(--bg);padding:calc(var(--safe-t) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
-header h1{font-size:22px;font-weight:900;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.back{border:0;background:none;color:var(--green);font-weight:800;font-size:17px;padding:8px 4px;min-height:44px;cursor:pointer}
+/* Kopfzeile (2.24): runder Zurück-Pfeil links, Titel in der Mitte, Haus rechts */
+header{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:calc(var(--safe-t) + 8px) 12px 8px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:60px}
+header h1{grid-column:2;font-size:18px;font-weight:900;margin:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Startseite: grosser Titel links (wie iPhone) */
+body.home header{grid-template-columns:1fr;border-bottom-color:transparent}
+body.home header h1{grid-column:1;text-align:left;font-size:26px;padding-left:4px}
+.hk{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.hk:active{transform:scale(.92)}
+.hk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.back{grid-column:1;grid-row:1}
+@media(prefers-color-scheme:dark){.hk{color:#9fd59a}}
+#home{grid-column:3;grid-row:1}
 main{padding:16px 16px calc(var(--safe-b) + 28px);max-width:var(--maxw);margin:0 auto}
 
+/* 2.24: Untere Navigationsleiste (Start, Nähe, Karte, Tiere, Mehr) */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(var(--safe-b) + 6px)}
+#tabbar .tab{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:800;color:var(--mute);border:0;background:none;padding:4px 0;min-height:52px;cursor:pointer}
+#tabbar .tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabbar .tab.on{color:var(--green)}
+@media(prefers-color-scheme:dark){#tabbar .tab.on{color:#7cc26a}}
+main{padding-bottom:calc(var(--safe-b) + 96px)!important}
+.toast{bottom:calc(var(--safe-b) + 84px)!important}
+/* 2.24: Einheitliche Strich-Symbole statt Emojis */
+svg.sy{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.btn svg.sy{width:20px;height:20px}
+.pk span svg.sy{width:24px;height:24px;color:var(--green)}
+.pk span{background:#e6efe9!important;border-color:transparent!important}
+@media(prefers-color-scheme:dark){.pk span{background:#2a3a32!important}.pk span svg.sy{color:#9fd59a}}
+.card .dot svg{width:24px;height:24px;color:#fff;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+summary svg.sy,label svg.sy,h2 svg.sy,h3 svg.sy,.pinfo p svg.sy{color:var(--green);margin-right:2px}
+@media(prefers-color-scheme:dark){summary svg.sy,label svg.sy,h2 svg.sy,h3 svg.sy,.pinfo p svg.sy{color:#9fd59a}}
+/* 2.24: Übersichtsseiten «Tiere» und «Mehr» */
+.hub{display:grid;gap:10px}
+.hub .card{align-items:center}
+.hub .card .dot{width:46px;height:46px;border-radius:13px}
+.hub .pf{margin-left:auto;color:var(--mute);font-size:22px}
 /* Startseite: Kacheln wie auf dem iPhone */
 .hero{border-radius:22px;padding:18px 20px;margin-bottom:22px;color:#fff;background:linear-gradient(135deg,#1f5f4a,#3f8a4b 60%,#c9a227);position:relative;overflow:hidden}
 .hero b{font-size:21px;font-weight:900;display:block}
@@ -121,15 +151,16 @@ img.fitbg{background-size:cover;background-position:center;background-repeat:no-
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
 .chip.na.on{background:#8a8f8c;border-color:#8a8f8c}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 16px;min-height:48px;font-weight:800;cursor:pointer;text-decoration:none;background:var(--green);color:#fff;text-align:center}
-.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
-.btn.red{background:var(--red)} .btn.blue{background:var(--sky)} .btn.sun{background:var(--sun);color:#2a2000}
+.btn.alt{background:var(--card);color:var(--green);border:1.5px solid var(--green)} /* 2.24: Zweitknopf weiss mit grünem Rand */
+@media(prefers-color-scheme:dark){.btn.alt{color:#9fd59a;border-color:#5b8f6b}}
+.btn.red{background:var(--red)} .btn.blue,.btn.sun{background:var(--green);color:#fff} /* 2.24: Gelb nur noch für Sterne */
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .row .btn{flex:1 1 130px}
 .muted{color:var(--mute);font-size:14px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
 h2{font-size:19px;margin:22px 0 8px;font-weight:900}
 h3{font-size:16px;margin:0 0 4px;font-weight:800}
-#map{height:calc(100vh - 150px);min-height:380px;border-radius:16px;border:1px solid var(--line)}
+#map{height:calc(100vh - 230px);min-height:380px;border-radius:16px;border:1px solid var(--line)}
 #pickmap{height:260px;border-radius:14px;border:1px solid var(--line)}
 label{display:block;font-weight:800;margin:14px 0 6px}
 input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
@@ -230,7 +261,7 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 @media print{
   @page{size:A4;margin:11mm 12mm}
   body{background:#fff;color:#1d2b24}
-  header,main,.toast{display:none!important}
+  header,main,.toast,#tabbar{display:none!important}
   #druck{display:block}
 }
 body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
@@ -488,10 +519,19 @@ label.chk{font-weight:600;margin:0}
 </head>
 <body>
 <header>
-  <button class="back hidden" id="back">‹ Zurück</button>
+  <button class="hk back hidden" id="back" aria-label="Zurück" title="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="title">Zoo &amp; Tierpark</h1>
+  <button class="hk hidden" id="home" aria-label="Startseite" title="Startseite"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/></svg></button>
 </header>
 <main id="view"></main>
+<!-- 2.24: Untere Navigationsleiste -->
+<nav id="tabbar" aria-label="Hauptbereiche">
+  <button class="tab" data-tab="" data-go=""><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>Start</button>
+  <button class="tab" data-tab="naehe" data-go="naehe"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Nähe</button>
+  <button class="tab" data-tab="karte" data-go="karte"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Karte</button>
+  <button class="tab" data-tab="tiere" data-go="tiere"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg>Tiere</button>
+  <button class="tab" data-tab="mehr" data-go="mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
+</nav>
 <div id="druck"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -900,6 +940,9 @@ let karte=null;
 function seite(name,titel){
   $('#title').textContent=titel;
   $('#back').classList.toggle('hidden',name==='home');
+  $('#home').classList.toggle('hidden',name==='home'); // 2.24: Haus-Knopf zur Startseite
+  document.body.classList.toggle('home',name==='home');
+  tabAktiv();
   if(karte){karte.remove();karte=null}
   window.scrollTo(0,0);
 }
@@ -908,6 +951,30 @@ function darstellung(){
   if(einst.darst!=='auto')document.body.classList.add('d-'+einst.darst);
   if(einst.kachel!=='auto')document.body.classList.add('k-'+einst.kachel);
 }
+
+// 2.24: Welcher Bereich der unteren Leiste ist gerade aktiv?
+function tabAktiv(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let t='mehr';
+  if(!h)t='';
+  else if(/^(naehe|liste)$/.test(h)||/^(park|info|link|bewerten|zt)-/.test(h))t='naehe';
+  else if(h==='karte')t='karte';
+  else if(/^(tiere|lex|album|albumpdf|sichtl|entd|quiz|jahr|sicht-neu|liste-neu)$/.test(h)||/^(lex|arten|tier|sicht|liste)-/.test(h))t='tiere';
+  $$('#tabbar .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+}
+// 2.24: Übersichtsseiten der unteren Leiste
+const HUB_TEXT={lex:'Alle Tiere, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
+  quiz:'Tierwissen spielerisch testen',jahr:'Dein Jahr in Zahlen und Bildern',suche:'Park mit Namen oder Ort finden',neu:'Fehlenden Park selbst eintragen',
+  bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
+  stat:'Zahlen zu deinen Ausflügen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
+function hubKarte(k){const x=KACHELN.find(y=>y[0]===k);if(!x)return'';
+  return `<div class="card" data-go="${k}"><div class="dot" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
+function hubSeite(titel,gruppen){
+  seite('hub',titel);
+  $('#view').innerHTML=gruppen.map(([g,ks])=>`${g?`<h2>${g}</h2>`:''}<div class="hub">${ks.map(hubKarte).join('')}</div>`).join('');
+}
+const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
+const mehrSeite=()=>hubSeite('Mehr',[['Parks',['suche','neu']],['Meine Ausflüge',['bew','log','wunsch','fav','rang','stat']],['App',['pdf','einst','hilfe']]]);
 
 // --- Startseite ---
 // Kacheln in der gespeicherten Reihenfolge (neue Kacheln kommen hinten dazu)
@@ -1326,7 +1393,7 @@ async function park(id){
     </div>
     <div class="row">
       <button class="btn sun" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
-      <button class="btn" data-go="besuch-neu-${esc(id)}">📓 Besuch eintragen</button>
+      <button class="btn alt" data-go="besuch-neu-${esc(id)}">📓 Besuch eintragen</button>
     </div>
     <div class="box pinfo">
       ${x.adresse?`<p>🏠 <span>${esc(x.adresse)}</span></p>`:''}
@@ -6121,7 +6188,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.23 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.24 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6456,6 +6523,116 @@ function linkWartetBox(pid){
 }
 document.addEventListener('click',e=>{if(e.target.id==='lwx'){LS.set('linkWartet',null);$('#lwbox')?.remove()}});
 
+// ============================================================
+//   2.24: Einheitliche Strich-Symbole statt Emojis bei Knöpfen und Menüs
+//   (Tier-Emojis und Tierbilder bleiben bunt)
+// ============================================================
+const SYP={
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+ save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+ doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ checkbox:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',
+ square:'<rect x="4" y="4" width="16" height="16" rx="3"/>',
+ image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/>',
+ users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2.3 5 5.5"/>',
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+ starf:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/>',
+ map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.3-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.5L20 16M20 20v-4h-4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ share:'<path d="M12 15V3M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v8h14v-8"/>',
+ print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ paw:'<circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6M9 10h6"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ family:'<circle cx="8" cy="6.5" r="2.5"/><circle cx="16" cy="6.5" r="2.5"/><path d="M4 20v-6a4 4 0 0 1 8 0M12 14a4 4 0 0 1 8 0v6"/>',
+ repeat:'<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
+ books:'<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.5-1 2 15.5-3.5 1z"/>',
+ compass:'<path d="M3 11l18-8-8 18-2-8z"/>',
+ download:'<path d="M12 3v12M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
+ notebook:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+ unlock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.7-1.5"/>',
+ key:'<circle cx="8" cy="14" r="4"/><path d="M11 11l9-9M17 5l2.5 2.5M14.5 7.5l2 2"/>',
+ up:'<path d="M12 20V4M6 10l6-6 6 6"/>',
+ micro:'<path d="M9 3h4l-1 6h-2z"/><path d="M11 9v3M6 21h12M8 21a6 6 0 0 1 4-10.5 6 6 0 0 1 6 6"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+ redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+ ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ ticket:'<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z" transform="translate(0 -1)"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+ robot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
+ tree:'<path d="M12 3l6 8h-3l4 6H5l4-6H6z"/><path d="M12 17v4"/>',
+ sad:'<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 16.5a5 5 0 0 1 7 0"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+ sprout:'<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3.5 2.5-6 7-6 0 4-3 6-7 6z"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ sort:'<path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+ heartf:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ tool:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5L17 4l3 3-2.5 2.5"/>',
+ folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>',
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/>',
+ car:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/>',
+ wave:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v7M14 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.5-1.6L8 15"/>',
+ palette:'<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+ bino:'<circle cx="7" cy="15.5" r="3.5"/><circle cx="17" cy="15.5" r="3.5"/><path d="M10.5 15.5h3M4.2 13.5L7 6h3v7M19.8 13.5L17 6h-3v7"/>'
+};
+// Emoji → Symbol (Varianten mit/ohne Zusatzzeichen FE0F)
+const SYM={'🗑':'trash','📷':'camera','📸':'camera','➕':'plus','🌐':'globe','✓':'check','✅':'check','📋':'clip','💾':'save','📄':'doc','📃':'doc','✏':'edit','✍':'edit',
+ '☑':'checkbox','⬜':'square','◻':'square','🖼':'image','👥':'users','👤':'user','✕':'x','✗':'x','❌':'x','🔎':'search','🔍':'search','⭐':'starf','☆':'star','🗺':'map',
+ '🔄':'refresh','🔁':'repeat','🔗':'link','📤':'share','🖨':'print','📍':'pin','🐾':'paw','📖':'book','📲':'phone','📱':'phone','👪':'family','👨‍👩':'family','👨‍👩‍👧':'family','📚':'books',
+ '🧭':'compass','📥':'download','📓':'notebook','🕒':'clock','☀':'sun','🔐':'lock','🔒':'lock','🔓':'unlock','🔑':'key','⬆':'up','🔬':'micro','↺':'undo','↩':'undo','↻':'redo',
+ '🚫':'ban','📞':'tel','🎟':'ticket','🤖':'robot','🏞':'tree','😕':'sad','⚙':'gear','🌱':'sprout','🎯':'target','🏳':'flag','↕':'sort','💚':'heartf','🤍':'heart',
+ '📅':'cal','📆':'cal','🗓':'cal','👁':'eye','👀':'eye','◀':'left','🎲':'dice','✨':'spark','🏆':'trophy','💬':'chat','🔧':'tool','🛠':'tool','📂':'folder','📁':'folder','🎨':'palette',
+ 'ℹ':'info','🏠':'home','🚗':'car','👋':'wave','🔭':'bino','🌍':'globe','🌎':'globe','🧾':'doc','📎':'link','🖊':'edit'};
+const symSvg=n=>`<svg class="sy" viewBox="0 0 24 24" aria-hidden="true">${SYP[n]}</svg>`;
+// Längste Emojis zuerst prüfen (z. B. Familie vor Person)
+const SYM_K=Object.keys(SYM).sort((a,b)=>b.length-a.length);
+function symErsetzen(el){
+  // Erstes Textstück im Element suchen (überspringt leere Zeilen)
+  let t=el.firstChild;while(t&&t.nodeType===3&&!t.nodeValue.trim())t=t.nextSibling;
+  if(!t||t.nodeType!==3)return;
+  const v=t.nodeValue.replace(/^\s+/,'');
+  const k=SYM_K.find(e=>v.startsWith(e));if(!k)return;
+  const rest=v.slice(k.length).replace(/^️/,'');
+  const s=document.createElement('span');s.innerHTML=symSvg(SYM[k]);
+  el.insertBefore(s.firstChild,t);
+  t.nodeValue=rest.trim()?' '+rest.replace(/^\s+/,''):'';
+}
+// Wo Symbole ersetzt werden: Knöpfe, Chips, Menüs, Überschriften, Beschriftungen
+const SYM_SEL='.btn,.chip,.pk>span,summary,summary>span,label,h2,h3,.card .dot,.tag,.pinfo p,.dlgbox b,.sortz label,.menue,.tab';
+function symAlle(root){
+  if(!root||root.nodeType!==1||root.closest('#druck'))return;
+  if(root.matches(SYM_SEL))symErsetzen(root);
+  root.querySelectorAll(SYM_SEL).forEach(symErsetzen);
+}
+new MutationObserver(ms=>{for(const m of ms){
+  if(m.type==='characterData'){const p=m.target.parentElement;if(p&&p.matches(SYM_SEL))symErsetzen(p);continue}
+  m.addedNodes.forEach(n=>{if(n.nodeType===1)symAlle(n);else if(n.nodeType===3&&n.parentElement?.matches(SYM_SEL))symErsetzen(n.parentElement)});
+}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
@@ -6478,10 +6655,11 @@ function route(){
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
-  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe}[h]||home)();
+  ({suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe,tiere:tiereSeite,mehr:mehrSeite}[h]||home)();
 }
 window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
+$('#home').onclick=()=>{location.hash=''}; // 2.24: direkt zur Startseite
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();const z=g.dataset.go;if(location.hash==='#'+z)route();else location.hash=z;return}
   const p=e.target.closest('[data-park]');if(p){location.hash='park-'+encodeURIComponent(p.dataset.park);return}
