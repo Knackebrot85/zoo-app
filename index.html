@@ -618,6 +618,7 @@ label.chk{font-weight:600;margin:0}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="lexikon-mehr.js"></script>
 <script>
 {
 /* ============================================================
@@ -2833,7 +2834,29 @@ TIERDATEN.push(
  {n:'Beluga',e:'🐋',g:'Säugetier',k:['Arktis','Meer'],h:'Exotisch',nah:'Fisch',w:'Weißwal',a:['weisswal','weißwal'],fakt:'Er ist ganz weiss und macht so viele Pfeif- und Zwitscherlaute, dass man ihn «Kanarienvogel des Meeres» nennt.'}
 );
 
-const lexFinde=n=>{const k=tkey(n);return TIERDATEN.find(t=>tkey(t.n)===k||t.a?.includes(k))};
+// ============================================================
+//   2.28: Grosses Lexikon. Zusätzliche Tiere stehen in lexikon-mehr.js (window.LEXMEHR)
+//   Aufbau pro Tier: [Name, Symbol, Gruppe, Lebt in, Herkunft, Nahrung, Wissenschaftlich, Wusstest du?, Pfad Tierwelt, andere Namen]
+//   Kürzel: Gruppe S/V/R/A/F/I/W · Lebt in E F A N S U K T M · Herkunft E/U/X · Nahrung F P A I S K
+//   LEXALIAS: anderer Name → bestehendes Tier (z. B. «Europäischer Uhu» → Uhu)
+// ============================================================
+const LXG={S:'Säugetier',V:'Vogel',R:'Reptil',A:'Amphibie',F:'Fisch',I:'Insekt',W:'Wirbellose'},
+  LXK={E:'Europa',F:'Afrika',A:'Asien',N:'Nordamerika',S:'Südamerika',U:'Australien',K:'Arktis',T:'Antarktis',M:'Meer'},
+  LXH={E:'Einheimisch',U:'Europa',X:'Exotisch'},
+  LXN={F:'Fleisch',P:'Pflanzen',A:'Allesfresser',I:'Insekten',S:'Fisch',K:'Kleintiere'};
+(function lexMehrLaden(){
+  const da=new Set(TIERDATEN.map(t=>tkey(t.n)));
+  // andere Namen an bestehende Tiere hängen
+  Object.entries(window.LEXALIAS||{}).forEach(([a,z])=>{const t=TIERDATEN.find(x=>tkey(x.n)===tkey(z));if(t){t.a=t.a||[];if(!t.a.includes(tkey(a)))t.a.push(tkey(a))}});
+  (window.LEXMEHR||[]).forEach(r=>{const [n,e,g,k,h,nah,wiss,fakt,p,a]=r;if(da.has(tkey(n)))return;da.add(tkey(n));
+    TIERDATEN.push({n,e:e||'🐾',g:LXG[g]||'Wirbellose',k:[...(k||'')].map(c=>LXK[c]).filter(Boolean),h:LXH[h]||'',nah:LXN[nah]||'',
+      w:wiss&&!/forma|domest/.test(wiss)?wiss:n,wiss:wiss||'',fakt:fakt||'',a:(a||[]).map(tkey),pfad:p||'',mehr:true})});
+})();
+// Nachschlagen über ein Verzeichnis (schnell, auch bei vielen tausend Tieren)
+let LEXIDX=null,LEXIDXN=0;
+const lexFinde=n=>{if(!LEXIDX||LEXIDXN!==TIERDATEN.length){LEXIDX=new Map();LEXIDXN=TIERDATEN.length;
+    TIERDATEN.forEach(t=>{const k=tkey(t.n);if(!LEXIDX.has(k))LEXIDX.set(k,t);(t.a||[]).forEach(x=>{if(!LEXIDX.has(x))LEXIDX.set(x,t)})})}
+  return LEXIDX.get(tkey(n))};
 // ============================================================
 //   Tierwelt (nach Romans Struktur): Tiergruppe → Untergruppe → Kategorie → Tierart
 //   Aufbau: [Tiergruppe, Symbol, Stamm, Klasse=Untergruppe?, [[Untergruppe, Symbol, [[Kategorie, Symbol, 'Tier, Tier, …'], …]], …]]
@@ -2929,6 +2952,18 @@ const TIERWELT=[
 const TWPFAD={},TWORD={};let twNr=0;
 TIERWELT.forEach(([g,gi,stamm,klU,ul])=>ul.forEach(([u,ui,kl])=>kl.forEach(([k,ki,tiere])=>{const nr=twNr++;
   String(tiere).split(',').map(s=>s.trim()).filter(Boolean).forEach(n=>{TWPFAD[tkey(n)]={g,gi,u,ui,k,ki,stamm,klasse:klU?u:g,nr}})})));
+// 2.28: zusätzliche Tiere in die Tierwelt einordnen
+(function lexMehrPfade(){
+  const GI={'Haustierformen':'🐄'};
+  TIERDATEN.forEach(t=>{if(!t.mehr||!t.pfad||TWPFAD[tkey(t.n)])return;
+    const [g,u,k]=t.pfad.split('|');let G=TIERWELT.find(x=>x[0]===g);
+    if(!G){G=[g,GI[g]||'🐾','',false,[]];TIERWELT.push(G)}
+    let U=G[4].find(x=>x[0]===u);if(!U){U=[u,G[1],[]];G[4].push(U)}
+    let K=U[2].find(x=>x[0]===(k||u));if(!K){K=[k||u,U[1],''];U[2].push(K)}
+    K[2]=K[2]?K[2]+','+t.n:t.n;
+    let nr=TWORD[g+'|'+u+'|'+K[0]];if(nr==null)nr=TWORD[g+'|'+u+'|'+K[0]]=1000+twNr++;
+    TWPFAD[tkey(t.n)]={g,gi:G[1],u,ui:U[1],k:K[0],ki:K[1],stamm:G[2],klasse:G[3]?u:g,nr}});
+})();
 // Tiere ohne Eintrag (z. B. selbst erfasste) landen bei ihrer bisherigen Gruppe unter «Weitere»
 const TWALT={Säugetier:'Säugetiere',Vogel:'Vögel',Reptil:'Reptilien',Amphibie:'Amphibien',Fisch:'Fische',Insekt:'Gliederfüsser',Wirbellose:'Weitere Wirbellose'};
 function twPfad(t){
@@ -4564,6 +4599,7 @@ function vzLaden(){
     d.proS=d.s.map(()=>[]);d.proT=d.t.map(()=>[]);
     d.n.forEach((n,i)=>{d.proS[n[0]].push(i);d.proT[n[1]].push(i)});
     d.key=new Map();d.t.forEach((t,i)=>[t[0],...t[1]].forEach(n=>{const k=tkey(n);if(!d.key.has(k))d.key.set(k,i)}));
+    d.t.forEach(t=>{if(!t[8]){const L=lexFinde(t[0])||t[1].map(lexFinde).find(Boolean);if(L)t[8]=L.n}});  // 2.28
     d.lex=new Map();d.t.forEach((t,i)=>{if(t[8]){const k=tkey(t[8]);if(!d.lex.has(k))d.lex.set(k,[]);d.lex.get(k).push(i)}});
     VZ=d;return d}).catch(()=>{vzLaedt=null;return null});
   return vzLaedt;
