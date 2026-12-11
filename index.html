@@ -97,6 +97,63 @@ summary svg.sy,label svg.sy,h2 svg.sy,h3 svg.sy,.pinfo p svg.sy{color:var(--gree
 .hub .card{align-items:center}
 .hub .card .dot{width:46px;height:46px;border-radius:13px}
 .hub .pf{margin-left:auto;color:var(--mute);font-size:22px}
+/* 2.25: Neue Startseite */
+.hzahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.hzahl button{border:0;border-radius:14px;padding:8px 6px;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.hzahl button b{display:block;font-size:24px;line-height:1.1;font-weight:900}
+.hzahl button:active{transform:scale(.96)}
+.hsuch{position:relative;margin:0 0 18px}
+.hsuch input{padding:14px 16px 14px 48px;border-radius:16px;font-size:17px;min-height:54px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hsuch>svg{position:absolute;left:16px;top:27px;transform:translateY(-50%);width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;z-index:1;pointer-events:none}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 6px}
+.qa button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-weight:800;font-size:12.5px;line-height:1.2;color:var(--ink);padding:0;cursor:pointer;text-align:center}
+.qa .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.qa .ic svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qa button:active .ic{transform:scale(.92)}
+.sek{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 10px}
+.sek h2{margin:0}
+.sek a{font-weight:800;color:var(--green);text-decoration:none;font-size:15px;white-space:nowrap}
+@media(prefers-color-scheme:dark){.sek a{color:#9fd59a}}
+.karus{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.karus::-webkit-scrollbar{display:none}
+.pkarte{flex:none;width:210px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;scroll-snap-align:start}
+.pkarte .bild{height:108px;display:grid;place-items:center;font-size:46px;background-size:cover;background-position:center;position:relative}
+.pkarte .bild .km{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:#1d2a24;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800}
+.pkarte .tx{padding:10px 12px 12px}
+.pkarte .tx b{display:block;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkarte .tx span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leer{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:16px;color:var(--mute);font-size:15px}
+.leer .btn{margin-top:10px;width:100%}
+@media(min-width:700px){.pkarte{width:240px}.qa{max-width:520px}}
+/* 2.25: Eingabefelder mit grünem Rand statt schwarzem Rahmen */
+input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,95,74,.15)}
+/* 2.25: Willkommen (3 Bildschirme zum Wischen) */
+.wk{position:fixed;inset:0;z-index:5000;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--safe-t) + 8px) 0 calc(var(--safe-b) + 16px)}
+.wkskip{align-self:flex-end;margin-right:12px;border:0;background:none;color:var(--mute);font:inherit;font-weight:800;padding:10px;min-height:44px;cursor:pointer}
+.wkband{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wkband::-webkit-scrollbar{display:none}
+.wkseite{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+.wkbild{width:min(78vw,340px);aspect-ratio:1;border-radius:32px;background:#0e1813 center/cover no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.18);margin-bottom:28px}
+.wkseite h2{font-size:28px;margin:0 0 10px}
+.wkseite p{font-size:17px;color:var(--mute);max-width:360px;margin:0;line-height:1.5}
+.wkfuss{padding:0 24px;max-width:480px;width:100%;margin:0 auto}
+.wkpunkte{display:flex;justify-content:center;gap:8px;margin:16px 0 18px}
+.wkpunkte i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .2s,background .2s;cursor:pointer}
+.wkpunkte i.on{width:24px;background:var(--green)}
+#wkknopf{display:grid;gap:10px}
+#wkknopf .btn{width:100%;min-height:54px;font-size:17px}
+@media(max-height:640px){.wkbild{width:min(60vw,240px);margin-bottom:16px}.wkseite h2{font-size:24px}}
+/* 2.25: Hilfe nach Themen */
+.hthema{margin:0 0 6px}
+.hth{display:flex;align-items:center;gap:10px}
+.hic{width:34px;height:34px;border-radius:10px;background:var(--green);display:grid;place-items:center;flex:none}
+.hic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.hfrage{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px;overflow:hidden}
+.hfrage>summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:800;position:relative;min-height:52px}
+.hfrage>summary::-webkit-details-marker{display:none}
+.hfrage>summary::after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.4px solid var(--mute);border-bottom:2.4px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.hfrage[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.hfrage>div{padding:0 16px 14px;color:var(--ink);line-height:1.5}
 /* Startseite: Kacheln wie auf dem iPhone */
 .hero{border-radius:22px;padding:18px 20px;margin-bottom:22px;color:#fff;background:linear-gradient(135deg,#1f5f4a,#3f8a4b 60%,#c9a227);position:relative;overflow:hidden}
 .hero b{font-size:21px;font-weight:900;display:block}
@@ -976,6 +1033,56 @@ function hubSeite(titel,gruppen){
 const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
 const mehrSeite=()=>hubSeite('Mehr',[['Parks',['suche','neu']],['Meine Ausflüge',['bew','log','wunsch','fav','rang','stat']],['App',['pdf','einst','hilfe']]]);
 
+// ============================================================
+//   2.25: Neue Startseite mit Inhalten
+// ============================================================
+const SCHNELL_STD=['naehe','bew','entd','log'];
+const SCHNELL_KURZ={bew:'Bewertungen',jahr:'Rückblick',naehe:'In der Nähe'};
+function schnellKnoepfe(){return (einst.schnell&&einst.schnell.length===4?einst.schnell:SCHNELL_STD).filter(k=>KACHELN.some(x=>x[0]===k))}
+// Kleine Park-Karte zum Wischen (Karussell)
+function parkKarteKlein(x,unter){
+  const a=ART[x.art]||ART.andere;
+  return `<div class="pkarte" data-park="${esc(x.id)}"><div class="bild" style="background-color:${a.farbe}" data-pbild="${esc(x.id)}">${a.ic}${x.km!=null?`<span class="km">${km(x.km)}</span>`:''}</div>
+    <div class="tx"><b>${esc(x.name)}</b><span>${esc(unter||[a.name,x.ort].filter(Boolean).join(' · '))}</span></div></div>`;
+}
+function home(){
+  seite('home','Zoo & Tierpark');
+  const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
+  const sb=startBalken();
+  // Parks in der Nähe (nur mit Standort)
+  const nah=pos?alle().filter(x=>x.km!=null&&x.km<=Math.max(einst.radius||25,25)&&zeigbar(x)).slice(0,10):[];
+  // Zuletzt besucht: jeder Park nur einmal, neuester Besuch zuerst
+  const gesehen=new Set(),letzte=[];
+  [...besuche].sort((p,q)=>q.datum.localeCompare(p.datum)).forEach(v=>{if(!gesehen.has(v.park)){gesehen.add(v.park);const x=finde(v.park);if(x)letzte.push([x,v])}});
+  const wl=wunsch.map(finde).filter(Boolean);
+  $('#view').innerHTML=`
+    <div class="hero${sb?' bild':''}${sb&&istStreifen()?' strip':''}"${sb?` style="--hb:url('${sb}')"`:''}>
+      <b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b>
+      <div class="hzahl">
+        <button data-go="bew"><b>${nb}</b>bewertet</button>
+        <button data-go="log"><b>${besuche.length}</b>${besuche.length===1?'Besuch':'Besuche'}</button>
+        <button data-go="wunsch"><b>${wunsch.length}</b>Wunschliste</button>
+      </div>
+      <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
+    <form id="hs" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="hq" type="search" enterkeyhint="search" placeholder="Park suchen oder Link einfügen" autocomplete="off"></div></form>
+    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
+    <div class="sek"><h2>In deiner Nähe</h2>${pos?'<a href="#naehe">Alle ›</a>':''}</div>
+    ${!pos?`<div class="leer">Noch kein Standort. Dann zeigen wir dir hier die Parks in deiner Nähe.<button class="btn" data-go="naehe">Standort erlauben</button></div>`
+      :nah.length?`<div class="karus">${nah.map(x=>parkKarteKlein(x)).join('')}</div>`
+      :`<div class="leer">Keine Parks im Umkreis von ${Math.max(einst.radius||25,25)} km gefunden.<button class="btn alt" data-go="naehe">Umkreis vergrössern</button></div>`}
+    <div class="sek"><h2>Zuletzt besucht</h2>${letzte.length?'<a href="#log">Logbuch ›</a>':''}</div>
+    ${letzte.length?`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH'))).join('')}</div>`
+      :'<div class="leer">Noch kein Besuch. Öffne einen Park und tippe auf «Besuch eintragen».</div>'}
+    <div class="sek"><h2>Auf der Wunschliste</h2>${wl.length?'<a href="#wunsch">Alle ›</a>':''}</div>
+    ${wl.length?`<div class="karus">${wl.slice(0,10).map(x=>parkKarteKlein(x)).join('')}</div>`
+      :'<div class="leer">Noch leer. Tippe bei einem Park auf das Herz «Wunsch».</div>'}
+`;
+  // Eigene Titelbilder der Parks in die Karten laden
+  $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.firstChild.textContent=''}});
+  tippSuche($('#hq'));
+  $('#hs').onsubmit=e=>{e.preventDefault();$('#hq').blur();const q=$('#hq').value.trim();if(q&&istLink(q)){$('#hq').value='';linkStart(q);return}if(q){LS.set('parksuche',q);location.hash='suche'}};
+}
+
 // --- Startseite ---
 // Kacheln in der gespeicherten Reihenfolge (neue Kacheln kommen hinten dazu)
 function kachelListe(){
@@ -986,23 +1093,38 @@ function kachelListe(){
 let kEdit=false;
 // Willkommen: beim ersten Start kurz erklären, was die App kann
 const EINFACH_K=['naehe','suche','karte','bew','log','entd','lex','einst'];
+// 2.25: Willkommen als 3 Bildschirme zum Wischen (wie bei neuen Apps)
+const WILLK=[
+  ['tierbilder/T/giraffe.webp','Parks finden','Zoos, Tierparks und Vogelparks in deiner Nähe, auf der Karte oder mit der Suche.'],
+  ['tierbilder/T/koenigspinguin.webp','Bewerten und erinnern','Bewerte jeden Park nach deinen Kriterien und halte deine Besuche im Logbuch fest.'],
+  ['tierbilder/T/fuchs.webp','Tiere entdecken','Listen zum Abhaken, Tier-Album, Quiz und Entdecker-Pass für die ganze Familie.']
+];
 function willkommen(){
-  const d=dialog(`<h3 style="margin-top:0;font-size:22px">👋 Willkommen!</h3>
-    <p>Mit dieser App findest und bewertest du Zoos und Tierparks und entdeckst ihre Tiere.</p>
-    <div style="display:grid;gap:10px;margin:12px 0">
-      <div><b>1️⃣ Park finden</b><br><span class="muted">«In der Nähe», «Suchen» oder «Karte»</span></div>
-      <div><b>2️⃣ Bewerten</b><br><span class="muted">Park öffnen → «Jetzt bewerten». Der Besuch kommt automatisch ins Logbuch.</span></div>
-      <div><b>3️⃣ Tiere entdecken</b><br><span class="muted">«Entdecker»: Liste für den Zoo machen und abhaken. «Tierwelt»: alles über die Tiere.</span></div>
-    </div>
-    <p style="font-weight:800;margin-bottom:6px">Wie viele Kacheln möchtest du sehen?</p>
-    <div class="row" style="margin-top:0"><button class="btn" id="wke">🌱 Einfach (8 Kacheln)</button><button class="btn alt" id="wka">Alle 19 Kacheln</button></div>
-    <p class="muted" style="margin:8px 0 0">Ändern kannst du das jederzeit mit «✏️ Kacheln anordnen» unten auf der Startseite. Dieses Fenster findest du wieder unter Hilfe.</p>`);
-  const zu=aus=>{einst.kAus=aus;einst.kSeiten=null;LS.set('willk',1);spar();d.remove();if(!location.hash)home()};
-  d.querySelector('#wke').onclick=()=>zu(KACHELN.map(k=>k[0]).filter(k=>!EINFACH_K.includes(k)));
-  d.querySelector('#wka').onclick=()=>zu([]);
-  d.onclick=e=>{if(e.target===d){LS.set('willk',1);d.remove()}};
+  document.querySelector('.wk')?.remove();
+  const o=document.createElement('div');o.className='wk';
+  o.innerHTML=`<button class="wkskip" id="wkskip">Überspringen</button>
+    <div class="wkband" id="wkband">${WILLK.map(([b,t,x],i)=>`<section class="wkseite"><div class="wkbild" style="background-image:url('${b}')"></div>
+      <h2>${t}</h2><p>${x}</p></section>`).join('')}</div>
+    <div class="wkfuss"><div class="wkpunkte">${WILLK.map((_,i)=>`<i data-wkp="${i}"></i>`).join('')}</div>
+      <div id="wkknopf"></div></div>`;
+  document.body.append(o);
+  const band=o.querySelector('#wkband'),zu=()=>{LS.set('willk',1);o.remove();if(!location.hash.slice(1))home()};
+  let akt=-1;
+  const zeig=i=>{if(i===akt)return;akt=i;
+    o.querySelectorAll('[data-wkp]').forEach((p,j)=>p.classList.toggle('on',j===i));
+    o.querySelector('#wkknopf').innerHTML=i<WILLK.length-1
+      ?'<button class="btn" id="wkweiter">Weiter</button>'
+      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>';
+    const w=o.querySelector('#wkweiter');if(w)w.onclick=()=>band.scrollTo({left:band.clientWidth*(i+1),behavior:'smooth'});
+    const l=o.querySelector('#wklos');if(l)l.onclick=zu;
+    const r=o.querySelector('#wkort');if(r)r.onclick=async()=>{r.disabled=true;r.textContent='Bitte warten …';try{await ortung()}catch(e){}zu()};
+  };
+  band.addEventListener('scroll',()=>zeig(Math.round(band.scrollLeft/band.clientWidth)),{passive:true});
+  o.querySelectorAll('[data-wkp]').forEach(p=>p.onclick=()=>band.scrollTo({left:band.clientWidth*+p.dataset.wkp,behavior:'smooth'}));
+  o.querySelector('#wkskip').onclick=zu;
+  zeig(0);
 }
-function home(){
+function homeKacheln(){
   seite('home','Zoo & Tierpark');
   const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
   $('#view').innerHTML=`
@@ -6071,7 +6193,7 @@ function neuPark(id){
 
 // --- Einstellungen ---
 // Bereiche der Einstellungen (eigene Unterseiten)
-const EBER=[['darst','🎨','Darstellung','Gerät, Kachelgrösse, Kacheln, App-Icon, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
+const EBER=[['darst','🎨','Darstellung','Gerät, Schnellknöpfe, App-Icon, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
   ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
   ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
 // Gibt es schon ein Admin-System? (neues SQL läuft und man ist angemeldet)
@@ -6134,9 +6256,10 @@ function einstellungen(ber){
     <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
-    <label>Kachelgrösse</label>${wahl('kachel',[['auto','Automatisch'],['klein','Klein'],['mittel','Mittel'],['gross','Gross']])}
-    <label>Kacheln auf der Startseite</label>${wahl('kAnord',[['liste','⬇️ Untereinander (scrollen)'],['seiten','↔️ Seiten zum Wischen (wie iPhone)']])}
-    <div class="row"><button class="btn alt" id="kreset">Kacheln: ursprüngliche Reihenfolge, alle zeigen</button></div>
+    <label>Schnellknöpfe auf der Startseite</label>
+    <p class="muted" style="margin:0 0 8px">Diese 4 Knöpfe stehen auf der Startseite unter dem Suchfeld.</p>
+    <div class="grid2" style="gap:8px 12px">${schnellKnoepfe().map((k,i)=>`<select data-schnell="${i}" aria-label="Schnellknopf ${i+1}">${KACHELN.map(([kk,n])=>`<option value="${kk}" ${kk===k?'selected':''}>${i+1}. ${n}</option>`).join('')}</select>`).join('')}</div>
+    <div class="row"><button class="btn alt" id="sreset">Ursprüngliche Schnellknöpfe</button></div>
     <label>App-Icon (Home-Bildschirm)</label>${bildWahl('appIcon',ICOPT,APPICON_STD)}
     ${icAnleitung()}
     <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT,'emoji')}
@@ -6188,7 +6311,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.24 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.25 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6200,7 +6323,9 @@ function einstellungen(ber){
   $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
-  $('#kreset').onclick=()=>{einst.kOrd=[];einst.kAus=[];einst.kSeiten=null;spar();toast('Kacheln zurückgesetzt')};
+  // 2.25: Schnellknöpfe der Startseite wählen
+  $$('[data-schnell]').forEach(sel=>sel.onchange=()=>{const l=schnellKnoepfe().slice();l[+sel.dataset.schnell]=sel.value;einst.schnell=l;spar();toast('Schnellknopf gespeichert')});
+  const sr=$('#sreset');if(sr)sr.onclick=()=>{einst.schnell=null;spar();einstellungen('darst');toast('Ursprüngliche Schnellknöpfe')};
   // Online teilen
   if($('#onst')||$('#ons')){
   if($('#onst'))nutzerEvents();
@@ -6247,26 +6372,59 @@ function einstellungen(ber){
 }
 
 // --- Hilfe ---
+// ============================================================
+//   2.25: Hilfe nach Themen, Fragen zum Aufklappen, mit Suche
+// ============================================================
+const HILFE=[
+ ['Erste Schritte','spark',[
+  ['Was kann die App?','Zoos, Tierparks und Vogelparks finden, nach deinen Kriterien bewerten, Besuche festhalten und die Tiere entdecken: mit Listen zum Abhaken, Tier-Album, Quiz und Entdecker-Pass.'],
+  ['Wie bediene ich die App?','Unten ist die Leiste mit <b>Start</b>, <b>Nähe</b>, <b>Karte</b>, <b>Tiere</b> und <b>Mehr</b>. Oben links geht der runde Pfeil eine Seite zurück, oben rechts das Haus direkt zur Startseite.'],
+  ['Wie kommt die App auf den Home-Bildschirm?','iPhone/iPad: In Safari unten auf «Teilen» (Quadrat mit Pfeil) tippen, dann «Zum Home-Bildschirm» → «Hinzufügen».'],
+  ['Kann ich die Startseite anpassen?','Ja. Einstellungen → Darstellung → «Schnellknöpfe auf der Startseite»: 4 Knöpfe frei wählen. Das Bild oben wählst du unter Einstellungen → Startbild.'],
+  ['Willkommen nochmals ansehen','<button class="btn alt" id="willk" style="margin-top:4px">Willkommen zeigen</button>']]],
+ ['Parks finden','pin',[
+  ['Wie finde ich Parks in meiner Nähe?','Unten auf <b>Nähe</b> tippen und die Ortung erlauben. Oben wählst du Umkreis, Länder oder Weltweit und die Art des Parks. Auch ohne Internet erscheinen die Parks aus dem Verzeichnis Schweiz und Süddeutschland.'],
+  ['Wie suche ich einen bestimmten Park?','Auf der Startseite ins Suchfeld tippen. Schon beim Tippen erscheinen Vorschläge. Du kannst auch einen Link zur Website des Parks einfügen.'],
+  ['Wie starte ich die Route?','Park öffnen → runder Knopf <b>Route</b>. Dann TomTom GO, Google Maps oder GPX (Navi-Datei, z. B. für TomTom MyDrive) wählen.'],
+  ['Ein Park fehlt. Was tun?','Mehr → <b>Park erfassen</b>. Name, Ort und Art eintragen, den Ort auf der Karte antippen.'],
+  ['Wie übernehme ich Infos von der Website?','Park öffnen → «Infos aus Link übernehmen». Link einfügen, die App erkennt Preise, Öffnungszeiten, Restaurant, Fütterungen und Tiere. Du hakst ab, was übernommen wird.']]],
+ ['Bewerten und Besuche','bew',[
+  ['Wie bewerte ich einen Park?','Park öffnen → <b>Jetzt bewerten</b>. Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «Nicht vorhanden» zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.'],
+  ['Wie trage ich einen Besuch ein?','Beim Bewerten wählst du Heute, Anderes Datum oder Kein Besuch. Oder Park öffnen → <b>Besuch eintragen</b>. Alle Besuche stehen im Logbuch (Mehr → Logbuch).'],
+  ['Kann ich eine Bewertung löschen?','Ja. Mehr → Meine Bewertungen → Papierkorb beim Park. Kurz danach kannst du es rückgängig machen.'],
+  ['Wie bekomme ich ein PDF (Wertungsblatt)?','Park öffnen → runder Knopf <b>PDF</b>, oder Mehr → PDF-Export. Auf dem iPhone «Teilen» → «In Dateien sichern», am PC «Als PDF speichern».'],
+  ['Kann ich die Kriterien ändern?','Ja. Einstellungen → Bewertung: Gewichtung und eigene Kriterien, für alle Parks oder nur einen.']]],
+ ['Tiere','paw',[
+  ['Was ist die Tierwelt?','Das Tierlexikon mit über 400 Tieren. «Ordner» führt Schritt für Schritt (z. B. Vögel → Greifvögel → Adler → Steinadler), «Liste» zeigt alle mit Überschriften, «A–Z» alphabetisch. Die Suche findet auch Gruppen wie «Katzen». Findet sie nichts, sucht sie im Internet.'],
+  ['Was ist der Entdecker?','Listen zum Abhaken, z. B. für einen Zoobesuch. Mit «Person» bekommt jedes Kind eigene Listen. Beim Pass «Als PDF» tippen zum Speichern, Mailen oder Drucken.'],
+  ['Welche Tiere leben in einem Park?','Park öffnen → «Tiere in diesem Park». Die App zeigt, welche Tiere laut Verzeichnis dort leben. Mit «In meine Liste übernehmen» kommen sie auf deine Liste. Du kannst auch die Tier-Seite der Website einfügen.'],
+  ['Album und Sichtungen','Im <b>Tier-Album</b> sammelst du deine Tierfotos. <b>Sichtungen</b> zeigt, wo und wann du welches Tier gesehen hast, mit Filter nach Jahr, Park und Tiergruppe.'],
+  ['Wie ändere ich die Tierbilder?','Einstellungen → Darstellung → «Bilder der Tiere»: Emoji, Realistisch, Hyperrealistisch, Anime, Cartoon oder Fotos.']]],
+ ['Daten und Teilen','users',[
+  ['Wo sind meine Daten gespeichert?','Alles bleibt auf deinem Gerät. Erstelle regelmässig eine Sicherung: Einstellungen → Daten sichern.'],
+  ['Wie nutze ich die App auf mehreren Geräten?','Einstellungen → Online und Nutzer: mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich. Fotos werden nie geteilt.'],
+  ['Wer sieht meine Bewertungen?','Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle, einzelne Nutzer oder eine Gruppe frei.'],
+  ['Was sind Gruppen?','Einstellungen → Gruppen: Gruppe gründen und mit Code, Link oder QR-Code einladen, oder bei einer Gruppe den Beitritt anfragen. Der Leiter bestätigt.'],
+  ['Zoo-Tierlisten teilen','<b>Online:</b> Änderungen sehen alle sofort. <b>Datei:</b> «zoo-tiere.json» auf GitHub hochladen. Mit «Online-Einträge in Datei übernehmen» kommen Online-Einträge in die Datei.']]],
+ ['Einstellungen und Admin','gear',[
+  ['Was kann ich einstellen?','Darstellung (Gerät, Schnellknöpfe, App-Icon, Tierbilder), Startbild, Parks und Suche, Bewertung, Online und Nutzer, Daten sichern.'],
+  ['Wie ändere ich das App-Icon?','Einstellungen → Darstellung → App-Icon. Danach die App neu auf den Home-Bildschirm legen, die Anleitung steht gleich darunter.'],
+  ['Was ist der Admin-Bereich?','Wer die Datenbank eingerichtet hat, ist Admin. Der Bereich braucht ein eigenes Passwort. Dort sind die Online-Technik, der Google-Schlüssel, die Nutzer und alle Gruppen.']]]
+];
 function hilfe(){
   seite('hilfe','Hilfe');
-  setTimeout(()=>{const w=$('#willk');if(w)w.onclick=willkommen},0);
+  const ic=k=>ICON[k]||symSvg(k);
   $('#view').innerHTML=`
-    <div class="row" style="margin-top:0"><button class="btn sun" id="willk">👋 Willkommen nochmals zeigen</button></div>
-    <div class="box"><h3>Als App auf den Home-Bildschirm</h3>iPhone/iPad: In Safari unten auf «Teilen» (Quadrat mit Pfeil) tippen, dann «Zum Home-Bildschirm».</div>
-    <div class="box"><h3>Navigation</h3>«🧭 TomTom» startet die Route in TomTom GO (App muss installiert sein). «🗺️ Google Maps» öffnet die Route in Google Maps. «📥 GPX» speichert den Park als Navi-Datei, z. B. zum Importieren in TomTom MyDrive (mydrive.tomtom.com → «Meine Orte» → «Importieren»).</div>
-    <div class="box"><h3>Bewerten</h3>Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «nicht vorhanden» = zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.</div>
-    <div class="box"><h3>PDF</h3>«📄 Wertungsblatt» oder Kachel «PDF-Export». Im Drucken-Fenster «Teilen» → «In Dateien sichern» (iPhone) oder «Als PDF speichern» (PC).</div>
-    <div class="box"><h3>Daten</h3>Alles bleibt auf deinem Gerät. Regelmässig unter «Einstellungen» → «Sichern» eine Datei erstellen.</div>
-    <div class="box"><h3>Zoo-Tierlisten teilen</h3><b>A: Datei</b> «zoo-tiere.json» auf GitHub hochladen, dann sehen alle die Listen.<br><b>B: Online</b> (Einstellungen → «Online teilen»): Änderungen sehen alle in der Familie sofort. Mit «Online-Einträge in Datei übernehmen» kommen sie auch in die Datei A.</div>
-    <div class="box"><h3>Nutzer und Geräte</h3>Unter «Einstellungen» → «Online teilen» mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich (ohne Fotos). Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle oder einzelne Nutzer frei.</div>
-    <div class="box"><h3>📚 Tierverzeichnis Schweiz und Süddeutschland</h3>Bei «Tiere in diesem Park» zeigt die App, welche Tiere laut Verzeichnis dort leben (Fachverzeichnis, Betreiberporträt, Stichtagsbestand, Wildbeobachtung). Mit «In meine Liste übernehmen» kommen sie auf deine Liste. In der Tierwelt zeigt «📚 Alle (Verzeichnis)» alle Tiere. Neu dabei: rund 300 Zoos, Tier- und Vogelparks in Baden-Württemberg und Bayern (Tierlisten der 80 grössten). Alle Parks aus dem Verzeichnis erscheinen auch ohne Internet in der Liste und auf der Karte.</div>
-    <div class="box"><h3>🌐 Tiere und Plan von der Website</h3>Bei «Tiere in diesem Park» die Adresse der Tier-Seite einfügen. Die App liest auch die Unterseiten (z. B. Europa, Afrika …) und schlägt die Tiere zum Abhaken vor. Den Parkplan holst du bei Park-Infos → Parkplan → «🔗 Plan von Webseite holen».</div>
-    <div class="box"><h3>👥 Gruppen</h3>Einstellungen → «👥 Gruppen»: Gruppe gründen, mit Code, Link oder QR-Code einladen, oder bei einer Gruppe «Beitritt anfragen» (der Leiter bestätigt). Unter «Online und Nutzer» → «Wer darf was sehen?» wählst du pro Bereich eine Gruppe. Fotos werden nie geteilt.</div>
-    <div class="box"><h3>🔐 Admin</h3>Wer die Datenbank eingerichtet hat (erster Nutzer), ist Admin. Der Admin-Bereich braucht ein eigenes Admin-Passwort. Dort sind die Online-Technik, der Google-Schlüssel, die Nutzer (PIN neu, löschen) und alle Gruppen.</div>
-    <div class="box"><h3>Sichtungen</h3>Kachel «Sichtungen» zeigt alle Tier-Sichtungen, neueste zuerst. Filter nach Jahr, Park und Tiergruppe.</div>
-    <div class="box"><h3>Kacheln anordnen</h3>«✏️ Kacheln anordnen» tippen oder eine Kachel lange drücken. Dann Kachel festhalten und an den neuen Platz ziehen.</div>
-    <div class="box"><h3>Entdecker-Pass als PDF</h3>Beim Pass «📄 Als PDF» tippen. Die Datei kannst du speichern, per Mail schicken oder drucken.</div>
-    <div class="box"><h3>Tierwelt</h3>«🗂️ Ordner» führt Schritt für Schritt: Tiergruppe → Untergruppe → Kategorie → Tier (z. B. Vögel → Greifvögel → Adler → Steinadler). «📋 Liste» zeigt alle Tiere mit Überschriften, «🔤 A–Z» alphabetisch. Die Suche findet auch Gruppen wie «Katzen» oder andere Namen. Unter Einstellungen → Darstellung wählst du Emoji, Cartoon oder Fotos. «📖 Einfach» zeigt die Tiere. «🔬 Detailliert» zeigt zusätzlich Arten, Unterarten und Rassen. Auf der Seite eines Tiers führt «Arten anzeigen» zur Übersicht mit Fotos.</div>`;
+    <form class="hsuch" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="hfq" type="search" placeholder="Hilfe durchsuchen, z. B. PDF" autocomplete="off"></form>
+    <div id="hfl">${HILFE.map(([t,k,fr],i)=>`<section class="hthema" data-ht="${i}">
+      <h2 class="hth"><span class="hic">${ic(k)}</span>${t}</h2>
+      ${fr.map(([q,a])=>`<details class="hfrage"><summary>${q}</summary><div>${a}</div></details>`).join('')}</section>`).join('')}</div>
+    <p class="muted" id="hfnix" hidden>Nichts gefunden. Versuch ein anderes Wort.</p>`;
+  $('#willk').onclick=willkommen;
+  // Suche: passende Fragen zeigen und aufklappen
+  $('#hfq').oninput=e=>{const w=e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+    $$('.hthema').forEach(s=>{let sn=0;s.querySelectorAll('.hfrage').forEach(d=>{const ok=!w.length||w.every(t=>d.textContent.toLowerCase().includes(t));d.hidden=!ok;d.open=!!w.length&&ok;if(ok)sn++});s.hidden=!sn;n+=sn});
+    $('#hfnix').hidden=!!n};
 }
 
 // ============================================================
@@ -6681,7 +6839,7 @@ tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
 if(!LS.get('willk',0)){if(!ERSTER_START)LS.set('willk',1);else if(!location.hash)setTimeout(willkommen,400)}
 // Verzeichnis im Hintergrund laden; danach Liste neu zeichnen (zeigt Parks auch offline)
-vzLaden().then(d=>{if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen()});
+vzLaden().then(d=>{if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen();if(d&&!location.hash.slice(1))home()});
 // Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Hinweis, wenn kein Netz da ist
