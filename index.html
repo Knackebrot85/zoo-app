@@ -860,6 +860,10 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .leerbox{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px}.leerbox>img,.leerbox>.em{width:110px;height:110px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-size:54px;background:color-mix(in srgb,var(--line) 50%,var(--card))}
 .leerbox b{display:block;font-size:18px;margin:10px 0 4px}.leerbox p{color:var(--mute);margin:0 0 12px}
 .nt{flex:1;min-width:0}.nt b{display:block;font-size:15.5px;line-height:1.3}.nt small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.nue{display:block;font-size:12.5px;font-weight:600;color:var(--sky);margin-top:5px;cursor:pointer}.nue u{text-underline-offset:2px}
+.norig{display:block;font-size:12.5px;font-style:italic;color:var(--mute);background:color-mix(in srgb,var(--line) 45%,var(--card));border-radius:8px;padding:4px 8px;margin-top:4px}.norig[hidden]{display:none}
+.nfl{position:absolute;top:8px;left:8px;background:#fff;color:#2f7fa6;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;line-height:1.5}
+.nkb{position:relative}.nkb .nfl{position:static;margin-left:6px}
 .nneu{flex:none;background:#e0563b;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
 .nkarte{flex:none;width:240px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;scroll-snap-align:start}
 .nkb{color:#fff;font-weight:800;font-size:14px;padding:10px 12px;display:flex;gap:6px;align-items:center}
@@ -1645,7 +1649,7 @@ function home(){
 function newsStartListe(){
   const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,3);if(!l.length)return '';
   return `<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div><div class="hnews">${l.map(i=>{const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=finde(i.pid);
-    return `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="e" style="background:${k.f}">${k.ic}</span><span class="tx"><b>${esc(i.titel)}</b><small>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}).join('')}</div>`;
+    return `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="e" style="background:${k.f}">${k.ic}</span><span class="tx"><b>${esc(nTitel(i))}</b><small>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}).join('')}</div>`;
 }
 // Fenster «Startseite anpassen»: Schnellknöpfe (bis 8) und Abschnitte (ein/aus, Reihenfolge)
 function startAnpassen(){
@@ -9218,7 +9222,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.93 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.94 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10138,6 +10142,7 @@ function newsAktualisieren(o={}){
     if(!o.pid){const b=await babySuche({jetzt:o.jetzt});neu+=b.neu;ok+=b.ok}
     await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
     if(!o.pid)newsDB.lauf=Date.now();newsSpar();
+    await newsUebersetzen().catch(()=>0);   // 2.94: Fremdsprachiges auf Deutsch
     return {neu,ok,zahl:faellig.length};
   })();
   return newsLauf.finally(()=>{newsLauf=null});
@@ -10148,7 +10153,7 @@ function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
 function newsZeile(i,mitPark){
   const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
   return `<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
-    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(i.titel)}</b><small>${[x?.name,i.kat==='baby'?babyKmTxt(i.pid):'',i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(nTitel(i))}</b><small>${[x?.name,i.kat==='baby'?babyKmTxt(i.pid):'',i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
 }
 // Gleiche Meldung bei mehreren Parks nur einmal zeigen
 function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),bm=babyMenge(),ges=new Set();
@@ -10160,8 +10165,8 @@ function newsStartHtml(){
   const kopf=`<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div>`;
   if(!l.length)return kopf+`<div class="leer">${newsDB.lauf?'Zurzeit keine News zu neuen Tieren, Umbauten oder Events.':'Hier erscheinen News aus den Parks: neue Tiere, Umbauten und Events.'}<button class="btn alt" data-go="news">News ansehen</button></div>`;
   return kopf+`<div class="karus">${l.map(i=>{const k=NEWS_KAT[i.kat],x=finde(i.pid);
-    return `<a class="nkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nkb" style="background:${k.f}">${k.ic} ${k.n}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
-      <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
+    return `<a class="nkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nkb" style="background:${k.f}">${k.ic} ${k.n}${ueMarke(i)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
+      <div class="tx"><b>${esc(nTitel(i))}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
 }
 // Welches Tier steht im Titel? (z. B. «Schneeleoparden» → Schneeleopard)
 function newsTier(titel){
@@ -10170,15 +10175,15 @@ function newsTier(titel){
   return null;
 }
 // 2.6x: Bild zur Meldung: Tier aus dem Titel, sonst Bild des Parks
-function newsBild(i,gross){const t=newsTier(i.titel);if(t)return tierBild(t.n,t.g);
+function newsBild(i,gross){const t=newsTier(nTitel(i))||(i.de?newsTier(i.titel):null);if(t)return tierBild(t.n,t.g);
   const x=finde(i.pid),u=x&&typeof parkPlatzhalter==='function'?parkPlatzhalter(x):'';
   return u?`<img src="${u}" alt="">`:(gross?'🍼':(NEWS_KAT[i.kat]||NEWS_KAT.andere).ic)}
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
   const l=newsSichtbar().filter(i=>i.kat==='baby').slice(0,8);if(!l.length)return '';
   return `<div class="sek"><h2>Tierbabys <span class="nbadge">bis ${BABY_KM} km</span></h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
-    return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
-      <div class="tx"><b>${esc(i.titel)}</b><span>${esc([x?.name,babyKmTxt(i.pid),newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
+    return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${ueMarke(i)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
+      <div class="tx"><b>${esc(nTitel(i))}</b><span>${esc([x?.name,babyKmTxt(i.pid),newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
 }
 // Eigene Seite «News» (baby=true: Seite «Tierbabys»)
 function newsSeite(baby){
@@ -10237,6 +10242,8 @@ function newsSeite(baby){
     newsSeite(baby);toast(e.ok?(e.neu?`${e.neu} neue Meldungen`:'Keine neuen Meldungen'):'News konnten nicht geladen werden. Später nochmals versuchen.');
   };
   if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf&&!babyLauf)$('#nak').click();   // erster Besuch: gleich suchen
+  // 2.94: ältere Meldungen, die noch nicht übersetzt sind, nachholen und die Seite neu zeigen
+  else if(navigator.onLine&&!newsLauf&&!babyLauf&&newsDB.items.some(i=>!i.sp&&!i.uef))newsUebersetzen().then(n=>{if(n&&location.hash===hs)newsSeite(baby)});
 }
 // Park-Seite: News dieses Parks
 async function parkNews(id){
@@ -10257,7 +10264,8 @@ async function parkNews(id){
 function newsStart(){
   setTimeout(()=>{if(!navigator.onLine)return;
     const normal=einst.newsAuto!==false&&Date.now()-(newsDB.lauf||0)>=NEWS_ALTER;
-    if(!normal&&Date.now()-(newsDB.blauf||0)<NEWS_ALTER)return;
+    if(!normal&&Date.now()-(newsDB.blauf||0)<NEWS_ALTER){   // 2.94: keine Suche fällig, aber Übersetzungen nachholen
+      if(newsDB.items.some(i=>!i.sp&&!i.uef))newsUebersetzen().then(n=>{if(n&&!location.hash.slice(1))home()});return}
     (normal?newsAktualisieren():babySuche()).then(e=>{if(e.neu&&!location.hash.slice(1))home();else if(location.hash==='#news')newsSeite(false);else if(location.hash==='#babys')newsSeite(true)})},6000);
 }
 
@@ -10350,10 +10358,70 @@ function babySuche(o={}){
       if(l){ok++;newsDB.bstand[id]=Date.now();neu+=newsRein(id,l.filter(it=>newsKat(it.titel)==='baby'))}}};
     await Promise.all([arb2(),arb2()]);
     if(ok)newsDB.blauf=Date.now();newsSpar();
+    await newsUebersetzen().catch(()=>0);   // 2.94
     return {neu,ok};
   })();
   return babyLauf.finally(()=>{babyLauf=null});
 }
+// ============================================================
+//   2.94: Meldungen auf Französisch, Italienisch, Englisch usw. ins Deutsche übersetzen
+//   Gratis über Google Übersetzer (ohne Schlüssel). Bis 20 Titel pro Abfrage, die Sprache
+//   erkennt Google bei jedem Titel selbst. Die Übersetzung wird bei der Meldung gespeichert
+//   (i.de = deutscher Titel, i.sp = Sprache), also nur einmal übersetzt.
+// ============================================================
+const UE_SPR={fr:'Französisch',it:'Italienisch',en:'Englisch',es:'Spanisch',nl:'Niederländisch',pt:'Portugiesisch',rm:'Rätoromanisch',pl:'Polnisch',cs:'Tschechisch'};
+const UE_PACK=20,UE_MAX=60;      // Titel pro Abfrage / höchstens pro Durchgang (also max. 3 Abfragen)
+// Schnelle Vorprüfung: Titel, die klar deutsch sind, gar nicht erst schicken
+const UE_DE=new Set('der die das und mit im ein eine einen für ist sind von zu den dem auf des bei neue neuer neues nachwuchs geboren wird werden hat haben jetzt aus nach über erste zwei drei'.split(' '));
+const UE_FREMD=new Set('le la les des du et une un est au aux pour dans il lo gli della delle del nel nella è con per sono the and of at in is new born are with'.split(' '));
+function ueDeutsch(t){const w=t.toLowerCase().match(/[a-zäöüßàâçéèêëîïôùûœ]+/g)||[];let d=0,f=0;
+  w.forEach(x=>{if(UE_DE.has(x))d++;if(UE_FREMD.has(x))f++});
+  return f===0&&(d>=2||/[äöüß]/.test(t.toLowerCase())&&d>=1)}
+// Abfrage: liefert [[deutscher Text, Sprache], …] in derselben Reihenfolge, oder null
+async function ueGoogle(titel){
+  try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),15000);
+    const b=new URLSearchParams();titel.forEach(t=>b.append('q',t));
+    const r=await fetch('https://translate.googleapis.com/translate_a/t?client=gtx&sl=auto&tl=de',{method:'POST',body:b,signal:ab.signal});clearTimeout(tm);
+    if(!r.ok)return null;const d=await r.json();
+    if(!Array.isArray(d))return null;
+    if(titel.length===1&&typeof d[0]==='string')return [d];   // Reserve: andere Form bei einem Titel
+    return d.map(x=>Array.isArray(x)?x:[x,''])}catch(e){return null}
+}
+// Offene Meldungen übersetzen (Tierbabys und neueste zuerst). Rückgabe: Anzahl übersetzte
+let ueLauf=null;
+function newsUebersetzen(){
+  if(ueLauf)return ueLauf;
+  if(!navigator.onLine)return Promise.resolve(0);
+  ueLauf=(async()=>{
+    const offen=newsDB.items.filter(i=>!i.sp&&!(i.uef&&Date.now()-i.uef<864e5))   // Fehler: frühestens nach 1 Tag nochmals
+      .sort((a,b)=>(b.kat==='baby')-(a.kat==='baby')||(b.datum||b.gef)-(a.datum||a.gef));
+    const sch=[];offen.forEach(i=>{if(ueDeutsch(i.titel))i.sp='de';else sch.push(i)});
+    let n=0;
+    for(let k=0;k<Math.min(sch.length,UE_MAX);k+=UE_PACK){
+      const p=sch.slice(k,k+UE_PACK),r=await ueGoogle(p.map(i=>i.titel));
+      if(!r){p.forEach(i=>i.uef=Date.now());break}
+      p.forEach((i,j)=>{const [t,sp]=r[j]||[];const de=String(t||'').trim();
+        if(!de){i.uef=Date.now();return}
+        i.sp=String(sp||'?').slice(0,2).toLowerCase();delete i.uef;
+        if(i.sp!=='de'&&de.toLowerCase()!==i.titel.toLowerCase()){i.de=de;n++;
+          // Mit dem deutschen Titel klappt die Einordnung besser
+          if(i.kat==='andere'){const k2=newsKat(de);if(k2!=='andere')i.kat=k2}}});
+    }
+    newsSpar();return n;
+  })();
+  return ueLauf.finally(()=>{ueLauf=null});
+}
+// Anzeige-Titel (deutsch, wenn übersetzt)
+function nTitel(i){return i.de||i.titel}
+// Zeile «🌐 übersetzt aus …» mit antippbarem Original
+function ueZeile(i){if(!i.de)return '';
+  return `<span class="nue" role="button" tabindex="0">🌐 übersetzt aus ${esc(UE_SPR[i.sp]||'einer anderen Sprache')} · <u>Original</u></span><span class="norig" hidden>Original: «${esc(i.titel)}»</span>`}
+// Kleine Marke auf den Karten der Startseite
+function ueMarke(i){return i.de?`<span class="nfl">🌐 ${esc((i.sp||'').toUpperCase())}</span>`:''}
+// «Original» antippen: Originaltitel zeigen/verstecken, ohne den Artikel zu öffnen
+document.addEventListener('click',e=>{const u=e.target.closest?.('.nue');if(!u)return;
+  e.preventDefault();e.stopPropagation();const o=u.nextElementSibling;if(o)o.hidden=!o.hidden},true);
+
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
