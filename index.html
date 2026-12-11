@@ -63,6 +63,7 @@ a{color:var(--sky)}
 
 /* Kopfzeile (2.24): runder Zurück-Pfeil links, Titel in der Mitte, Haus rechts */
 header{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:calc(var(--safe-t) + 8px) 12px 8px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:60px}
+.hinf{border:0;background:none;color:var(--mute);font:inherit;font-size:16px;font-weight:700;padding:0 2px;cursor:pointer;vertical-align:1px}
 header h1{grid-column:2;font-size:18px;font-weight:900;margin:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Startseite: grosser Titel links (wie iPhone) */
 body.home header{grid-template-columns:1fr;border-bottom-color:transparent}
@@ -111,6 +112,7 @@ body.ohneleiste #tabbar{display:none}body.ohneleiste main{padding-bottom:calc(va
 .pals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .pals button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 4px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
 .pals button.on{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+.pals.pals2{grid-template-columns:1fr 1fr}
 .pals i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
 #go:disabled{opacity:.5}
 .eprof{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--green),var(--leaf));color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;cursor:pointer}
@@ -166,7 +168,16 @@ body.vollkarte .leaflet-top.leaflet-right{top:58px}
 .pz{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;cursor:pointer}
 .pz .bi{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font-size:30px;flex:none;background-size:cover;background-position:center}
 .pz .tx{flex:1;min-width:0}.pz .tx b{display:block;font-size:16px;line-height:1.25}
-.pz .tx>span{display:block;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pz .tx>span{display:block;font-size:13.5px;color:var(--mute);line-height:1.3}   /* 2.76: Art und Ort auf zwei Zeilen, nichts abschneiden */
+.pz{position:relative}.pzm{flex:none;width:40px;height:40px;border-radius:20px;border:0;background:transparent;font-size:22px;font-weight:800;color:var(--mute);cursor:pointer}
+.sbild{position:absolute;left:10px;top:10px;z-index:3;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px}
+.netzbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}.netzbox b{display:block;margin-bottom:4px}
+.pn .jb{font-size:15px;color:var(--green);font-weight:800}
+.rvsel{display:grid;gap:8px}.rvsel label{margin:0;font-size:13px;color:var(--mute)}.rvsel select{width:100%}
+.gbx{margin-top:10px}.gbx .r{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.gbx .r span{flex:1}
+.bpers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sbed{font-size:13.5px;margin:4px 0 2px}.sbed .hl{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);font-weight:800;border-radius:6px;padding:1px 6px}
+.bdet{margin-top:4px}.bdet>summary{cursor:pointer;color:var(--green);font-weight:800;font-size:14px;padding:6px 0;list-style:none}.bdet>summary::-webkit-details-marker{display:none}
 .pz .etk{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
 .pz .etk i{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e6efe9;color:#1f5f4a;white-space:nowrap}
 .pz .etk i.zu{background:#f3e4e1;color:#9a3a2a}.pz .etk i.st{background:#fbf0d4;color:#8a5a00}
@@ -195,6 +206,9 @@ summary svg.sy,label svg.sy,h2 svg.sy,h3 svg.sy,.pinfo p svg.sy{color:var(--gree
 .hub{display:grid;gap:10px}
 .hub .card{align-items:center}
 .hub .card .dot{width:46px;height:46px;border-radius:13px}
+.card .dot.emo,.qa .ic.emo,.ezl .eic{font-size:24px;line-height:1;box-shadow:none}
+.qa .ic.emo{font-size:30px}.ezl .eic{font-size:19px}
+.eh{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:17px;margin-right:9px;vertical-align:middle;background:#e8efe9;flex:none}
 .hub .pf{margin-left:auto;color:var(--mute);font-size:22px}
 /* 2.25: Neue Startseite */
 .hzahl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -387,7 +401,7 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:3000;font-weight:700;max-width:90vw}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
-/* 2.76: Einladung und Seite «Familie und Gruppen» */
+/* 2.78: Einladung und Seite «Familie und Gruppen» */
 .einl{text-align:center;max-width:460px;margin:0 auto;padding-top:14px}
 .einl .gross{font-size:60px;line-height:1.1}
 .einl h2{margin:8px 0 6px;font-size:24px}
@@ -448,6 +462,16 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
   #druck{display:block}
 }
 body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
+.nschr{margin:0 0 10px}.nschr b{display:block;font-size:15px;margin-bottom:6px}.nschr .bal{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.nschr .bal i{display:block;height:100%;background:var(--green);transition:width .2s}
+.nartg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}
+.nartg button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 2px;font:inherit;font-size:11.5px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;line-height:1.15}
+.nartg button[hidden]{display:none}.nartg button span{font-size:22px}.nartg button.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--card))}
+.qzus{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin:10px 0}
+.qzus span{flex:1;font-size:14px;font-weight:700;line-height:1.3}.qzus .btn{min-height:38px;padding:6px 14px;flex:none}
+.prl{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 2px}
+.prund{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex:none;width:62px}
+.prund span{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:27px}
+.prund.on{color:var(--green)}
 .pchip{display:inline-block;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:800;vertical-align:2px}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .dlgbox{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);margin-bottom:calc(var(--safe-b,0px) + 8px)}
@@ -503,6 +527,9 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .tsh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-height:none;border-radius:0;background:none}
 .tsbg{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.85}
 .tsh>.em{position:absolute;inset:0;display:grid;place-items:center;font-size:120px}
+.tsmk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tsmk>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.tsmk b{font-size:16px}.tsmk .lks{display:flex;flex-direction:column;gap:4px}.tsmk .lks a{font-weight:700}
 .tsti{margin:14px 0 0}.tsti h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.01em}
 .tsti i{display:block;color:var(--mute);font-size:15px;margin-top:2px}.tsti i:empty{display:none}
 .tsti .tstg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -513,6 +540,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .tsf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .tsf>div[hidden]{display:none}.tsf>div{flex:1 1 28%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
 .tsf small,.tsrl small{display:block;color:var(--mute);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.tsf em{display:block;font-style:normal;color:var(--mute);font-size:12.5px;line-height:1.25;margin-top:2px}
 .tsf b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .tsrl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 6px}
 .tsrl .sk{display:flex;gap:4px;margin:8px 0 6px}.tsrl .sk span{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:5px 0;border-radius:6px;background:var(--line);color:var(--mute)}
@@ -796,7 +824,7 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .lb .bi,.podest .bi{border-radius:12px;flex:none;display:grid;place-items:center;background-size:cover;background-position:center}
 .lb .bi{width:52px;height:52px;font-size:26px}
 .lb .tx{flex:1;min-width:0}.lb .tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
-.lb .tx span{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .tx span{display:block;font-size:13px;color:var(--mute);line-height:1.3}.lb .tx .zerg{color:var(--green);font-weight:700}
 .lb .nt{flex:none;font-weight:900;color:#b7791f;font-size:14px}
 @media(prefers-color-scheme:dark){.lb .kal{color:#9fd59a}.lb .nt{color:#f5c04a}}
 .podest{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;margin:4px auto 16px;max-width:480px}
@@ -836,6 +864,7 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .album .a .ph img{width:100%;height:100%;object-fit:contain;aspect-ratio:auto}
 .album .a .ph .em{font-size:44px}
 .album .a{cursor:pointer;position:relative}
+.album .a .alab{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.88);color:#333;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px}
 .album .a .fz{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:800;border-radius:10px;padding:2px 8px}
 .lb .tb{width:52px;height:52px;border-radius:12px;flex:none;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,#e3f0e5,#b9d8bd);font-size:28px}
 .lb .tb img{width:100%;height:100%;object-fit:cover}
@@ -1178,7 +1207,9 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);
   const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const km = d => d<1 ? Math.round(d*1000)+' m' : (d<10?d.toFixed(1):Math.round(d))+' km';
-const de1 = v => v==null?'–':v.toFixed(1).replace('.',',');
+const de1 = v => v==null?'–':v.toFixed(1);   // 2.76: Punkt als Dezimalzeichen (Romans Wunsch)
+const dabeiTxt = v => [...(v.dabeiP||[]).map(i=>personen.find(p=>p.id===i)?.name).filter(Boolean),v.dabei].filter(Boolean).join(', ');   // 2.76
+const gTxt = v => String(v??'').replace(',','.');   // Google-Note immer mit Punkt zeigen (alte Werte haben Komma)
 const istIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const heute = () => new Date().toISOString().slice(0,10);
 const datumKurz = d => d?new Date(d+'T12:00').toLocaleDateString('de-CH',{day:'numeric',month:'short',year:'numeric'}):''; // 2.69: z. B. 2. Okt. 2026
@@ -1397,11 +1428,18 @@ const KACHELN = [
 //   Seiten
 // ============================================================
 let karte=null;
+// 2.76: kleines ⓘ im Titel springt zur passenden Hilfe
+const HSUCH={naehe:'Nähe',karte:'Karte',bew:'Bewert',log:'Logbuch',wunsch:'Wunschliste',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',lex:'Tier',album:'Album',sichtl:'Sichtung',entd:'Entdecker',quiz:'Quiz',jahr:'Jahresrückblick',pdf:'PDF',neu:'Park erfassen',einst:'Einstellungen',park:'Park',info:'Preise',bewerten:'Sterne',besuch:'dabei'};
+let hilfeSuche='';
 function seite(name,titel){
   $('#title').textContent=titel;
+  {const hk=HSUCH[name]||HSUCH[(location.hash.slice(1).split('-')[0])];
+   if(hk&&name!=='home'){const a=document.createElement('button');a.type='button';a.className='hinf';a.textContent='ⓘ';a.title='Hilfe zu dieser Seite';a.setAttribute('aria-label','Hilfe zu dieser Seite');
+     a.onclick=()=>{hilfeSuche=hk;location.hash='hilfe'};$('#title').append(' ',a)}}
   $('#back').classList.toggle('hidden',name==='home');
   $('#home').classList.toggle('hidden',name==='home'); // 2.24: Haus-Knopf zur Startseite
   document.body.classList.toggle('home',name==='home');
+  $('#view').classList.toggle('emoz',name==='einst'); // 2.76: Emoji-Kacheln in den Einstellungen
   $('.hkr')?.remove();
   document.body.classList.toggle('vollkarte',name==='karte'); // 2.28
   // Eingabe-Seiten ohne untere Leiste (mehr Platz, kein Abbruch aus Versehen)
@@ -1445,12 +1483,16 @@ function tabAktiv(){
   $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
 }
 // 2.24: Übersichtsseiten der unteren Leiste
-const HUB_TEXT={news:'Neue Tiere, Umbauten, Eröffnungen, Events',babys:'Nachwuchs in den Parks in deiner Nähe',lex:'Alle Tiere, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
+const HUB_TEXT={news:'Neue Tiere, Umbauten, Eröffnungen, Events',babys:'Nachwuchs in den Parks in deiner Nähe',lex:'Alle Arten, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
   quiz:'Tierwissen spielerisch testen',jahr:'Dein Jahr in Zahlen und Bildern',suche:'Park mit Namen oder Ort finden',neu:'Fehlenden Park selbst eintragen',
   bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
   stat:'Zahlen zu deinen Ausflügen',familie:'Gruppen, Personen und was sie mit dir teilen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
+// 2.76: farbige Emoji-Kacheln (gleiches Emoji und gleiche Farbe überall)
+const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📰',babys:'🍼',bew:'⭐',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'💛',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
+const emoFarbe=k=>(KACHELN.find(y=>y[0]===k)?.[2]||'#66756d').split(',')[0];
+const emoHell=c=>c+'26'; // Farbe mit 15 % Deckkraft
 function hubKarte(k){const x=KACHELN.find(y=>y[0]===k);if(!x)return'';
-  return `<div class="card" data-go="${k}"><div class="dot" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
+  return `<div class="card" data-go="${k}"><div class="dot emo" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
 function hubSeite(titel,gruppen){
   seite('hub',titel);
   $('#view').innerHTML=gruppen.map(([g,ks])=>`${g?`<h2>${g}</h2>`:''}<div class="hub">${ks.map(hubKarte).join('')}</div>`).join('');
@@ -1529,7 +1571,7 @@ function home(){
   const html=abs.map(x=>x.k==='zahlen'?'':A[x.k]()).join('');
   $('#view').innerHTML=`${abs.some(x=>x.k==='zahlen')?A.zahlen():''}
     <form id="hs" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="hq" type="search" enterkeyhint="search" placeholder="Park suchen oder Link einfügen" autocomplete="off"></div></form>
-    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
+    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic emo" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
     ${startCheckHTML()}${html}
     <button class="hanp2" id="hanp2"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Startseite anpassen</button>`;
   $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';const ic=el.querySelector(".pic");if(ic)ic.remove()}});
@@ -1870,7 +1912,8 @@ function naeheAnzeigen(){
     ${pos||g!=='umkreis'?`<div class="erg"><span>${l.length} ${l.length===1?'Park':'Parks'}${nOffen?' · '+nOffen+' jetzt offen':''}</span>${pos?`<select id="sortn" data-sortn aria-label="Sortieren nach">${SORTE.map(([k,t])=>`<option value="${k}" ${(einst.sortN||'km')===k?'selected':''}>${t.replace(/^\S+\s/,'')}</option>`).join('')}</select>`:''}</div>`:'<p class="muted">Kein Standort. Ortung erlauben oder oben bei «Ändern» einen Ort suchen.</p>'}
     ${osmLaeuft?'<p class="muted" id="lade"><span class="spin"></span>Weitere Parks werden geladen …</p>':''}
     <div class="list">${l.map(zeile).join('')||(osmLaeuft?'':'<div class="status">Keine Parks gefunden. Tippe auf «Filter» und wähle einen grösseren Umkreis.</div>')}</div>
-    ${fehler.length?`<div class="status"><b>Fehlermeldung für Claude:</b><br>${fehler.map(esc).join('<br>')}</div>`:''}`;
+    ${fehler.length?`<div class="netzbox"><b>📡 Gerade keine Verbindung zur Park-Suche</b><span class="muted">Du siehst die Parks aus dem Verzeichnis der App. Weitere Parks kommen, sobald die Verbindung wieder geht.</span><div class="row" style="margin-bottom:0"><button class="btn alt" id="netznochmal">Nochmals versuchen</button></div></div>`:''}`;
+  if(fehler.length){LS.set('netzfehler',{zeit:new Date().toLocaleString('de-CH'),fehler:[...fehler]});const nn=$('#netznochmal');if(nn)nn.onclick=()=>naehe(false)}
   $('#ortz').onclick=()=>filterFenster(true);
   $('#fbtn').onclick=()=>filterFenster(false);
   const sn=$('#sortn');if(sn)sn.onchange=()=>{einst.sortN=sn.value;spar();naeheAnzeigen()};
@@ -1917,18 +1960,18 @@ window.addEventListener('hashchange',()=>{if(!/^#(naehe|liste)$/.test(location.h
 // Eigene Titelfotos in Park-Karten laden
 function pbildLaden(){$$('[data-pbild]:not([data-pgel])').forEach(async el=>{el.dataset.pgel=1;const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.firstChild.textContent=''}})}
 // 2.27: Schlanke Park-Karte mit Etiketten (In der Nähe und Suchen)
-function zeile(x){
+function zeile(x,menu){
   const a=ART[x.art]||ART.andere,g=gesamt(x.id),b=bew[x.id],o=offenJetzt(x.zeiten),f=fahrzeit(x);
   const et=[];
   if(o)et.push(`<i class="${o.offen?'':'zu'}">${esc(o.txt.charAt(0).toUpperCase()+o.txt.slice(1))}</i>`);
   if(g!=null)et.push(`<i class="st">★ ${de1(g)} Meine Note</i>`);
-  else if(b?.google)et.push(`<i class="st">★ ${esc(b.google)} Google</i>`);
+  else if(b?.google)et.push(`<i class="st">★ ${esc(gTxt(b.google))} Google</i>`);
   if(besuche.some(v=>v.park===x.id))et.push('<i>Besucht</i>');
   if(wunsch.includes(x.id))et.push('<i>Wunschliste</i>');
   if(favs.includes(x.id))et.push('<i>Favorit</i>');
   return `<div class="pz" data-park="${esc(x.id)}"><div class="bi" style="${phStyle(x,a,1)}" data-pbild="${esc(x.id)}">${phIc(x,a)}</div>
-    <div class="tx"><b>${esc(x.name)}</b><span>${esc([a.name,x.ort||x.adresse].filter(Boolean).join(' · '))}</span>${et.length?`<div class="etk">${et.join('')}</div>`:''}</div>
-    ${x.km!=null?`<div class="ds"><b>${km(x.km)}</b>${f?`<small>${fzText(f)}</small>`:''}</div>`:''}</div>`;
+    <div class="tx"><b>${esc(x.name)}</b><span>${esc(a.name)}</span>${x.ort||x.adresse?`<span>${esc(x.ort||x.adresse)}</span>`:''}${et.length?`<div class="etk">${et.join('')}</div>`:''}</div>
+    ${x.km!=null?`<div class="ds"><b>${km(x.km)}</b>${f?`<small>${fzText(f)}</small>`:''}</div>`:''}${menu===true?`<button class="pzm" data-pzm="${esc(x.id)}" aria-label="Mehr">⋯</button>`:''}</div>`;
 }
 
 // --- Vorschläge beim Tippen (eigene Parks sofort, weltweit über Photon = Suchdienst auf OpenStreetMap-Basis) ---
@@ -2114,7 +2157,7 @@ async function park(id){
   const zl=(ic,farbe,t,s,attr)=>`<div class="card" ${attr}><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="muted" style="font-size:22px">›</span></div>`;
   const bg=titel||artBild(x);
   $('#view').innerHTML=`
-    <div class="phero" style="--pf:${a.farbe}">${bg?`<img src="${bg}" alt="">`:`<div class="phic">${a.ic}</div>`}${titel?'':'<img id="phimg" alt="" hidden>'}
+    <div class="phero" style="--pf:${a.farbe}">${bg?`<img src="${bg}" alt="">`:`<div class="phic">${a.ic}</div>`}${!titel&&bg?'<span class="sbild" id="sbild">Symbolbild</span>':''}${titel?'':'<img id="phimg" alt="" hidden>'}
       <button class="phcam" id="phcam" title="Eigenes Titelfoto" aria-label="Eigenes Titelfoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}</div></div>
     <div class="pknopf">
@@ -2124,10 +2167,10 @@ async function park(id){
       ${rk(f?'⭐':'☆','Favorit','id="fb"')}
       ${rk('📅','Besuch',`data-go="besuch-neu-${esc(id)}"`)}
     </div>
-    <button class="btn pbew" data-go="bewerten-${esc(id)}">⭐ ${g!=null?'Bewertung bearbeiten':'Jetzt bewerten'}</button>
+    ${g!=null?`<button class="btn pbew" data-go="bewerten-${esc(id)}">⭐ Bewertung bearbeiten</button>`:''}
     <div class="pnoten">
-      <div class="pn" data-go="bewerten-${esc(id)}"><b>${g!=null?de1(g):'–'}</b>${g!=null?`<span class="st">${'★'.repeat(Math.round(g))}</span>`:''}<small>Meine Note</small></div>
-      ${b?.google?`<div class="pn" data-href="${esc(gBew(x))}"><b>${esc(b.google)}</b><span class="st">★</span><small>Google ↗</small></div>`:''}
+      <div class="pn" data-go="bewerten-${esc(id)}">${g!=null?`<b>${de1(g)}</b><span class="st">${'★'.repeat(Math.round(g))}</span>`:'<b class="jb">☆ Jetzt bewerten</b>'}<small>Meine Note</small></div>
+      ${b?.google?`<div class="pn" data-href="${esc(gBew(x))}"><b>${esc(gTxt(b.google))}</b><span class="st">★</span><small>Google ↗</small></div>`:''}
       <div class="pn" data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"><b>${bs.length}</b>${bs.length?`<span class="muted">zuletzt ${datumKurz(bs[0].datum)}</span>`:''}<small>Besuche</small></div>
     </div>
     <div class="box pinfo">
@@ -2293,7 +2336,7 @@ async function info(id){
     <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>`}
     <h3>Eintrittspreise</h3>
-    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Unten bei «Angaben bearbeiten» kannst du sie online suchen lassen.</span>'}</div>
+    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Unter «Preise bearbeiten / suchen» kannst du sie online suchen lassen.</span>'}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>`}
     </section>
     <section data-isek="dok" ${itab==='dok'?'':'hidden'}>
@@ -2311,12 +2354,12 @@ async function info(id){
       <a class="btn alt" href="${gBew(x)}" target="_blank" rel="noopener">⭐ Google-Bewertungen</a></div>
     <div id="wlinks"></div>
     </section>
-    <div class="row"><button class="btn alt" id="iedit">✏️ Angaben bearbeiten</button></div>
+    <p style="margin:14px 2px 4px"><a href="#" id="iedit" style="font-weight:800;color:var(--green)">✏️ Angaben bearbeiten</a></p>
     <p class="muted" id="quelle">Daten: OpenStreetMap-Mitwirkende</p>`;
   dokusZeigen(id);googleBox(id,x);pbildLaden();
   // Reiter wechseln (Wahl wird gemerkt)
   $$('[data-itab]').forEach(t=>t.onclick=()=>{LS.set('infotab',t.dataset.itab);$$('[data-itab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-isek]').forEach(sk=>sk.hidden=sk.dataset.isek!==t.dataset.itab)});
-  $('#iedit').onclick=()=>angabenDialog(id);
+  $('#iedit').onclick=e=>{e.preventDefault();angabenDialog(id)};
   const isb=$('#iselbst');if(isb)isb.onclick=e=>{e.preventDefault();angabenDialog(id)}; // 2.71
   preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.textContent=preisText(B(id).preise)});
   // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
@@ -2364,18 +2407,18 @@ async function googleHolen(x){
     // den Treffer nehmen, der am nächsten beim Park liegt (max. 3 km)
     const p=(j.places||[]).map(p=>({...p,d:dist({lat:p.location.latitude,lon:p.location.longitude},x)})).sort((a,b)=>a.d-b.d)[0];
     if(!p||p.d>3||p.rating==null)return null;
-    return {note:String(p.rating).replace('.',','),anz:p.userRatingCount||0};
+    return {note:String(p.rating).replace(',','.'),anz:p.userRatingCount||0};
   }catch(e){toast('Google nicht erreichbar.');return null}
 }
 function googleBox(id,x){
   const box=$('#gbox');if(!box)return;
   const b=bew[id]||{};
   box.innerHTML=`<h3>⭐ Google-Bewertung übernehmen</h3>
-    <div class="grid2"><div><label>Note</label><input id="gn" inputmode="decimal" placeholder="z. B. 4,5" value="${esc(b.google||'')}"></div>
+    <div class="grid2"><div><label>Note</label><input id="gn" inputmode="decimal" placeholder="z. B. 4.5" value="${esc(gTxt(b.google))}"></div>
     <div><label>Anzahl Bewertungen</label><input id="ga" inputmode="numeric" placeholder="z. B. 12345" value="${esc(b.googleAnz||'')}"></div></div>
     <p class="muted">${b.googleStand?'Stand '+new Date(b.googleStand).toLocaleDateString('de-CH'):'Werte aus der Karte oben abtippen. Sie erscheinen dann in der Liste, im Vergleich und im PDF.'}</p>
     ${einst.gkey?'<div class="row" style="margin:0"><button class="btn" id="gauto">🔄 Automatisch von Google holen</button></div>':'<p class="muted">Automatisch geht es mit einem eigenen Google-Schlüssel (Einstellungen).</p>'}`;
-  const sp=()=>{merke(id);const bb=B(id);bb.google=$('#gn').value.replace('.',',').trim();bb.googleAnz=$('#ga').value.replace(/\D/g,'');bb.googleStand=heute();spar()};
+  const sp=()=>{merke(id);const bb=B(id);bb.google=$('#gn').value.replace(',','.').trim();bb.googleAnz=$('#ga').value.replace(/\D/g,'');bb.googleStand=heute();spar()};
   $('#gn').oninput=sp;$('#ga').oninput=sp;
   const au=$('#gauto');
   const hol=async()=>{if(au)au.textContent='…';const g=await googleHolen(x);
@@ -2616,16 +2659,28 @@ async function dokusZeigen(id){
 }
 
 // --- Bewerten ---
+// 2.76: Was bedeuten die Sterne? Bei Punkten mit einer Skala (z. B. Gehegegrösse Riesig … Zu klein) die passende Stufe, sonst allgemein
+const STERNW=['','schlecht','eher schlecht','mittel','gut','sehr gut'];
+function sternSkala(it){if(it.m||it.nn||!it.o||it.o.length<3||it.o.length>6)return null;
+  // Stufen von gut nach schlecht → auf 5 Sterne verteilen
+  const o=it.o,r={};for(let n=1;n<=5;n++)r[n]=o[Math.round((5-n)*(o.length-1)/4)];return r}
+function sternBed(it,v){const sk=sternSkala(it);
+  if(v.na)return '<span class="muted">nicht vorhanden, zählt nicht</span>';
+  const n=v.n||0;const t=k=>sk?sk[k]:STERNW[k];
+  return n?`<span class="hl">${n} = ${esc(t(n))}</span>`+(sk?` <span class="muted">· 5 = ${esc(sk[5])} · 1 = ${esc(sk[1])}</span>`:''):`<span class="muted">${sk?'5 = '+esc(sk[5])+' · 1 = '+esc(sk[1]):'5 = sehr gut · 1 = schlecht'}</span>`}
 async function bewerten(id){
   const x=finde(id);if(!x){location.hash='';return}
   merke(id);const b=B(id);spar();
   seite('bew',x.name);
   const itemHtml=it=>{const v=b.p[it.k]||{};return `<div class="item" data-it="${it.k}">
     <div class="nm">${esc(it.name)}${it.nn?' <small>nur Auswahl</small>':''}${it.k.startsWith('e')&&/^e\d/.test(it.k)?` <small>${it.nurHier?'nur dieser Park':'alle Parks'}</small><button class="chip" data-ekdel="${it.k}" style="margin-left:auto;min-height:34px;padding:4px 10px">🗑️</button>`:''}</div>
-    ${it.nn?'':`<div class="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${!v.na&&n<=(v.n||0)?'on':''}" aria-label="${n} Sterne">★</button>`).join('')}
-      <button class="chip na ${v.na?'on':''}" data-na style="margin-left:6px">nicht vorhanden</button></div>`}
-    ${it.o.length?`<div class="chips" style="margin:6px 0 0">${it.o.map(o=>`<button class="chip ${(v.sel||[]).includes(o)?'on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
-    <input class="notiz" placeholder="Notiz (optional)" value="${esc(v.notiz||'')}"></div>`};
+    ${it.nn?'':`<div class="stars">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${!v.na&&n<=(v.n||0)?'on':''}" aria-label="${n} Sterne">★</button>`).join('')}</div>
+      <div class="sbed" data-sbed>${sternBed(it,v)}</div>`}
+    ${it.nn?`${it.o.length?`<div class="chips" style="margin:6px 0 0">${it.o.map(o=>`<button class="chip ${(v.sel||[]).includes(o)?'on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}<input class="notiz" placeholder="Notiz (optional)" value="${esc(v.notiz||'')}">`
+    :`<details class="bdet" ${(v.sel||[]).length||v.notiz||v.na?'open':''}><summary>＋ Details und Notiz</summary>
+      ${it.o.length?`<div class="chips" style="margin:6px 0 0">${it.o.map(o=>`<button class="chip ${(v.sel||[]).includes(o)?'on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
+      <button class="chip na ${v.na?'on':''}" data-na style="margin-top:6px">nicht vorhanden</button>
+      <input class="notiz" placeholder="Notiz (optional)" value="${esc(v.notiz||'')}"></details>`}</div>`};
   $('#view').innerHTML=`
     <div class="bkopf"><div class="bring" id="bring"><b id="ges">${de1(gesamt(id))}</b></div><div class="bt"><span id="gst">${sterne(gesamt(id))}</span><div class="bbar"><i id="bbar"></i></div><div class="muted" id="bfort"></div></div></div>
     <details class="grp" id="vdet"><summary>📅 <span class="vs">${esc(besuchZeile(id))}</span><span class="sc">Ändern</span></summary><div class="box" id="vbox"></div></details>
@@ -2638,7 +2693,7 @@ async function bewerten(id){
       <div class="row"><button class="btn" id="eksave">➕ Kriterium hinzufügen</button></div></div></details>
     <details class="grp"><summary>🎟️ Eintrittspreise und Google</summary><div class="item">
       <div id="preisbox"></div>
-      <label>Google-Bewertung (abtippen)</label><input id="goo" inputmode="decimal" placeholder="z. B. 4,5" value="${esc(b.google)}">
+      <label>Google-Bewertung (abtippen)</label><input id="goo" inputmode="decimal" placeholder="z. B. 4.5" value="${esc(gTxt(b.google))}">
       <p class="muted"><a href="${gBew(x)}" target="_blank" rel="noopener">Google-Bewertungen öffnen</a></p></div></details>
     <h2>Tiere</h2><div id="tiere"></div>
     <div class="row"><button class="btn alt" id="tneu">➕ Tier hinzufügen</button></div>
@@ -2661,9 +2716,12 @@ async function bewerten(id){
     K(id).forEach(gr=>{const e=$(`[data-gs="${gr.k}"]`);if(e)e.innerHTML=gsTxt(id,gr)});$('#rev').textContent=rezension(id)};
   $$('.item[data-it]').forEach(el=>{
     const k=el.dataset.it,it=K(id).flatMap(g=>g.items).find(i=>i.k===k);const v=()=>(b.p[k]??={n:0,sel:[],notiz:''});
+    const bed=()=>{const e=el.querySelector('[data-sbed]');if(e)e.innerHTML=sternBed(it,v())};   // 2.76: Bedeutung der Sterne
     el.querySelectorAll('[data-n]').forEach(s=>s.onclick=()=>{const n=+s.dataset.n;v().n=v().n===n?0:n;v().na=false;
-      el.querySelectorAll('[data-n]').forEach(t=>t.classList.toggle('on',+t.dataset.n<=v().n));el.querySelector('[data-na]')?.classList.remove('on');upd()});
-    const na=el.querySelector('[data-na]');if(na)na.onclick=()=>{v().na=!v().na;na.classList.toggle('on',v().na);if(v().na){v().n=0;el.querySelectorAll('[data-n]').forEach(t=>t.classList.remove('on'))}upd()};
+      // Skala-Punkte: passende Stufe automatisch mitwählen (für Fazit und Wertungsblatt)
+      const sk=sternSkala(it);if(sk){v().sel=v().n?[sk[v().n]]:[];el.querySelectorAll('[data-o]').forEach(t=>t.classList.toggle('on',v().sel.includes(t.dataset.o)))}
+      el.querySelectorAll('[data-n]').forEach(t=>t.classList.toggle('on',+t.dataset.n<=v().n));el.querySelector('[data-na]')?.classList.remove('on');bed();upd()});
+    const na=el.querySelector('[data-na]');if(na)na.onclick=()=>{v().na=!v().na;na.classList.toggle('on',v().na);if(v().na){v().n=0;el.querySelectorAll('[data-n]').forEach(t=>t.classList.remove('on'))}bed();upd()};
     el.querySelectorAll('[data-o]').forEach(c=>c.onclick=()=>{const o=c.dataset.o,s=v().sel||(v().sel=[]);
       if(it.m){const i=s.indexOf(o);i<0?s.push(o):s.splice(i,1)}else{const on=s[0]===o;s.length=0;if(!on)s.push(o);el.querySelectorAll('[data-o]').forEach(t=>t.classList.remove('on'))}
       c.classList.toggle('on',s.includes(o));upd()});
@@ -2686,7 +2744,7 @@ async function bewerten(id){
     spar();bewerten(id);
   });
   preisEditor(id,$('#preisbox'),upd);
-  $('#goo').oninput=e=>{b.google=e.target.value.replace('.',',');upd()};
+  $('#goo').oninput=e=>{b.google=e.target.value.replace(',','.');upd()};
   $('#fz').oninput=e=>{b.fazit=e.target.value;upd()};
   const kopiere=t=>{if(!t){toast('Kein Text vorhanden.');return}navigator.clipboard?.writeText(t).then(()=>toast('Text kopiert'),()=>toast('Kopieren nicht möglich'))};
   $('#kopv').onclick=()=>kopiere(rezension(id));
@@ -2772,7 +2830,7 @@ const gwTxt=k=>{const w=gw(k);return w===0?'zählt nicht':w===1?'zählt einfach'
 // Wie viele Punkte (mit Sternen) sind bewertet?
 const bewZahl=(id,items)=>{const p=(bew[id]||{}).p||{},its=items.filter(i=>!i.nn);return [its.filter(i=>p[i.k]&&(p[i.k].na||p[i.k].n>0)).length,its.length]};
 const gsTxt=(id,g)=>{const n=gruppenNote(id,g),[z,t]=bewZahl(id,g.items);const offen=t-z?` · ${t-z} offen`:' · ✓';
-  return n==null?`<span class="muted" style="font-weight:600">${gwTxt(g.k)}${t?offen:''}</span>`:`${de1(n)} ${sterne(n)}<span class="muted" style="font-weight:600;font-size:12px;display:block;text-align:right">${gwTxt(g.k)}${offen}</span>`};
+  return n==null?`<span class="muted" style="font-weight:600">${gwTxt(g.k)}${t?offen:''}</span>`:`${de1(n)} ${sterne(n)}<span class="muted" style="font-weight:700;font-size:13px;display:block;text-align:right">${gwTxt(g.k)}${offen}</span>`};
 function bewFortschritt(id){const e=$('#bfort');if(!e)return;const [z,t]=bewZahl(id,K(id).flatMap(g=>g.items));
   e.innerHTML=`<b>${z} von ${t}</b> Punkten bewertet${z<t?'':' 🎉'}`;
   const q=t?Math.round(z/t*100):0,bb=$('#bbar');if(bb)bb.style.width=q+'%';const r=$('#bring');if(r)r.style.setProperty('--q',q)}
@@ -2878,11 +2936,23 @@ function meineBew(){
   const AR=['note','dist','name'];
   const l0=Object.keys(bew).map(id=>finde(id)||parks[id]).filter(x=>x&&x.id&&gesamt(x.id)!=null).map(x=>({...x,km:pos?dist(pos,x):null}));
   const l=listSortiere(l0,'bew',AR);
-  $('#view').innerHTML=(l.length?listKopf(l.length,l.length===1?'Park bewertet':'Parks bewertet','bew',AR,false)+`<div class="list">${l.map(zeile).join('')}</div>
-    <p class="muted" style="font-size:13px">Löschen: Park öffnen → «Jetzt bewerten» → ganz unten «Bewertung löschen».</p>`
+  $('#view').innerHTML=(l.length?listKopf(l.length,l.length===1?'Park bewertet':'Parks bewertet','bew',AR,false)+`<div class="list">${l.map(x=>zeile(x,true)).join('')}</div>
+    <p class="muted" style="font-size:13px">Tipp: ⋯ oder nach links wischen für Bearbeiten, PDF und Löschen.</p>`
     :'<div class="status">Noch keine Bewertungen. Öffne einen Park über «In der Nähe» oder die Karte und tippe auf «Jetzt bewerten».</div>')+vorschlagBox('bew',l.length)+famBewHTML();
-  listSortKnopf(meineBew);vorschlagKnoepfe(meineBew);pbildLaden();
+  listSortKnopf(meineBew);vorschlagKnoepfe(meineBew);pbildLaden();bewMenues();
 }
+// 2.76: ⋯-Menü und Wischen bei «Meine Bewertungen»
+function bewMenue(pid){const x=finde(pid)||parks[pid]||{name:'Park'};
+  const d=dialog(`<h3 style="margin-top:0">${esc(x.name)}</h3><div class="list">
+    <button class="btn alt" data-bm="auf">👁️ Park öffnen</button><button class="btn alt" data-bm="bew">✏️ Bewertung bearbeiten</button>
+    <button class="btn alt" data-bm="pdf">🖨️ Wertungsblatt</button><button class="btn alt" data-bm="del" style="color:#c0392b;border-color:#c0392b">🗑️ Bewertung löschen</button>
+    <button class="btn" data-bm="zu">Abbrechen</button></div>`);
+  d.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{const m=b.dataset.bm;d.remove();
+    if(m==='auf')location.hash='park-'+encodeURIComponent(pid);else if(m==='bew')location.hash='bewerten-'+encodeURIComponent(pid);
+    else if(m==='pdf')drucken([pid]);else if(m==='del')bewLoeschen(pid,meineBew)})}
+function bewMenues(){$$('[data-pzm]').forEach(b=>b.onclick=e=>{e.stopPropagation();bewMenue(b.dataset.pzm)});
+  $$('.pz[data-park]').forEach(k=>{let x0=null,y0=0;k.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+    k.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=Math.abs(e.changedTouches[0].clientY-y0);x0=null;if(dx<-70&&dy<40)bewMenue(k.dataset.park)})})}
 
 // --- Bewertung löschen ---
 // Gelöscht wird nur die Bewertung: Sterne, Auswahl, Notizen, Fazit, Rezension, Kriterien «nur dieser Park»,
@@ -2954,9 +3024,10 @@ function logbuch(){
   l.forEach(v=>{const x=finde(v.park)||parks[v.park]||{id:v.park,name:'Unbekannter Park',art:'andere'};
     const m=v.datum.slice(0,7);if(m!==mon){mon=m;h+=`<div class="lmon">${MONL[+m.slice(5)-1]} ${m.slice(0,4)}</div>`}
     const d=new Date(v.datum+'T12:00'),g=gesamt(v.park);
-    const info=[WT[d.getDay()]+(v.von?' '+v.von+(v.bis?'–'+v.bis:''):''),v.wetter,v.dabei].filter(Boolean).join(' · ');
+    const WTL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+    const info=[v.wetter,dabeiTxt(v)].filter(Boolean).join(' · ');
     h+=`<div class="lb" data-go="besuch-${v.id}"><div class="kal"><b>${d.getDate()}</b><small>${MONK[d.getMonth()]}</small></div>${miniBi(x)}
-      <div class="tx"><b>${esc(x.name)}</b><span>${esc(info)}</span>${v.notiz?`<span>${esc(v.notiz)}</span>`:''}</div>${g!=null?`<span class="nt">★ ${de1(g)}</span>`:''}</div>`});
+      <div class="tx"><b>${esc(x.name)}</b><span>${WTL[d.getDay()]} · ${v.von?esc(v.von+(v.bis?'–'+v.bis:'')):'<span class="zerg" style="display:inline">Zeit ergänzen</span>'}</span>${info?`<span>${esc(info)}</span>`:''}${v.notiz?`<span>${esc(v.notiz)}</span>`:''}</div>${g!=null?`<span class="nt">★ ${de1(g)}</span>`:''}</div>`});
   const nP=new Set(l.map(v=>v.park)).size;
   $('#view').innerHTML=(l.length?`<div class="lkopf"><span class="n">${l.length} ${l.length===1?'Besuch':'Besuche'} · ${nP} ${nP===1?'Park':'Parks'}</span></div>${h}
     <p class="muted" style="font-size:13px">Neuer Besuch: Park öffnen und «Besuch» tippen.</p>`
@@ -3004,8 +3075,8 @@ async function besuch(vid,parkId,trotzdem){
     </div>
     <div class="fkast"><h3>Wer und wie</h3>
     <label>Anreise</label>${chips('anreise',['Auto','ÖV','Velo','zu Fuss','Wohnmobil'])}
-    <input data-f="dauer" placeholder="Reisezeit, z. B. 35 Min." value="${esc(v.dauer)}">
-    <label>Wer war dabei?</label><input data-f="dabei" placeholder="z. B. 2 Erwachsene, 2 Kinder" value="${esc(v.dabei)}">
+    <input data-f="dauer" id="vdauer" placeholder="Reisezeit, z. B. 35 Min." value="${esc(v.dauer)}">${!v.dauer&&fahrzeit(x)?`<button class="chip" id="fzv" style="margin-top:6px">🚗 ${fzText(fahrzeit(x))} übernehmen</button>`:''}
+    <label>Wer war dabei?</label>${personen.length?`<div class="bpers">${personen.map(pp=>`<button class="chip ${(v.dabeiP||[]).includes(pp.id)?'on':''}" data-dp="${esc(pp.id)}">${esc((pp.sym||'')+' '+pp.name)}</button>`).join('')}</div>`:''}<input data-f="dabei" placeholder="${personen.length?'Weitere, z. B. Grosseltern':'z. B. 2 Erwachsene, 2 Kinder'}" value="${esc(v.dabei)}">
     <label>Notiz</label><textarea data-f="notiz">${esc(v.notiz)}</textarea>
     <label>Fotos</label><div class="fotos">${urls.map(u=>u?`<img src="${u}" alt="">`:'').join('')}<button class="btn alt" id="fa">📷 Foto hinzufügen</button></div>
     </div>
@@ -3015,6 +3086,8 @@ async function besuch(vid,parkId,trotzdem){
   const sichern=()=>{if(!besuche.includes(v)){besuche.push(v);merke(v.park);wunschFrage(v.park)}spar()};
   $$('[data-f]').forEach(i=>i.oninput=()=>{v[i.dataset.f]=i.value;if(!neu)spar()});
   $$('[data-c]').forEach(c=>c.onclick=()=>{const f=c.dataset.c;v[f]=v[f]===c.dataset.v?'':c.dataset.v;$$(`[data-c="${f}"]`).forEach(d=>d.classList.toggle('on',d.dataset.v===v[f]));if(!neu)spar()});
+  $$('[data-dp]').forEach(c=>c.onclick=()=>{const i=c.dataset.dp;v.dabeiP=(v.dabeiP||[]).includes(i)?v.dabeiP.filter(z=>z!==i):[...(v.dabeiP||[]),i];c.classList.toggle('on');if(!neu)spar()});
+  const fzv=$('#fzv');if(fzv)fzv.onclick=()=>{v.dauer=fzText(fahrzeit(x)).replace('≈ ','');$('#vdauer').value=v.dauer;fzv.remove();if(!neu)spar()};
   $('#wh').onclick=async()=>{$('#wh').textContent='…';const w=await wetterHolen(x,v.datum);$('#wh').textContent='☀️ Automatisch';
     if(w){v.wetter=w;$('#wet').value=w;if(!neu)spar()}else toast('Wetter nicht gefunden (Datum zu alt oder keine Verbindung).')};
   $('#fa').onclick=async()=>{const f=await fotoWaehlen();if(f){v.fotos.push(f);sichern();if(location.hash==='#besuch-'+v.id)besuch(v.id);else location.hash='besuch-'+v.id}};
@@ -3094,8 +3167,441 @@ const TIERDATEN=[
  {n:'Tagpfauenauge',e:'🦋',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Tagpfauenauge',a:['schmetterling'],fakt:'Die grossen Augenflecken auf den Flügeln erschrecken Vögel.'},
  {n:'Honigbiene',e:'🐝',g:'Insekt',k:['Europa'],h:'Einheimisch',nah:'Pflanzen',w:'Westliche Honigbiene',a:['biene'],fakt:'Mit einem Tanz zeigen sie einander, wo es Blüten mit Futter gibt.'}
 ];
+// 2.76: Lateinische Namen der 430 Grund-Tiere (offline). «Name<Tab>Taxon» oder «Taxon|Rang» bei Tiergruppen
+(()=>{const RANG={Gattung:'Gattung',Familie:'Familie',Ordnung:'Ordnung',Unterklasse:'Unterklasse','Überfamilie':'Überfamilie',Unterordnung:'Unterordnung'};
+  const m=new Map(`Löwe	Panthera leo
+Tiger	Panthera tigris
+Elefant	Loxodonta africana
+Giraffe	Giraffa|Gattung
+Zebra	Equus quagga
+Flusspferd	Hippopotamus amphibius
+Gorilla	Gorilla|Gattung
+Schimpanse	Pan troglodytes
+Orang-Utan	Pongo|Gattung
+Eisbär	Ursus maritimus
+Braunbär	Ursus arctos
+Wolf	Canis lupus
+Luchs	Lynx lynx
+Fuchs	Vulpes vulpes
+Reh	Capreolus capreolus
+Rothirsch	Cervus elaphus
+Steinbock	Capra ibex
+Gämse	Rupicapra rupicapra
+Murmeltier	Marmota marmota
+Wildschwein	Sus scrofa
+Biber	Castor fiber
+Igel	Erinaceus europaeus
+Eichhörnchen	Sciurus vulgaris
+Wisent	Bison bonasus
+Känguru	Macropus giganteus
+Koala	Phascolarctos cinereus
+Roter Panda	Ailurus fulgens
+Kamel	Camelus bactrianus
+Alpaka	Vicugna pacos
+Erdmännchen	Suricata suricatta
+Waschbär	Procyon lotor
+Seehund	Phoca vitulina
+Uhu	Bubo bubo
+Steinadler	Aquila chrysaetos
+Weissstorch	Ciconia ciconia
+Pinguin	Spheniscus humboldti
+Flamingo	Phoenicopterus roseus
+Ara	Ara macao
+Strauss	Struthio camelus
+Pfau	Pavo cristatus
+Krokodil	Crocodylus niloticus
+Riesenschildkröte	Aldabrachelys gigantea
+Chamäleon	Chamaeleonidae|Familie
+Königspython	Python regius
+Laubfrosch	Hyla arborea
+Feuersalamander	Salamandra salamandra
+Clownfisch	Amphiprion percula
+Tagpfauenauge	Aglais io
+Honigbiene	Apis mellifera
+Leopard	Panthera pardus
+Gepard	Acinonyx jubatus
+Schneeleopard	Panthera uncia
+Jaguar	Panthera onca
+Puma	Puma concolor
+Tüpfelhyäne	Crocuta crocuta
+Afrikanischer Wildhund	Lycaon pictus
+Nashorn	Ceratotherium simum
+Panzernashorn	Rhinoceros unicornis
+Okapi	Okapia johnstoni
+Tapir	Tapirus terrestris
+Gnu	Connochaetes taurinus
+Kaffernbüffel	Syncerus caffer
+Warzenschwein	Phacochoerus africanus
+Lama	Lama glama
+Dromedar	Camelus dromedarius
+Rentier	Rangifer tarandus
+Elch	Alces alces
+Damhirsch	Dama dama
+Mufflon	Ovis gmelini
+Wildkatze	Felis silvestris
+Dachs	Meles meles
+Fischotter	Lutra lutra
+Hermelin	Mustela erminea
+Feldhase	Lepus europaeus
+Wildkaninchen	Oryctolagus cuniculus
+Siebenschläfer	Glis glis
+Maulwurf	Talpa europaea
+Fledermaus	Pipistrellus pipistrellus
+Polarfuchs	Vulpes lagopus
+Fennek	Vulpes zerda
+Grosser Panda	Ailuropoda melanoleuca
+Malaienbär	Helarctos malayanus
+Brillenbär	Tremarctos ornatus
+Katta	Lemur catta
+Totenkopfäffchen	Saimiri|Gattung
+Pavian	Papio hamadryas
+Bonobo	Pan paniscus
+Gibbon	Hylobates lar
+Faultier	Choloepus|Gattung
+Ameisenbär	Myrmecophaga tridactyla
+Gürteltier	Dasypus novemcinctus
+Capybara	Hydrochoerus hydrochaeris
+Meerschweinchen	Cavia porcellus
+Stachelschwein	Hystrix cristata
+Präriehund	Cynomys ludovicianus
+Wallaby	Notamacropus rufogriseus
+Schnabeltier	Ornithorhynchus anatinus
+Delfin	Tursiops truncatus
+Seelöwe	Zalophus californianus
+Walross	Odobenus rosmarus
+Yak	Bos mutus f. grunniens
+Wasserbüffel	Bubalus bubalis
+Bison	Bison bison
+Esel	Equus asinus f. asinus
+Pferd	Equus ferus caballus
+Ziege	Capra hircus
+Schaf	Ovis aries
+Schwein	Sus scrofa domesticus
+Kuh	Bos taurus
+Kaiserpinguin	Aptenodytes forsteri
+Königspinguin	Aptenodytes patagonicus
+Eselspinguin	Pygoscelis papua
+Pelikan	Pelecanus onocrotalus
+Höckerschwan	Cygnus olor
+Stockente	Anas platyrhynchos
+Graureiher	Ardea cinerea
+Eisvogel	Alcedo atthis
+Waldkauz	Strix aluco
+Schleiereule	Tyto alba
+Schneeeule	Bubo scandiacus
+Bartgeier	Gypaetus barbatus
+Gänsegeier	Gyps fulvus
+Weisskopfseeadler	Haliaeetus leucocephalus
+Wanderfalke	Falco peregrinus
+Turmfalke	Falco tinnunculus
+Mäusebussard	Buteo buteo
+Rotmilan	Milvus milvus
+Kolkrabe	Corvus corax
+Elster	Pica pica
+Buntspecht	Dendrocopos major
+Rotkehlchen	Erithacus rubecula
+Blaumeise	Cyanistes caeruleus
+Amsel	Turdus merula
+Spatz	Passer domesticus
+Rauchschwalbe	Hirundo rustica
+Kuckuck	Cuculus canorus
+Auerhuhn	Tetrao urogallus
+Alpendohle	Pyrrhocorax graculus
+Bienenfresser	Merops apiaster
+Wiedehopf	Upupa epops
+Kranich	Grus grus
+Tukan	Ramphastos toco
+Kakadu	Cacatua galerita
+Wellensittich	Melopsittacus undulatus
+Graupapagei	Psittacus erithacus
+Kolibri	Trochilidae|Familie
+Emu	Dromaius novaehollandiae
+Nandu	Rhea americana
+Kasuar	Casuarius casuarius
+Marabu	Leptoptilos crumenifer
+Waldrapp	Geronticus eremita
+Papageitaucher	Fratercula arctica
+Truthuhn	Meleagris gallopavo
+Fasan	Phasianus colchicus
+Huhn	Gallus gallus domesticus
+Gans	Anser anser f. domesticus
+Grüner Leguan	Iguana iguana
+Komodowaran	Varanus komodoensis
+Bartagame	Pogona vitticeps
+Gecko	Eublepharis macularius
+Zauneidechse	Lacerta agilis
+Blindschleiche	Anguis fragilis
+Ringelnatter	Natrix natrix
+Kreuzotter	Vipera berus
+Königskobra	Ophiophagus hannah
+Anakonda	Eunectes murinus
+Boa	Boa constrictor
+Alligator	Alligator mississippiensis
+Galápagos-Riesenschildkröte	Chelonoidis niger
+Landschildkröte	Testudo hermanni
+Sumpfschildkröte	Emys orbicularis
+Meeresschildkröte	Chelonia mydas
+Grasfrosch	Rana temporaria
+Erdkröte	Bufo bufo
+Bergmolch	Ichthyosaura alpestris
+Alpensalamander	Salamandra atra
+Gelbbauchunke	Bombina variegata
+Axolotl	Ambystoma mexicanum
+Pfeilgiftfrosch	Dendrobates tinctorius
+Riffhai	Carcharhinus melanopterus
+Rochen	Dasyatis pastinaca
+Seepferdchen	Hippocampus|Gattung
+Piranha	Pygocentrus nattereri
+Goldfisch	Carassius auratus
+Koi	Cyprinus carpio
+Bachforelle	Salmo trutta
+Hecht	Esox lucius
+Wels	Silurus glanis
+Lachs	Salmo salar
+Doktorfisch	Paracanthurus hepatus
+Kugelfisch	Tetraodontidae|Familie
+Muräne	Muraenidae|Familie
+Marienkäfer	Coccinella septempunctata
+Hirschkäfer	Lucanus cervus
+Waldameise	Formica rufa
+Hummel	Bombus terrestris
+Libelle	Aeshna cyanea
+Heuschrecke	Tettigonia viridissima
+Schwalbenschwanz	Papilio machaon
+Zitronenfalter	Gonepteryx rhamni
+Monarchfalter	Danaus plexippus
+Gottesanbeterin	Mantis religiosa
+Stabheuschrecke	Phasmatodea|Ordnung
+Blattschneiderameise	Atta|Gattung
+Glühwürmchen	Lampyris noctiluca
+Vogelspinne	Brachypelma hamorii
+Kreuzspinne	Araneus diadematus
+Skorpion	Pandinus imperator
+Weinbergschnecke	Helix pomatia
+Oktopus	Octopus vulgaris
+Qualle	Aurelia aurita
+Seestern	Asterias rubens
+Einsiedlerkrebs	Paguroidea|Überfamilie
+Edelkrebs	Astacus astacus
+Kohlmeise	Parus major
+Buchfink	Fringilla coelebs
+Star	Sturnus vulgaris
+Rabenkrähe	Corvus corone
+Dohle	Coloeus monedula
+Eichelhäher	Garrulus glandarius
+Grünspecht	Picus viridis
+Schwarzspecht	Dryocopus martius
+Mauersegler	Apus apus
+Alpensegler	Tachymarptis melba
+Mehlschwalbe	Delichon urbicum
+Bachstelze	Motacilla alba
+Hausrotschwanz	Phoenicurus ochruros
+Zaunkönig	Troglodytes troglodytes
+Wasseramsel	Cinclus cinclus
+Singdrossel	Turdus philomelos
+Mönchsgrasmücke	Sylvia atricapilla
+Goldammer	Emberiza citrinella
+Stieglitz	Carduelis carduelis
+Gimpel	Pyrrhula pyrrhula
+Kernbeisser	Coccothraustes coccothraustes
+Grünfink	Chloris chloris
+Erlenzeisig	Spinus spinus
+Feldlerche	Alauda arvensis
+Kleiber	Sitta europaea
+Schwanzmeise	Aegithalos caudatus
+Haubenmeise	Lophophanes cristatus
+Wintergoldhähnchen	Regulus regulus
+Neuntöter	Lanius collurio
+Pirol	Oriolus oriolus
+Braunkehlchen	Saxicola rubetra
+Kiebitz	Vanellus vanellus
+Bekassine	Gallinago gallinago
+Austernfischer	Haematopus ostralegus
+Lachmöwe	Chroicocephalus ridibundus
+Kormoran	Phalacrocorax carbo
+Haubentaucher	Podiceps cristatus
+Zwergtaucher	Tachybaptus ruficollis
+Blässhuhn	Fulica atra
+Teichhuhn	Gallinula chloropus
+Reiherente	Aythya fuligula
+Gänsesäger	Mergus merganser
+Schwarzmilan	Milvus migrans
+Sperber	Accipiter nisus
+Habicht	Accipiter gentilis
+Fischadler	Pandion haliaetus
+Steinkauz	Athene noctua
+Sperlingskauz	Glaucidium passerinum
+Waldohreule	Asio otus
+Alpenschneehuhn	Lagopus muta
+Birkhuhn	Lyrurus tetrix
+Mauerläufer	Tichodroma muraria
+Alpenkrähe	Pyrrhocorax pyrrhocorax
+Tannenhäher	Nucifraga caryocatactes
+Ringeltaube	Columba palumbus
+Türkentaube	Streptopelia decaocto
+Strassentaube	Columba livia f. domestica
+Grosser Brachvogel	Numenius arquata
+Seidenschwanz	Bombycilla garrulus
+Bergfink	Fringilla montifringilla
+Silberreiher	Ardea alba
+Schwarzstorch	Ciconia nigra
+Kronenkranich	Balearica|Gattung
+Nashornvogel	Bucerotidae|Familie
+Sekretär	Sagittarius serpentarius
+Schuhschnabel	Balaeniceps rex
+Andenkondor	Vultur gryphus
+Humboldtpinguin	Spheniscus humboldti
+Brillenpinguin	Spheniscus demersus
+Kea	Nestor notabilis
+Allfarblori	Trichoglossus moluccanus
+Mandarinente	Aix galericulata
+Jägerliest	Dacelo novaeguineae
+Kiwi	Apteryx|Gattung
+Nilgans	Alopochen aegyptiaca
+Scharlachsichler	Eudocimus ruber
+Waldeidechse	Zootoca vivipara
+Mauereidechse	Podarcis muralis
+Smaragdeidechse	Lacerta viridis
+Würfelnatter	Natrix tessellata
+Schlingnatter	Coronella austriaca
+Äskulapnatter	Zamenis longissimus
+Zornnatter	Hierophis viridiflavus
+Aspisviper	Vipera aspis
+Schwarze Mamba	Dendroaspis polylepis
+Grüne Mamba	Dendroaspis angusticeps
+Brillenkaiman	Caiman crocodilus
+Gangesgavial	Gavialis gangeticus
+Oliv-Bastardschildkröte	Lepidochelys olivacea
+Lederschildkröte	Dermochelys coriacea
+Strahlenschildkröte	Astrochelys radiata
+Geierschildkröte	Macrochelys temminckii
+Schmuckschildkröte	Trachemys scripta
+Blutsaugeragame	Calotes versicolor
+Meerechse	Amblyrhynchus cristatus
+Basilisk	Basiliscus plumifrons
+Kragenechse	Chlamydosaurus kingii
+Dornteufel	Moloch horridus
+Blauzungenskink	Tiliqua|Gattung
+Gila-Krustenechse	Heloderma suspectum
+Tokeh	Gekko gecko
+Leopardgecko	Eublepharis macularius
+Brückenechse	Sphenodon punctatus
+Bindenwaran	Varanus salvator
+Netzpython	Malayopython reticulatus
+Grüner Baumpython	Morelia viridis
+Klapperschlange	Crotalus|Gattung
+Kornnatter	Pantherophis guttatus
+Egli	Perca fluviatilis
+Felchen	Coregonus|Gattung
+Karpfen	Cyprinus carpio
+Äsche	Thymallus thymallus
+Barbe	Barbus barbus
+Schleie	Tinca tinca
+Aal	Anguilla anguilla
+Groppe	Cottus gobio
+Zander	Sander lucioperca
+Stör	Acipenseridae|Familie
+Elritze	Phoxinus phoxinus
+Bitterling	Rhodeus amarus
+Rotauge	Rutilus rutilus
+Weisser Hai	Carcharodon carcharias
+Walhai	Rhincodon typus
+Hammerhai	Sphyrnidae|Familie
+Mantarochen	Mobula birostris
+Mondfisch	Mola mola
+Thunfisch	Thunnus thynnus
+Kabeljau	Gadus morhua
+Hering	Clupea harengus
+Anglerfisch	Ceratioidei|Unterordnung
+Feuerfisch	Pterois volitans
+Kaiserfisch	Pomacanthidae|Familie
+Steinfisch	Synanceia verrucosa
+Fliegender Fisch	Exocoetidae|Familie
+Quastenflosser	Latimeria|Gattung
+Arapaima	Arapaima gigas
+Zitteraal	Electrophorus electricus
+Lungenfisch	Dipnoi|Unterklasse
+Schützenfisch	Toxotidae|Familie
+Schlammspringer	Periophthalmus|Gattung
+Guppy	Poecilia reticulata
+Neonsalmler	Paracheirodon innesi
+Kampffisch	Betta splendens
+Diskus	Symphysodon|Gattung
+Skalar	Pterophyllum|Gattung
+Steinmarder	Martes foina
+Baummarder	Martes martes
+Iltis	Mustela putorius
+Mauswiesel	Mustela nivalis
+Goldschakal	Canis aureus
+Schneehase	Lepus timidus
+Haselmaus	Muscardinus avellanarius
+Spitzmaus	Sorex araneus
+Hausmaus	Mus musculus
+Kegelrobbe	Halichoerus grypus
+Fledermaus Mausohr	Myotis myotis
+Zwergflusspferd	Choeropsis liberiensis
+Erdferkel	Orycteropus afer
+Mähnenwolf	Chrysocyon brachyurus
+Ozelot	Leopardus pardalis
+Serval	Leptailurus serval
+Karakal	Caracal caracal
+Manul	Otocolobus manul
+Nebelparder	Neofelis nebulosa
+Lippenbär	Melursus ursinus
+Schwarzbär	Ursus americanus
+Vielfrass	Gulo gulo
+Nasenbär	Nasua nasua
+Binturong	Arctictis binturong
+Fossa	Cryptoprocta ferox
+Zwergotter	Aonyx cinereus
+Riesenotter	Pteronura brasiliensis
+Seeotter	Enhydra lutris
+Klippschliefer	Procavia capensis
+Ameisenigel	Tachyglossus aculeatus
+Wombat	Vombatus ursinus
+Beutelteufel	Sarcophilus harrisii
+Zwergseidenäffchen	Cebuella pygmaea
+Kapuzineraffe	Cebus|Gattung
+Brüllaffe	Alouatta|Gattung
+Klammeraffe	Ateles|Gattung
+Mandrill	Mandrillus sphinx
+Berberaffe	Macaca sylvanus
+Rotgesichtsmakak	Macaca fuscata
+Dschelada	Theropithecus gelada
+Vari	Varecia|Gattung
+Löwenäffchen	Leontopithecus rosalia
+Nasenaffe	Nasalis larvatus
+Plumplori	Nycticebus|Gattung
+Flughund	Pteropodidae|Familie
+Nacktmull	Heterocephalus glaber
+Chinchilla	Chinchilla|Gattung
+Hamster	Cricetus cricetus
+Elenantilope	Taurotragus oryx
+Springbock	Antidorcas marsupialis
+Impala	Aepyceros melampus
+Oryx	Oryx leucoryx
+Kudu	Tragelaphus strepsiceros
+Bongo	Tragelaphus eurycerus
+Watussirind	Bos taurus (Watussi)
+Moschusochse	Ovibos moschatus
+Takin	Budorcas taxicolor
+Guanako	Lama guanicoe
+Przewalski-Pferd	Equus przewalskii
+Davidshirsch	Elaphurus davidianus
+Sikahirsch	Cervus nippon
+Muntjak	Muntiacus reevesi
+Pudu	Pudu puda
+Hirscheber	Babyrousa|Gattung
+Seekuh	Trichechus|Gattung
+Orca	Orcinus orca
+Blauwal	Balaenoptera musculus
+Buckelwal	Megaptera novaeangliae
+Pottwal	Physeter macrocephalus
+Narwal	Monodon monoceros
+Beluga	Delphinapterus leucas`.split('\n').map(z=>z.split('\t')));
+  TIERDATEN.forEach(t=>{const x=m.get(t.n);if(!x||t.wiss)return;const [w,r]=x.split('|');t.wiss=w;if(r)t.wrang=RANG[r]||r});})();
 // --- Lexikon erweitert: weitere Tiere (Säugetiere, Vögel, Reptilien, Amphibien, Fische, Insekten, Wirbellose) ---
-TIERIC.Wirbellose='🐙';
+TIERIC.Wirbellose='🐌'; // 2.76: Schnecke statt Krake (Wirbellose allgemein)
 TIERDATEN.push(
  // Säugetiere
  {n:'Leopard',e:'🐆',g:'Säugetier',k:['Afrika','Asien'],h:'Exotisch',nah:'Fleisch',w:'Leopard',fakt:'Er schleppt seine Beute oft auf einen Baum, damit andere Raubtiere sie nicht stehlen.'},
@@ -3984,19 +4490,24 @@ async function album(){
   const so=LS.get('sort_album','name');
   alleT.sort(so==='neu'?(a,b)=>zuletzt(b).localeCompare(zuletzt(a)):(a,b)=>a.name.localeCompare(b.name,'de'));
   const gf=LS.get('albumfilt','');
-  const l=gf?alleT.filter(t=>t.gruppe===gf):alleT;
+  // 2.76: zwei Reiter «Meine Fotos» (nur eigene) und «Gesehen» (alle, mit Lexikonbild)
+  const reiter=LS.get('albumtab','gesehen'),mitF=alleT.filter(t=>t.fotos.length);
+  const l=(reiter==='fotos'?mitF:alleT).filter(t=>!gf||t.gruppe===gf);
   const urls=await Promise.all(l.map(t=>fotoUrl(t.fotos[0])));
   const anzF=alleT.reduce((n,t)=>n+t.fotos.length,0);
   $('#view').innerHTML=`<div class="row" style="margin-top:0"><button class="btn" data-go="sicht-neu">📷 Neue Sichtung</button></div>
+    ${alleT.length?`<div class="seg" style="margin:0 0 10px">${[['fotos',`📷 Meine Fotos (${mitF.length})`],['gesehen',`🦁 Gesehen (${alleT.length})`]].map(([k,t])=>`<button type="button" data-atab="${k}" class="${k===reiter?'on':''}">${t}</button>`).join('')}</div>`:''}
     ${alleT.length?`<div class="lkopf"><span class="n">${alleT.length} ${alleT.length===1?'Tier':'Tiere'} · ${anzF} ${anzF===1?'Foto':'Fotos'}</span>
       <select data-asort aria-label="Sortieren">${[['name','A–Z'],['neu','Zuletzt gesehen']].map(([k,t])=>`<option value="${k}" ${k===so?'selected':''}>${t}</option>`).join('')}</select>
       <button class="ikn" data-go="albumpdf" title="Album als PDF" aria-label="Album als PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></button></div>
     <div class="chips scroll"><button class="chip ${gf?'':'on'}" data-af="">Alle</button>${Object.keys(TIERIC).map(g=>`<button class="chip ${gf===g?'on':''}" data-af="${g}">${TIERIC[g]} ${g}</button>`).join('')}</div>
     <input id="asu" placeholder="Tier suchen …" style="margin-bottom:12px">`:''}
-    ${l.length?`<div class="album">${l.map((t,i)=>`<div class="a" data-go="tier-${esc(encodeURIComponent(tkey(t.name)))}" data-n="${esc(tkey(t.name))}">${urls[i]?`<img src="${urls[i]}" alt="" style="object-fit:cover">`:`<div class="ph">${tierBild(t.name,t.gruppe)}</div>`}
+    ${l.length?`<div class="album">${l.map((t,i)=>`<div class="a" data-go="tier-${esc(encodeURIComponent(tkey(t.name)))}" data-n="${esc(tkey(t.name))}">${urls[i]?`<img src="${urls[i]}" alt="" style="object-fit:cover"><span class="alab">📷 eigenes Foto</span>`:(tb=>`<div class="ph">${tb}</div>${tb.startsWith('<img')?'<span class="alab">Lexikonbild</span>':''}`)(tierBild(t.name,t.gruppe))}
       ${t.fotos.length?`<span class="fz">${t.fotos.length} ${t.fotos.length===1?'Foto':'Fotos'}</span>`:''}
       <div class="b"><b>${esc(t.name)}</b><br><span class="muted">${[t.sicht.length+'× gesehen',t.parks.size?`${t.parks.size} Park${t.parks.size>1?'s':''}`:''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`).join('')}</div>`
+    :reiter==='fotos'&&alleT.length?`<div class="status">📷 Noch keine eigenen Fotos${gf?' in dieser Gruppe':''}.<br>Bei einer Sichtung «Foto machen». Deine ${alleT.length} gesehenen Tiere findest du unter «Gesehen».</div>`
     :'<div class="status">Noch keine Tiere. Tippe auf «Neue Sichtung» oder erfasse Tiere beim Bewerten eines Parks.</div>'}`;
+  $$('[data-atab]').forEach(b=>b.onclick=()=>{LS.set('albumtab',b.dataset.atab);album()});
   $$('[data-af]').forEach(c=>c.onclick=()=>{LS.set('albumfilt',c.dataset.af);album()});
   const as=$('[data-asort]');if(as)as.onchange=()=>{LS.set('sort_album',as.value);album()};
   const su=$('#asu');if(su)su.oninput=e=>{const q=tkey(e.target.value);$$('.album .a').forEach(d=>d.style.display=d.dataset.n.includes(q)?'':'none')};
@@ -4081,7 +4592,13 @@ async function sichtung(sid){
     if(v.park&&!ids.has(v.park)){const x=finde(v.park)||parks[v.park];if(x)o.unshift(x)}
     return o};
   const wtag=d=>d?new Date(d+'T12:00').toLocaleDateString('de-CH',{weekday:'long'}):'';
-  const namen=[...new Set(Object.values(tierSammlung()).map(t=>t.name))].sort((a,b)=>a.localeCompare(b,'de'));
+  const namen=[...new Set([...Object.values(tierSammlung()).map(t=>t.name),...TIERDATEN.map(t=>t.n)])].sort((a,b)=>a.localeCompare(b,'de'));
+  // 2.76: Gruppe und Herkunft aus dem Lexikon übernehmen; Chips nur bei unbekannten Tieren
+  const lexInfo=()=>{const t=v.tier&&lexFinde(v.tier);if(!t)return '';
+    return `Aus dem Lexikon übernommen: ${TIERIC[t.g]||'🐾'} ${esc(t.g||'')}${t.h?' · '+esc(t.h):''}${t.k?.length?' · '+esc(t.k.join(', ')):''}${t.wiss?` · <i>${esc(t.wiss)}</i>`:''}`};
+  const lexSetzen=()=>{const t=v.tier&&lexFinde(v.tier);if(t){v.gruppe=t.g||v.gruppe;v.herkunft=t.h||v.herkunft}
+    const i=$('#slex'),c=$('#schips');if(i){i.innerHTML=lexInfo();i.hidden=!t}if(c)c.hidden=!!t;
+    $$('[data-sh]').forEach(d=>d.classList.toggle('on',d.dataset.sh===v.herkunft));$$('[data-sg]').forEach(d=>d.classList.toggle('on',d.dataset.sg===v.gruppe))};
   const zeichne=async()=>{
     const urls=await Promise.all(v.fotos.map(fotoUrl));
     const ks=kand();
@@ -4089,8 +4606,10 @@ async function sichtung(sid){
       <div class="fkast"><h3>Tier</h3>
       <label>Tierart</label><input id="st" list="stl" placeholder="z. B. Luchs" value="${esc(v.tier)}" style="font-weight:800">
       <datalist id="stl">${namen.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-      <div class="chips" style="margin-top:8px">${['Einheimisch','Europa','Exotisch'].map(o=>`<button class="chip ${v.herkunft===o?'on':''}" data-sh="${o}">${o}</button>`).join('')}</div>
-      <div class="chips">${Object.keys(TIERIC).map(o=>`<button class="chip ${v.gruppe===o?'on':''}" data-sg="${o}">${TIERIC[o]} ${o}</button>`).join('')}</div>
+      <p class="muted" id="slex" style="margin:8px 0 0;font-size:14px" ${lexFinde(v.tier||'')?'':'hidden'}>${lexInfo()}</p>
+      <div id="schips" ${lexFinde(v.tier||'')?'hidden':''}><p class="muted" style="margin:8px 0 4px;font-size:13px">Tier nicht im Lexikon: bitte Gruppe und Herkunft wählen.</p>
+      <div class="chips">${['Einheimisch','Europa','Exotisch'].map(o=>`<button class="chip ${v.herkunft===o?'on':''}" data-sh="${o}">${o}</button>`).join('')}</div>
+      <div class="chips">${Object.keys(TIERIC).map(o=>`<button class="chip ${v.gruppe===o?'on':''}" data-sg="${o}">${TIERIC[o]} ${o}</button>`).join('')}</div></div>
       </div>
       <div class="fkast"><h3>Wann und wo</h3>
       <label>Park (Standort wird übernommen)</label>
@@ -4109,7 +4628,6 @@ async function sichtung(sid){
       <p class="muted" style="margin:0">Öffnet das Teilen-Menü: ChatGPT, Claude, Gemini oder Google wählen, dann die Frage mit «Einsetzen» einfügen (sie ist schon kopiert). Tipp: Auch in der App «Fotos» erkennt das iPhone viele Tiere: Foto öffnen, ⓘ tippen, «Nachschlagen».</p>`:''}
       <label>Bemerkung</label><textarea id="sb" placeholder="z. B. Jungtier gesehen, Fütterung um 14 Uhr">${esc(v.notiz)}</textarea>
       </div>
-      ${v.park?`<div class="row" style="margin-top:0"><button class="btn alt" data-park="${esc(v.park)}">🏞️ Zum Park</button></div>`:''}
       <div class="savebar">${neu?'':'<button class="btn alt" id="sx">🗑️ Löschen</button>'}<button class="btn" id="ss">💾 Speichern</button></div>`;
     $$('[data-fk]').forEach(i=>i.onclick=()=>zeigeDatei({typ:'bild',key:i.dataset.fk}));
     $$('[data-fx]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=v.fotos.splice(+b.dataset.fx,1)[0];if(!neu)DB.del(f);else weg.push(f);if(!neu)spar();zeichne()});
@@ -4127,7 +4645,7 @@ async function sichtung(sid){
         <div class="row"><button class="btn alt" id="kiz">Schliessen</button></div>`);
       d.querySelector('#kiz').onclick=()=>d.remove()};
     $('#sf').onclick=async()=>{const ids=await fotosWaehlen();if(ids.length){v.fotos.push(...ids);if(!neu)spar();zeichne()}};
-    $('#st').oninput=e=>{v.tier=e.target.value;const t=tierSammlung()[tkey(v.tier)];
+    $('#st').oninput=e=>{v.tier=e.target.value;lexSetzen();const t=tierSammlung()[tkey(v.tier)];
       if(t){if(!v.herkunft&&t.herkunft){v.herkunft=t.herkunft;$$('[data-sh]').forEach(d=>d.classList.toggle('on',d.dataset.sh===v.herkunft))}
             if(!v.gruppe&&t.gruppe){v.gruppe=t.gruppe;$$('[data-sg]').forEach(d=>d.classList.toggle('on',d.dataset.sg===v.gruppe))}}
       if(!neu)spar()};
@@ -4835,7 +5353,7 @@ grant execute on function zt_tierinfo_laden(text) to anon;
 grant execute on function zt_tierinfo_speichern(text, text, text, text, jsonb) to anon;
 grant execute on function zt_tierinfo_zurueck(text, text, text, text) to anon;
 
--- ===== Version 2.76: PIN-Sperre und Einladung mit einem Link =====
+-- ===== Version 2.78: PIN-Sperre und Einladung mit einem Link =====
 -- PIN-Sperre: Fehlversuche pro Nutzer in einer eigenen Zahlenfolge (Sequenz).
 -- Sequenzen werden bei einem Fehler NICHT zurückgesetzt, darum zählt jeder falsche Versuch.
 -- Wert = Minute des letzten Fehlversuchs * 10 + Anzahl Fehlversuche (höchstens 9)
@@ -5007,7 +5525,7 @@ function teilBlobs(){
   const tb=[];Object.keys(bew).forEach(pid=>{const g=gesamt(pid);if(g==null||bew[pid].fam===false)return;const x=finde(pid)||parks[pid]||{};
     tb.push({pid,name:x.name||zooName(pid),note:Math.round(g*10)/10,rezension:(bew[pid].rezension||'').slice(0,1500)})});
   const tl=besuche.filter(v=>v.datum&&v.fam!==false).map(v=>{const x=finde(v.park)||parks[v.park]||{};
-    return {pid:v.park,name:x.name||'Park',datum:v.datum,von:v.von,bis:v.bis,wetter:v.wetter,anreise:v.anreise,dabei:v.dabei,notiz:(v.notiz||'').slice(0,800)}});
+    return {pid:v.park,name:x.name||'Park',datum:v.datum,von:v.von,bis:v.bis,wetter:v.wetter,anreise:v.anreise,dabei:dabeiTxt(v),notiz:(v.notiz||'').slice(0,800)}});
   const bes=besuche.filter(v=>v.datum),noten=Object.keys(bew).map(gesamt).filter(g=>g!=null),j=new Date().getFullYear()+'';
   const ts={besuche:bes.length,parks:new Set(bes.map(v=>v.park)).size,jahr:bes.filter(v=>v.datum.startsWith(j)).length,
     tiere:Object.keys(tierSammlung()).length,bewertet:noten.length,note:noten.length?Math.round(noten.reduce((a,c)=>a+c,0)/noten.length*10)/10:null};
@@ -5172,6 +5690,7 @@ function adminHTML(){
     <p class="muted">Bleibt entsperrt, bis du die App schliesst oder «🔒 Sperren» tippst.</p>`;
   return `<div class="row" style="margin-top:0"><button class="btn alt" id="apzu">🔒 Sperren</button><button class="btn alt" id="apch">🔑 Admin-Passwort ändern</button></div>
     <label>🌐 Online-Technik</label>${onlineTechHTML()}
+    ${(()=>{const f=LS.get('netzfehler',null);return f?`<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:800">🧾 Fehlerprotokoll (Park-Suche)</summary><p class="muted">${esc(f.zeit)}<br>${f.fehler.map(esc).join('<br>')}</p></details>`:''})()}
     <label>👤 Nutzer verwalten</label><div id="anl" class="list"><p class="muted"><span class="spin"></span> Lade Nutzer …</p></div>
     <label>👥 Alle Gruppen</label><div class="list">${GRUPPEN.map(g=>`<div class="card"><div class="dot" style="background:#4f3a98">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div><div class="s">Leiter: ${esc(g.leiter||'?')} · ${g.mitglieder} Mitglieder</div></div><button class="chip" data-agx="${esc(g.id)}">🗑️</button></div>`).join('')||'<p class="muted">Noch keine Gruppen.</p>'}</div>
     <label for="gk">Google-Schlüssel (optional)</label>
@@ -5444,7 +5963,7 @@ async function zooExport(){
 let VZ=null,vzLaedt=null;
 const VZTYP={F:['📋','Fachverzeichnis'],P:['🏷️','Betreiberporträt'],S:['📅','Stichtagsbestand'],W:['🔭','Wildbeobachtung'],I:['ℹ️','Tourismusinfo'],B:['🏠','Vom Betreiber']};
 const VZGI={'Haustierformen':'🐄','Noch nicht eingeordnet':'❔'};
-const GRTXT={'Haustierformen':'Haus- und Zuchtformen'};   // Anzeige-Namen für Gruppen
+const GRTXT={'Haustierformen':'Haus- und Nutztiere'};   // 2.76   // Anzeige-Namen für Gruppen
 // Symbol für ein Tier: eigenes Emoji aus dem Lexikon, sonst das Symbol seiner Gruppe
 const taEm=n=>{const e=lexFinde(n)?.e;if(e&&e!=='🐾')return e;const g=tierGruppe(n);return VZGI[g]||twIc(g)};
 function vzLaden(){
@@ -6108,7 +6627,8 @@ function lexikon(){
   // Zählen pro Ebene
   const zahl=(g,u,k)=>basis.filter(t=>(!g||t.p.g===g)&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length;
   const gzahl=(g,u,k)=>gesB.size?[...gesB].filter(t=>(!g||t.p.g===g)&&(!u||t.p.u===u)&&(!k||t.p.k===k)).length:0;
-  const tiereTxt=(z,gz)=>`${z} ${z===1?'Tier':'Tiere'}${gz?` · ${gz} gesehen`:''}`;
+  // 2.76: «Arten» statt «Tiere»; bei Haus- und Nutztieren «Rassen und Formen»
+  const tiereTxt=(z,gz,haus)=>`${z} ${haus?(z===1?'Rasse/Form':'Rassen und Formen'):(z===1?'Art':'Arten')}${gz?` · ${gz} gesehen`:''}`;
   const kinder=(g,u)=>{
     // mit Verzeichnis: Ordner aus den vorhandenen Tieren bilden (auch neue Gruppen wie «Haustierformen»)
     if(vzM&&VZ){const m=new Map();basis.forEach(t=>{if(g&&t.p.g!==g||u&&t.p.u!==u)return;const k=!g?t.p.g:!u?t.p.u:t.p.k,ic=!g?t.p.gi:!u?(t.p.ui||'📚'):t.p.ki;
@@ -6129,14 +6649,14 @@ function lexikon(){
     // gleiche Namen hintereinander (z. B. Elefanten › Elefanten) nur einmal
     const D=pfadL.filter((x,j,a)=>j===a.length-1||x[0]!==a[j+1][0]);
     if(P.length){const akt=D[D.length-1],zur=D[D.length-2]||D[0];
-      html+=`<div class="twtitel"><a href="#" data-tw="${zur[1]}">‹ ${esc(zur[0])}</a><h2>${esc(akt[0])}</h2><span>${tiereTxt(zahl(P[0],P[1],P[2]),gzahl(P[0],P[1],P[2]))}</span></div>`}
+      html+=`<div class="twtitel"><a href="#" data-tw="${zur[1]}">‹ ${esc(zur[0])}</a><h2>${esc(GRTXT[akt[0]]||akt[0])}</h2>${akt[0]==='Haustierformen'?'<p class="muted" style="margin:2px 0 0;font-size:14px">Rassen und Zuchtformen, die der Mensch aus Wildtieren gezüchtet hat.</p>':''}<span>${tiereTxt(zahl(P[0],P[1],P[2]),gzahl(P[0],P[1],P[2]),P[0]==='Haustierformen')}</span></div>`}
     else{const gz=gesB.size,z=basis.length;
-      html+=`<div class="twfort">✓ <span>Gesehen: <b>${gz}</b> von ${z}</span><div class="bal"><i style="width:${z?Math.max(gz?2:0,Math.round(gz/z*100)):0}%"></i></div></div>`}
+      html+=`<div class="twfort">✓ <span>Gesehen: <b>${gz}</b> von ${z} Arten</span><div class="bal"><i style="width:${z?Math.max(gz?2:0,Math.round(gz/z*100)):0}%"></i></div></div>`}
     if(P.length<3){
       const k=kinder(P[0],P[1]).filter(x=>x[2]>0);
       if(P.length)html+=`<div class="fchips" style="margin-bottom:10px"><button class="chip" id="twalle">Alle ${zahl(P[0],P[1])} als Liste</button></div>`;
       html+=`<div class="twgrid">${k.map(([n,ic,z])=>{let kb=kachelBild(n,ic);const m=kb.match(/src="([^"]+)"/);if(m)kb=kb.replace('<img ',`<img style="background-image:url('${m[1]}')" `);
-        return `<button class="twk" data-twg="${esc(n)}">${kb}<b>${esc(n)}</b><small>${tiereTxt(z,!P.length?gzahl(n):P.length===1?gzahl(P[0],n):gzahl(P[0],P[1],n))}</small></button>`}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+        return `<button class="twk" data-twg="${esc(n)}">${kb}<b>${esc(GRTXT[n]||n)}</b><small>${tiereTxt(z,!P.length?gzahl(n):P.length===1?gzahl(P[0],n):gzahl(P[0],P[1],n),(P[0]||n)==='Haustierformen')}</small></button>`}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
     }else{
       // Nachbar-Gruppen zum schnellen Wechseln (Katzen, Hunde, Bären …)
       const sib=kinder(P[0],P[1]).filter(x=>x[2]>0);
@@ -6154,7 +6674,7 @@ function lexikon(){
       return `<optgroup label="${ui} ${esc(u)}"><option value="${esc(u)}|" ${f.tu===u&&!f.tk?'selected':''}>Alle ${esc(u)} (${zahl(f.tg,u)})</option>${ks.length>1?ks.map(([k,ki])=>`<option value="${esc(u)}|${esc(k)}" ${f.tu===u&&f.tk===k?'selected':''}>${ki} ${esc(k)} (${zahl(f.tg,u,k)})</option>`).join(''):''}</optgroup>`}).join('')}</select></div>`;
     const l=basis.filter(t=>(!f.tg||t.p.g===f.tg)&&(!f.tu||t.p.u===f.tu)&&(!f.tk||t.p.k===f.tk)).sort(ansicht==='az'?(a,b)=>a.n.localeCompare(b.n,'de'):sortTW);
     let gv='',kv='';
-    html+=`<p class="muted">${l.length} von ${namen.size} Tieren · ✓ = schon gesehen</p><div class="lexgrid">${l.map(t=>{let h='';
+    html+=`<p class="muted">${l.length} von ${namen.size} Arten · ✓ = schon gesehen</p><div class="lexgrid">${l.map(t=>{let h='';
       if(ansicht==='liste'){if(t.p.g!==gv&&!f.tg){gv=t.p.g;h+=`<h2 class="twkopf">${t.p.gi} ${esc(t.p.g)}</h2>`}
         if(t.p.u+'|'+t.p.k!==kv){kv=t.p.u+'|'+t.p.k;h+=`<h3 class="famkopf">${t.p.ki} ${esc(t.p.k)} <small>${t.p.u!==t.p.k?esc(t.p.u)+' · ':''}${l.filter(x=>x.p.u===t.p.u&&x.p.k===t.p.k).length}</small></h3>`}}
       return h+karte(t)}).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div></div>`;
@@ -6292,6 +6812,8 @@ function tsKnoepfeAn(s,name,t){
 function tsMenue(name,t,w){
   const adm=ONL.user?.admin&&fixFuer(name)&&angemeldet();
   const d=dialog(`<h3 style="margin-top:0">${esc(name)}</h3>
+    <p class="muted" style="margin:0 0 4px;font-size:13px">KI fragen (Frage ist schon ausgefüllt)</p>
+    <div class="row" style="gap:6px;margin:0 0 8px">${[['https://chatgpt.com/?q=','ChatGPT'],['https://claude.ai/new?q=','Claude'],['https://www.perplexity.ai/search?q=','Perplexity']].map(([u,t])=>`<a class="btn alt" style="flex:1;min-height:40px;padding:6px" target="_blank" rel="noopener" href="${esc(u+encodeURIComponent(`Erzähl mir 5 spannende Fakten über das Tier «${name}» (für Kinder und Erwachsene). Antworte auf Deutsch (Schweiz), einfach und kurz.`))}">${t}</a>`).join('')}</div>
     <button class="btn alt" style="width:100%;margin:4px 0" data-m="bild">🖼️ Bild korrigieren</button>
     ${t?.eigen?'<button class="btn alt" style="width:100%;margin:4px 0" data-m="ed">✏️ Bearbeiten</button><button class="btn alt" style="width:100%;margin:4px 0;color:var(--red);border-color:var(--red)" data-m="del">🗑️ Entfernen</button>':''}
     ${adm?'<button class="btn alt" style="width:100%;margin:4px 0" data-m="undo">↩️ Letzte Änderung rückgängig (Admin)</button>':''}
@@ -6328,7 +6850,7 @@ async function tsWo(name){
   const l=[...pro.keys()].map(si=>{const S=VZ.s[si],p=pk.get(S[0]),ll=p?.lat!=null?p:S[8]!=null?{lat:S[8],lon:S[9]}:null;
     return {si,S,p,km:pos&&ll?dist(pos,ll):null}});
   if(pos)l.sort((a,b)=>(a.km??1e9)-(b.km??1e9));else l.sort((a,b)=>a.S[1].localeCompare(b.S[1],'de'));
-  const zeile=o=>{const land=VZLAND[o.S[3]]&&o.S[3]!=='CH'?' ('+VZLAND[o.S[3]]+')':'',r=o.km!=null?(o.km<10?o.km.toFixed(1).replace('.',','):Math.round(o.km))+' km':esc(o.S[2])+land;
+  const zeile=o=>{const land=VZLAND[o.S[3]]&&o.S[3]!=='CH'?' ('+VZLAND[o.S[3]]+')':'',r=o.km!=null?(o.km<10?o.km.toFixed(1):Math.round(o.km))+' km':esc(o.S[2])+land;
     return o.p?`<div data-go="park-${esc(o.p.id)}"><b>${esc(nameMitOrt(o.S[1],o.S[2]))}</b><span>${r} ›</span></div>`
       :`<a href="${esc(o.S[6])}" target="_blank" rel="noopener"><b>${esc(nameMitOrt(o.S[1],o.S[2]))}</b><span>${r} ›</span></a>`};
   $('#tswoh').innerHTML=`Wo zu sehen ${l.length>3?`<button type="button" id="tswoa">Alle ${l.length} ›</button>`:''}`;
@@ -6339,20 +6861,22 @@ async function tsWo(name){
     d.querySelector('#tswox').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(x=>x.addEventListener('click',()=>d.remove()))};
 }
 // Arten als Karussell
+// 2.76: Arten-Bild aus dem Lexikon, wenn vorhanden; sonst Emoji + Wikipedia-Foto
+function artAb(a,e){const tb=lexFinde(a[0])?tierBild(a[0]):'';return tb.startsWith('<img')?`<div class="ab">${tb}</div>`:`<div class="ab" data-aw="${esc(a[2])}">${e}</div>`}
 function tsArten(t){
   const l=ARTEN[t.n];if(!l)return '';
   return `<h3 class="tsh3">Arten und Unterarten <a href="#arten-${esc(encodeURIComponent(tkey(t.n)))}">Alle ${l.length} ›</a></h3>
-    <div class="tskar">${l.map(a=>`<div data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}"><div class="ab" data-aw="${esc(a[2])}">${t.e}</div><p>${esc(a[0])}<small>${esc(artTyp(a[1]))}</small></p></div>`).join('')}</div>`;
+    <div class="tskar">${l.map(a=>`<div data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}">${artAb(a,t.e)}<p>${esc(a[0])}<small>${esc(artTyp(a[1]))}</small></p></div>`).join('')}</div>`;
 }
 // Ruhige Liste «Mehr erfahren» (ersetzt die Chips)
 function tsMehr(name,wiki,gruppe){
-  const u=encodeURIComponent,frage=`Erzähl mir 5 spannende Fakten über das Tier «${name}» (für Kinder und Erwachsene). Antworte auf Deutsch (Schweiz), einfach und kurz.`;
+  // 2.76: zwei grosse Kacheln «Lesen» und «Bestimmen»; «KI fragen» steht im ⋯-Menü
+  const u=encodeURIComponent;
   const a=(href,t)=>`<a href="${esc(href)}" target="_blank" rel="noopener">${t}</a>`;
-  return `<h3 class="tsh3">Mehr erfahren</h3><div class="tsl">
-    <div><b>KI fragen</b><span class="lks">${a('https://chatgpt.com/?q='+u(frage),'ChatGPT')}${a('https://claude.ai/new?q='+u(frage),'Claude')}${a('https://www.perplexity.ai/search?q='+u(frage),'Perplexity')}</span></div>
-    <div><b>Tier bestimmen</b><span class="lks">${a('https://www.inaturalist.org/taxa/search?locale=de&q='+u(name),'iNaturalist')}${gruppe==='Vogel'?a('https://merlin.allaboutbirds.org/','Merlin'):''}${a('https://lens.google.com/','Google Lens')}</span></div>
-    <div><b>Lesen</b><span class="lks">${a('https://de.wikipedia.org/wiki/'+u((wiki||name).replace(/ /g,'_')),'Wikipedia')}${a('https://klexikon.zum.de/index.php?search='+u(name),'Klexikon')}</span></div></div>
-    <p class="muted" style="font-size:13px;margin:6px 2px 0">Bei «KI fragen» ist die Frage schon ausgefüllt.</p>`;
+  return `<h3 class="tsh3">Mehr erfahren</h3><div class="tsmk">
+    <div><span class="eh">📖</span><b>Lesen</b><span class="lks">${a('https://de.wikipedia.org/wiki/'+u((wiki||name).replace(/ /g,'_')),'Wikipedia')}${a('https://klexikon.zum.de/index.php?search='+u(name),'Klexikon')}</span></div>
+    <div><span class="eh">🔎</span><b>Bestimmen</b><span class="lks">${a('https://www.inaturalist.org/taxa/search?locale=de&q='+u(name),'iNaturalist')}${gruppe==='Vogel'?a('https://merlin.allaboutbirds.org/','Merlin'):''}${a('https://lens.google.com/','Google Lens')}</span></div></div>
+    <p class="muted" style="font-size:13px;margin:6px 2px 0">«KI fragen» findest du oben im ⋯-Menü.</p>`;
 }
 async function lexSeite(k){
   if(!lexFinde(k)){const ar=artFinde(k);if(ar)return artSeite(ar)}
@@ -6366,13 +6890,15 @@ async function lexSeite(k){
   const sd=LS.get('wdsteck',{})[tkey(t?.w||name)]||{};
   const kurz=x=>(x||'').replace(/ \(.*\)$/,'');
   const spanne=x=>(x||'').replace(/ (m|cm|kg|g|t) bis (.*) \1$/,' bis $2 $1');
-  const kach=[['Lebt in',t?.k?.join(', ')],['Frisst',t&&kurz(NAHRUNG[t.nah])],['Herkunft',t?.h||s?.herkunft],['Grösse',spanne(sd.l),'tsfl'],['Gewicht',spanne(sd.m),'tsfm']];
+  // 2.76: Herkunft grob + fein, Verbreitung (Kontinente)
+  const hk=t?.h||s?.herkunft,hfein={Einheimisch:'lebt in der Schweiz wild',Europa:'lebt in Europa, nicht in der Schweiz',Exotisch:'stammt'+(t?.k?.length?' aus '+t.k.join(', '):' von weit her')}[hk]||'';
+  const kach=[['Herkunft',hk,'',hfein],['Verbreitung',t?.k?.join(', '),'',t?.k?.length>1?t.k.length+' Kontinente':''],['Frisst',t&&kurz(NAHRUNG[t.nah])],['Grösse',spanne(sd.l),'tsfl'],['Gewicht',spanne(sd.m),'tsfm']];
   const pfad=[p.g,p.u,p.k].filter((x,i,a)=>x&&a.indexOf(x)===i);
   const auch=(t?.a||[]).map(x=>x.replace(/(^|[ -])\S/g,c=>c.toUpperCase()));
   $('#view').innerHTML=`
-    ${tsKopf(name,foto,g,t?.e||TIERIC[s?.gruppe]||'🐾',t?.wiss||sd.wiss,[p.k!=='Noch nicht eingeordnet'?p.k:p.g,t?.k?.[0]])}
+    ${tsKopf(name,foto,g,t?.e||TIERIC[s?.gruppe]||'🐾',(t?.wiss||sd.wiss||'')+(t?.wrang?' ('+t.wrang+')':''),[p.k!=='Noch nicht eingeordnet'?p.k:p.g,t?.k?.[0]])}
     ${tsKnoepfe(s,!!t,!!(t&&TIERIC[t.g]))}
-    ${t?`<div class="tsf" id="tsf">${kach.map(([a,b,id])=>`<div${id?` id="${id}"`:''}${!b&&id?' hidden':''}><small>${a}</small><b>${esc(b||'')}</b></div>`).join('')}</div>
+    ${t?`<div class="tsf" id="tsf">${kach.map(([a,b,id,f])=>`<div${id?` id="${id}"`:''}${!b&&id?' hidden':''}><small>${a}</small><b>${esc(b||'')}</b>${f?`<em>${esc(f)}</em>`:''}</div>`).join('')}</div>
     <div id="tsrl">${tsRoteListe(sd.iucn)}</div>`:''}
     ${!t?'<div id="lxnetz"></div><div class="row"><button class="btn" id="lxnadd">➕ Zum Lexikon hinzufügen</button></div>':''}
     <h3 class="tsh3">Kurz erklärt</h3><div class="tstx" id="wiki"><p class="muted"><span class="spin"></span> Infos von Wikipedia werden geladen …</p></div>
@@ -6411,7 +6937,7 @@ function artenSeite(k){
   const l=ARTEN[t.n];
   const typen=[...new Set(l.map(a=>a[1]))];
   $('#view').innerHTML=`<p class="muted">${l.length} Einträge zu «${esc(t.n)}». Tippe auf eine Karte für mehr Infos. ${typen.map(x=>ARTTYP[x]).join(' · ')}</p>
-    <div class="artgrid">${l.map(a=>`<div class="artk" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}"><div class="ab" data-aw="${esc(a[2])}">${t.e}</div>
+    <div class="artgrid">${l.map(a=>`<div class="artk" data-go="lex-${esc(encodeURIComponent(tkey(a[0])))}">${artAb(a,t.e)}
       <div class="at"><b>${esc(a[0])}</b><span class="typ">${ARTTYP[a[1]]||esc(a[1])}</span><p>${esc(a[3])}</p></div></div>`).join('')}</div>
     <p class="muted" style="margin-top:14px">Fotos: Wikipedia / Wikimedia Commons</p>
     <div class="row"><button class="btn alt" data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}">◀ Zurück zu ${esc(t.n)}</button></div>`;
@@ -6470,6 +6996,16 @@ const PFARBE=['#e8743b','#c2405a','#6a4aa8','#2f6fa8','#1f8a70','#b08a1e','#7d55
 const pers=id=>personen.find(p=>p.id===id);
 const persChip=id=>{const p=pers(id);return p?`<span class="pchip" style="background:${p.farbe}">${p.sym} ${esc(p.name)}</span>`:''};
 // Leiste zum Wählen der Person; nachher() wird nach dem Wechsel aufgerufen
+// 2.76: Personen als runde Bilder mit Erklärung (Entdecker)
+function personenRund(nachher){
+  const k=(id,sym,name,farbe,on)=>`<button type="button" class="prund ${on?'on':''}" data-pw="${id}"><span style="background:${farbe}2e;${on?'box-shadow:0 0 0 3px '+farbe:''}">${sym}</span>${esc(name)}</button>`;
+  const h=`<div class="fkast prbox"><h3>Für wen sind die Listen?</h3>
+    <p class="muted" style="margin:0 0 10px;font-size:14px">Jedes Kind kann eigene Listen und einen eigenen Entdecker-Pass haben. Tippe auf eine Person, um nur ihre Listen zu sehen.</p>
+    <div class="prl">${k('','👨‍👩‍👧','Alle','#3f8a4b',!person)}${personen.map(p=>k(p.id,p.sym,p.name,p.farbe||'#3f8a4b',person===p.id)).join('')}${k('+','＋','Person','#8d8f89',false)}</div></div>`;
+  setTimeout(()=>$$('[data-pw]').forEach(b=>b.onclick=()=>{const v=b.dataset.pw;
+    if(v==='+')return personDialog(null,nachher);person=v;spar();nachher()}),0);
+  return h;
+}
 function personenLeiste(nachher,ohneAlle){
   const h=`<div class="chips scroll pleiste">${ohneAlle?'':`<button class="chip ${person?'':'on'}" data-pw="">👨‍👩‍👧 Alle</button>`}${personen.map(p=>`<button class="chip ${person===p.id?'on':''}" data-pw="${p.id}" style="${person===p.id?'background:'+p.farbe+';border-color:'+p.farbe:''}">${p.sym} ${esc(p.name)}</button>`).join('')}<button class="chip" data-pw="+">➕ Person</button>${personen.length?'<button class="chip" data-pw="*">⚙️</button>':''}</div>`;
   setTimeout(()=>$$('[data-pw]').forEach(b=>b.onclick=()=>{const v=b.dataset.pw;
@@ -6655,8 +7191,7 @@ function parkSucheHTML(q){
 function entdecker(){
   seite('entd','Entdecker');
   const ml=meineListen();
-  $('#view').innerHTML=`${personenLeiste(entdecker)}
-    <p class="muted">${personen.length?'Wähle oben, wer entdeckt. Jede Person hat eigene Listen.':'Tipp: Mit «Person» bekommt jedes Kind seine eigenen Listen.'} Im Park abhaken, fürs Album übernehmen oder ausdrucken.</p>
+  $('#view').innerHTML=`${personenRund(entdecker)}
     <div class="row" style="margin-top:0"><button class="btn" data-go="liste-neu">➕ Neue Liste${person&&pers(person)?' für '+esc(pers(person).name):''}</button></div>
     ${ml.length?`<div class="list">${ml.map(l=>{const n=l.tiere.filter(t=>t.ok).length;return `<div class="card" data-go="liste-${l.id}"><div class="dot" style="background:#3f8a2a">${listeIc(l)}</div>
       <div style="flex:1"><div class="t">${esc(l.name)} ${person?'':persChip(l.person)}</div><div class="s">${esc(listeInfo(l))}</div>
@@ -7408,6 +7943,7 @@ const gestern=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toISOStr
 function qTag(){const a=LS.get('quiztag',{});return a[person||'_']||{}}
 
 // --- Startseite des Quiz ---
+let qEinAuf=false; // 2.76: Einstellungen aufgeklappt?
 function quiz(){
   seite('quiz','Tier-Quiz');qStill();
   const e=qEinst();
@@ -7425,10 +7961,10 @@ function quiz(){
     <div class="qtag ${heuteGesp?'fertig':''}" id="qtag"><div class="qti">${heuteGesp?'✓':'📅'}</div>
       <div style="flex:1"><b>Tagesquiz</b><span>${heuteGesp?`Heute: ${tg.p} von 5 richtig · morgen gibt es neue Fragen`:'5 neue Fragen, jeden Tag'}</span></div>
       ${serie?`<div class="qserie">🔥 ${serie}<small>${serie===1?'Tag':'Tage'}</small></div>`:''}</div>
-    <h3 class="qh">Spiel wählen</h3>
+    <h3 class="qh">Spiel wählen <small style="font-weight:600;color:var(--mute);text-transform:none;letter-spacing:0">${qEinAuf?'Tippen = auswählen':'Tippen = sofort los'}</small></h3>
     <div class="qspiele">${QSPIELE.map(([k,ic,n,s])=>`<button class="qsp ${e.spiel===k?'on':''}" data-qsp="${k}"><span class="ic">${ic}</span><b>${n}</b><small>${s}</small></button>`).join('')}</div>
-    <h3 class="qh">Einstellungen</h3>
-    <div class="fkast qein">
+    <div class="qzus"><span id="qzt"></span><button type="button" class="btn alt" id="qzu">${qEinAuf?'Fertig':'Ändern'}</button></div>
+    <div class="fkast qein" ${qEinAuf?'':'hidden'}>
       <label>Thema</label>
       <select id="qthema">${opt('alle','Alle Tiere')}${opt('ch','Einheimische Tiere (Schweiz)')}${gesN?opt('gesehen',`Meine gesehenen Tiere (${gesN})`):''}${opt('arten','Arten und Unterarten (z. B. Zebras)')}
         <optgroup label="Tiergruppe">${Object.keys(TIERIC).map(g=>opt('gruppe:'+g,'Nur '+(GDAT[g]||g))).join('')}</optgroup>
@@ -7451,10 +7987,16 @@ function quiz(){
       <div class="chips" id="qspl"><button class="chip ${spSel.length<2?'on':''}" data-qpl="">🙋 Alleine</button>${personen.map(p=>`<button class="chip ${spSel.some(s=>s.id===p.id)?'on':''}" data-qpl="${p.id}">${p.sym} ${esc(p.name)}</button>`).join('')}${spSel.filter(s=>s.tmp).map(s=>`<button class="chip on" data-qpt="${esc(s.id)}">${esc(s.name)} ✕</button>`).join('')}<button class="chip" id="qpneu">➕ Mitspieler</button></div>
       ${spSel.length>=2?`<p class="muted" style="margin:0">Familien-Duell: ${spSel.length} Spieler, abwechselnd. ${e.anz?e.anz+' '+(e.spiel==='quiz'?'Fragen':'Runden')+' pro Person.':'Endlos geht im Duell nicht, es gibt 10 pro Person.'}</p>`:''}`}
     </div>
-    <div class="savebar"><button class="btn" id="qlos">▶ Los geht's</button></div>
+    ${qEinAuf?`<div class="savebar"><button class="btn" id="qlos">▶ Los geht's</button></div>`:''}
     <p class="muted" style="text-align:center;margin-top:-4px">${hs[rk]!=null?`Dein Rekord hier: ${hs[rk]}${e.anz&&['quiz','galgen','salat'].includes(e.spiel)?' / '+e.anz:''}`:'Noch kein Rekord mit diesen Einstellungen.'}${pers(person)?' · '+esc(pers(person).name):''}</p>`;
   $('#qtag').onclick=()=>{if(heuteGesp){toast('Heute schon gespielt. Morgen gibt es neue Fragen!');return}quizStart({tages:true})};
-  $$('[data-qsp]').forEach(b=>b.onclick=()=>{qEinstSetzen({spiel:b.dataset.qsp});quiz()});
+  // 2.76: Spiel antippen startet sofort mit den letzten Einstellungen
+  $$('[data-qsp]').forEach(b=>b.onclick=()=>{qEinstSetzen({spiel:b.dataset.qsp});if(qEinAuf)quiz();else quizStart({})});
+  {const th=$('#qthema')?.selectedOptions?.[0]?.text||'',st=(QSTUFE_KURZ[e.stufe]||'').replace(/^\S+\s/,'');
+   const an=e.spiel==='kreuz'?'':e.anz?e.anz+(e.spiel==='quiz'?' Fragen':' Runden'):'Endlos';
+   const wer=spSel.length>=2?spSel.length+' Spieler':'Alleine';
+   $('#qzt').textContent=[st,an,th,e.spiel==='kreuz'?'':wer,e.auto&&e.spiel==='quiz'?'Autofahrt':''].filter(Boolean).join(' · ');
+   $('#qzu').onclick=()=>{qEinAuf=!qEinAuf;quiz()}}
   $$('[data-qst]').forEach(b=>b.onclick=()=>{qEinstSetzen({stufe:b.dataset.qst});quiz()});
   $$('[data-qan]').forEach(b=>b.onclick=()=>{qEinstSetzen({anz:+b.dataset.qan});quiz()});
   $$('[data-qau]').forEach(b=>b.onclick=()=>{qEinstSetzen({auto:b.dataset.qau==='1'});quiz()});
@@ -7468,7 +8010,7 @@ function quiz(){
       <div class="row"><button class="btn" id="qpok">Hinzufügen</button></div>`);
     const ok=()=>{const n=$('#qpn').value.trim();if(!n)return;qEinstSetzen({spieler:[...qEinst().spieler,{id:'t'+Date.now(),name:n,tmp:true}]});d.remove();quiz()};
     $('#qpok').onclick=ok;$('#qpn').onkeydown=k=>{if(k.key==='Enter')ok()};setTimeout(()=>$('#qpn').focus(),50)};
-  $('#qlos').onclick=()=>quizStart({});
+  if($('#qlos'))$('#qlos').onclick=()=>quizStart({});
 }
 // Alte Startknöpfe (z. B. von anderen Seiten) führen ins neue Quiz
 async function quizRunde(stufe){qEinstSetzen({spiel:'quiz',stufe});quizStart({})}
@@ -7792,9 +8334,9 @@ function statistik(){
   seite('stat','Statistik');
   const bes=[...besuche].filter(v=>v.datum);
   const besucht=new Set(bes.map(v=>v.park));
-  // Prozent: im aktuellen Suchgebiet (zuletzt geladene Parks)
-  const gebiet=alle().filter(x=>einst.gebiet!=='umkreis'||(x.km!=null&&x.km<=einst.radius));
-  const imGeb=gebiet.filter(x=>besucht.has(x.id)).length;
+  // 2.76: Prozent über alle eigenen Parks (bewertet, gemerkt, Favorit oder besucht), nicht mehr nur das Suchgebiet
+  const gebiet=[...new Set([...Object.keys(parks),...Object.keys(bew).filter(i=>gesamt(i)!=null),...wunsch,...favs,...besucht])];
+  const imGeb=gebiet.filter(i=>besucht.has(i)).length;
   const pz=gebiet.length?Math.round(imGeb/gebiet.length*100):0;
   const ring=(p,f='#1f5f4a')=>`<div class="ring" style="background:conic-gradient(${f} ${p*3.6}deg,var(--line) 0)"><div>${p}%</div></div>`;
   const wb=wunsch.length?Math.round(wunsch.filter(i=>besucht.has(i)).length/wunsch.length*100):0;
@@ -7831,7 +8373,7 @@ function statistik(){
       <div><b>${favs.length}</b><span>Favoriten</span></div>
     </div>
     <h2>Besuchte Parks</h2>
-    <div class="box" style="display:flex;gap:16px;align-items:center">${ring(pz)}<div><b>${imGeb} von ${gebiet.length} Parks</b> besucht<br><span class="muted" style="font-size:13px">im Suchgebiet: ${einst.gebiet==='umkreis'?'Umkreis '+einst.radius+' km'+(pos?' um '+esc(pos.name):''):einst.gebiet==='laender'?esc(einst.laender.join(', ')):'weltweit'}</span></div></div>
+    <div class="box" style="display:flex;gap:16px;align-items:center">${ring(pz)}<div><b>${imGeb} von ${gebiet.length} ${gebiet.length===1?'Park':'Parks'}</b> besucht<br><span class="muted" style="font-size:13px">alle Parks, die du bewertet, gemerkt oder besucht hast</span></div></div>
     ${wunsch.length?`<div class="box" style="display:flex;gap:16px;align-items:center">${ring(wb,'#c2405a')}<div><b>Wunschliste</b><br>${wunsch.filter(i=>besucht.has(i)).length} von ${wunsch.length} schon besucht</div></div>`:''}
     ${famStatHTML()}
     </section>
@@ -7877,7 +8419,7 @@ function rangliste(){
   $('#view').innerHTML=l.length?`
     ${podest}${(l.length>=3?l.slice(3):l).map((x,i)=>reihe(x,l.length>=3?i+3:i)).join('')}
     ${l.length>1?`<h2>Zwei Parks vergleichen</h2>
-    <div class="grid2"><select id="v1">${opt(l[0]?.id)}</select><select id="v2">${opt(l[1]?.id)}</select></div>
+    <div class="rvsel"><label for="v1">Park 1</label><select id="v1">${opt(l[0]?.id)}</select><label for="v2">Park 2</label><select id="v2">${opt(l[1]?.id)}</select></div>
     <div id="vgl"></div>`:'<p class="muted">Sobald du zwei Parks bewertet hast, kannst du sie hier vergleichen.</p>'}`
     :'<div class="status">Noch keine Bewertungen. Öffne einen Park und tippe auf «Jetzt bewerten».</div>';
   // Vergleich mit farbigen Balken, nur Gruppen mit einer Note
@@ -7889,7 +8431,7 @@ function rangliste(){
     $('#vgl').innerHTML=`<div class="vg"><div class="leg"><span><i style="background:${FA}"></i>${esc(pa.name)}</span><span><i style="background:${FB}"></i>${esc(pb.name)}</span></div>
       ${zl('<b>Gesamt</b>',gesamt(a),gesamt(b))}
       ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>zl(esc(g.name),gNote(a,g.k),gNote(b,g.k))).join('')}
-      <div class="fuss">Besuche: ${bA} / ${bB}${bew[a]?.google||bew[b]?.google?` · Google: ${esc(bew[a]?.google||'–')} / ${esc(bew[b]?.google||'–')}`:''}${bew[a]?.preise?.fam||bew[b]?.preise?.fam?` · Familie: ${esc(bew[a]?.preise?.fam||'–')} / ${esc(bew[b]?.preise?.fam||'–')}`:''}</div></div>`};
+      ${bew[a]?.google||bew[b]?.google?`<div class="gbx"><b>Google-Bewertung</b><div class="muted" style="font-size:13px">Was andere Besucher auf Google geben (1 bis 5 Sterne)</div>${[[a,pa],[b,pb]].map(([i,p])=>`<div class="r"><span>${esc(p.name)}</span>${bew[i]?.google?`<b>${esc(gTxt(bew[i].google))}</b><span class="st" style="flex:none">★</span>`:'<span class="muted" style="flex:none">noch nicht eingetragen</span>'}</div>`).join('')}</div>`:''}<div class="fuss">Besuche: ${bA} / ${bB}${bew[a]?.preise?.fam||bew[b]?.preise?.fam?` · Familie: ${esc(bew[a]?.preise?.fam||'–')} / ${esc(bew[b]?.preise?.fam||'–')}`:''}</div></div>`};
   if(l.length>1){$('#v1').onchange=vgl;$('#v2').onchange=vgl;vgl()}
   pbildLaden();
 }
@@ -7909,7 +8451,7 @@ function pdfSeite(art){
   const pk=[...new Set(sicht.map(v=>v.park).filter(Boolean).concat(Object.keys(bew).filter(id=>(bew[id].tiere||[]).length)))];
   const nAlbum=Object.keys(tierSammlung()).length;
   const seg=(k,opts,akt)=>`<div class="seg pseg">${opts.map(([v,t])=>`<button type="button" data-${k}="${v}" class="${v===akt?'on':''}">${t}</button>`).join('')}</div>`;
-  let h=`<div class="fkast"><h3>1 · Was</h3>${seg('part',[['blatt','Wertungsblätter'],['album','Tier-Album']],art)}</div>`;
+  let h=`<div class="fkast"><h3>1 · Was</h3><div class="pals pals2">${[['blatt','⭐','Wertungsblätter'],['album','📷','Tier-Album']].map(([v,ic,t])=>`<button type="button" data-part="${v}" class="${v===art?'on':''}"><i>${ic}</i>${t}</button>`).join('')}</div></div>`;
   if(art==='blatt')h+=l.length?`<div class="fkast"><div class="pkopf"><h3>2 · Parks <span id="pnz"></span></h3><button type="button" class="plink" id="palle"></button></div>
      <div class="plist">${l.map(x=>{const d=letzt(x.id);return `<label class="pzl"><input type="checkbox" value="${esc(x.id)}" checked>${miniBi(x)}<span class="pt"><b>${esc(x.name)}</b><small>${d?'besucht '+datumKurz(d):'noch kein Besuch eingetragen'}</small></span>${sterne(x.g)}</label>`}).join('')}</div></div>
      <div class="fkast"><h3>3 · Fotos</h3>${seg('pf',[['tiere','Titel + Tiere'],['titel','Nur Titel'],['galerie','+ Galerie']],einst.pdffoto||'tiere')}</div>`
@@ -7979,7 +8521,7 @@ async function blatt(id){
   const tf=modus==='titel'?[]:await Promise.all(b.tiere.map(t=>fotoUrl(t.foto||sk.find(s=>tkey(s.tier)===tkey(t.name)&&s.fotos.length)?.fotos[0])));
   const gal=modus==='galerie'?(await Promise.all([...besuche.filter(s=>s.park===id).flatMap(s=>s.fotos),...sk.flatMap(s=>s.fotos)].filter(f=>f!==b.titel).slice(0,6).map(fotoUrl))).filter(Boolean):[];
   const meta=[['📅','Datum',v&&datumCH(v.datum)],['🕐','Zeit',v?.von&&(v.von+(v.bis?' – '+v.bis:'')+' Uhr')],['🌤️','Wetter',v?.wetter],
-    ['🏖️','Ferienzeit',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['🚗','Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['👨‍👩‍👧','Dabei',v?.dabei]].filter(m=>m[2]);
+    ['🏖️','Ferienzeit',v&&[v.ferien,v.tag,v.andrang&&'Andrang '+v.andrang].filter(Boolean).join(' · ')],['🚗','Anreise',v&&[v.anreise,v.dauer].filter(Boolean).join(', ')],['👨‍👩‍👧','Dabei',v&&dabeiTxt(v)]].filter(m=>m[2]);
   const gruppen=K(id).map(gr=>({gr,n:gruppenNote(id,gr),f:GFARBE[gr.k]||'#1f5f4a'}));
   return `<div class="blatt"><div class="s1">
    <div class="hero">${titel?`<img src="${titel}" alt="">`:parkPlatzhalter(x)?`<img src="${parkPlatzhalter(x)}" alt="">`:`<div class="ic">${a.ic||'🐾'}</div>`}<div class="ov"></div>
@@ -7992,7 +8534,7 @@ async function blatt(id){
    <div class="prof">
     <div class="bars"><h3>Notenprofil</h3>${gruppen.map(({gr,n,f})=>`<div class="bar"><span>${esc(gr.name)} <small>×${gw(gr.k)}</small></span><div class="tr"><div style="width:${n?n/5*100:0}%;background:${f}"></div></div><b>${de1(n)}</b></div>`).join('')}</div>
     <div class="fz"><h3>💬 Fazit</h3><p>${esc(b.fazit||'Noch kein Fazit geschrieben.')}</p>
-     <div class="gv">${g!=null?`<span>Für Google: <b>${Math.round(g)} ★</b></span>`:''}${b.google?`<span>Google-Schnitt: <b>${esc(b.google)}</b></span>`:''}${sk.length?`<span>🐾 ${new Set(sk.map(s=>tkey(s.tier))).size} Tierarten im Album</span>`:''}</div></div>
+     <div class="gv">${g!=null?`<span>Für Google: <b>${Math.round(g)} ★</b></span>`:''}${b.google?`<span>Google-Schnitt: <b>${esc(gTxt(b.google))}</b></span>`:''}${sk.length?`<span>🐾 ${new Set(sk.map(s=>tkey(s.tier))).size} Tierarten im Album</span>`:''}</div></div>
    </div>
    <div class="cols">${gruppen.map(({gr,n,f})=>`<div class="g"><div class="gh" style="background:${f}"><span class="n">${esc(gr.name)}</span><span class="w">×${gw(gr.k)}</span><b>${de1(n)}</b> ${n!=null?sterne(n):''}</div><table>
      ${gr.items.map(it=>{const p=b.p[it.k]||{};const k=it.nn?'<span class="pill">nur Auswahl</span>':p.na?'<span class="pill g">nicht vorhanden</span>':p.n?sterne(p.n):'<span class="pill g">–</span>';
@@ -8014,20 +8556,35 @@ async function drucken(ids){
 function neuPark(id){
   const x=id?(parks[id]||finde(id)):null;
   seite('neu',x?'Angaben korrigieren':'Park erfassen');
+  // 2.76: neuer Park in 3 Schritten (Was · Wo · Kontakt); Korrigieren zeigt alles auf einmal
+  const schritte=!x;let st=1;
+  const ae=Object.entries(ART),artAkt=x?.art||'zoo',sichtbar=7,artIdx=ae.findIndex(([k])=>k===artAkt);
   $('#view').innerHTML=`
-    <div class="fkast"><h3>Park</h3>
+    ${schritte?`<div class="nschr"><b id="nsT"></b><div class="bal"><i id="nsB"></i></div></div>`:''}
+    <div class="fkast" data-ns="1"><h3>Park</h3>
     <label for="n">Name *</label><input id="n" placeholder="z. B. Vogelpark Sonnenhalde" value="${esc(x?.name||'')}">
-    <label>Art</label><input type="hidden" id="k" value="${esc(x?.art||'zoo')}"><div class="chips">${Object.entries(ART).map(([k,v])=>`<button type="button" class="chip ${(x?.art||'zoo')===k?'on':''}" data-nart="${k}">${v.ic} ${v.name}</button>`).join('')}</div>
+    <label>Art</label><input type="hidden" id="k" value="${esc(artAkt)}"><div class="nartg">${ae.map(([k,v],i)=>`<button type="button" class="${artAkt===k?'on':''}" data-nart="${k}" ${i>=sichtbar&&artIdx<sichtbar?'hidden':''}><span>${v.ic}</span>${esc(v.name)}</button>`).join('')}${ae.length>sichtbar&&artIdx<sichtbar?'<button type="button" id="nartm"><span>⋯</span>Mehr</button>':''}</div>
     <label for="i">Kurzbeschreibung</label><textarea id="i" placeholder="Was gibt es dort? (freiwillig)">${esc(x?.beschr||'')}</textarea></div>
-    <div class="fkast"><h3>Ort</h3>
+    <div class="fkast" data-ns="2"><h3>Ort</h3>
     <label for="a">Adresse</label><input id="a" placeholder="Strasse, PLZ Ort" value="${esc(x?.adresse||'')}">
     <p class="muted" style="margin:8px 0 0">Karte verschieben, bis der rote Punkt auf dem Eingang ist.</p><div id="pickmap"></div></div>
-    <div class="fkast"><h3>Kontakt</h3>
+    <div class="fkast" data-ns="3"><h3>Kontakt <small style="font-weight:600;color:var(--mute)">(freiwillig)</small></h3>
     <label for="z">Öffnungszeiten</label><input id="z" placeholder="z. B. Mo-So 09:00-18:00" value="${esc(x?.zeiten||'')}">
     <label for="t">Telefon</label><input id="t" type="tel" value="${esc(x?.tel||'')}">
     <label for="w">Website</label><input id="w" type="url" placeholder="https://" value="${esc(x?.web||'')}"></div>
-    <div class="savebar">${x?.quelle==='eigen'?'<button class="btn alt" id="del">🗑️ Löschen</button>':''}<button class="btn" id="save">💾 Speichern</button></div>`;
+    <div class="savebar">${schritte?'<button class="btn alt" id="nzur">‹ Zurück</button><button class="btn" id="nweit"></button>':''}${x?.quelle==='eigen'?'<button class="btn alt" id="del">🗑️ Löschen</button>':''}<button class="btn" id="save">💾 Speichern</button></div>`;
   $$('[data-nart]').forEach(c=>c.onclick=()=>{$('#k').value=c.dataset.nart;$$('[data-nart]').forEach(u=>u.classList.toggle('on',u===c))});
+  if($('#nartm'))$('#nartm').onclick=()=>{$$('[data-nart]').forEach(b=>b.hidden=false);$('#nartm').remove()};
+  const NST=['Was ist es?','Wo ist es?','Kontakt'];
+  const zeigeSchritt=()=>{if(!schritte)return;
+    $$('[data-ns]').forEach(k=>k.hidden=+k.dataset.ns!==st);
+    $('#nsT').textContent=`Schritt ${st} von 3 · ${NST[st-1]}`;$('#nsB').style.width=(st/3*100)+'%';
+    $('#nzur').hidden=st===1;$('#nweit').hidden=st===3;$('#save').hidden=st!==3;
+    $('#nweit').textContent=st<3?`Weiter: ${NST[st]} ›`:'';
+    if(st===2&&karte)setTimeout(()=>karte.invalidateSize(),50);window.scrollTo(0,0)};
+  if(schritte){$('#nweit').onclick=()=>{if(st===1&&!$('#n').value.trim()){toast('Bitte einen Namen eingeben.');$('#n').focus();return}st++;zeigeSchritt()};
+    $('#nzur').onclick=()=>{st--;zeigeSchritt()}}
+  zeigeSchritt();
   const c=x?[x.lat,x.lon]:pos?[pos.lat,pos.lon]:[47.0,8.3];
   karte=L.map('pickmap').setView(c,x||pos?15:7);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(karte);
@@ -8124,7 +8681,7 @@ function einstellungen(ber){
     return `<details class="lfd" style="margin-top:8px"><summary>📲 So kommt das neue Icon auf den Home-Bildschirm</summary>${s}</details>`};
   $('#view').innerHTML=`
     <div class="list" ${ber?'hidden':''}>${ONLINE_SICHTBAR?`<div class="eprof" data-go="einst-online"><span class="av">${onlineAn()?'👨‍👩‍👧':'🌐'}</span><div style="flex:1"><b>${onlineAn()?esc(ONL.user?.name||'Familie verbunden'):'Mit der Familie teilen'}</b><small>${onlineAn()?'Online eingeschaltet':'Bewertungen und Listen auf allen Geräten'}</small></div><span>›</span></div>`:''}
-    ${EGRP.map(([gt,ks])=>{const z=ks.map(k=>EBER.find(x=>x[0]===k)).filter(x=>x&&ebZeigen(x[0]));return z.length?`<div class="egrp"><h3>${gt}</h3>${z.map(([k,ic,t])=>`<button type="button" class="ezl" data-go="einst-${k}"><span class="eic" style="background:${EFARBE[k]||'#66756d'}">${ic}</span><span class="t">${t}</span><span class="v">${esc(ewert(k))}</span><span class="p">›</span></button>`).join('')}</div>`:''}).join('')}</div>
+    ${EGRP.map(([gt,ks])=>{const z=ks.map(k=>EBER.find(x=>x[0]===k)).filter(x=>x&&ebZeigen(x[0]));return z.length?`<div class="egrp"><h3>${gt}</h3>${z.map(([k,ic,t])=>`<button type="button" class="ezl" data-go="einst-${k}"><span class="eic" style="background:${emoHell(EFARBE[k]||'#66756d')}">${ic}</span><span class="t">${t}</span><span class="v">${esc(ewert(k))}</span><span class="p">›</span></button>`).join('')}</div>`:''}).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
     <div class="fkast"><h3>Bildstil der App</h3>
     <div class="estile">${APPSTILE.map(([k,t])=>`<button type="button" class="${appStil()===k?'on':''}" data-e="bildStil" data-v="${k}"><span class="eb">${tierBild('Löwe','Säugetier',null,k)}</span>${t}${appStil()===k?' ✓':''}</button>`).join('')}</div>
@@ -8196,7 +8753,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.76 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.78 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -8287,11 +8844,11 @@ const HILFE=[
  ['Bewerten und Besuche','bew',[
   ['Wie bewerte ich einen Park?','Park öffnen → <b>Jetzt bewerten</b>. Jeder Punkt hat Sterne und Antworten zum Antippen. Nochmals auf denselben Stern tippen löscht die Note. «Nicht vorhanden» zählt nicht für die Gesamtnote. Alles wird sofort gespeichert.'],
   ['Wie trage ich einen Besuch ein?','Beim Bewerten wählst du Heute, Anderes Datum oder Kein Besuch. Oder Park öffnen → <b>Besuch eintragen</b>. Alle Besuche stehen im Logbuch (Mehr → Logbuch).'],
-  ['Kann ich eine Bewertung löschen?','Ja. Mehr → Meine Bewertungen → Papierkorb beim Park. Kurz danach kannst du es rückgängig machen.'],
+  ['Kann ich eine Bewertung löschen?','Ja. Mehr → Meine Bewertungen → beim Park auf <b>⋯</b> tippen → «Bewertung löschen». Auf dem Handy geht auch: Karte nach links wischen.'],
   ['Wie bekomme ich ein PDF (Wertungsblatt)?','Park öffnen → runder Knopf <b>PDF</b>, oder Mehr → PDF-Export. Auf dem iPhone «Teilen» → «In Dateien sichern», am PC «Als PDF speichern».'],
   ['Kann ich die Kriterien ändern?','Ja. Einstellungen → Bewertung: Gewichtung und eigene Kriterien, für alle Parks oder nur einen.']]],
  ['Tiere','paw',[
-  ['Was ist die Tierwelt?','Das Tierlexikon mit über 400 Tieren. «Ordner» führt Schritt für Schritt (z. B. Vögel → Greifvögel → Adler → Steinadler), «Liste» zeigt alle mit Überschriften, «A–Z» alphabetisch. Die Suche findet auch Gruppen wie «Katzen». Findet sie nichts, sucht sie im Internet.'],
+  ['Was ist die Tierwelt?','Das Tierlexikon mit über 4000 Arten. «Ordner» führt Schritt für Schritt (z. B. Vögel → Greifvögel → Adler → Steinadler), «Liste» zeigt alle mit Überschriften, «A–Z» alphabetisch. Die Suche findet auch Gruppen wie «Katzen». Findet sie nichts, sucht sie im Internet.'],
   ['Was ist der Entdecker?','Listen zum Abhaken, z. B. für einen Zoobesuch. Mit «Person» bekommt jedes Kind eigene Listen. Beim Pass «Als PDF» tippen zum Speichern, Mailen oder Drucken.'],
   ['Welche Tiere leben in einem Park?','Park öffnen → «Tiere in diesem Park». Die App zeigt, welche Tiere laut Verzeichnis dort leben. Mit «In meine Liste übernehmen» kommen sie auf deine Liste. Du kannst auch die Tier-Seite der Website einfügen.'],
   ['Album und Sichtungen','Im <b>Tier-Album</b> sammelst du deine Tierfotos. <b>Sichtungen</b> zeigt, wo und wann du welches Tier gesehen hast, mit Filter nach Jahr, Park und Tiergruppe.'],
@@ -8302,6 +8859,34 @@ const HILFE=[
   ['Wer sieht meine Bewertungen?','Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle, einzelne Nutzer oder eine Gruppe frei.'],
   ['Was sind Gruppen?','Einstellungen → Gruppen: Gruppe gründen und mit Code, Link oder QR-Code einladen, oder bei einer Gruppe den Beitritt anfragen. Der Leiter bestätigt.'],
   ['Zoo-Tierlisten teilen','<b>Online:</b> Änderungen sehen alle sofort. <b>Datei:</b> «zoo-tiere.json» auf GitHub hochladen. Mit «Online-Einträge in Datei übernehmen» kommen Online-Einträge in die Datei.']]],
+ ['Meine Ausflüge','log',[
+  ['Was zeigt das Logbuch?','Alle Besuche nach Monaten, mit Wochentag, Uhrzeit, Wetter und wer dabei war. Fehlt die Zeit, steht «Zeit ergänzen»: antippen und eintragen.'],
+  ['Wunschliste und Favoriten','<b>Wunschliste</b> = Parks, die du noch besuchen willst (Herz auf der Park-Seite). <b>Favoriten</b> = deine Lieblingsparks (Stern). Nach einem Besuch fragt die App, ob der Park von der Wunschliste darf.'],
+  ['Was zeigt die Rangliste?','Deine bewerteten Parks nach Note, die besten drei auf dem Podest. Unten kannst du zwei Parks vergleichen. Der Kasten «Google-Bewertung» zeigt, was andere Besucher auf Google geben (1 bis 5 Sterne). Den Wert trägst du beim Bewerten ein.'],
+  ['Was zählt die Statistik?','Besuche, Parks, Zeit und Wetter. Der Kreis «Besuchte Parks» zählt alle Parks, die du bewertet, gemerkt oder besucht hast, egal wo sie liegen.'],
+  ['Was bedeuten die Sterne beim Bewerten?','Unter den Sternen steht, was die Zahl heisst, z. B. «4 = Gross». Die Sterne wählen die passende Antwort gleich mit. Weitere Merkmale und «nicht vorhanden» stehen unter «＋ Details und Notiz». «zählt 3×» heisst: Dieser Punkt zählt dreifach in der Gesamtnote.'],
+  ['Wer war dabei?','Beim Besuch tippst du die Personen aus der App an (Familie) oder schreibst weitere Namen ins Feld. Die Reisezeit kann die App aus der Fahrzeit übernehmen.'],
+  ['Warum steht «Symbolbild» auf dem Bild?','Das Bild ist ein gezeichneter Platzhalter, kein Foto des Parks. Mit dem Kamera-Knopf setzt du ein eigenes Foto.'],
+  ['Wie finde ich Zeiten und Preise?','Park öffnen → <b>Park-Infos</b>. Die App kann sie auf der Website suchen. Gefundenes erscheint als Vorschlag, du bestätigst mit einem Tipp. Selbst eintragen: «Preise bearbeiten / suchen».'],
+  ['Was ist der Parkplan?','Unter Park-Infos kannst du einen Plan des Parks (Foto oder PDF) speichern und darauf Gehege markieren.'],
+  ['Was ist die Karte?','Unten auf <b>Karte</b>: alle Parks als Punkte. Oben filterst du nach Art, der Knopf rechts zeigt deinen Standort. Tippe auf einen Punkt für die Park-Karte.'],
+  ['Wie erfasse ich einen fehlenden Park?','Mehr → <b>Park erfassen</b>. In 3 Schritten: 1 Name und Art, 2 Ort auf der Karte, 3 Kontakt (freiwillig).']]],
+ ['Tiere entdecken','paw',[
+  ['Warum «Arten» statt «Tiere»?','Die Tierwelt zählt Arten, so wie in der Biologie. «Haus- und Nutztiere» zählt Rassen und Formen, die der Mensch aus Wildtieren gezüchtet hat.'],
+  ['Was steht auf einer Tierseite?','Name, lateinischer (wissenschaftlicher) Name, Herkunft (Einheimisch, Europa, Exotisch), Verbreitung nach Kontinenten, Nahrung, Grösse, Gefährdung (Rote Liste), wo du es sehen kannst und deine Sichtungen. Unten «Lesen» (Wikipedia, Klexikon) und «Bestimmen» (iNaturalist, Google Lens). «KI fragen» ist oben im ⋯-Menü.'],
+  ['Was heisst «Gattung» oder «Familie» hinter dem Latein?','Manche Lexikon-Tiere sind eine ganze Gruppe (z. B. alle Giraffen). Dann steht der Name der Gattung oder Familie statt einer einzelnen Art.'],
+  ['Was ist im Tier-Album?','Zwei Reiter: <b>Meine Fotos</b> zeigt nur Tiere mit eigenem Foto, <b>Gesehen</b> alle gesehenen Tiere. Fehlt ein Foto, steht ein Lexikonbild mit diesem Etikett.'],
+  ['Wie trage ich eine Sichtung ein?','Tiere → Album → <b>Neue Sichtung</b>. Tier eintippen: Gruppe und Herkunft kommen automatisch aus dem Lexikon. Nur bei unbekannten Tieren wählst du sie selbst.'],
+  ['Für wen sind die Entdecker-Listen?','Oben auf der Entdecker-Seite wählst du die Person. Jedes Kind kann eigene Listen und einen eigenen Entdecker-Pass haben. «Alle» zeigt alle Listen.'],
+  ['Was ist der Entdecker-Pass?','Ein Pass mit allen entdeckten Tieren einer Liste, zum Ausdrucken oder als PDF. Den Bildstil wählst du pro Liste.'],
+  ['Wie spiele ich das Quiz?','Tiere → Quiz. Ein Tipp auf ein Spiel startet sofort mit den letzten Einstellungen. Die Zeile darunter zeigt sie, mit «Ändern» passt du Schwierigkeit, Anzahl, Thema und Mitspieler an.'],
+  ['Was ist das Tagesquiz?','Jeden Tag 5 neue Fragen. Spielst du mehrere Tage hintereinander, wächst deine Serie 🔥.'],
+  ['Was ist der Jahresrückblick?','Dein Jahr in Zahlen und Bildern: Besuche, Parks, Tiere und Highlights. Tiere → Jahresrückblick.']]],
+ ['Technik und Hilfe','gear',[
+  ['Funktioniert die App ohne Internet?','Ja, das meiste: deine Daten, das Lexikon, die Bilder und das Park-Verzeichnis. Ohne Netz fehlen Karte, Wikipedia-Texte und neue Parks aus der Online-Suche. Dann erscheint «Gerade keine Verbindung» mit «Nochmals versuchen».'],
+  ['Wie hole ich eine Sicherung zurück?','Einstellungen → Daten sichern → <b>Einlesen</b> und die Sicherungsdatei wählen. Achtung: Die Daten auf dem Gerät werden ersetzt.'],
+  ['Wie ändere ich den Bildstil?','Einstellungen → Bildstil und Darstellung: Realistisch, Hyperrealistisch, Anime, Cartoon oder Kinderbuch. Gilt für die ganze App, Ausnahmen kannst du darunter wählen.'],
+  ['Etwas funktioniert nicht. Was tun?','Zuerst die App ganz schliessen und neu öffnen. Hilft das nicht, Einstellungen → Info: dort steht die Version. Schreib auf, auf welcher Seite was passiert, und melde es.']]],
  ['Einstellungen und Admin','gear',[
   ['Was kann ich einstellen?','Darstellung (Gerät, Schnellknöpfe, App-Icon, Tierbilder), Startbild, Parks und Suche, Bewertung, Online und Nutzer, Daten sichern.'],
   ['Wie ändere ich das App-Icon?','Einstellungen → Darstellung → App-Icon. Danach die App neu auf den Home-Bildschirm legen, die Anleitung steht gleich darunter.'],
@@ -8317,6 +8902,7 @@ function hilfe(){
       ${fr.map(([q,a])=>`<details class="hfrage"><summary>${q}</summary><div>${a}</div></details>`).join('')}</section>`).join('')}</div>
     <p class="muted" id="hfnix" hidden>Nichts gefunden. Versuch ein anderes Wort.</p>`;
   $('#willk').onclick=willkommen;
+  if(hilfeSuche){const q=hilfeSuche;hilfeSuche='';setTimeout(()=>{const f=$('#hfq');if(f){f.value=q;f.oninput({target:f})}},0)}
   // Suche: passende Fragen zeigen und aufklappen
   $('#hfq').oninput=e=>{const w=e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);let n=0;
     $$('.hthema').forEach(s=>{let sn=0;s.querySelectorAll('.hfrage').forEach(d=>{const ok=!w.length||w.every(t=>d.textContent.toLowerCase().includes(t));d.hidden=!ok;d.open=!!w.length&&ok;if(ok)sn++});s.hidden=!sn;n+=sn});
@@ -8664,7 +9250,22 @@ const SYM={'🗑':'trash','📷':'camera','📸':'camera','➕':'plus','🌐':'g
 const symSvg=n=>`<svg class="sy" viewBox="0 0 24 24" aria-hidden="true">${SYP[n]}</svg>`;
 // Längste Emojis zuerst prüfen (z. B. Familie vor Person)
 const SYM_K=Object.keys(SYM).sort((a,b)=>b.length-a.length);
+// 2.76: Emoji am Anfang erkennen
+const EMO_RX=/^(\p{Extended_Pictographic}\uFE0F?(\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
+// Überschriften der Einstellungs-Unterseiten ohne eigenes Emoji
+const EH3={'Bildstil der App':'🎨','Darstellung':'🌓','Ausnahmen':'🔀','Startseite':'🏠','Untere Leiste':'🧭','Startbild oben':'🖼️','App-Icon (Home-Bildschirm)':'📱',
+  'Parkarten ausblenden':'🏞️','Google-Schlüssel (optional)':'🔑','Tiere im Netz suchen (Tierwelt)':'🔎','Park-Infos und Tiere online prüfen':'🌐',
+  'Wie stark zählt jede Gruppe?':'⚖️','Eigene Kriterien für alle Parks':'✏️','Daten sichern und teilen':'💾','Info':'ℹ️'};
+function emoKachel(el){
+  let t=el.firstChild;while(t&&t.nodeType===3&&!t.nodeValue.trim())t=t.nextSibling;
+  if(!t||t.nodeType!==3)return;
+  const v=t.nodeValue.trim(),m=v.match(EMO_RX),e=m?m[1]:EH3[v];if(!e)return;
+  const s=document.createElement('span');s.className='eh';s.textContent=e;el.insertBefore(s,t);
+  if(m)t.nodeValue=v.slice(m[0].length);
+}
 function symErsetzen(el){
+  // 2.76: in den Einstellungen farbige Emoji-Kacheln statt Strich-Symbole (ausser Knöpfe)
+  if(el.closest('#view.emoz')&&el.matches('h3,label,summary,summary>span')&&!el.closest('.egrp')){emoKachel(el);return}
   // Erstes Textstück im Element suchen (überspringt leere Zeilen)
   let t=el.firstChild;while(t&&t.nodeType===3&&!t.nodeValue.trim())t=t.nextSibling;
   if(!t||t.nodeType!==3)return;
@@ -8676,7 +9277,7 @@ function symErsetzen(el){
   t.nodeValue=rest.trim()?' '+rest.replace(/^\s+/,''):'';
 }
 // Wo Symbole ersetzt werden: Knöpfe, Chips, Menüs, Überschriften, Beschriftungen
-const SYM_SEL='.btn,.chip,.pk>span,summary,summary>span,label,h2,h3,.card .dot,.tag,.pinfo p,.dlgbox b,.sortz label,.menue,.tab';
+const SYM_SEL='.btn,.chip,.pk>span,summary,summary>span,label,h2,h3,.card .dot:not(.emo),.tag,.pinfo p,.dlgbox b,.sortz label,.menue,.tab';
 function symAlle(root){
   if(!root||root.nodeType!==1||root.closest('#druck'))return;
   if(root.matches(SYM_SEL))symErsetzen(root);
@@ -9173,7 +9774,7 @@ function newsStart(){
 }
 
 // ============================================================
-//   2.76: Einladung mit einem Link, Seite «Familie und Gruppen», PIN vergessen
+//   2.78: Einladung mit einem Link, Seite «Familie und Gruppen», PIN vergessen
 //   Der Einladungs-Link enthält nur Adresse, Schlüssel und einen Zufalls-Code (kein Familien-Passwort).
 //   Das Passwort bekommt das Gerät erst nach dem Konto-Erstellen vom Server, die Person sieht es nie.
 // ============================================================
@@ -9481,6 +10082,9 @@ document.addEventListener('click',e=>{
 // Beim Start: letzte Parks aus dem Speicher holen
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();leisteZeichnen();route();gemeinsamLaden();newsStart();
+// 2.76: Ist die Ortung schon erlaubt, Standort still holen (Startseite zeigt dann sofort Parks in der Nähe)
+(async()=>{try{if(pos||!navigator.geolocation||!navigator.permissions)return;const st=await navigator.permissions.query({name:'geolocation'});if(st.state!=='granted')return;
+  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lon:p.coords.longitude,name:'Mein Standort'};LS.set('pos',pos);if(!location.hash||location.hash==='#')home()},()=>{},{timeout:15000,maximumAge:300000})}catch(e){}})();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
 kbListeLaden().then(ch=>{if(ch&&/^#lex/.test(location.hash))route()}); // 2.28: Liste der Kategorie-Bilder
 pbListeLaden().then(ch=>{if(ch&&(!location.hash||/^#(naehe|start|home|wunsch|fav|park)/.test(location.hash)))route()}); // 2.31: Liste der Park-Platzhalterbilder
