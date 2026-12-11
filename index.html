@@ -788,6 +788,44 @@ label.chk{font-weight:600;margin:0}
 .qweg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 10px}
 .qweg .qo{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;min-height:86px;transition:opacity .4s}
 .qweg .qo .e{font-size:34px}.qweg .qo.weg{opacity:.25;text-decoration:line-through;filter:grayscale(1)}
+/* Startseite 2.51: ruhiger Look */
+.qa{gap:14px 6px}
+.qa .ic{width:54px;height:54px;border-radius:16px;background:color-mix(in srgb,var(--green) 13%,var(--card));box-shadow:none;border:1px solid color-mix(in srgb,var(--green) 18%,transparent)}
+.qa .ic svg{width:26px;height:26px;stroke:var(--green)}
+@media(prefers-color-scheme:dark){.qa .ic svg{stroke:#9fd59a}}
+.qa button{font-size:12px;font-weight:700}
+.sek h2{font-size:19px;font-weight:800}
+.sek{margin:22px 0 10px}
+.pkarte{border:0;background:none;width:220px}
+.pkarte .bild{height:140px;border-radius:18px;overflow:hidden;align-items:center}
+.pkarte .bild::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.68))}
+.pkarte .bild .pic{font-style:normal;margin-bottom:34px}
+.pkarte .bild .km{left:8px;top:8px;bottom:auto;z-index:1}
+.pkarte .bild .off{position:absolute;right:8px;top:8px;z-index:1;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.pkarte .bild .off.ja{background:#dff3dc;color:#2c6b1f}.pkarte .bild .off.nein{background:rgba(255,255,255,.9);color:#8a4b4b}
+.pkarte .bild .tx{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:8px 11px 9px;color:#fff;text-align:left}
+.pkarte .bild .tx b{font-size:14.5px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pkarte .bild .tx span{color:rgba(255,255,255,.9);font-size:12px}
+@media(min-width:700px){.pkarte{width:250px}.pkarte .bild{height:160px}.qa{max-width:640px;margin-left:auto;margin-right:auto}}
+.hkr{position:absolute;right:12px;bottom:8px;display:flex;gap:6px;align-items:center}
+body:not(.home) .hkr{display:none}
+.hpill{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:800;color:inherit;cursor:pointer}
+.hpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.hnews{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.hnews a{display:flex;align-items:center;gap:12px;padding:10px 12px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)}.hnews a:last-child{border:0}
+.hnews .e{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;color:#fff}
+.hnews .tx{flex:1;min-width:0}.hnews .tx b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hnews .tx small{color:var(--mute);font-size:12px}
+.hanp2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:26px 0 6px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:none;font:inherit;font-weight:800;color:var(--green);cursor:pointer}
+.hanp2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sabs{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sab{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 14px;border-bottom:1px solid var(--line)}.sab:last-child{border:0}
+.sab .tx{flex:1;font-weight:700;font-size:15px}.sab .tx small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.sab.aus .tx{opacity:.55}
+.sab .sp{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:11px;cursor:pointer}.sab .sp:disabled{opacity:.3}
+.schalt{width:50px;height:30px;border-radius:30px;border:0;background:#cfc8b9;position:relative;cursor:pointer;flex:none;margin-left:4px}
+.schalt::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.schalt.an{background:var(--green)}.schalt.an::after{left:23px}
+.skn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;margin-right:5px}
 </style>
 </head>
 <body>
@@ -897,7 +935,7 @@ let sicht  = LS.get('sicht',[]);     // Tier-Sichtungen (Fotos im Tier-Album)
 let listen = LS.get('listen',[]);    // Entdecker-Listen (Wunsch-Tiere)
 let personen=LS.get('personen',[]);  // Personen der Familie (Kinder, Eltern)
 let person = LS.get('person','');    // gerade gewählte Person ('' = alle)
-let einst  = Object.assign({startBild:'zufall',startStil:'R',startTier:'zufall',kAnord:'liste',artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
+let einst  = Object.assign({startBild:'zufall',startStil:'app',startTier:'zufall',kAnord:'liste',artAus:[],kOrd:[],kAus:[],eigKrit:[],gkey:'',gebiet:'umkreis',laender:['CH'],pdffoto:'tiere',radius:25,darst:'auto',kachel:'auto',gew:{...GEW_STD}},LS.get('einst',{}));
 if(einst.tierBild==='cartoon')einst.tierBild='symbol'; // 2.17: OpenMoji heisst jetzt «Symbolbild»
 let pos    = LS.get('pos',null);
 const ERSTER_START=!localStorage.getItem('zt_einst')&&!localStorage.getItem('zt_bew')&&!localStorage.getItem('zt_besuche');   // noch nie benutzt?
@@ -1232,6 +1270,7 @@ function seite(name,titel){
   $('#back').classList.toggle('hidden',name==='home');
   $('#home').classList.toggle('hidden',name==='home'); // 2.24: Haus-Knopf zur Startseite
   document.body.classList.toggle('home',name==='home');
+  $('.hkr')?.remove();
   document.body.classList.toggle('vollkarte',name==='karte'); // 2.28
   $('.kfl')?.remove();$('.kbk')?.remove();
   tabAktiv();
@@ -1287,53 +1326,117 @@ const mehrSeite=()=>{const l=leiste(),w=ks=>ks.filter(k=>!l.includes(k));
 // ============================================================
 //   2.25: Neue Startseite mit Inhalten
 // ============================================================
-const SCHNELL_STD=['naehe','bew','entd','log'];
-const SCHNELL_KURZ={bew:'Bewertungen',jahr:'Rückblick',naehe:'In der Nähe'};
-function schnellKnoepfe(){return (einst.schnell&&einst.schnell.length===4?einst.schnell:SCHNELL_STD).filter(k=>KACHELN.some(x=>x[0]===k))}
-// Kleine Park-Karte zum Wischen (Karussell)
+// ============================================================
+//   2.51: Startseite neu (ruhiger Look, bis 8 Schnellknöpfe, Abschnitte ein/aus + Reihenfolge)
+// ============================================================
+const SCHNELL_STD=['bew','log','wunsch','entd','lex','quiz','album','stat'];
+const SCHNELL_MAX=8;
+const SCHNELL_KURZ={bew:'Bewertungen',jahr:'Rückblick',naehe:'Nähe',lex:'Tierwelt',quiz:'Quiz',album:'Album',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',sichtl:'Sichtungen',wunsch:'Wunschliste'};
+function schnellKnoepfe(){const l=Array.isArray(einst.schnell)&&einst.schnell.length?einst.schnell:SCHNELL_STD;return l.filter(k=>KACHELN.some(x=>x[0]===k)).slice(0,SCHNELL_MAX)}
+// Abschnitte der Startseite: [Schlüssel, Name, Hinweis]
+const START_ABS=[['zahlen','Titelbild mit Zahlen',''],['babys','Tierbabys','nur wenn es neue gibt'],['naehe','In deiner Nähe',''],['news','News aus den Parks','nur wenn es neue gibt'],
+  ['tagesquiz','Tagesquiz','5 Fragen pro Tag'],['besucht','Zuletzt besucht',''],['wunsch','Auf der Wunschliste','']];
+const START_AUS_STD=['tagesquiz'];
+function startAbschnitte(){
+  const ord=(einst.startOrd||[]).filter(k=>START_ABS.some(a=>a[0]===k));
+  START_ABS.forEach(a=>{if(!ord.includes(a[0]))ord.push(a[0])});
+  const aus=einst.startAus||START_AUS_STD;
+  return ord.map(k=>({k,an:!aus.includes(k),a:START_ABS.find(a=>a[0]===k)}))}
+// Kleine Park-Karte zum Wischen: Name direkt auf dem Bild, Distanz und «offen»
 function parkKarteKlein(x,unter){
-  const a=ART[x.art]||ART.andere;
-  return `<div class="pkarte" data-park="${esc(x.id)}"><div class="bild" style="${phStyle(x,a,2)}" data-pbild="${esc(x.id)}">${phIc(x,a)}${x.km!=null?`<span class="km">${km(x.km)}</span>`:''}</div>
-    <div class="tx"><b>${esc(x.name)}</b><span>${esc(unter||[a.name,x.ort].filter(Boolean).join(' · '))}</span></div></div>`;
+  const a=ART[x.art]||ART.andere,o=offenJetzt(x.zeiten);
+  return `<div class="pkarte" data-park="${esc(x.id)}"><div class="bild" style="${phStyle(x,a,2)}" data-pbild="${esc(x.id)}"><i class="pic">${phIc(x,a)}</i>
+    ${unter?`<span class="km">${esc(unter)}</span>`:x.km!=null?`<span class="km">${km(x.km)}</span>`:''}${o&&!unter?`<span class="off ${o.offen?'ja':'nein'}">${o.offen?'offen':'zu'}</span>`:''}
+    <div class="tx"><b>${esc(x.name)}</b><span>${esc([a.name,x.ort].filter(Boolean).join(' · '))}</span></div></div></div>`;
+}
+// Wetter jetzt am Standort (höchstens alle 30 Minuten neu)
+const WSYM=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67||(c>=80&&c<=82)?'🌧️':c<=77||c===85||c===86?'🌨️':c>=95?'⛈️':'🌥️';
+async function wetterJetzt(){
+  if(!pos)return null;const c=LS.get('wjetzt',null);
+  if(c&&Date.now()-c.ts<30*60000&&Math.abs(c.lat-pos.lat)<.1&&Math.abs(c.lon-pos.lon)<.1)return c;
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.lat}&longitude=${pos.lon}&current=temperature_2m,weather_code&timezone=auto`);
+    if(!r.ok)return c;const j=await r.json();const w={t:Math.round(j.current.temperature_2m),c:j.current.weather_code,ts:Date.now(),lat:pos.lat,lon:pos.lon};LS.set('wjetzt',w);return w}catch(e){return c}}
+// Knöpfe oben rechts im Kopf der Startseite (Wetter, Anpassen)
+function startKopf(){
+  $('.hkr')?.remove();
+  $('header').insertAdjacentHTML('beforeend',`<div class="hkr">${einst.startWetter!==false&&pos?'<span class="hpill" id="hwet" hidden></span>':''}<button class="hpill" id="hanp" aria-label="Startseite anpassen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Anpassen</button></div>`);
+  $('#hanp').onclick=startAnpassen;
+  const hw=$('#hwet');if(hw)wetterJetzt().then(w=>{if(w&&$('#hwet')){hw.textContent=`${WSYM(w.c)} ${w.t}°`;hw.title=WETTER[w.c]||'';hw.hidden=false}});
 }
 function home(){
-  seite('home','Zoo & Tierpark');
+  seite('home',angemeldet()&&famName()?'Hallo '+famName()+'!':'Hallo!');
+  startKopf();
   const nb=Object.keys(bew).filter(id=>gesamt(id)!=null).length;
   const sb=startBalken();
-  // Parks in der Nähe (nur mit Standort)
   const nah=pos?alle().filter(x=>x.km!=null&&x.km<=Math.max(einst.radius||25,25)&&zeigbar(x)).slice(0,10):[];
-  // Zuletzt besucht: jeder Park nur einmal, neuester Besuch zuerst
   const gesehen=new Set(),letzte=[];
   [...besuche].sort((p,q)=>q.datum.localeCompare(p.datum)).forEach(v=>{if(!gesehen.has(v.park)){gesehen.add(v.park);const x=finde(v.park);if(x)letzte.push([x,v])}});
   const wl=wunsch.map(finde).filter(Boolean);
-  $('#view').innerHTML=`
-    <div class="hero${sb?' bild':''}${sb&&istStreifen()?' strip':''}"${sb?` style="--hb:url('${sb}')"`:''}>
-      <b>Hallo${angemeldet()&&famName()?' '+esc(famName()):''}! Wohin geht der nächste Ausflug?</b>
-      <div class="hzahl">
-        <button data-go="bew"><b>${nb}</b>bewertet</button>
-        <button data-go="log"><b>${besuche.length}</b>${besuche.length===1?'Besuch':'Besuche'}</button>
-        <button data-go="wunsch"><b>${wunsch.length}</b>Wunschliste</button>
-      </div>
-      <svg viewBox="0 0 24 24"><circle cx="7.5" cy="9" r="2"/><circle cx="16.5" cy="9" r="2"/><circle cx="4.5" cy="14" r="1.7"/><circle cx="19.5" cy="14" r="1.7"/><path d="M12 13c-3 0-5 3.5-5 5.2 0 1.5 2 1.5 5 1.5s5 0 5-1.5C17 16.5 15 13 12 13z"/></svg></div>
-    <form id="hs" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="hq" type="search" enterkeyhint="search" placeholder="Park suchen oder Link einfügen" autocomplete="off"></div></form>
-    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
-    ${babysStartHtml()}
-    <div class="sek"><h2>In deiner Nähe</h2>${pos?'<a href="#naehe">Alle ›</a>':''}</div>
-    ${!pos?`<div class="leer">Noch kein Standort. Dann zeigen wir dir hier die Parks in deiner Nähe.<button class="btn" data-go="naehe">Standort erlauben</button></div>`
+  const nT=Object.keys(tierSammlung()).length;
+  const sek=(t,link,lt)=>`<div class="sek"><h2>${t}</h2>${link?`<a href="${link}">${lt||'Alle'} ›</a>`:''}</div>`;
+  // Zahlen: nur sinnvolle (keine Null zuvorderst)
+  const zahlen=[[besuche.length,besuche.length===1?'Besuch':'Besuche','log'],[wunsch.length,'Wunschliste','wunsch'],nb?[nb,'bewertet','bew']:[nT,'Tiere gesehen','album']];
+  const A={
+    zahlen:()=>`<div class="hero${sb?' bild':''}${sb&&istStreifen()?' strip':''}"${sb?` style="--hb:url('${sb}')"`:''}>
+      <b>Wohin geht der nächste Ausflug?</b>
+      <div class="hzahl">${zahlen.map(([n,t,g])=>`<button data-go="${g}"><b>${n}</b>${t}</button>`).join('')}</div></div>`,
+    babys:()=>babysStartHtml(),
+    naehe:()=>sek('In deiner Nähe',pos?'#naehe':'')+(!pos?`<div class="leer">Noch kein Standort. Dann zeigen wir dir hier die Parks in deiner Nähe.<button class="btn" data-go="naehe">Standort erlauben</button></div>`
       :nah.length?`<div class="karus">${nah.map(x=>parkKarteKlein(x)).join('')}</div>`
-      :`<div class="leer">Keine Parks im Umkreis von ${Math.max(einst.radius||25,25)} km gefunden.<button class="btn alt" data-go="naehe">Umkreis vergrössern</button></div>`}
-    ${newsStartHtml()}
-    <div class="sek"><h2>Zuletzt besucht</h2>${letzte.length?'<a href="#log">Logbuch ›</a>':''}</div>
-    ${letzte.length?`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH'))).join('')}</div>`
-      :'<div class="leer">Noch kein Besuch. Öffne einen Park und tippe auf «Besuch eintragen».</div>'}
-    <div class="sek"><h2>Auf der Wunschliste</h2>${wl.length?'<a href="#wunsch">Alle ›</a>':''}</div>
-    ${wl.length?`<div class="karus">${wl.slice(0,10).map(x=>parkKarteKlein(x)).join('')}</div>`
-      :'<div class="leer">Noch leer. Tippe bei einem Park auf das Herz «Wunsch».</div>'}
-`;
-  // Eigene Titelbilder der Parks in die Karten laden
-  $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.firstChild.textContent=''}});
+      :`<div class="leer">Keine Parks im Umkreis von ${Math.max(einst.radius||25,25)} km gefunden.<button class="btn alt" data-go="naehe">Umkreis vergrössern</button></div>`),
+    news:()=>newsStartListe(),
+    tagesquiz:()=>{const tg=qTag(),fertig=tg.d===heute(),serie=tg.d===heute()||tg.d===gestern()?(tg.serie||0):0;
+      return `<div class="qtag ${fertig?'fertig':''}" id="htag" style="margin-top:22px"><div class="qti">${fertig?'✓':'📅'}</div><div style="flex:1"><b>Tagesquiz</b><span>${fertig?`Heute: ${tg.p} von 5 richtig`:'5 neue Fragen, jeden Tag'}</span></div>${serie?`<div class="qserie">🔥 ${serie}<small>${serie===1?'Tag':'Tage'}</small></div>`:''}</div>`},
+    besucht:()=>letzte.length?sek('Zuletzt besucht','#log','Logbuch')+`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'}))).join('')}</div>`:'',
+    wunsch:()=>wl.length?sek('Auf der Wunschliste','#wunsch')+`<div class="karus">${wl.slice(0,10).map(x=>parkKarteKlein(x)).join('')}</div>`:''};
+  const abs=startAbschnitte().filter(x=>x.an);
+  const html=abs.map(x=>x.k==='zahlen'?'':A[x.k]()).join('');
+  $('#view').innerHTML=`${abs.some(x=>x.k==='zahlen')?A.zahlen():''}
+    <form id="hs" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="hq" type="search" enterkeyhint="search" placeholder="Park suchen oder Link einfügen" autocomplete="off"></div></form>
+    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
+    ${html}
+    <button class="hanp2" id="hanp2"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Startseite anpassen</button>`;
+  $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';const ic=el.querySelector(".pic");if(ic)ic.remove()}});
   tippSuche($('#hq'));
   $('#hs').onsubmit=e=>{e.preventDefault();$('#hq').blur();const q=$('#hq').value.trim();if(q&&istLink(q)){$('#hq').value='';linkStart(q);return}if(q){LS.set('parksuche',q);location.hash='suche'}};
+  $('#hanp2').onclick=startAnpassen;
+  const ht=$('#htag');if(ht)ht.onclick=()=>{if(qTag().d===heute()){location.hash='quiz';return}location.hash='quiz';setTimeout(()=>quizStart({tages:true}),60)};
+}
+// News auf der Startseite als ruhige Liste (nur wenn es welche gibt)
+function newsStartListe(){
+  const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,3);if(!l.length)return '';
+  return `<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div><div class="hnews">${l.map(i=>{const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=finde(i.pid);
+    return `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="e" style="background:${k.f}">${k.ic}</span><span class="tx"><b>${esc(i.titel)}</b><small>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}).join('')}</div>`;
+}
+// Fenster «Startseite anpassen»: Schnellknöpfe (bis 8) und Abschnitte (ein/aus, Reihenfolge)
+function startAnpassen(){
+  const y=$('.sheet')?.scrollTop||0;
+  $('.sheet')?.remove();if(!$('.shade'))document.body.insertAdjacentHTML('beforeend','<div class="shade"></div>');
+  const sk=schnellKnoepfe(),ab=startAbschnitte();
+  const rest=KACHELN.filter(k=>!sk.includes(k[0]));
+  document.body.insertAdjacentHTML('beforeend',`<div class="sheet" role="dialog" aria-label="Startseite anpassen"><div class="grab"></div>
+    <h3>Startseite anpassen</h3>
+    <label>Schnellknöpfe (bis ${SCHNELL_MAX})</label>
+    <div class="chips">${sk.map((k,i)=>`<button class="chip on" data-sk="${k}"><span class="skn">${i+1}</span>${esc(SCHNELL_KURZ[k]||KACHELN.find(x=>x[0]===k)[1])} ✕</button>`).join('')}</div>
+    <div class="chips">${rest.map(([k,n])=>`<button class="chip" data-sk="${k}" ${sk.length>=SCHNELL_MAX?'disabled':''}>＋ ${esc(SCHNELL_KURZ[k]||n)}</button>`).join('')}</div>
+    <p class="muted" style="margin:0">${sk.length} von ${SCHNELL_MAX} gewählt. Die Reihenfolge ist die Reihenfolge, in der du sie antippst.</p>
+    <label>Abschnitte</label>
+    <div class="sabs">${ab.map((x,i)=>`<div class="sab ${x.an?'':'aus'}"><div class="tx">${esc(x.a[1])}${x.a[2]?`<small>${esc(x.a[2])}</small>`:''}</div>
+      <button class="sp" data-sup="${i}" ${i?'':'disabled'} aria-label="nach oben">▲</button><button class="sp" data-sdn="${i}" ${i<ab.length-1?'':'disabled'} aria-label="nach unten">▼</button>
+      <button class="schalt ${x.an?'an':''}" data-san="${x.k}" role="switch" aria-checked="${x.an}" aria-label="${esc(x.a[1])}"></button></div>`).join('')}
+      <div class="sab"><div class="tx">Wetter oben rechts<small>braucht den Standort</small></div><button class="schalt ${einst.startWetter!==false?'an':''}" id="swet" role="switch" aria-checked="${einst.startWetter!==false}" aria-label="Wetter"></button></div></div>
+    <div class="unten row"><button class="btn alt" id="sstd">Zurücksetzen</button><button class="btn" id="sfertig">Fertig</button></div></div>`);
+  const sh=$('.sheet');sh.scrollTop=y;
+  const zu=()=>{$('.sheet')?.remove();$('.shade')?.remove();if(location.hash.slice(1)===''||location.hash==='#home')home()};
+  $('.shade').onclick=zu;$('#sfertig').onclick=zu;
+  const ordSpar=l=>{einst.startOrd=l.map(x=>x.k);spar();startAnpassen()};
+  $$('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk;let l=schnellKnoepfe().slice();
+    if(l.includes(k)){if(l.length<=1){toast('Mindestens 1 Knopf');return}l=l.filter(x=>x!==k)}else if(l.length<SCHNELL_MAX)l.push(k);einst.schnell=l;spar();startAnpassen()});
+  $$('[data-sup]').forEach(b=>b.onclick=()=>{const l=startAbschnitte(),i=+b.dataset.sup;[l[i-1],l[i]]=[l[i],l[i-1]];ordSpar(l)});
+  $$('[data-sdn]').forEach(b=>b.onclick=()=>{const l=startAbschnitte(),i=+b.dataset.sdn;[l[i+1],l[i]]=[l[i],l[i+1]];ordSpar(l)});
+  $$('[data-san]').forEach(b=>b.onclick=()=>{const k=b.dataset.san;let aus=(einst.startAus||START_AUS_STD).slice();aus=aus.includes(k)?aus.filter(x=>x!==k):[...aus,k];einst.startAus=aus;spar();startAnpassen()});
+  $('#swet').onclick=()=>{einst.startWetter=einst.startWetter===false;spar();startAnpassen()};
+  $('#sstd').onclick=()=>{delete einst.schnell;delete einst.startOrd;delete einst.startAus;delete einst.startWetter;spar();toast('Ursprüngliche Startseite');startAnpassen()};
 }
 
 // --- Startseite ---
@@ -1494,7 +1597,9 @@ const BSTILE={R:['Realistisch',0],H:['Hyperrealistisch',10],N:['Anime',20],T:['C
 const BTIERE=[['Braunbaer','🐻 Braunbär'],['Rotfuchs','🦊 Rotfuchs'],['Steinbock','🐐 Steinbock'],['Eisvogel','🐦 Eisvogel'],['Rothirsch','🦌 Rothirsch'],['Pinguine','🐧 Pinguine'],['Giraffen','🦒 Giraffen'],['Luchs','🐱 Luchs'],['Flamingos','🦩 Flamingos'],['Seeotter','🦦 Seeotter']];
 let startTierZufall=null;
 // 2.26: Startbild-Stil (wie Bildstil der App, ausser anders gewählt)
-function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'R';if((st==='K'&&!BSTILE.K)||(st==='E'&&!BSTILE.E)||(st==='P'&&!BSTILE.P))st='T';return st}
+// 2.51: einmalig von «Realistisch» auf «wie Bildstil der App» umstellen
+if(!einst.v251){if(einst.startStil==='R')einst.startStil='app';einst.v251=1;try{LS.set('einst',einst)}catch(e){}}
+function startStilAkt(){let st=einst.startStil;if(!st||st==='app')st=appStil()||'T';if((st==='K'&&!BSTILE.K)||(st==='E'&&!BSTILE.E)||(st==='P'&&!BSTILE.P))st='T';return st}
 function istStreifen(){return !!BSTILE[startStilAkt()]}
 function startBalken(){
   const st=startStilAkt();
@@ -7360,10 +7465,9 @@ function einstellungen(ber){
     <p class="muted" style="margin:0 0 8px">Gilt überall: Tierwelt, Entdecker, Pass, Startbild, Willkommen und Quiz.</p>
     ${bildWahl('bildStil',APPOPT,'',true)}
     <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
-    <label>Schnellknöpfe auf der Startseite</label>
-    <p class="muted" style="margin:0 0 8px">Diese 4 Knöpfe stehen auf der Startseite unter dem Suchfeld.</p>
-    <div class="grid2" style="gap:8px 12px">${schnellKnoepfe().map((k,i)=>`<select data-schnell="${i}" aria-label="Schnellknopf ${i+1}">${KACHELN.map(([kk,n])=>`<option value="${kk}" ${kk===k?'selected':''}>${i+1}. ${n}</option>`).join('')}</select>`).join('')}</div>
-    <div class="row"><button class="btn alt" id="sreset">Ursprüngliche Schnellknöpfe</button></div>
+    <label>Startseite</label>
+    <p class="muted" style="margin:0 0 8px">Bis 8 Schnellknöpfe, Abschnitte ein- und ausschalten, Reihenfolge.</p>
+    <div class="row"><button class="btn alt" id="sanp">Startseite anpassen</button></div>
     <label>Untere Leiste</label>
     <p class="muted" style="margin:0 0 8px">«Start» links und «Mehr» rechts bleiben immer. Die 3 Plätze dazwischen wählst du hier.</p>
     <div class="grid2" style="gap:8px 12px">${leiste().map((k,i)=>`<select data-leiste="${i}" aria-label="Platz ${i+2} der unteren Leiste">${Object.keys(LEISTE_NAME).map(kk=>`<option value="${kk}" ${kk===k?'selected':''}>${i+2}. ${kk==='tiere'?'Tiere (Übersicht)':KACHELN.find(x=>x[0]===kk)?.[1]||LEISTE_NAME[kk]}</option>`).join('')}</select>`).join('')}</div>
@@ -7424,7 +7528,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.51 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.52 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -7444,6 +7548,7 @@ function einstellungen(ber){
   $$('[data-leiste]').forEach(sel=>sel.onchange=()=>{const l=leiste().slice(),i=+sel.dataset.leiste,alt=l[i],j=l.indexOf(sel.value);if(j>=0&&j!==i)l[j]=alt;l[i]=sel.value;einst.leiste=l;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=l[k]);toast('Untere Leiste gespeichert')});
   const lr=$('#lreset');if(lr)lr.onclick=()=>{delete einst.leiste;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=LEISTE_STD[k]);toast('Ursprüngliche Leiste')};
   $$('[data-schnell]').forEach(sel=>sel.onchange=()=>{const l=schnellKnoepfe().slice();l[+sel.dataset.schnell]=sel.value;einst.schnell=l;spar();toast('Schnellknopf gespeichert')});
+  const sa=$('#sanp');if(sa)sa.onclick=()=>{location.hash='';setTimeout(startAnpassen,80)};
   const sr=$('#sreset');if(sr)sr.onclick=()=>{einst.schnell=null;spar();einstellungen('darst');toast('Ursprüngliche Schnellknöpfe')};
   // Online teilen
   if($('#onst')||$('#ons')){
