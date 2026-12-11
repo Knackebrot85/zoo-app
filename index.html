@@ -983,6 +983,7 @@ body:not(.home) .hkr{display:none}
 .schalt::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .schalt.an{background:var(--green)}.schalt.an::after{left:23px}
 .skn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;margin-right:5px}
+.ptab>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#e6e1d6)}.ptab>div:last-child{border-bottom:0}.ptab b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2245,12 +2246,22 @@ async function parkBild(x){
 // Website-Adresse kurz anzeigen (ohne https://www.)
 const webKurz=u=>String(u||'').replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,45);
 // Website aus dem Tierverzeichnis (nur echte Betreiberseiten, keine Verzeichnis-Seiten)
-function vzWeb(pid){if(!VZ)return '';const si=vzStandort(pid);if(si==null)return '';const u=VZ.s[si][6]||'';return /zootierliste\.de|birdlife\.ch\/de\/content\/birdlife-naturzentren/.test(u)?'':u}
+function vzWeb(pid){if(!VZ)return '';const si=vzStandort(pid);if(si==null)return '';const w=VZ.pp?.[VZ.s[si][0]]?.web;if(w)return w;const u=VZ.s[si][6]||'';return /zootierliste\.de|birdlife\.ch\/de\/content\/birdlife-naturzentren/.test(u)?'':u}
 // beste bekannte Adresse eines Parks
-const webAdr=x=>x?.web?(/^https?:\/\//.test(x.web)?x.web:'https://'+x.web):(vzWeb(x?.id)||'');
+const webAdr=x=>x?.web?(/^https?:\/\//.test(x.web)?x.web:'https://'+x.web):(vzWeb(x?.id)||LS.get('webGef',{})[x?.id]||'');
+// 2.80: Preise aus dem Verzeichnis (recherchiert), wenn selbst noch keine eingetragen sind
+function vzPreise(pid){if(!VZ?.pp)return null;const si=vzStandort(pid);if(si==null)return null;const e=VZ.pp[VZ.s[si][0]];if(!e)return null;
+  const p={};PREISK.forEach(([k])=>{if(e[k])p[k]=e[k];if(e[k+'Von'])p[k+'Von']=e[k+'Von'];if(e[k+'Bis'])p[k+'Bis']=e[k+'Bis']});
+  if(e.gratis&&!p.erw)p.erw='gratis';if(!hatPreis(p))return null;p.stand=e.stand||VZ.ppStand;if(e.quelle)p.quelle=e.quelle;p.vz=true;return p}
+// Preise als Tabelle (eine Zeile pro Kategorie) für den Tab «Zeiten & Preise»
+function preisTabelle(p){if(p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k]))return '<b>Eintritt frei</b>'+(p.stand?`<div class="muted">Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''}</div>`:'');
+  return '<div class="ptab">'+PREISK.filter(([k])=>p[k]).map(([k,n])=>`<div><span>${esc(n+alterTxt(p,k))}</span><b>${esc(p[k])}</b></div>`).join('')+'</div>'+(p.stand?`<div class="muted" style="margin-top:4px">Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''}</div>`:'')}
+// Preise zum Anzeigen: eigene, sonst die aus dem Verzeichnis
+const preiseVon=pid=>hatPreis(bew[pid]?.preise)?bew[pid].preise:vzPreise(pid);
+const parkPreise=preiseVon;   // Name für die neue Park-Seite
 // Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
 const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
-const preisText = p => PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · ')+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')})`:'');
+const preisText = p => (p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k])?'Eintritt frei':PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · '))+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''})`:'');
 
 // --- Info-Seite eines Parks (Daten aus OpenStreetMap, Wikidata, Wikipedia, Wikimedia Commons) ---
 // Öffnungszeiten von OpenStreetMap lesbar machen (Mo-Su 09:00-18:00 -> Mo–So 09:00–18:00)
@@ -2331,12 +2342,12 @@ async function info(id){
     <div class="seg" role="tablist">${[['zp','Zeiten & Preise'],['dok','Dokumente'],['anf','Anfahrt']].map(([k,t])=>`<button role="tab" data-itab="${k}" class="${itab===k?'on':''}">${t}</button>`).join('')}</div>
     <section data-isek="zp" ${itab==='zp'?'':'hidden'}>
     ${linkWartetBox(id)}
-    ${!x.zeiten&&!b?.zeitenWeb&&!hatPreis(b?.preise)?`<div class="box ileer"><span class="ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Noch keine Zeiten und Preise</b><p class="muted">Ich kann sie auf der Website des Parks suchen.</p><button class="btn" data-go="abgl-${esc(id)}">Online suchen</button><p class="muted" style="margin:10px 0 0"><a href="#" id="iselbst">oder selbst eintragen</a></p><div hidden><div id="ptxt"></div><div id="ipreis"></div></div></div>`:`
+    ${!x.zeiten&&!b?.zeitenWeb&&!preiseVon(id)?`<div class="box ileer"><span class="ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Noch keine Zeiten und Preise</b><p class="muted">Ich kann sie auf der Website des Parks suchen.</p><button class="btn" data-go="abgl-${esc(id)}">Online suchen</button><p class="muted" style="margin:10px 0 0"><a href="#" id="iselbst">oder selbst eintragen</a></p><div hidden><div id="ptxt"></div><div id="ipreis"></div></div></div>`:`
     ${!x.zeiten&&!b?.zeitenWeb?'':`<h3>Öffnungszeiten</h3>
     <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
       <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>`}
     <h3>Eintrittspreise</h3>
-    <div class="box"><div id="ptxt">${hatPreis(b?.preise)?esc(preisText(b.preise)):'<span class="muted">Noch keine Preise. Unter «Preise bearbeiten / suchen» kannst du sie online suchen lassen.</span>'}</div>
+    <div class="box"><div id="ptxt">${preiseVon(id)?preisTabelle(preiseVon(id))+(preiseVon(id).quelle?`<div class="muted" style="margin-top:4px">Quelle: <a href="${esc(preiseVon(id).quelle)}" target="_blank" rel="noopener">${esc(webKurz(preiseVon(id).quelle))}</a> · ohne Gewähr</div>`:''):'<span class="muted">Noch keine Preise. Unter «Preise bearbeiten / suchen» kannst du sie online suchen lassen.</span>'}</div>
       <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>`}
     </section>
     <section data-isek="dok" ${itab==='dok'?'':'hidden'}>
@@ -2361,7 +2372,7 @@ async function info(id){
   $$('[data-itab]').forEach(t=>t.onclick=()=>{LS.set('infotab',t.dataset.itab);$$('[data-itab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-isek]').forEach(sk=>sk.hidden=sk.dataset.isek!==t.dataset.itab)});
   $('#iedit').onclick=e=>{e.preventDefault();angabenDialog(id)};
   const isb=$('#iselbst');if(isb)isb.onclick=e=>{e.preventDefault();angabenDialog(id)}; // 2.71
-  preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.textContent=preisText(B(id).preise)});
+  preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.innerHTML=preisTabelle(B(id).preise)});
   // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
   const q=await findeWikidata(x);
   const gal=$('#gal');if(!gal)return;
@@ -2439,9 +2450,9 @@ const BETRAG_RE=/(?:CHF|SFr\.?|Fr\.|€|EUR)\s*(\d{1,3}(?:'\d{3})?(?:[.,]\d{1,2}
 const GRATIS_RE=/\b(gratis|kostenlos|frei|free|gratuit|gratuito)\b/i;
 const ALTER_RE=/\d{1,2}\s*(?:[–-]|bis)\s*(?:einschl\.?\s*|inkl\.?\s*|und mit\s*)?\d{1,2}\s*(?:J|Jahr)|\b(?:ab|bis|unter)\s*\d{1,2}\s*(?:J|Jahr)/i;
 const JAHRES_RE=/jahreskarte|jahresabo|saisonkarte|jahrespass|abonnement|saisonpass|mitglied/i;
-const GRUPPE_RE=/gruppe|schule|klasse|firmen|vereine|kita|\bab \d{1,3} (?:personen|kindern|erwachsenen|teilnehm)/i;
+const GRUPPE_RE=/gruppe|schule|klasse|firmen|vereine|kita|\bab \d{1,3} (?:personen|kindern|erwachsenen|teilnehm)|groupe|scolaire|\d{2,3} personnes et plus|gruppi|scuol|comitiv/i;
 // Zeilen, die kein Eintritt sind (Restaurant, Führungen, Anlässe …)
-const KEIN_EINTRITT_RE=/menü|menu|brunch|pommes|glace|getränk|kaffee|führung|kurs\b|workshop|geburtstag|parkplatz|parkgebühr|parkieren|miete|gutschein|tierparkerlebnis|erlebnis\b|übernachtung|spende|naturfranken|artenschutzfranken|artenschutzeuro|patenschaft|ponyreiten|reiten|exkl\. zooeintritt|zzgl\./i;
+const KEIN_EINTRITT_RE=/gebühr|pfand|aufpreis|zuschlag|rabatt|parking|menü|menu|brunch|pommes|glace|getränk|kaffee|führung|kurs\b|workshop|geburtstag|parkplatz|parkgebühr|parkieren|miete|gutschein|tierparkerlebnis|erlebnis\b|übernachtung|spende|naturfranken|artenschutzfranken|artenschutzeuro|patenschaft|ponyreiten|reiten|exkl\. zooeintritt|zzgl\./i;
 const SAISON_RE=/saison|sommer|winter|hochsaison|nebensaison|hauptsaison|vorsaison|nachsaison/i;
 const MONATE=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
 // Passt eine Saison-Überschrift zum heutigen Datum? true / false / null (= kein Datum erkannt)
@@ -2461,7 +2472,7 @@ function saisonPasst(z,jetzt=new Date()){
 }
 function preisZeilen(t){
   // Zeilen zusammenfügen, wenn Kategorie und Betrag (oder das Alter) auf zwei Zeilen stehen
-  const z=String(t).split(/\n+/).map(s=>s.trim()).filter(Boolean),out=[];
+  const z=String(t).replace(/[\u00AD\u200B]/g,'').split(/\n+/).map(s=>s.trim()).filter(Boolean),out=[];
   const kat=s=>PREIS_REGELN.some(([,re])=>re.test(s)),geld=s=>BETRAG_RE.test(s)||GRATIS_RE.test(s);
   for(let i=0;i<z.length;i++){let s=z[i];
     if(kat(s)&&!geld(s)&&s.length<70&&z[i+1]&&geld(z[i+1])&&!kat(z[i+1])){s+=' '+z[++i]}
@@ -2470,13 +2481,21 @@ function preisZeilen(t){
     out.push(s)}
   return out;
 }
+// 2.80: Betrag ohne Währung (nur mit Rappen/Cent oder .–), z. B. «Erwachsene 24.00» unter «Preise in CHF»
+const BETRAG_NACKT_RE=/(?:^|[\s:|–-])(\d{1,3}(?:[.,]\d{2}|\.–|\.-|,–|,-))(?=\s|$|\*)/;
+const WAEHRUNG_KOPF_RE=/\b(CHF|SFr|Fr\.|EUR|Euro|Franken)\b|€/i;
 function preiseLesen(t){
-  const bloecke=[{saison:'',passt:null,p:{}}];let blk=bloecke[0];
+  const bloecke=[{saison:'',passt:null,p:{}}];let blk=bloecke[0];let wae='';
   let bereich='';   // '' = Tageseintritt, 'abo' = Jahreskarten, 'gruppe' = Gruppen/Schulen (wird übersprungen)
   for(const z of preisZeilen(t)){
-    const m=z.match(BETRAG_RE),gratis=!m&&GRATIS_RE.test(z);
+    let m=z.match(BETRAG_RE);
+    const waeZ=WAEHRUNG_KOPF_RE.test(z)?(/€|EUR|Euro/i.test(z)?'EUR':'CHF'):'';   // Währung steht in der Zeile, aber nicht direkt beim Betrag («Erwachsene | € | 17,00»)
+    if(!m&&(wae||waeZ)&&PREIS_REGELN.some(([,re])=>re.test(z))&&!/\buhr\b|\d\s*%/i.test(z)){const n=z.match(BETRAG_NACKT_RE);if(n&&!/\d[.:]\d\d\s*[–-]\s*\d/.test(z)){m=[n[1],n[1]];m.index=n.index+n[0].indexOf(n[1]);m.wae=waeZ||wae}}
+    else if(m)wae=/€|EUR|Euro/i.test(m[0])?'EUR':'CHF';
+    const gratis=!m&&GRATIS_RE.test(z);
     if(!m&&!gratis){
       if(z.length>=100)continue;
+      if(WAEHRUNG_KOPF_RE.test(z))wae=/€|EUR|Euro/i.test(z)?'EUR':'CHF';
       // Saison-Überschrift (z. B. «Hauptsaison (14.03. bis 17.10.2027)»): neuer Block
       if(SAISON_RE.test(z)&&!JAHRES_RE.test(z)){blk={saison:z,passt:saisonPasst(z),p:{}};bloecke.push(blk);bereich='';continue}
       // Zwischentitel ohne Betrag bestimmen den Bereich
@@ -2487,14 +2506,19 @@ function preiseLesen(t){
     if(JAHRES_RE.test(z)&&!GRUPPE_RE.test(z))bereich='abo';   // «Jahreskarten Einzelperson CHF 170.–» = Titel und Preis in einer Zeile
     if(bereich==='gruppe'||(GRUPPE_RE.test(z)&&!/famil/i.test(z)))continue;
     let betrag='gratis';
-    if(m){const zahl=(m[1]||m[2]).replace(/'/g,'').replace(/,–$|,-$/,'.–').replace(/\.-$/,'.–');betrag=(/€|EUR|Euro/i.test(m[0])?'EUR ':'CHF ')+zahl}
+    if(m){const zahl=(m[1]||m[2]).replace(/'/g,'').replace(/,–$|,-$/,'.–').replace(/\.-$/,'.–');betrag=(/€|EUR|Euro/i.test(m[0])||m.wae==='EUR'?'EUR ':'CHF ')+zahl}
     // Jahreskarten: Erwachsene/Einzelperson als Jahresabo, sonst der erste Betrag
     let f=null;
     if(bereich==='abo'||JAHRES_RE.test(z)){const erw=/erwachsen|einzelperson|adult/i.test(z);if(!blk.p.abo||(erw&&!blk.p.abo.erw))f='abo'}
     else{
       // Kategorie im Text vor dem Betrag suchen (sonst zählt «gilt nicht für Familienkarten» als Familie)
       const vorne=(m?z.slice(0,m.index):z).slice(0,90)||z;
-      for(const [k,re] of PREIS_REGELN)if(k!=='abo'&&re.test(vorne)){f=k;break}}
+      // 2.80: Zeile beginnt mit der Kategorie («Erwachsene, Senioren …», «Kinder und Jugendliche 6–17, unter 6 gratis»): diese gilt
+      const anf=vorne.replace(/^[\s|*#–-]+/,'').toLowerCase();
+      if(/^(erwachsen|adult|adulte)/.test(anf))f='erw';
+      else if(/^(kinder|kind\b|kind \(|enfant|bambin|children)/.test(anf)&&!/kleinkind|baby|gratis|kostenlos|gratuit|\bfrei\b|^kinder (?:bis|unter) [1-6]\b|^kinder \(?(?:0|1)\s*(?:[–-]|bis)\s*[2-5]\b/.test(anf))f='kind';
+      else for(const [k,re] of PREIS_REGELN)if(k!=='abo'&&re.test(vorne)){f=k;break}}
+    if(!m&&f==='kind')f='klein';   // 2.80: «Kinder bis 3 Jahre gratis» = Kleinkinder
     if(!f||(blk.p[f]&&f!=='abo'))continue;
     // «gratis» nur bei kurzen Zeilen für Kinder/Kleinkinder (nicht «Familien mit Karte X kostenlos»)
     if(!m&&!((f==='klein'||f==='kind')&&z.length<80))continue;
@@ -2516,6 +2540,18 @@ function preiseLesen(t){
   const out={...wahl.p};
   voll.forEach(b=>Object.entries(b.p).forEach(([k,v])=>{if(!out[k])out[k]=v}));
   if(out.abo)delete out.abo.erw;
+  // 2.80: Plausibilität (sonst landen Gruppen-, Jahres- oder Gebühren-Beträge in der falschen Zeile)
+  const zahl=e=>e&&e.p!=='gratis'?parseFloat(e.p.replace(/^\D+/,'').replace(/'/g,'').replace(',','.').replace(/\.–$/,'')):null;
+  const erw=zahl(out.erw);
+  if(erw!=null){
+    if(erw>80)delete out.erw;
+    else{
+      ['senior','student','jugend','kind','klein'].forEach(k=>{const z=zahl(out[k]);if(z!=null&&z>erw)delete out[k]});
+      {const z=zahl(out.fam);if(z!=null&&(z<erw||z>erw*8))delete out.fam}
+      {const z=zahl(out.abo);if(z!=null&&(z<erw*2||z>erw*20))delete out.abo}
+      {const k=zahl(out.kind),kl=zahl(out.klein);if(k!=null&&kl!=null&&kl>k)delete out.klein}
+    }
+  }
   if(voll.length>1&&wahl.saison)Object.defineProperty(out,'_saison',{value:wahl.saison,enumerable:false});
   return out;
 }
@@ -2529,6 +2565,7 @@ function preiseErkennen(id,t,still){
 // --- Eintrittspreise bearbeiten: Betrag + Alter von/bis, Website-Suche ---
 function preisEditor(id,box,nachher){
   const b=B(id),p=b.preise,x=finde(id)||parks[id];
+  if(!hatPreis(p)){const v=vzPreise(id);if(v){Object.entries(v).forEach(([k,w])=>{if(k!=='vz')p[k]=w})}}   // 2.80
   box.innerHTML=`${PREISK.map(([k,n,v,bi])=>`<div style="display:grid;grid-template-columns:1.6fr .7fr .7fr;gap:8px;align-items:end;margin-bottom:6px">
       <div><label style="margin:6px 0 4px">${n}</label><input data-pk="${k}" placeholder="CHF" value="${esc(p[k]||'')}"></div>
       ${k==='fam'||k==='abo'?'<div></div><div></div>':`<div><label style="margin:6px 0 4px;font-size:12px">Alter von</label><input data-pv="${k}" inputmode="numeric" placeholder="${v}" value="${esc(p[k+'Von']||'')}"></div>
@@ -2552,7 +2589,9 @@ let seiteFehler=[];
 async function seiteLaden(url){
   seiteFehler=[];
   const hol=async(u,opt,name,sek)=>{
-    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);
+    try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);let r=await fetch(u,{...opt,signal:ab.signal});
+      if(r.status===429){await new Promise(w=>setTimeout(w,4000));r=await fetch(u,{...opt,signal:ab.signal})}   // 2.80: zu viele Anfragen
+      clearTimeout(tm);
       if(!r.ok){seiteFehler.push(name+': '+r.status);return null}
       const t=await r.text();if(t.length>200)return t;seiteFehler.push(name+': leer');return null}
     catch(e){seiteFehler.push(name+': '+(e.name==='AbortError'?'Zeitüberschreitung':'blockiert'));return null}};
@@ -5969,8 +6008,9 @@ const taEm=n=>{const e=lexFinde(n)?.e;if(e&&e!=='🐾')return e;const g=tierGrup
 function vzLaden(){
   if(VZ)return Promise.resolve(VZ);
   const holen=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-  vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json'),holen('tierwelt-nachbar.json')]).then(([d,su,nb])=>{
+  vzLaedt??=Promise.all([holen('tierwelt-ch.json'),holen('tierwelt-sued.json'),holen('tierwelt-nachbar.json'),holen('parkpreise.json')]).then(([d,su,nb,pp])=>{
     if(!d)return null;
+    d.pp=pp?.p||{};d.ppStand=pp?.stand||'';   // 2.80: recherchierte Website und Preise pro Standort
     if(su)vzDazu(d,su);
     if(nb)vzDazu(d,nb);   // Nachbarländer gleich anhängen wie Süddeutschland
     // Schweizer Schreibweise: ss statt ß (alter Name bleibt als Suchbegriff)
@@ -6015,7 +6055,7 @@ function vzParks(){
   const l=[];
   VZ.s.forEach(s=>{if(s[8]==null||!s[5])return;
     const x={id:'vzs-'+s[0],quelle:'vz',vz:s[0],land:s[3],lat:s[8],lon:s[9],art:vzArt(s),name:nameMitOrt(s[1],s[2]),ort:s[2],adresse:s[2]+(VZLAND[s[3]]?', '+VZLAND[s[3]]:''),
-      zeiten:'',web:'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:''};
+      zeiten:'',web:VZ.pp?.[s[0]]?.web||'',tel:'',beschr:s[4]+(s[10]?' · rund '+s[10]+' Tierarten':''),wiki:'',wikidata:'',bild:''};
     // Gibt es den Park schon aus OpenStreetMap? Dann nicht doppelt zeigen, nur verknüpfen.
     const sw=vzWorte(s[1]);
     const nah=andere.filter(o=>o.lat!=null&&dist(o,x)<3);
@@ -8529,7 +8569,7 @@ async function blatt(id){
     <div class="badge"><b>${de1(g)}</b>${g!=null?sterne(g):''}<small>von 5 Sternen</small></div></div>
    <div class="mid">
     <div class="meta">${meta.length?meta.map(m=>`<div><i>${m[0]} ${m[1]}</i><span>${esc(m[2])}</span></div>`).join(''):'<div style="grid-column:1/-1"><span class="sub">Noch kein Besuch eingetragen.</span></div>'}</div>
-    <div class="loc"><div class="qr">${qr}</div><div class="t"><b>📍 Standort</b><br>${esc(x.adresse||'')}<br><span class="sub">${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}</span>${x.web?'<br>'+esc(x.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):''}${hatPreis(b.preise)?'<br>🎟️ '+esc(preisText(b.preise)):''}<br><span class="sub">QR-Code scannen → Google Maps</span></div></div>
+    <div class="loc"><div class="qr">${qr}</div><div class="t"><b>📍 Standort</b><br>${esc(x.adresse||'')}<br><span class="sub">${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}</span>${x.web?'<br>'+esc(x.web.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')):''}${preiseVon(id)?'<br>🎟️ '+esc(preisText(preiseVon(id))):''}<br><span class="sub">QR-Code scannen → Google Maps</span></div></div>
    </div>
    <div class="prof">
     <div class="bars"><h3>Notenprofil</h3>${gruppen.map(({gr,n,f})=>`<div class="bar"><span>${esc(gr.name)} <small>×${gw(gr.k)}</small></span><div class="tr"><div style="width:${n?n/5*100:0}%;background:${f}"></div></div><b>${de1(n)}</b></div>`).join('')}</div>
@@ -8753,7 +8793,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.78 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.80 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9305,6 +9345,13 @@ const abglFaellig=pid=>{const s=LS.get('abglStand',{})[pid];return !s||Date.now(
 
 // Links auf derselben Website nach Wörtern bewerten und die besten zurückgeben
 const ABGL_INFO=[[/preis|eintritt|tarif|ticket|price|admission|prix|prezzi|biglietti/,3],[/öffnungszeit|oeffnungszeit|offnungszeit|opening|hours|horaires|orari/,3],[/besuch|planen|visit|anreise|info/,1],[/shop|gutschein|newsletter|login|spende|jobs|stellen|medien|presse|datenschutz|impressum|kontakt|restaurant|gastro|event|kindergeburtstag/,-4]];
+const ABGL_PREIS=[[/preis|eintritt|tarif|ticket|price|admission|prix|tarifs|prezzi|biglietti|tariffe|entrée|ingresso/,3],[/shop|gutschein|gruppe|schule|geburtstag|event|jobs|newsletter|login/,-4]];
+// PDF-Links mit Preisen (Preisliste, Tarife …); Jina liest auch PDFs
+function preisPdfs(h,url){let doc,host;try{doc=new DOMParser().parseFromString(h,'text/html');host=new URL(url).host.replace(/^www\./,'')}catch(e){return []}
+  return [...doc.querySelectorAll('a[href]')].map(a=>{try{const u=new URL(a.getAttribute('href'),url);return /\.pdf$/i.test(u.pathname)&&u.host.replace(/^www\./,'')===host&&/preis|tarif|eintritt|ticket|prix|prezzi|tariff/i.test(a.textContent+' '+decodeURIComponent(u.pathname))&&!/gruppe|schul|group/i.test(a.textContent+' '+u.pathname)?u.href:null}catch(e){return null}}).filter(Boolean)}
+// Website über Wikidata suchen (Eigenschaft P856 = offizielle Website)
+async function webSuchen(x){try{const q=await findeWikidata(x);if(!q)return '';const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);
+  return d?.entities?.[q]?.claims?.P856?.[0]?.mainsnak?.datavalue?.value||''}catch(e){return ''}}
 const ABGL_TIERE=[[/unsere-tiere|unsere tiere|tierwelt|tiere|tierlexikon|tierarten|animals|animaux|animali|bewohner|tierportr/,3],[/anlage|gehege|lebensr|bereich|kontinent|afrika|asien|europa|amerika|australien|aquarium|vogel/,1],[/shop|gutschein|patenschaft|spende|futter|tierpfleg|jobs|news|datenschutz|impressum|tierarzt|tierschutz|tierisch|kinder/,-4]];
 function abglLinks(h,url,regeln,max){
   let doc,host;try{doc=new DOMParser().parseFromString(h,'text/html');host=new URL(url).host.replace(/^www\./,'')}catch(e){return []}
@@ -9337,7 +9384,10 @@ async function abglSuchen(pid,o={}){
   const r={preise:null,zeiten:null,tiere:[],hinweise:[],seiten:[],infos:o.infos!==false,stand:new Date().toISOString()};
   if(!x)return r;
   await vzLaden();
-  let web=webAdr(x)||vzWeb(pid);if(web&&!/^https?:/i.test(web))web='https://'+web;
+  let web=webAdr(x)||vzWeb(pid);
+  // 2.80: keine Website bekannt → bei Wikidata nachschauen (offizielle Website)
+  if(!web&&navigator.onLine){sch('Website des Parks wird gesucht …');web=await webSuchen(x);if(web){const g=LS.get('webGef',{});g[pid]=web;LS.set('webGef',g);r.hinweise.push('Website gefunden: '+webKurz(web))}}
+  if(web&&!/^https?:/i.test(web))web='https://'+web;
   let start=null;
   if(web){sch('Website wird gelesen …');start=await seiteLadenC(web);
     if(start)r.seiten.push(web);
@@ -9349,6 +9399,11 @@ async function abglSuchen(pid,o={}){
     sch('Unterseiten mit Preisen und Öffnungszeiten werden gelesen …');
     const seiten=[[web,start]];
     (await mitLimit(abglLinks(start,web,ABGL_INFO,5),3,async u=>[u,await seiteLadenC(u)])).forEach(([u,h])=>{if(h){seiten.push([u,h]);r.seiten.push(u)}});
+    // 2.80: zweite Ebene (z. B. «Besuch» → «Tickets & Preise») und Preis-PDFs
+    const da=new Set(seiten.map(s=>s[0].replace(/\/$/,'')));
+    const tiefer=[...new Set(seiten.flatMap(([u,h])=>abglLinks(h,u,ABGL_PREIS,3)))].filter(u=>!da.has(u.replace(/\/$/,''))).slice(0,3);
+    const pdfs=[...new Set(seiten.flatMap(([u,h])=>preisPdfs(h,u)))].slice(0,2);
+    (await mitLimit([...tiefer,...pdfs],3,async u=>[u,await seiteLadenC(u)])).forEach(([u,h])=>{if(h){seiten.push([u,h]);r.seiten.push(u)}});
     let best=null,datum=null;const zeiten=[];
     for(const [u,h] of seiten){
       const a=linkAnalyse(h,u);
@@ -9775,6 +9830,7 @@ function newsStart(){
 
 // ============================================================
 //   2.78: Einladung mit einem Link, Seite «Familie und Gruppen», PIN vergessen
+//   2.80: Preise der Parks: recherchierte Website + Eintrittspreise (parkpreise.json), bessere Preissuche
 //   Der Einladungs-Link enthält nur Adresse, Schlüssel und einen Zufalls-Code (kein Familien-Passwort).
 //   Das Passwort bekommt das Gerät erst nach dem Konto-Erstellen vom Server, die Person sieht es nie.
 // ============================================================
