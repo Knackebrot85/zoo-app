@@ -378,7 +378,7 @@ body.offline header{box-shadow:inset 0 -3px 0 #e0634b}
 .twpfad{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:15px}.twpfad a{font-weight:700}
 .twgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .twk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;color:inherit}
-.twk .em{font-size:38px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
+.twk .em{font-size:38px}.twk img.kbs{width:76px;height:76px;object-fit:cover;border-radius:14px;background:var(--line);margin-bottom:4px}.twk b{font-size:15px;line-height:1.15;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}.twk small{color:var(--mute);font-size:12px}
 .ntk{display:flex;gap:12px;align-items:flex-start}.ntb{flex:0 0 96px;height:96px;border-radius:12px;overflow:hidden;background:#eef3ee;display:flex;align-items:center;justify-content:center}.ntb img{width:100%;height:100%;object-fit:contain}.ntb .em{font-size:44px}.ntt{flex:1;min-width:0}.ntt .btn{margin-top:6px}
 .bdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:52vh;overflow:auto}.bdk{border:2px solid transparent;border-radius:10px;padding:0;background:#f3f3f3;cursor:pointer;display:flex;flex-direction:column}.bdk:hover{border-color:#2e7d32}.bdk img{width:100%;height:100px;object-fit:contain}.bdk small{font-size:11px;opacity:.7;padding:2px}
 .lexgrid .twkopf{grid-column:1/-1;margin:18px 0 0;font-size:1.25rem}
@@ -4818,6 +4818,20 @@ async function tbListeLaden(){
 }
 const tbHat=(st,s)=>!!s&&(!TBL||(TBL[st]||[]).includes(s));
 const tbAnz=st=>TBL?(TBL[st]||[]).length:0;
+// 2.28: Eigene Bilder für die Kategorie-Kacheln der Tierwelt (Ordner kategoriebilder/R, /H, /N, /T, Dateiname = tbSlug(Kachelname).webp)
+let KBL=LS.get('kbliste',null);
+async function kbListeLaden(){
+  try{const r=await fetch('kategoriebilder/liste.json',{cache:'no-cache'});if(!r.ok)return false;
+    const d=await r.json(),neu=JSON.stringify(d)!==JSON.stringify(KBL);KBL=d;LS.set('kbliste',d);return neu}catch(e){return false}
+}
+const kbHat=(st,s)=>!!s&&!!KBL&&(KBL[st]||[]).includes(s);
+// Bild für eine Kachel (Tiergruppe, Untergruppe, Kategorie) im Stil der Tierwelt; fehlt es, kommt das Emoji
+function kachelBild(name,ic){
+  let st=tierStil();const sl=tbSlug(name);
+  if(st==='K'&&!kbHat('K',sl))st='T'; // Kinderbuch fehlt → Cartoon
+  if(TBSTIL[st]&&kbHat(st,sl))return `<img class="kbs" src="kategoriebilder/${st}/${sl}.webp" alt="${ic}" loading="lazy" onerror="this.outerHTML='<span class=em>'+this.alt+'</span>'">`;
+  return `<span class="em">${ic}</span>`;
+}
 // Welcher Stil gilt? ctx 'entd'/'druck' = Entdecker (eigene Einstellung, sonst wie Tierwelt)
 function tierStil(ctx){
   let st=einst.tierBild||'emoji';
@@ -5148,7 +5162,7 @@ function lexikon(){
     html+=`<div class="twpfad">${P.length?'<button class="chip" data-tw="'+(P.length-1)+'">⬆️</button> ':''}${pfadTxt}</div>`;
     if(P.length<3){
       const k=kinder(P[0],P[1]).filter(x=>x[2]>0);
-      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}"><span class="em">${ic}</span><b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
+      html+=`<div class="twgrid">${k.map(([n,ic,z])=>`<button class="twk" data-twg="${esc(n)}">${kachelBild(n,ic)}<b>${esc(n)}</b><small>${z} ${z===1?'Tier':'Tiere'}</small></button>`).join('')||'<p class="muted">Keine Tiere für diese Filter.</p>'}</div>`;
       if(P.length)html+=`<p style="text-align:center"><a href="#" id="twalle">Alle ${zahl(P[0],P[1])} Tiere dieser Gruppe als Liste zeigen</a></p>`;
     }else{
       const l=basis.filter(t=>t.p.g===P[0]&&t.p.u===P[1]&&t.p.k===P[2]).sort(sortTW);
@@ -6422,7 +6436,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.27 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.28 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -6951,6 +6965,7 @@ document.addEventListener('click',e=>{
 const c=LS.get('osmcache',null);if(c&&(c.gebiet||'umkreis')===einst.gebiet&&(einst.gebiet!=='umkreis'||(pos&&c.pos?.lat===pos.lat)))osm=c.osm;
 darstellung();leisteZeichnen();route();gemeinsamLaden();
 tbListeLaden().then(ch=>{if(ch&&/^#(lex|entd|einst)/.test(location.hash))route()}); // 2.17: Liste der eigenen Tierbilder
+kbListeLaden().then(ch=>{if(ch&&/^#lex/.test(location.hash))route()}); // 2.28: Liste der Kategorie-Bilder
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
