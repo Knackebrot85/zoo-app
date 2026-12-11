@@ -99,6 +99,38 @@ main{padding-bottom:calc(var(--safe-b) + 96px)!important}
 @media(prefers-color-scheme:dark){.seg button.on{color:#9fd59a}}
 .fkast{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px 14px;margin-bottom:12px}
 .fkast h3{margin:12px 0 2px;font-size:17px}
+.pseg{position:static;margin:6px 0 2px}
+.pkopf{display:flex;align-items:center;justify-content:space-between;gap:8px}.pkopf h3 span{font-weight:600;color:var(--mute);font-size:15px}
+.plink{border:0;background:none;color:var(--green);font:inherit;font-weight:800;cursor:pointer;padding:10px 0 2px}
+.pzl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;margin:0;font-weight:400}
+.plist .pzl:first-child{border-top:0}
+.pzl input{width:24px;height:24px;flex:none;accent-color:var(--green);margin:0}
+.pzl .bi{width:56px;height:42px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:22px;background-size:cover;background-position:center}
+.pzl .pt{flex:1;min-width:0}.pzl .pt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}.pzl .pt small{color:var(--mute);font-size:13px}
+.pals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pals button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 4px;font:inherit;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
+.pals button.on{border-color:var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 9%,var(--card))}
+.pals i{display:block;font-style:normal;font-size:22px;margin-bottom:2px}
+#go:disabled{opacity:.5}
+.eprof{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--green),var(--leaf));color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;cursor:pointer}
+.eprof .av{width:46px;height:46px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-size:22px;flex:none}
+.eprof b{display:block;font-size:17px}.eprof small{opacity:.88;font-size:13px}
+.egrp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px;margin-bottom:12px}
+.egrp h3{margin:10px 0 2px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.ezl{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.egrp h3+.ezl,.fkast h3+.ezl,.fkast .ezl:first-of-type{border-top:0}
+.ezl .eic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:17px;flex:none}
+.ezl .t{flex:1;font-weight:700;font-size:16px}.ezl .v{color:var(--mute);font-size:14px;white-space:nowrap}.ezl .p{color:var(--mute);font-size:20px}
+.fkast>.ezl{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.estile{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.estile button{border:2px solid transparent;background:color-mix(in srgb,var(--line) 45%,var(--card));border-radius:14px;padding:0 0 5px;overflow:hidden;font:inherit;font-size:12px;font-weight:800;color:var(--ink);cursor:pointer}
+.estile button.on{border-color:var(--green);color:var(--green)}
+.estile .eb{display:grid;place-items:center;aspect-ratio:1;font-size:34px;margin-bottom:4px;overflow:hidden}
+.estile .eb img{width:100%;height:100%;object-fit:cover;display:block}
+.gwz{cursor:default}.gwz .t{font-size:15px}
+.gdots{display:flex;gap:4px}.gdots button{width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.gdots button.on{background:var(--green)}.gzahl{width:30px;text-align:right;color:var(--mute);font-size:14px}
+@media(max-width:370px){.gdots button{width:22px;height:22px}.estile{grid-template-columns:repeat(3,1fr)}}
 .fkast #pickmap{margin-top:10px}
 .savebar{position:sticky;bottom:calc(var(--safe-b) + 78px);z-index:5;display:flex;gap:10px;padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
 .savebar .btn{flex:1}
@@ -4036,17 +4068,24 @@ function s1Einpassen(root,leinwand){
     p.style.marginBottom=(-p.offsetHeight*(1-z))+'px';
   });
 }
+// Zeitlimit: wartet höchstens ms Millisekunden, dann geht es trotzdem weiter
+const mitZeit=(pr,ms,wert)=>Promise.race([pr,new Promise(ok=>setTimeout(()=>ok(wert),ms))]);
+// Bilder fürs Drucken/PDF: «loading=lazy» weg (Safari lädt sonst unsichtbare Bilder nie und wartet ewig), dann höchstens 6 s warten
+function bilderBereit(root){
+  const l=[...root.querySelectorAll('img')];l.forEach(i=>{if(i.loading==='lazy')i.loading='eager'});
+  return mitZeit(Promise.all(l.map(i=>i.complete&&i.naturalWidth?null:i.decode().catch(()=>{}))),6000);
+}
 // Direkt drucken (Drucken-Fenster des Browsers)
 async function druckeHTML(html,opt={}){
   const d=$('#druck');d.innerHTML=html;
   if(opt.s1){d.style.cssText='display:block;position:absolute;left:-9999px;top:0;width:186mm';s1Einpassen(d,false);d.style.cssText=''}
-  await Promise.all($$('#druck img').map(i=>i.decode().catch(()=>{})));
+  await bilderBereit(d);
   window.print();
 }
 // iPhone / iPad erkennen (iPad meldet sich teils als Mac mit Touch)
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // Hilfsprogramme für PDF und Bild: liegen im Ordner «pdf/» (gehen auch offline), sonst aus dem Netz
-function skriptLaden(src){return new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)})}
+function skriptLaden(src){return mitZeit(new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>ok(false);document.head.append(s)}),20000,false)}
 async function pdfHilfeLaden(){
   for(const [g,datei,netz] of [['html2canvas','pdf/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],
     ['jspdf','pdf/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],
@@ -4078,21 +4117,31 @@ function umbrueche(c,ph){
 }
 // Inhalt Seite für Seite (A4) in Bilder umwandeln. Jede Seite einzeln, damit das iPhone nicht zu grosse Bilder rechnen muss.
 //   proSeite(leinwand, nr, anzahl, hoeheMm) wird für jede Seite aufgerufen
-async function seitenRendern(html,opt,proSeite){
+async function seitenRendern(html,opt,proSeite,abbruch){
   // aussen: unsichtbar neben dem Bildschirm; innen: der Inhalt (wird von html2pdf kopiert)
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:186mm';
   const inh=document.createElement('div');inh.style.cssText='width:186mm;background:#fff;color:#1d2b24';inh.innerHTML=html;box.append(inh);document.body.append(box);
   let ov=null;
   try{
-    await Promise.all([...inh.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    await bilderBereit(inh);
     if(opt.s1)s1Einpassen(inh,true);
     // html2pdf baut eine unsichtbare Kopie in A4-Breite, die Seitenumbrüche setzen wir selbst
     const wk=html2pdf().set({margin:[11,12,11,12],jsPDF:{unit:'mm',format:'a4'},pagebreak:{mode:[]}}).from(inh).toContainer();
     const c=await wk.get('container');const ps=await wk.get('pageSize');ov=c.parentNode;
     const ph=ps.inner.px.height;umbrueche(c,ph);const gesamt=c.scrollHeight,n=Math.max(1,Math.ceil((gesamt-4)/ph));
+    // Jedes Bild merken: wo es liegt und wie gross es ist (Grösse fest, damit nichts verrutscht, wenn es ausgeblendet wird)
+    const leer='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+    const o0=c.getBoundingClientRect().top;
+    const bilder=[...c.querySelectorAll('img')].map(im=>{const r=im.getBoundingClientRect();
+      if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';
+      return {im,src:im.getAttribute('src'),t:r.top-o0,b:r.bottom-o0}});
+    const zahl=IOS?1.6:2;   // iPhone: etwas kleiner rechnen, spart Speicher
     for(let i=0;i<n;i++){
+      if(abbruch?.())throw new Error('abgebrochen');
       const h=Math.min(ph,gesamt-i*ph);
-      const cv=await html2canvas(c,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,x:0,y:i*ph,width:c.offsetWidth,height:h,
+      // Nur Bilder dieser Seite behalten, alle anderen vorübergehend leer (das iPhone muss sonst für jede Seite alle Bilder neu laden)
+      bilder.forEach(x=>{const da=x.b>i*ph-2&&x.t<i*ph+h+2;if(!x.src)return;const soll=da?x.src:leer;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
+      const cv=await html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:i*ph,width:c.offsetWidth,height:h,
         ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)});
       await proSeite(cv,i+1,n,h/ph*275);
       cv.width=cv.height=0;   // Speicher freigeben
@@ -4101,17 +4150,23 @@ async function seitenRendern(html,opt,proSeite){
 }
 // Ausgeben: modus 'pdf', 'jpg' oder 'druck'. name ohne Endung. d = offenes Dialogfenster (oder null)
 async function ausgeben(modus,html,name,opt={},d=null){
+  // iPhone/iPad als App auf dem Home-Bildschirm: Drucken-Fenster geht dort nicht → PDF machen, dann «Teilen» → «Drucken»
+  const app=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone;
+  if(modus==='druck'&&IOS&&app){modus='pdf';opt={...opt,furDruck:1}}
   if(modus==='druck'){d?.remove();return druckeHTML(html,opt)}
   name=(name||'Dokument').replace(/[\\/:*?"<>|]/g,'-').trim();
   d=d||dialog('');
   const box=d.querySelector('.dlgbox');d.onclick=null;   // während der Arbeit nicht aus Versehen schliessen
-  box.innerHTML=`<h3 style="margin-top:0">${modus==='pdf'?'📄 PDF':'🖼️ Bild'} wird erstellt …</h3><p id="austa"><span class="spin"></span> Hilfsprogramm wird geladen …</p><div class="aubar"><div id="aubar"></div></div>`;
+  let ab=false;
+  box.innerHTML=`<h3 style="margin-top:0">${modus==='pdf'?'📄 PDF':'🖼️ Bild'} wird erstellt …</h3><p id="austa"><span class="spin"></span> Hilfsprogramm wird geladen …</p><div class="aubar"><div id="aubar"></div></div>
+    ${opt.furDruck?'<p class="muted">Auf iPhone/iPad geht Drucken über das PDF: danach «Teilen» → «Drucken».</p>':''}<div class="row"><button class="btn alt" data-abb>Abbrechen</button></div>`;
+  box.querySelector('[data-abb]').onclick=()=>{ab=true;d.remove()};
   const sta=t=>{const e=box.querySelector('#austa');if(e)e.innerHTML='<span class="spin"></span> '+t};
   if(!await pdfHilfeLaden()){box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>Das Hilfsprogramm für PDF und Bilder konnte nicht geladen werden. Bitte einmal mit Internet öffnen, danach geht es auch offline.</p><div class="row"><button class="btn" data-zu>OK</button></div>`;box.querySelector('[data-zu]').onclick=()=>d.remove();return}
   const dateien=[];let pdf=null;
   try{
     if(modus==='pdf')pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});
-    await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{
+    await seitenRendern(html,opt,async(cv,nr,n,hmm)=>{if(ab)throw new Error('abgebrochen');
       sta(`Seite ${nr} von ${n} …`);const bar=box.querySelector('#aubar');if(bar)bar.style.width=Math.round(nr/n*100)+'%';
       if(pdf){if(nr>1)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',12,11,186,hmm,undefined,'FAST');return}
       // Bild: ganze A4-Seite mit weissem Rand, damit es beim Drucken passt
@@ -4119,11 +4174,13 @@ async function ausgeben(modus,html,name,opt={},d=null){
       const x=pc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pc.width,pc.height);x.drawImage(cv,Math.round(12*k),Math.round(11*k));
       const b=await new Promise(ok=>pc.toBlob(ok,'image/jpeg',.9));pc.width=pc.height=0;
       dateien.push(new File([b],name+(n>1?' – Seite '+nr:'')+'.jpg',{type:'image/jpeg'}));
-    });
+    },()=>ab);
     if(pdf)dateien.push(new File([pdf.output('blob')],name+'.pdf',{type:'application/pdf'}));
   }catch(e){
+    if(ab)return;   // selber abgebrochen
     box.innerHTML=`<h3 style="margin-top:0">😕 Das ging nicht</h3><p>${esc(e.message||String(e))}</p><p class="muted">Versuche es nochmals oder wähle «Direkt drucken».</p><div class="row"><button class="btn" data-zu>OK</button></div>`;
     box.querySelector('[data-zu]').onclick=()=>d.remove();return}
+  if(ab)return;
   dateiAnbieten(dateien,d);
 }
 // Fertige Datei(en) anbieten. Wichtig fürs iPhone: «Teilen» braucht einen frischen Fingertipp, darum ein eigener Knopf.
@@ -6539,9 +6596,10 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
   const samml=tierSammlung();
   // Fotos-Stil: Wikipedia-Bilder vorher holen (werden gespeichert)
   if(tierStil('druck')==='foto'&&navigator.onLine)await Promise.race([Promise.all(l.tiere.map(t=>wikiKurz(lexFinde(t.n)?.w||t.n).catch(()=>null))),new Promise(ok=>setTimeout(ok,10000))]);
-  const fotos=await Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0])));
+  // Eigene Fotos und Parkplan aus dem Speicher (mit Zeitlimit: der Fotospeicher antwortet auf dem iPhone manchmal nicht)
+  const fotos=await mitZeit(Promise.all(l.tiere.map(t=>fotoUrl(samml[tkey(t.n)]?.fotos?.[0]).catch(()=>null))),8000,[]);
   let plan='';const pd=l.park&&bew[l.park]?.doku?.plan?.dateien?.find(d=>d.typ==='bild'||d.typ==='netz');
-  if(pd)plan=pd.typ==='netz'?pd.url:await DB.get(pd.key);
+  if(pd)plan=pd.typ==='netz'?pd.url:await mitZeit(DB.get(pd.key).catch(()=>''),8000,'');
   const html=`<div class="dp ep">
     ${bilder?.balken?`<div class="eph eph2"><img class="bg" src="${bilder.balken}" alt=""><div class="vl"></div>${bilder.figur?`<img class="fig${bilder.quadrat?' q':''}" src="${bilder.figur}" alt="">`:entdeckerBild(art)}<div style="flex:1;position:relative"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`
     :`<div class="eph">${entdeckerBild(art)}<div style="flex:1"><div class="k">🔍 ${art==='j'?'Entdecker':'Entdeckerin'}-Pass</div><h1>${esc(l.name)}</h1><div>${esc(listeInfo(l))}</div></div><div class="nm">Name:<span>${pers(l.person)?pers(l.person).sym+' '+esc(pers(l.person).name):''}</span></div></div>`}
@@ -6555,27 +6613,15 @@ async function entdeckerDruck(l,art='m',bilder=null,modus='druck',d=null){
 // ============================================================
 //   Tier-Album als PDF (Erinnerungsheft)
 // ============================================================
-function albumPdf(){
-  seite('album','Album als PDF');
-  const jahre=[...new Set(sicht.map(v=>v.datum?.slice(0,4)).filter(Boolean))].sort().reverse();
-  const pk=[...new Set(sicht.map(v=>v.park).filter(Boolean).concat(Object.keys(bew).filter(id=>bew[id].tiere.length)))];
-  const o={jahr:'',park:'',titel:'Mein Tier-Album'};
-  $('#view').innerHTML=`<p>Ein Erinnerungsheft mit Foto, Name und wo ihr das Tier gesehen habt.</p>
-    <label>Titel</label><input id="at" value="${esc(o.titel)}">
-    <label>Zeitraum</label><div class="chips"><button class="chip on" data-aj="">Alle</button>${jahre.map(j=>`<button class="chip" data-aj="${j}">${j}</button>`).join('')}</div>
-    <label>Park</label><select id="ap"><option value="">Alle Parks</option>${pk.map(id=>`<option value="${esc(id)}">${esc(parkName(id))}</option>`).join('')}</select>
-    <div class="row"><button class="btn" id="ago">📄 PDF erstellen</button></div>
-    <p class="muted">Danach wählst du: PDF-Datei, Bild (JPG) oder direkt drucken.</p>`;
-  $$('[data-aj]').forEach(c=>c.onclick=()=>{o.jahr=c.dataset.aj;$$('[data-aj]').forEach(d=>d.classList.toggle('on',d===c))});
-  $('#ago').onclick=async()=>{
-    o.park=$('#ap').value;o.titel=$('#at').value.trim()||'Mein Tier-Album';
+// 2.55: Tier-Album als HTML (o = {jahr, park, titel}); leer, wenn keine Tiere passen
+async function albumHTML(o){
     let l=Object.values(tierSammlung());
     l=l.map(t=>{const sv=t.sicht.filter(v=>(!o.jahr||v.datum?.startsWith(o.jahr))&&(!o.park||v.park===o.park));
       const inPark=!o.park||t.parks.has(o.park);return {...t,sv,zeigen:(o.jahr?sv.length>0:inPark)}}).filter(t=>t.zeigen).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-    if(!l.length){toast('Keine Tiere für diese Auswahl.');return}
+    if(!l.length)return '';
     const urls=await Promise.all(l.map(t=>fotoUrl((t.sv.find(v=>v.fotos.length)?.fotos[0])||t.fotos[0])));
     const nf=l.filter((t,i)=>urls[i]).length;
-    const html=(`<div class="dp al">
+    return (`<div class="dp al">
       <div class="alc"><div class="em">🐾</div><h1>${esc(o.titel)}</h1><p>${l.length} Tierarten${o.jahr?' · '+o.jahr:''}${o.park?' · '+esc(parkName(o.park)):''}</p></div>
       <div class="alg">${l.map((t,i)=>{const sv=[...t.sv].sort((a,b)=>a.datum.localeCompare(b.datum));const erst=sv[0];const lt=lexFinde(t.name);
         return `<div class="alk">${urls[i]?`<img src="${urls[i]}" alt="">`:`<div class="ph">${tierEmoji(t.name,t.gruppe)}</div>`}<div class="b"><b>${esc(t.name)}</b> <span class="sub">${esc([t.gruppe,t.herkunft].filter(Boolean).join(' · '))}</span>
@@ -6583,9 +6629,9 @@ function albumPdf(){
         ${sv.length>1?`<div class="sub">${sv.length} Mal gesehen</div>`:''}${sv.find(v=>v.notiz)?`<div class="no">«${esc(sv.find(v=>v.notiz).notiz)}»</div>`:''}
         ${lt?`<div class="ff">💡 ${esc(lt.fakt)}</div>`:''}</div></div>`}).join('')}</div>
       <div class="foot"><span>Zoo &amp; Tierpark · ${new Date().toLocaleDateString('de-CH')}</span><span>${nf} Fotos</span></div></div>`);
-    ausgabeWahl('🐾 Tier-Album',o.titel+(o.jahr?' '+o.jahr:''),()=>html);
-  };
 }
+// Route #albumpdf: PDF-Export mit «Tier-Album»
+function albumPdf(){LS.set('pdfart','album');pdfSeite('album')}
 
 // ============================================================
 //   Jahresrückblick
@@ -7329,17 +7375,62 @@ function rangliste(){
 }
 
 // --- PDF-Export (Auswahl) ---
-function pdfSeite(){
+// 2.55: PDF-Export in 4 Schritten (Was, Auswahl, Fotos, Als) – alles auf einer Seite, ohne zweites Fenster
+const PDF_ALS=[['pdf','📄','PDF-Datei'],['jpg','🖼️','Bild (JPG)'],['druck','🖨️','Drucken']];
+function pdfSeite(art){
+  art=art||LS.get('pdfart','blatt');
   seite('pdf','PDF-Export');
+  const als=einst.pdfAls||'pdf';
+  // bewertete Parks, alphabetisch
   const l=Object.keys(bew).map(id=>({...(finde(id)||parks[id]),g:gesamt(id)})).filter(x=>x.id&&x.g!=null).sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  $('#view').innerHTML=l.length?`<p>Wähle die Parks aus. Danach wählst du: PDF-Datei, Bild (JPG) oder direkt drucken.</p>
-    <p class="muted"><b>iPhone/iPad:</b> «PDF-Datei» wählen, dann «Teilen» → «In Dateien sichern» oder «Drucken».</p>
-    ${l.map(x=>`<label class="card" style="cursor:pointer;margin:0 0 8px;font-weight:700"><input type="checkbox" value="${esc(x.id)}" checked style="width:24px;height:24px;flex:none"> <span style="flex:1">${esc(x.name)}</span> ${sterne(x.g)}</label>`).join('')}
-    <label>Fotos im PDF</label><div class="chips">${[['tiere','Titelfoto + Tierfotos'],['titel','Nur Titelfoto'],['galerie','Titelfoto + Galerie (bis 6 Besuchsfotos)']].map(([v,t])=>`<button class="chip ${einst.pdffoto===v?'on':''}" data-pf="${v}">${t}</button>`).join('')}</div>
-    <div class="row"><button class="btn" id="go">📄 PDF erstellen</button></div>`
-    :'<div class="status">Noch keine bewerteten Parks.</div>';
-  $$('[data-pf]').forEach(c=>c.onclick=()=>{einst.pdffoto=c.dataset.pf;spar();$$('[data-pf]').forEach(d=>d.classList.toggle('on',d===c))});
-  const go=$('#go');if(go)go.onclick=()=>drucken($$('#view input:checked').map(i=>i.value));
+  const letzt=id=>besuche.filter(v=>v.park===id).map(v=>v.datum).filter(Boolean).sort().pop();
+  // Angaben fürs Tier-Album
+  const jahre=[...new Set(sicht.map(v=>v.datum?.slice(0,4)).filter(Boolean))].sort().reverse();
+  const pk=[...new Set(sicht.map(v=>v.park).filter(Boolean).concat(Object.keys(bew).filter(id=>(bew[id].tiere||[]).length)))];
+  const nAlbum=Object.keys(tierSammlung()).length;
+  const seg=(k,opts,akt)=>`<div class="seg pseg">${opts.map(([v,t])=>`<button type="button" data-${k}="${v}" class="${v===akt?'on':''}">${t}</button>`).join('')}</div>`;
+  let h=`<div class="fkast"><h3>1 · Was</h3>${seg('part',[['blatt','Wertungsblätter'],['album','Tier-Album']],art)}</div>`;
+  if(art==='blatt')h+=l.length?`<div class="fkast"><div class="pkopf"><h3>2 · Parks <span id="pnz"></span></h3><button type="button" class="plink" id="palle"></button></div>
+     <div class="plist">${l.map(x=>{const d=letzt(x.id);return `<label class="pzl"><input type="checkbox" value="${esc(x.id)}" checked>${miniBi(x)}<span class="pt"><b>${esc(x.name)}</b><small>${d?'besucht '+datumCH(d).replace(/^\w+, /,''):'noch kein Besuch eingetragen'}</small></span>${sterne(x.g)}</label>`}).join('')}</div></div>
+     <div class="fkast"><h3>3 · Fotos</h3>${seg('pf',[['tiere','Titel + Tiere'],['titel','Nur Titel'],['galerie','+ Galerie']],einst.pdffoto||'tiere')}</div>`
+     :`<div class="fkast"><h3>2 · Parks</h3><p class="muted">Noch keine bewerteten Parks. Bewerte zuerst einen Park, dann kannst du hier sein Wertungsblatt erstellen.</p></div>`;
+  else h+=nAlbum?`<div class="fkast"><h3>2 · Album</h3><label for="at">Titel</label><input id="at" value="Mein Tier-Album">
+     <label>Zeitraum</label><div class="chips"><button type="button" class="chip on" data-aj="">Alle</button>${jahre.map(j=>`<button type="button" class="chip" data-aj="${j}">${j}</button>`).join('')}</div>
+     <label for="ap">Park</label><select id="ap"><option value="">Alle Parks</option>${pk.map(id=>`<option value="${esc(id)}">${esc(parkName(id))}</option>`).join('')}</select>
+     <p class="muted" style="margin:8px 0 0">Ein Erinnerungsheft mit Foto, Name und wo ihr das Tier gesehen habt.</p></div>`
+     :`<div class="fkast"><h3>2 · Album</h3><p class="muted">Noch keine Tiere im Album. Trage zuerst eine Sichtung ein.</p></div>`;
+  const ok=art==='blatt'?l.length:nAlbum;
+  if(ok)h+=`<div class="fkast"><h3>${art==='blatt'?4:3} · Als</h3><div class="pals">${PDF_ALS.map(([v,ic,t])=>`<button type="button" data-pa="${v}" class="${v===als?'on':''}"><i>${ic}</i>${t}</button>`).join('')}</div>
+    ${IOS?'<p class="muted" style="margin:8px 0 0">iPhone/iPad: «PDF-Datei» wählen, danach «Teilen» → «In Dateien sichern» oder «Drucken».</p>':''}</div>
+    <div class="savebar"><button class="btn" id="go" style="flex:1"></button></div>`;
+  $('#view').innerHTML=h;
+  // Knopf-Text und Zähler nachführen
+  const knopf=()=>{const g=$('#go');if(!g)return;const n=$$('.pzl input:checked').length,a=einst.pdfAls||'pdf';
+    const verb={pdf:'PDF erstellen',jpg:'Bild erstellen',druck:'Drucken'}[a]||'PDF erstellen';
+    g.textContent=art==='blatt'?`${verb} (${n} ${n===1?'Park':'Parks'})`:verb;g.disabled=art==='blatt'&&!n;
+    const pz=$('#pnz');if(pz)pz.textContent=`(${n} von ${l.length})`;const pa=$('#palle');if(pa)pa.textContent=n===l.length?'Keine':'Alle'};
+  knopf();pbildLaden();
+  $$('[data-part]').forEach(b=>b.onclick=()=>{LS.set('pdfart',b.dataset.part);pdfSeite(b.dataset.part)});
+  $$('[data-pf]').forEach(b=>b.onclick=()=>{einst.pdffoto=b.dataset.pf;spar();$$('[data-pf]').forEach(d=>d.classList.toggle('on',d===b))});
+  $$('[data-pa]').forEach(b=>b.onclick=()=>{einst.pdfAls=b.dataset.pa;spar();$$('[data-pa]').forEach(d=>d.classList.toggle('on',d===b));knopf()});
+  $$('.pzl input').forEach(c=>c.onchange=knopf);
+  const pa=$('#palle');if(pa)pa.onclick=()=>{const an=$$('.pzl input:checked').length!==l.length;$$('.pzl input').forEach(c=>c.checked=an);knopf()};
+  const o={jahr:''};
+  $$('[data-aj]').forEach(c=>c.onclick=()=>{o.jahr=c.dataset.aj;$$('[data-aj]').forEach(d=>d.classList.toggle('on',d===c))});
+  const go=$('#go');if(go)go.onclick=async()=>{const a=einst.pdfAls||'pdf';
+    if(art==='blatt'){const ids=$$('.pzl input:checked').map(i=>i.value);if(!ids.length){toast('Bitte mindestens einen Park wählen.');return}
+      if(typeof qrcode==='undefined')toast('QR-Code nicht verfügbar (keine Verbindung beim Start).');
+      const name=ids.length===1?'Wertungsblatt '+parkName(ids[0]):'Wertungsblätter ('+ids.length+' Parks)';
+      ausgabeDirekt(a,name,async()=>(await Promise.all(ids.map(blatt))).join(''),{s1:true})}
+    else{o.park=$('#ap').value;o.titel=$('#at').value.trim()||'Mein Tier-Album';
+      const html=await albumHTML(o);if(!html){toast('Keine Tiere für diese Auswahl.');return}
+      ausgabeDirekt(a,o.titel+(o.jahr?' '+o.jahr:''),()=>html)}};
+}
+// Ausgabe ohne Auswahlfenster (die Art wurde schon auf der Seite gewählt)
+function ausgabeDirekt(m,name,machHTML,opt={}){
+  const d=dialog('<p><span class="spin"></span> Wird vorbereitet …</p>');
+  (async()=>{let html;try{html=await machHTML()}catch(e){d.remove();toast('Das ging nicht: '+(e.message||e));return}
+    if(html)ausgeben(m,html,name,opt,d);else d.remove()})();
 }
 // Wertungsblatt als HTML (wird gedruckt / als PDF gespeichert)
 // Titelbild aus dem Netz suchen (wird gemerkt, damit es nicht jedes Mal neu gesucht wird)
@@ -7434,9 +7525,23 @@ function neuPark(id){
 
 // --- Einstellungen ---
 // Bereiche der Einstellungen (eigene Unterseiten)
-const EBER=[['darst','🎨','Darstellung','Gerät, Schnellknöpfe, App-Icon, Bilder der Tiere und im Entdecker'],['start','🖼️','Startbild','Bild oben auf der Startseite'],
-  ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Google-Schlüssel'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
-  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Info','Version und Quellen']];
+const EBER=[['darst','🎨','Bildstil und Darstellung','Bildstil der App, Gerät, Ausnahmen'],['start','🏠','Startseite und Leiste','Schnellknöpfe, untere Leiste, Startbild'],['icon','📱','App-Icon','Bild auf dem Home-Bildschirm'],
+  ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Netzsuche, Online prüfen'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
+  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Hilfe und Info','Version und Quellen']];
+// 2.55: Gruppen der Übersicht, Farbe der Symbole und aktueller Wert rechts
+const EGRP=[['Aussehen',['darst','start','icon']],['Parks und Bewertung',['parks','bew']],['Familie',['online','gruppen','admin']],['Daten',['daten','info']]];
+const EFARBE={darst:'#3f8a4b',start:'#2f7fa6',icon:'#d0842c',parks:'#5a8f3c',bew:'#e0a100',online:'#6a4aa8',gruppen:'#8a5bb8',admin:'#5b5e58',daten:'#1f5f4a',info:'#66756d'};
+function ewert(k){
+  if(k==='darst'){const a=appStil();return a?APPSTILE.find(x=>x[0]===a)?.[1]||'':'nicht gewählt'}
+  if(k==='start')return schnellKnoepfe().length+' Knöpfe';
+  if(k==='icon'){const m=(einst.appIcon||APPICON_STD).split('-')[1];return {pin:'Pfote',tor:'Zoo-Tor',blatt:'Blatt',tiger:'Tiger',fernglas:'Fernglas'}[m]||''}
+  if(k==='parks')return einst.artAus.length?einst.artAus.length+' ausgeblendet':'alle Arten';
+  if(k==='bew')return Object.keys(GEW_STD).every(g=>gw(g)===GEW_STD[g])?'Standard':'angepasst';
+  if(k==='online')return onlineAn()?'an':'aus';
+  if(k==='daten'){const t=LS.get('gesichert',0);if(!t)return 'noch nie';const d=Math.floor((Date.now()-t)/864e5);return d<1?'heute':d===1?'gestern':'vor '+d+' Tagen'}
+  if(k==='info')return document.querySelector('meta[name=version]')?.content||VERSION_TXT;
+  return ''}
+const VERSION_TXT='2.57';
 // Gibt es schon ein Admin-System? (neues SQL läuft und man ist angemeldet)
 const adminSys=()=>angemeldet()&&typeof ONL.user?.admin==='boolean';
 // Technik-Felder im Bereich «Online»: bei der Ersteinrichtung oder solange kein Admin-System läuft
@@ -7449,6 +7554,7 @@ function einstellungen(ber){
   ber??=location.hash.startsWith('#einst-')?location.hash.slice(7):'';
   const ebZeigen=k=>k==='gruppen'?angemeldet():k==='admin'?istAdmin():true;
   if(ber&&!EBER.some(x=>x[0]===ber&&ebZeigen(x[0])))ber='';
+  const segE=(f,opts,std)=>`<div class="seg pseg">${opts.map(([v,t])=>`<button type="button" class="${(einst[f]??std)===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const B=EBER.find(x=>x[0]===ber);
   seite('einst',B?B[2]:'Einstellungen');
   const wahl=(f,opts)=>`<div class="chips">${opts.map(([v,t])=>`<button class="chip ${einst[f]===v?'on':''}" data-e="${f}" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -7497,49 +7603,52 @@ function einstellungen(ber){
     else s=`<p class="muted" style="margin:0">Im Browser-Tab siehst du das neue Icon sofort. Ist die App installiert (Android, Chrome, Edge), musst du sie entfernen und neu installieren: Menü <b>⋮</b> → «App installieren» bzw. «Zum Startbildschirm hinzufügen». Vorher Daten sichern.</p>`;
     return `<details class="lfd" style="margin-top:8px"><summary>📲 So kommt das neue Icon auf den Home-Bildschirm</summary>${s}</details>`};
   $('#view').innerHTML=`
-    <div class="list" ${ber?'hidden':''}>${EBER.filter(x=>ebZeigen(x[0])).map(([k,ic,t,s])=>`<div class="card" data-go="einst-${k}"><div class="dot" style="background:#5b5e58">${ic}</div><div style="flex:1"><div class="t">${t}</div><div class="s">${s}</div></div><span class="muted">›</span></div>`).join('')}</div>
+    <div class="list" ${ber?'hidden':''}>${ONLINE_SICHTBAR?`<div class="eprof" data-go="einst-online"><span class="av">${onlineAn()?'👨‍👩‍👧':'🌐'}</span><div style="flex:1"><b>${onlineAn()?esc(ONL.user?.name||'Familie verbunden'):'Mit der Familie teilen'}</b><small>${onlineAn()?'Online eingeschaltet':'Bewertungen und Listen auf allen Geräten'}</small></div><span>›</span></div>`:''}
+    ${EGRP.map(([gt,ks])=>{const z=ks.map(k=>EBER.find(x=>x[0]===k)).filter(x=>x&&ebZeigen(x[0]));return z.length?`<div class="egrp"><h3>${gt}</h3>${z.map(([k,ic,t])=>`<button type="button" class="ezl" data-go="einst-${k}"><span class="eic" style="background:${EFARBE[k]||'#66756d'}">${ic}</span><span class="t">${t}</span><span class="v">${esc(ewert(k))}</span><span class="p">›</span></button>`).join('')}</div>`:''}).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
-    <label style="margin-top:0">Bildstil der App</label>
-    <p class="muted" style="margin:0 0 8px">Gilt überall: Tierwelt, Entdecker, Pass, Startbild, Willkommen und Quiz.</p>
-    ${bildWahl('bildStil',APPOPT,'',true)}
-    <label>Darstellung</label>${wahl('darst',[['auto','Automatisch'],['handy','Handy'],['tablet','Tablet'],['pc','PC']])}
-    <label>Startseite</label>
-    <p class="muted" style="margin:0 0 8px">Bis 8 Schnellknöpfe, Abschnitte ein- und ausschalten, Reihenfolge.</p>
-    <div class="row"><button class="btn alt" id="sanp">Startseite anpassen</button></div>
-    <label>Untere Leiste</label>
-    <p class="muted" style="margin:0 0 8px">«Start» links und «Mehr» rechts bleiben immer. Die 3 Plätze dazwischen wählst du hier.</p>
-    <div class="grid2" style="gap:8px 12px">${leiste().map((k,i)=>`<select data-leiste="${i}" aria-label="Platz ${i+2} der unteren Leiste">${Object.keys(LEISTE_NAME).map(kk=>`<option value="${kk}" ${kk===k?'selected':''}>${i+2}. ${kk==='tiere'?'Tiere (Übersicht)':KACHELN.find(x=>x[0]===kk)?.[1]||LEISTE_NAME[kk]}</option>`).join('')}</select>`).join('')}</div>
-    <div class="row"><button class="btn alt" id="lreset">Ursprüngliche Leiste</button></div>
-    <label>App-Icon (Home-Bildschirm)</label>${bildWahl('appIcon',ICOPT,APPICON_STD)}
-    ${icAnleitung()}
-    <details class="lfd" style="margin-top:14px" ${einst.tierBild&&einst.tierBild!=='app'||einst.entdBild&&einst.entdBild!=='wie'?'open':''}><summary>Weitere Bild-Einstellungen (Ausnahmen)</summary>
+    <div class="fkast"><h3>Bildstil der App</h3>
+    <div class="estile">${APPSTILE.map(([k,t])=>`<button type="button" class="${appStil()===k?'on':''}" data-e="bildStil" data-v="${k}"><span class="eb">${tierBild('Löwe','Säugetier',null,k)}</span>${t}${appStil()===k?' ✓':''}</button>`).join('')}</div>
+    <p class="muted" style="margin:8px 0 0">Gilt überall: Tierwelt, Entdecker, Pass, Startbild, Willkommen und Quiz. Fehlt ein Bild, siehst du das Emoji.</p></div>
+    <div class="fkast"><h3>Darstellung</h3>${segE('darst',[['auto','Auto'],['handy','Handy'],['tablet','Tablet'],['pc','PC']],'auto')}</div>
+    <div class="fkast"><h3>Ausnahmen</h3><p class="muted" style="margin:4px 0 0">Nur nötig, wenn ein Teil anders aussehen soll als die App.</p>
     <label>Bilder der Tiere (Tierwelt)</label>${bildWahl('tierBild',TBOPT2,appStil()?'app':'emoji')}
     <label>Bilder im Entdecker (Liste und Pass)</label>${bildWahl('entdBild',[['wie','🔁 Wie Tierwelt',(TBOPT2.find(o=>o[0]===tierStil())||TBOPT2[0])[2],'gleicher Stil wie oben'],...TBOPT2],'wie')}
-    <p class="muted" style="margin:6px 0 0">Das Startbild stellst du unter Einstellungen → Startbild ein, den Pass-Stil beim Pass selbst.</p>
-    </details>
-    <label>Tiere im Netz suchen (Tierwelt)</label>${wahl('netzSuche',[['immer','🌐 Immer mitsuchen'],['leer','Nur wenn nichts gefunden'],['knopf','Nur mit Knopf']])}
-    <label>Park-Infos und Tiere online prüfen</label>${wahl('autoAbgl',[['vorschlag','✨ Automatisch, mit Vorschlag'],['knopf','Nur mit Knopf'],['auto','Automatisch übernehmen']])}
-    <p class="muted" style="margin:4px 0 0">Beim Öffnen eines Parks sucht die App höchstens alle 3 Monate nach neuen Preisen, Öffnungszeiten und Tieren.</p>
-    <p class="muted" style="margin:4px 0 0">Symbolbild und Fotos brauchen Internet. Fotos werden nach dem ersten Laden gespeichert. Realistisch, Hyperrealistisch, Anime und Cartoon sind in der App und gehen auch offline. Fehlt ein Bild, siehst du das Emoji.</p>
+    <button type="button" class="ezl" data-go="einst-start" style="margin-top:10px"><span class="t">Startbild oben</span><span class="v">${einst.startStil==='app'||!einst.startStil?'wie App':esc((BSTILE[einst.startStil]||[einst.startStil])[0])}</span><span class="p">›</span></button>
+    <p class="muted" style="margin:6px 0 0">Den Pass-Stil wählst du beim Pass selbst.</p></div>
     </section>
     <section data-eb="start" ${ber==="start"?"":"hidden"}>
-    <label>Startbild (Balken oben)</label>
+    <div class="fkast"><h3>Startseite</h3>
+    <p class="muted" style="margin:4px 0 8px">Bis 8 Schnellknöpfe, Abschnitte ein- und ausschalten, Reihenfolge.</p>
+    <div class="row" style="margin:0"><button class="btn alt" id="sanp">Startseite anpassen</button></div></div>
+    <div class="fkast"><h3>Untere Leiste</h3>
+    <p class="muted" style="margin:4px 0 8px">«Start» links und «Mehr» rechts bleiben immer. Die 3 Plätze dazwischen wählst du hier.</p>
+    <div class="grid2" style="gap:8px 12px">${leiste().map((k,i)=>`<select data-leiste="${i}" aria-label="Platz ${i+2} der unteren Leiste">${Object.keys(LEISTE_NAME).map(kk=>`<option value="${kk}" ${kk===k?'selected':''}>${i+2}. ${kk==='tiere'?'Tiere (Übersicht)':KACHELN.find(x=>x[0]===kk)?.[1]||LEISTE_NAME[kk]}</option>`).join('')}</select>`).join('')}</div>
+    <div class="row" style="margin-bottom:0"><button class="btn alt" id="lreset">Ursprüngliche Leiste</button></div></div>
+    <div class="fkast"><h3>Startbild oben</h3>
     ${bildWahl('startStil',STOPT,appStil()?'app':'R',true)}
     ${startBalken()?`<div class="bvor" style="--hb:url('${startBalken()}')" title="Vorschau"></div>`:''}
     ${istStreifen()?`<label>Tier im Balken</label>${bildWahl('startTier',TIOPT,'zufall',true)}`
-      :`<label>Welt im Balken</label>${bildWahl('startBild',WEOPT,'zufall',true)}`}
+      :`<label>Welt im Balken</label>${bildWahl('startBild',WEOPT,'zufall',true)}`}</div>
+    </section>
+    <section data-eb="icon" ${ber==="icon"?"":"hidden"}>
+    <div class="fkast"><h3>App-Icon (Home-Bildschirm)</h3>${bildWahl('appIcon',ICOPT,APPICON_STD)}
+    ${icAnleitung()}</div>
     </section>
     <section data-eb="parks" ${ber==="parks"?"":"hidden"}>
-    <label>Parkarten ausblenden</label><p class="muted" style="margin:0 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}
-    ${adminSys()?'':`<label for="gk">Google-Schlüssel (optional)</label>
+    <div class="fkast"><h3>Parkarten ausblenden</h3><p class="muted" style="margin:4px 0 6px">Ausgeblendete Arten erscheinen nicht in «In der Nähe», «Suchen» und auf der Karte. Parks, die du gespeichert oder bewertet hast, bleiben sichtbar.</p>${ausChips()}</div>
+    ${adminSys()?'':`<div class="fkast"><h3>Google-Schlüssel (optional)</h3>
     <p class="muted">Nur nötig, wenn die Google-Bewertungen automatisch geholt werden sollen. Den Schlüssel erstellst du in der Google Cloud Console (Places API). Er wird nur auf diesem Gerät gespeichert.</p>
-    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off">`}
+    <input id="gk" placeholder="AIza…" value="${esc(einst.gkey)}" autocomplete="off"></div>`}
+    <div class="fkast"><h3>Tiere im Netz suchen (Tierwelt)</h3>${segE('netzSuche',[['immer','Immer'],['leer','Wenn nichts da'],['knopf','Mit Knopf']],'immer')}</div>
+    <div class="fkast"><h3>Park-Infos und Tiere online prüfen</h3>${segE('autoAbgl',[['vorschlag','Mit Vorschlag'],['knopf','Mit Knopf'],['auto','Übernehmen']],'vorschlag')}
+    <p class="muted" style="margin:6px 0 0">Beim Öffnen eines Parks sucht die App höchstens alle 3 Monate nach neuen Preisen, Öffnungszeiten und Tieren.</p></div>
     </section>
     <section data-eb="bew" ${ber==="bew"?"":"hidden"}>
-    <label>Gewichtung der Gruppen</label><p class="muted">Wie stark zählt jede Gruppe für die Gesamtnote? 0 = zählt nicht.</p>
-    ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="row" style="margin:6px 0;align-items:center"><span style="flex:1;font-weight:700">${g.name}</span><select data-g="${g.k}" style="width:96px">${[0,1,2,3,4,5].map(n=>`<option ${gw(g.k)===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
-    <label>Eigene Kriterien für alle Parks</label>
-    ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «➕ Eigenes Kriterium erfassen».</p>'}
+    <div class="fkast"><h3>Wie stark zählt jede Gruppe?</h3>
+    ${[...KRIT,{k:'eigene',name:'Eigene Kriterien'}].map(g=>`<div class="ezl gwz"><span class="eic" style="background:${GFARBE[g.k]||'#1f5f4a'}">${{tiere:'🦁',park:'🌳',familie:'👨‍👩‍👧',essen:'🍽️',anreise:'🚗',preis:'🎟️',eigene:'✏️'}[g.k]||'⭐'}</span><span class="t">${esc(g.k==='eigene'?'Eigene':g.name.split(' ')[0])}</span><span class="gdots" role="group" aria-label="Gewicht ${esc(g.name)}">${[1,2,3,4,5].map(n=>`<button type="button" class="${gw(g.k)>=n?'on':''}" data-gd="${g.k}" data-n="${n}" aria-label="${n}"></button>`).join('')}</span><b class="gzahl">×${gw(g.k)}</b></div>`).join('')}
+    <p class="muted" style="margin:8px 0 0">Punkt antippen. Den gleichen Punkt nochmals antippen = ein Punkt weniger. Kein Punkt = zählt nicht.</p></div>
+    <div class="fkast"><h3>Eigene Kriterien für alle Parks</h3>
+    ${einst.eigKrit.length?einst.eigKrit.map(i=>`<div class="row" style="margin:4px 0;align-items:center"><span style="flex:1">${esc(i.name)} <span class="muted">${i.nn?'nur Auswahl':'Sterne'}${i.o.length?' · '+esc(i.o.join(', ')):''}</span></span><button class="btn alt" data-ekx="${i.k}" style="min-height:40px;flex:none">🗑️</button></div>`).join(''):'<p class="muted">Noch keine. Eigene Kriterien erfasst du beim Bewerten eines Parks unter «➕ Eigenes Kriterium erfassen».</p>'}</div>
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
     </section>
     <section data-eb="online" ${ber==="online"?"":"hidden"}>
@@ -7565,8 +7674,9 @@ function einstellungen(ber){
     <input type="file" id="file" accept=".json,application/json" class="hidden">
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
+    <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.56 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.58 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -7578,7 +7688,9 @@ function einstellungen(ber){
   appIconSetzen(einst.appIcon);
   const icl=$('#icl');if(icl)icl.onclick=async()=>{const u=location.origin+location.pathname+'?icon='+(einst.appIcon||APPICON_STD);
     try{await navigator.clipboard.writeText(u);toast('Link kopiert. Jetzt Safari öffnen.')}catch(e){prompt('Link kopieren:',u)}};
-  $$('[data-g]').forEach(s=>s.onchange=()=>{einst.gew[s.dataset.g]=+s.value;spar();toast('Gewichtung gespeichert')});
+  // 2.55: Gewichtung mit Punkten (gleichen Punkt nochmals = einer weniger)
+  $$('[data-gd]').forEach(b=>b.onclick=()=>{const k=b.dataset.gd,n=+b.dataset.n;einst.gew[k]=gw(k)===n?n-1:n;spar();
+    $$(`[data-gd="${k}"]`).forEach(d=>d.classList.toggle('on',+d.dataset.n<=gw(k)));b.closest('.gwz').querySelector('.gzahl').textContent='×'+gw(k)});
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   // 2.25: Schnellknöpfe der Startseite wählen
@@ -7614,7 +7726,7 @@ function einstellungen(ber){
   // Gruppen frisch holen, wenn man die Seite öffnet
   if(ber==='gruppen'&&Date.now()-(window._grh||0)>15000){window._grh=Date.now();ichLaden().then(()=>{if(location.hash==='#einst-gruppen'&&!document.querySelector('.dlg'))einstellungen('gruppen')})}
   $('#std').onclick=()=>{einst.gew={...GEW_STD};spar();einstellungen()};
-  $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');const fotos=await DB.all();
+  $('#exp').onclick=async()=>{toast('Sicherung wird erstellt …');LS.set('gesichert',Date.now());const fotos=await DB.all();
     laden(new Blob([JSON.stringify({app:'zoo-tierpark',version:1,favs,parks,bew,besuche,wunsch,sicht,listen,personen,einst:{...einst,gkey:''},fotos})],{type:'application/json'}),`tierparks-sicherung-${heute()}.json`)};
   $('#imp').onclick=()=>$('#file').click();
   $('#file').onchange=async e=>{
