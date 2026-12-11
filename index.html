@@ -1699,20 +1699,11 @@ async function park(id){
     <div id="abglbox"></div>
     <div id="wiki" class="pbeschr">${x.beschr?`<p>${esc(x.beschr)}</p>`:''}</div>
     <div class="list">
-<<<<<<< HEAD
       ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste',`data-go="zt-${esc(id)}"`)}
       ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Zeiten, Preise, Parkplan',`data-go="info-${esc(id)}"`)}
       ${zl('📓','#7d5530','Meine Besuche',bs.length?bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum):'Noch keine · Besuch eintragen',`data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"`)}
       ${zl('📄','#e0634b','Wertungsblatt (PDF)','Drucken oder teilen',`data-blatt="${esc(id)}"`)}
       ${zl('✏️','#5b5e58','Angaben bearbeiten','Korrigieren, aus Link, online abgleichen','id="pedit"')}
-=======
-      ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Karte, Zeiten, Preise, Parkplan','info-'+esc(id))}
-      ${zl('✨','#7a4fb0','Online abgleichen','Preise, Öffnungszeiten und Tiere automatisch suchen','abgl-'+esc(id))}
-      ${zl('🔗','#2a7ab0','Infos aus Link übernehmen','Restaurant, Preise, Zeiten, Fütterungen, Tiere','link-'+esc(id))}
-      ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+' Tiere eingetragen':'Noch keine Tierliste','zt-'+esc(id))}
-      ${bs.length?zl('📓','#7d5530','Meine Besuche',bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum),'besuch-'+bs[0].id):''}
-      ${zl('✏️','#5b5e58','Angaben korrigieren / ergänzen','Adresse, Zeiten, Website, Preise','neu-'+esc(id))}
->>>>>>> d96e92d43a94dea621a6d8c74294872b7da743f8
     </div>
     ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}</p>`}`;
   // Eigenes Titelfoto wählen
@@ -6573,11 +6564,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-<<<<<<< HEAD
     <p class="muted" style="margin-top:4px">Version 2.33 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
-=======
-    <p class="muted" style="margin-top:4px">Version 2.33 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
->>>>>>> d96e92d43a94dea621a6d8c74294872b7da743f8
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
