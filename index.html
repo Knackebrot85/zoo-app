@@ -181,8 +181,11 @@ body.vollkarte .leaflet-top.leaflet-right{top:58px}
 .pz .etk{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
 .pz .etk i{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:#e6efe9;color:#1f5f4a;white-space:nowrap}
 .pz .etk i.zu{background:#f3e4e1;color:#9a3a2a}.pz .etk i.st{background:#fbf0d4;color:#8a5a00}
+/* 2.86: Favoriten überall als goldener Stern (Wunschliste bleibt Herz) */
+.pz .etk i.fv{background:#fbf0d4;color:#8a5a00}
+#fb span svg.sy{color:#e0a400}#tabbar .tab[data-tab="fav"] svg path{fill:#f5c04a;stroke:#e0a400}#fb[data-on="1"] span{background:#fbf0d4!important}
 .pz .ds{text-align:right;flex:none}.pz .ds b{display:block;color:var(--green);font-size:16px}.pz .ds small{color:var(--mute);font-size:12.5px;white-space:nowrap}
-@media(prefers-color-scheme:dark){.pz .etk i{background:#24382d;color:#9fd59a}.pz .etk i.zu{background:#3d2723;color:#f0a99a}.pz .etk i.st{background:#3a321c;color:#f5c04a}.ortz>svg{stroke:#9fd59a}.ortz>span,.pz .ds b,.erg select{color:#9fd59a}}
+@media(prefers-color-scheme:dark){.pz .etk i{background:#24382d;color:#9fd59a}.pz .etk i.zu{background:#3d2723;color:#f0a99a}.pz .etk i.st,.pz .etk i.fv{background:#3a321c;color:#f5c04a}#fb span svg.sy{color:#f5c04a}#fb[data-on="1"] span{background:#3a321c!important}.ortz>svg{stroke:#9fd59a}.ortz>span,.pz .ds b,.erg select{color:#9fd59a}}
 /* 2.27: Filter-Fenster von unten */
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:65}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:86vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);max-width:640px;margin:0 auto}
@@ -1535,7 +1538,7 @@ const HUB_TEXT={news:'Neue Tiere, Umbauten, Eröffnungen, Events',babys:'Nachwuc
   bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
   stat:'Zahlen zu deinen Ausflügen',familie:'Gruppen, Personen und was sie mit dir teilen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
 // 2.76: farbige Emoji-Kacheln (gleiches Emoji und gleiche Farbe überall)
-const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📰',babys:'🍼',bew:'⭐',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'💛',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
+const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📰',babys:'🍼',bew:'👍',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'⭐',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
 const emoFarbe=k=>(KACHELN.find(y=>y[0]===k)?.[2]||'#66756d').split(',')[0];
 const emoHell=c=>c+'26'; // Farbe mit 15 % Deckkraft
 function hubKarte(k){const x=KACHELN.find(y=>y[0]===k);if(!x)return'';
@@ -2016,7 +2019,7 @@ function zeile(x,menu){
   else if(b?.google)et.push(`<i class="st">★ ${esc(gTxt(b.google))} Google</i>`);
   if(besuche.some(v=>v.park===x.id))et.push('<i>Besucht</i>');
   if(wunsch.includes(x.id))et.push('<i>Wunschliste</i>');
-  if(favs.includes(x.id))et.push('<i>Favorit</i>');
+  if(favs.includes(x.id))et.push('<i class="fv">★ Favorit</i>'); // 2.86: Favorit = goldener Stern
   return `<div class="pz" data-park="${esc(x.id)}"><div class="bi" style="${phStyle(x,a,1)}" data-pbild="${esc(x.id)}">${phIc(x,a)}</div>
     <div class="tx"><b>${esc(x.name)}</b><span>${esc(a.name)}</span>${x.ort||x.adresse?`<span>${esc(x.ort||x.adresse)}</span>`:''}${et.length?`<div class="etk">${et.join('')}</div>`:''}</div>
     ${x.km!=null?`<div class="ds"><b>${km(x.km)}</b>${f?`<small>${fzText(f)}</small>`:''}</div>`:''}${menu===true?`<button class="pzm" data-pzm="${esc(x.id)}" aria-label="Mehr">⋯</button>`:''}</div>`;
@@ -2355,7 +2358,7 @@ async function park(id){
       ${rk('🧭','Route','id="pnav"')}
       ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):rk('🌐','Website',`data-href="${esc(web||webLink(x))}" id="pwk"`)}
       ${rk(w?'💚':'🤍','Wunsch','id="wb"')}
-      ${rk(f?'⭐':'☆','Favorit','id="fb"')}
+      ${rk(f?'⭐':'☆','Favorit',`id="fb" data-on="${f?1:0}"`)}
       ${rk('📅','Besuch',`data-go="besuch-neu-${esc(id)}"`)}
     </div>
     <div class="pblick">
@@ -5712,7 +5715,7 @@ grant execute on function zt_einladung_neu(text, text, text, text) to anon;
 grant execute on function zt_einladung_info(text) to anon;
 grant execute on function zt_einladung_annehmen(text, text, text, boolean) to anon;
 
--- ===== Version 2.85: Anmelden auf einem anderen Gerät =====
+-- ===== Version 2.87: Anmelden auf einem anderen Gerät =====
 -- Weg 1: nur Name + PIN (PIN-Sperre gilt), gibt das Familien-Passwort an das Gerät zurück
 create or replace function zt_login(p_name text, p_pin text) returns table(pw text, anzeige text)
 language plpgsql security definer set search_path = public as $$
@@ -5821,7 +5824,7 @@ const famBewAn=pid=>freiAn('bew')&&(bew[pid]||{}).fam!==false;
 const famBesAn=v=>freiAn('log')&&!!v&&v.fam!==false;
 
 // --- Abgleich der eigenen Daten ---
-// 2.85: Einstellungen mit abgleichen, ohne die gerätebezogenen (Darstellung, Kachelgrösse, Google-Schlüssel, App-Symbol, Freigaben)
+// 2.87: Einstellungen mit abgleichen, ohne die gerätebezogenen (Darstellung, Kachelgrösse, Google-Schlüssel, App-Symbol, Freigaben)
 const EINST_GERAET=['darst','kachel','gkey','appIcon','frei','v'];
 const einstTeil=()=>Object.fromEntries(Object.entries(einst).filter(([k])=>!EINST_GERAET.includes(k)));
 function einstSetzen(v){if(!v||typeof v!=='object'||Array.isArray(v))return;Object.entries(v).forEach(([k,w])=>{if(!EINST_GERAET.includes(k))einst[k]=w});LS.set('einst',einst);try{darstellung();leisteZeichnen()}catch(e){}}
@@ -6145,7 +6148,7 @@ async function qrScannen(fertig){
 }
 // Einrichtungs-Link / Code einfügen (für die App auf dem Home-Bildschirm)
 function onlineCodeEinfuegen(text){
-  const g=String(text||'').match(/#((?:geraet|einladung)=[A-Za-z0-9_\-]+)/);if(g){location.hash=g[1];return}   // 2.85
+  const g=String(text||'').match(/#((?:geraet|einladung)=[A-Za-z0-9_\-]+)/);if(g){location.hash=g[1];return}   // 2.87
   const m=String(text||'').match(/online=([A-Za-z0-9_\-]+)/)||String(text||'').trim().match(/^([A-Za-z0-9_\-]{20,})$/);
   if(!m){toast('Kein gültiger Einrichtungs-Link.');return}
   location.hash='online='+m[1];
@@ -9081,7 +9084,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.85 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.87 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10377,7 +10380,7 @@ function familieIch(){
 }
 
 // ============================================================
-//   2.85: Anmelden auf einem anderen Gerät
+//   2.87: Anmelden auf einem anderen Gerät
 //   Weg 1: Name + PIN direkt (Adresse der Familien-Datenbank steht fest in der App, FEST unten)
 //   Weg 2: QR/Link vom alten Gerät (10 Minuten gültig), danach nur noch den PIN
 //   Mit kommen: alle Daten wie bisher + Einstellungen (ohne gerätebezogene). Fotos bleiben auf dem Gerät.
