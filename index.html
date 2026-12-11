@@ -764,6 +764,52 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 /* Park-Seite: Titelbild, Schnellknöpfe, Notenleiste, Info-Kasten */
 .phero{position:relative;height:clamp(200px,52vw,300px);border-radius:20px;overflow:hidden;background:linear-gradient(135deg,var(--pf),#0d2a20);margin:4px 0 14px}
 .phero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* 2.84: Park-Seite neu: ganzes Titelbild (Foto oder Logo), Name darunter, Auf einen Blick, Sprung-Leiste, Abschnitte */
+.phb{position:relative;aspect-ratio:16/10;max-height:340px;width:100%;border-radius:20px;overflow:hidden;margin:4px 0 0;background:linear-gradient(135deg,var(--pf,#3f8a4b),#0d2a20)}
+.phb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;border-radius:0;max-height:none;background:none}
+.phb>.tsbg{inset:-30px}
+.phb.logo{background:#fff;border:1px solid var(--line)}.phb.logo>.tsbg{display:none}.phb.logo>img{padding:7% 12%}
+.phb>.phic{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,14vw,110px)}
+.phb .phq{position:absolute;left:10px;bottom:8px;z-index:2;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 8px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phb .phq:empty{display:none}
+.phti{margin:12px 0 0}.phti h1{margin:0;font-size:28px;line-height:1.12;letter-spacing:-.01em}
+.phti .s{color:var(--mute);font-size:15px;font-weight:700;margin-top:3px}
+.phti .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.phti .tg span{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:3px 11px;font-size:13px;font-weight:800}
+.phti .tg .ja{background:#e3f3e6;border-color:#b9dfc1;color:#1d6b33}.phti .tg .nein{background:#fde8e4;border-color:#f3c2b8;color:#a3332a}
+@media(prefers-color-scheme:dark){.phti .tg .ja{background:#1f3a27;color:#a9e0b6;border-color:#2f5a3b}.phti .tg .nein{background:#3d2420;color:#f3b4a8;border-color:#5d332c}}
+.pknopf.pkn{margin:16px 0 14px}
+.pblick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.pblick>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 4px 8px;text-align:center;cursor:pointer;min-width:0}
+.pblick b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pblick b.kl{font-size:14.5px}.pblick b .st{color:#e0a400;font-size:14px}
+.pblick small{display:block;color:var(--mute);font-size:11.5px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psprung{position:sticky;top:var(--kt,64px);z-index:6;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 10px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.psprung::-webkit-scrollbar{display:none}
+.psprung button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:38px}
+.psprung button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.psek{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px;scroll-margin-top:calc(var(--kt,64px) + 62px)}
+.psek>h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.psek>h3 a,.psek>h3 button{font-size:14px;font-weight:800;color:var(--green);text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.psek .leer{color:var(--mute);font-size:14.5px;margin:0 0 8px}
+.psek .klein{color:var(--mute);font-size:12.5px;margin-top:6px}
+.psek .klein a{color:var(--green);font-weight:700}
+.pzt{white-space:pre-line;font-size:15px;line-height:1.55}
+.pdok{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pdok>div{border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;min-width:0;background:var(--bg)}
+.pdok b{display:block;font-size:14.5px}.pdok small{display:block;color:var(--mute);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdok>div.neu{background:none;border-style:dashed}.pdok>div.neu small{color:var(--green)}
+.ptier{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ptier::-webkit-scrollbar{display:none}
+.ptier>div{flex:none;width:68px;text-align:center;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer}
+.ptier .pb{width:68px;height:68px;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:4px}
+.ptier .pb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;max-height:none}
+.ptier .pb .em{font-size:34px}
+.pzeile{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:46px;color:inherit;text-decoration:none}
+.pzeile:last-child{border-bottom:0}.pzeile b{font-weight:800}.pzeile .r{margin-left:auto;color:var(--mute);font-size:13.5px;text-align:right}
+.pzeile .r::after{content:' ›';font-size:18px}
+.pzeile .ic{width:26px;text-align:center;font-size:18px;flex:none}
+#wiki.pbeschr p:first-child{margin:0}
+.pnleer{margin:0 0 10px;font-size:14px}.pnleer a{color:var(--green);font-weight:800}
 /* 2.31: Kamera-Knopf im Titelbild, ruhigere Notenkästchen, Info-Zeilen */
 .phcam{position:absolute;right:12px;top:12px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.93);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .phcam svg{width:22px;height:22px;fill:none;stroke:#1f5f4a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2146,82 +2192,255 @@ function angabenDialog(id){
   d.querySelector('#pez').onclick=()=>d.remove();d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()));
   window.addEventListener('hashchange',()=>d.remove(),{once:true});   // bei Seitenwechsel schliessen
 }
+// ============================================================
+//   2.84: Park-Seite neu (Romans Wunsch 11.12.2026)
+//   Titelbild: eigenes Foto → Vorschaubild der Park-Website → Wikipedia/Wikidata → Logo → Platzhalter.
+//   Das Bild ist immer ganz sichtbar (wie bei der Tierseite). Gespeichert wird nur die Adresse des Bildes.
+// ============================================================
+// Bilder aus dem HTML einer Website lesen: Vorschaubild (og:image) und Logo
+function webBilderAusHtml(h,basis){
+  const f=[],l=[],abs=u=>{try{u=String(u||'').trim().replace(/&amp;/g,'&');if(!u||/^data:/i.test(u))return '';return new URL(u,basis).href.replace(/^http:/,'https:')}catch(e){return ''}};
+  const dazu=(liste,u)=>{u=abs(u);if(u&&!f.includes(u)&&!l.includes(u))liste.push(u)};
+  const attr=(tag,n)=>(tag.match(new RegExp('\\s'+n+'\\s*=\\s*["\']([^"\']*)["\']','i'))||[])[1]||'';
+  for(const m of h.matchAll(/<meta\b[^>]*>/gi)){
+    const t=m[0],k=(attr(t,'property')||attr(t,'name')||attr(t,'itemprop')).toLowerCase(),c=attr(t,'content');
+    if(!c)continue;
+    if(/^(og:image(:secure_url|:url)?|twitter:image(:src)?|image)$/.test(k))dazu(/logo|favicon|icon/i.test(c)?l:f,c);
+  }
+  for(const m of h.matchAll(/<link\b[^>]*>/gi)){
+    const t=m[0],rel=attr(t,'rel').toLowerCase(),u=attr(t,'href');
+    if(rel==='image_src')dazu(f,u);
+    if(/apple-touch-icon/.test(rel))dazu(l,u);
+    if(/(^|\s)icon/.test(rel)&&(+((attr(t,'sizes').match(/\d+/)||[])[0])>=120||/\.svg/i.test(u)))dazu(l,u);
+  }
+  // Logo aus den strukturierten Daten (schema.org)
+  for(const m of h.matchAll(/"logo"\s*:\s*(?:\{[^}]*?"url"\s*:\s*)?"([^"]+)"/gi))dazu(l,m[1].replace(/\\\//g,'/'));
+  // Bilder, die «logo» heissen (meist im Kopf der Seite)
+  let n=0;for(const m of h.matchAll(/<img\b[^>]*>/gi)){
+    const t=m[0],u=attr(t,'src')||attr(t,'data-src');
+    if(/logo/i.test(attr(t,'class')+' '+attr(t,'alt')+' '+attr(t,'id')+' '+u)&&!/sponsor|partner|footer|payment|zahlung|award|tripadvisor/i.test(t)){dazu(l,u);if(++n>=2)break}
+  }
+  // Logos: grosse zuerst (Apple-Icon ist klein und quadratisch)
+  l.sort((a,b)=>(/apple-touch|favicon|icon/i.test(a)?1:0)-(/apple-touch|favicon|icon/i.test(b)?1:0));
+  return {f:f.slice(0,3),l:l.slice(0,3)};
+}
+// Gefundene Website-Bilder merken (auch beim Online-Abgleich)
+function webBildMerken(pid,html,web){
+  try{const r=webBilderAusHtml(html,web),c=LS.get('webbild',{});c[pid]={...r,q:webKurz(web),t:Date.now()};LS.set('webbild',c);return c[pid]}catch(e){return null}
+}
+// Website lesen, wenn die Bilder noch nicht bekannt oder alt sind (Foto 30 Tage, «nichts gefunden» 7 Tage)
+async function webBildHolen(x){
+  const c=LS.get('webbild',{})[x.id],web=webAdr(x);
+  if(c&&Date.now()-c.t<((c.f.length||c.l.length)?30:7)*864e5)return c;
+  if(!web||!navigator.onLine)return c||null;
+  const h=await seiteLaden(web);
+  if(!h)return c||null;
+  return webBildMerken(x.id,h,web);
+}
+// Alle möglichen Titelbilder in der gewünschten Reihenfolge (Roman 11.12.: Website-Foto, dann Wikipedia, dann Logo)
+async function parkKandidaten(x,neu){
+  const kc=LS.get('titelkand',{});
+  if(!neu&&kc[x.id]&&Date.now()-kc[x.id].t<30*864e5)return kc[x.id].l;
+  const l=[],dazu=(u,typ,q)=>{if(u&&!l.some(k=>k.u===u))l.push({u,typ,q})};
+  const wb=await webBildHolen(x);
+  wb?.f.forEach(u=>dazu(u,'foto','Foto: '+wb.q));
+  let logoWd='';
+  try{
+    if(x.bild)dazu(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild,1200),'foto','Foto: Wikimedia Commons');
+    if(x.wiki){const [sp,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
+      const j=await holeJSON(`https://${sp}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
+      dazu(j?.originalimage?.source||j?.thumbnail?.source,'foto','Foto: Wikipedia')}
+    const q=await findeWikidata(x);
+    if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`),cl=k=>d?.entities?.[q]?.claims?.[k]?.[0]?.mainsnak?.datavalue?.value;
+      if(cl('P18'))dazu(commonsBild(cl('P18'),1200),'foto','Foto: Wikimedia Commons');
+      if(cl('P154'))logoWd=commonsBild(cl('P154'),800)}
+  }catch(e){}
+  wb?.l.forEach(u=>dazu(u,'logo','Logo: '+wb.q));
+  if(logoWd)dazu(logoWd,'logo','Logo: Wikimedia Commons');
+  // Zuletzt: Foto aus Wikimedia Commons in der Nähe (bisherige Suche)
+  if(!l.length){const u=await parkBild(x);if(u)dazu(u,'foto','Foto: Wikimedia Commons')}
+  if(l.length||navigator.onLine){kc[x.id]={l,t:Date.now()};LS.set('titelkand',kc)}
+  return l;
+}
+// Titelbild-Kasten füllen. k = {u,typ,q} oder null (Platzhalter)
+function phbSetzen(x,k,eigen){
+  const h=$('#phb');if(!h)return;
+  const a=ART[x.art]||ART.andere;
+  h.querySelectorAll('.tsbg,img,.phic,.sbild').forEach(e=>e.remove());h.classList.remove('logo');
+  const q=h.querySelector('.phq');
+  if(!k){const u=artBild(x);
+    if(u){h.insertAdjacentHTML('afterbegin',`<div class="tsbg" style="background-image:url('${esc(u)}')"></div><img class="nofit" src="${esc(u)}" alt=""><span class="sbild">Symbolbild</span>`)}
+    else h.insertAdjacentHTML('afterbegin',`<div class="phic">${a.ic}</div>`);
+    q.textContent='';return}
+  h.insertAdjacentHTML('afterbegin',`<div class="tsbg" style="background-image:url('${esc(k.u)}')"></div><img class="nofit" src="${esc(k.u)}" alt="${esc(x.name)}" referrerpolicy="no-referrer">`);
+  q.textContent=eigen?'':k.q||'';
+  const im=h.querySelector('img');
+  // Logos (oder kleine Bilder) auf weissem Grund, nie verzerrt
+  const pruef=()=>{if(k.typ==='logo'||/\.svg(\?|$)/i.test(k.u)||(im.naturalWidth&&im.naturalWidth<420&&im.naturalHeight<420))h.classList.add('logo')};
+  if(im.complete&&im.naturalWidth)pruef();else im.onload=pruef;
+  // Bild darf nicht geladen werden oder fehlt: nächstes versuchen
+  im.onerror=()=>{if(eigen)return phbSetzen(x,null);const l=h._kand||[],i=l.indexOf(k);phbSetzen(x,l[i+1]||null)};
+}
+async function phbLaden(x,neu){
+  const h=$('#phb');if(!h)return;
+  const l=await parkKandidaten(x,neu);if(!$('#phb')||$('#phb')!==h)return;
+  h._kand=l;const w=LS.get('titelnr',{})[x.id];
+  if(w===-1)return phbSetzen(x,null);
+  phbSetzen(x,l[Math.min(w||0,l.length-1)]||null);
+}
+// Menü am Titelbild: eigenes Foto, anderes Bild aus dem Netz, Platzhalter
+function phbMenue(x,titelId){
+  const id=x.id,l=$('#phb')?._kand||LS.get('titelkand',{})[id]?.l||[],w=LS.get('titelnr',{})[id]||0;
+  const zl=(k,ic,t,s)=>`<div class="card" data-pm="${k}"><div class="dot" style="background:var(--green)">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`;
+  const d=dialog(`<h3 style="margin-top:0">Titelbild</h3><div class="list">
+    ${zl('foto','📷','Eigenes Foto wählen','Aus der Galerie oder mit der Kamera')}
+    ${titelId?zl('weg','🗑️','Eigenes Foto entfernen','Dann kommt wieder das Bild aus dem Netz'):''}
+    ${!titelId&&l.length>1?zl('next','🔄','Anderes Bild aus dem Netz',`Bild ${Math.max(w,0)+1} von ${l.length}`):''}
+    ${zl('ph','🖼️','Platzhalter zeigen','Kein Bild aus dem Netz')}
+    ${zl('neu','↻','Bilder neu suchen','Website, Wikipedia und Logo nochmals prüfen')}
+    </div><p class="muted" style="font-size:13px">Bilder aus dem Netz gehören den Parks oder Wikipedia-Autoren. Die App zeigt sie nur an und speichert keine Kopie.</p>
+    <div class="row"><button class="btn alt" id="pmz">Schliessen</button></div>`);
+  const tw=v=>{const t=LS.get('titelnr',{});if(v==null)delete t[id];else t[id]=v;LS.set('titelnr',t)};
+  d.querySelector('#pmz').onclick=()=>d.remove();
+  window.addEventListener('hashchange',()=>d.remove(),{once:true});   // bei Seitenwechsel schliessen
+  d.querySelectorAll('[data-pm]').forEach(c=>c.onclick=async()=>{const k=c.dataset.pm;d.remove();
+    if(k==='foto'){const f=await fotoWaehlen();if(f){merke(id);const bb=B(id);if(bb.titel)DB.del(bb.titel);bb.titel=f;spar();park(id)}}
+    if(k==='weg'){const bb=B(id);if(bb.titel)DB.del(bb.titel);bb.titel=null;spar();park(id)}
+    if(k==='next'){tw(((w<0?0:w)+1)%l.length);phbLaden(x)}
+    if(k==='ph'){tw(-1);phbSetzen(x,null)}
+    if(k==='neu'){tw(null);const c1=LS.get('webbild',{});delete c1[id];LS.set('webbild',c1);const c2=LS.get('titelcache',{});delete c2[id];LS.set('titelcache',c2);toast('Bilder werden gesucht …');phbLaden(x,true)}
+  });
+}
+// Kurzer Preis für die Kachel «Eintritt» (z. B. «CHF 22.–»)
+function preisKurz(p){
+  if(!p)return null;
+  if(p.erw==='gratis')return {w:'frei',t:'Eintritt'};
+  // Währung in die Beschriftung, damit der Betrag gross und ganz sichtbar bleibt
+  for(const [k,n] of PREISK)if(p[k]){const m=String(p[k]).match(/^(CHF|EUR|€|Fr\.?)\s*(.+)$/i);return {w:m?m[2]:String(p[k]),t:(k==='erw'?'Eintritt':n)+(m?' '+m[1].replace('€','EUR'):'')}}
+  return null;
+}
+// Dokumente (Speisekarte, Parkplan, Programm) als Kacheln
+function parkDokKacheln(id){
+  const dk=bew[id]?.doku||{};
+  const st=e=>{if(!e)return '';const n=e.dateien?.length||0;return [n?n+(n===1?' Datei':' Dateien'):'',e.text?'Text':'',e.link?'Link':''].filter(Boolean).join(' · ')};
+  const ka=[['speise','🍽️','Speisekarte'],['plan','🗺️','Parkplan'],['programm','📅','Programm']];
+  if(st(dk.andere))ka.push(['andere','📎','Weitere Infos']);
+  return `<div class="pdok">${ka.map(([k,ic,n])=>{const s=st(dk[k]);return `<div data-dok="${k}" class="${s?'':'neu'}"><b>${ic} ${n}</b><small>${s||'＋ hinzufügen'}</small></div>`}).join('')}</div>`;
+}
+// Tiere des Parks mit Bild (eigene Liste, sonst Tierverzeichnis)
+function parkTierKacheln(namen){
+  return `<div class="ptier">${namen.slice(0,12).map(n=>{const t=lexFinde(n);return `<div ${t?`data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}"`:''}><div class="pb">${tierBild(n,t?.g)}</div>${esc(n)}</div>`}).join('')}</div>`;
+}
+
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('park',x.name);verlaufMerken('gesehen',id); // 2.28: für «Zuletzt angesehen»
   const a=ART[x.art]||ART.andere,b=bew[id],g=gesamt(id),w=wunsch.includes(id),f=favs.includes(id);
   const bs=besuche.filter(v=>v.park===id).sort((p,q)=>q.datum.localeCompare(p.datum));
   const titel=await fotoUrl(b?.titel),o=offenJetzt(x.zeiten),nT=zooTiere(id).length,zt=zeitenDE(x.zeiten);
-  // Runder Schnellknopf (wie bei iPhone-Kontakten)
+  // 2.80 (Preis-Thread): eigene Preise, sonst recherchierte aus dem Verzeichnis
+  const pr=typeof preiseVon==='function'?preiseVon(id):(hatPreis(b?.preise)?b.preise:null),pk=preisKurz(pr);
+  const ptab=p=>typeof preisTabelle==='function'?preisTabelle(p):`<div class="pzt">${esc(preisText(p)).replace(/ · /g,'\n')}</div>`;
   const rk=(ic,txt,attr)=>`<button class="pk" ${attr}><span>${ic}</span>${txt}</button>`;
-  // Zeile in der Liste unten (mit Pfeil)
-  const zl=(ic,farbe,t,s,attr)=>`<div class="card" ${attr}><div class="dot" style="background:${farbe}">${ic}</div><div style="flex:1"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div><span class="muted" style="font-size:22px">›</span></div>`;
-  const bg=titel||artBild(x);
+  const zl=(ic,t,r,attr)=>`<div class="pzeile" ${attr}><span class="ic">${ic}</span><b>${t}</b><span class="r">${r||''}</span></div>`;
+  const web=webAdr(x);
+  const zeitText=zt||b?.zeitenWeb?.text||'';
   $('#view').innerHTML=`
-    <div class="phero" style="--pf:${a.farbe}">${bg?`<img src="${bg}" alt="">`:`<div class="phic">${a.ic}</div>`}${!titel&&bg?'<span class="sbild" id="sbild">Symbolbild</span>':''}${titel?'':'<img id="phimg" alt="" hidden>'}
-      <button class="phcam" id="phcam" title="Eigenes Titelfoto" aria-label="Eigenes Titelfoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-      <div class="phov"><span class="tag">${a.ic} ${a.name}</span>${x.km!=null?`<span class="tag">📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span class="tag" id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}</div></div>
-    <div class="pknopf">
+    <div class="phb" id="phb" style="--pf:${a.farbe}"><span class="phq"></span>
+      <button class="phcam" id="phcam" title="Titelbild ändern" aria-label="Titelbild ändern"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+    <div class="phti"><h1>${esc(x.name)}</h1><div class="s">${esc(a.name)}${x.ort?' · '+esc(x.ort):''}</div>
+      <div class="tg">${o?`<span class="${o.offen?'ja':'nein'}">● ${esc(o.txt[0].toUpperCase()+o.txt.slice(1))}</span>`:''}${x.km!=null?`<span>📍 ${km(x.km)}</span>`:''}${fahrzeit(x)?`<span id="pfz">🚗 ${fzText(fahrzeit(x))}</span>`:''}</div></div>
+    <div class="pknopf pkn">
       ${rk('🧭','Route','id="pnav"')}
-      ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):rk('🌐','Website',`data-href="${esc(webAdr(x)||webLink(x))}" id="pwk"`)}
+      ${x.tel?rk('📞','Anrufen',`data-href="tel:${esc(x.tel)}"`):rk('🌐','Website',`data-href="${esc(web||webLink(x))}" id="pwk"`)}
       ${rk(w?'💚':'🤍','Wunsch','id="wb"')}
       ${rk(f?'⭐':'☆','Favorit','id="fb"')}
       ${rk('📅','Besuch',`data-go="besuch-neu-${esc(id)}"`)}
     </div>
-    ${g!=null?`<button class="btn pbew" data-go="bewerten-${esc(id)}">⭐ Bewertung bearbeiten</button>`:''}
-    <div class="pnoten">
-      <div class="pn" data-go="bewerten-${esc(id)}">${g!=null?`<b>${de1(g)}</b><span class="st">${'★'.repeat(Math.round(g))}</span>`:'<b class="jb">☆ Jetzt bewerten</b>'}<small>Meine Note</small></div>
-      ${b?.google?`<div class="pn" data-href="${esc(gBew(x))}"><b>${esc(gTxt(b.google))}</b><span class="st">★</span><small>Google ↗</small></div>`:''}
-      <div class="pn" data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"><b>${bs.length}</b>${bs.length?`<span class="muted">zuletzt ${datumKurz(bs[0].datum)}</span>`:''}<small>Besuche</small></div>
+    <div class="pblick">
+      <div data-go="bewerten-${esc(id)}">${g!=null?`<b>${de1(g)} <span class="st">★</span></b>`:'<b>☆</b><small>Bewerten</small>'}${g!=null?'<small>Meine Note</small>':''}</div>
+      ${b?.google?`<div data-href="${esc(gBew(x))}"><b>${esc(gTxt(b.google))} <span class="st">★</span></b><small>Google ↗</small></div>`:`<div data-sprung="meins"><b>${bs.length}</b><small>Besuche</small></div>`}
+      <div data-sprung="preise">${pk?`<b class="${pk.w.length>8?'kl':''}">${esc(pk.w)}</b><small>${esc(pk.t)}</small>`:'<b>–</b><small>Eintritt</small>'}</div>
+      <div data-go="zt-${esc(id)}"><b id="pbarten">${nT||'–'}</b><small>Arten</small></div>
     </div>
-    <div class="box pinfo">
-      ${zt?`<details><summary>🕒 <span>${o?esc(o.txt[0].toUpperCase()+o.txt.slice(1)):'Öffnungszeiten'} <span class="muted">· alle Zeiten ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(zt)}</p></details>`:''}
-      ${!zt&&b?.zeitenWeb?`<details><summary>🕒 <span>Öffnungszeiten <span class="muted">· von der Website ▾</span></span></summary><p class="muted" style="white-space:pre-line;margin:4px 0 6px 30px">${esc(b.zeitenWeb.text)}</p></details>`:''}
-      ${x.adresse?`<p>📍 <span>${esc(x.adresse)}</span></p>`:''}
-      ${hatPreis(b?.preise)?`<p>🎟️ <span>${esc(preisText(b.preise))}</span></p>`:''}
-      <p id="pweb">🌐 <span>${webAdr(x)?`<a href="${esc(webAdr(x))}" target="_blank" rel="noopener">${esc(webKurz(webAdr(x)))}</a>`:`<a href="${esc(webLink(x))}" target="_blank" rel="noopener">Website suchen</a>`}</span></p>
-      ${!x.adresse&&!zt&&!b?.zeitenWeb&&!hatPreis(b?.preise)?'<p class="muted">Noch keine Adresse, Zeiten oder Preise. Tippe unten auf «Angaben bearbeiten».</p>':''}
-    </div>
+    <nav class="psprung" id="psprung">${[['zeiten','Zeiten'],['preise','Preise'],['essen','Essen'],['tiere','Tiere'],['anfahrt','Anfahrt'],['ueber','Über'],['meins','Meins']].map(([k,t])=>`<button data-sp="${k}">${t}</button>`).join('')}</nav>
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
-    <div id="wiki" class="pbeschr">${beschrOk(x)?`<p>${esc(x.beschr)}</p>`:''}</div>
+    <section class="psek" id="ps-zeiten"><h3><span>🕒 Öffnungszeiten</span> ${zeitText&&b?.zeitenWeb?.quelle?`<a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
+      ${zeitText?`${o?`<p style="margin:0 0 4px;font-weight:900">Heute: ${esc(o.txt)}</p>`:''}<div class="pzt">${esc(zeitText)}</div><div class="klein">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.${b?.zeitenWeb?.stand&&!zt?' Stand '+new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')+'.':''}</div>`
+        :`<p class="leer">Noch keine Öffnungszeiten.</p><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button>`}</section>
+    <section class="psek" id="ps-preise"><h3><span>🎟️ Eintritt</span> ${pr?.quelle?`<a href="${esc(pr.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
+      ${pr?ptab(pr):`<p class="leer">Noch keine Preise.</p><div class="row" style="margin:0"><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button><button class="btn alt" data-go="info-${esc(id)}" data-itab="zp">✏️ Selbst eintragen</button></div>`}</section>
+    <section class="psek" id="ps-essen"><h3><span>🍽️ Essen, Parkplan, Programm</span> <a href="#info-${esc(id)}" data-itab="dok">Alle ›</a></h3>${parkDokKacheln(id)}</section>
+    <section class="psek" id="ps-tiere"><h3><span>🐾 Tiere im Park</span> <a href="#zt-${esc(id)}" id="ptalle">${nT?'Alle '+nT+' ›':'Liste ›'}</a></h3>
+      <div id="ptkach">${nT?parkTierKacheln(zooTiere(id)):'<p class="leer">Noch keine Tierliste.</p>'}</div></section>
+    <section class="psek" id="ps-anfahrt"><h3><span>📍 Anfahrt und Kontakt</span> <a href="#info-${esc(id)}" data-itab="anf">Karte ›</a></h3>
+      ${x.adresse?zl('📍',esc(x.adresse),'','id="padr"'):''}
+      <a class="pzeile" id="pweb" href="${esc(web||webLink(x))}" target="_blank" rel="noopener"><span class="ic">🌐</span><b>${web?esc(webKurz(web)):'Website suchen'}</b><span class="r"></span></a>
+      ${x.tel?`<a class="pzeile" href="tel:${esc(x.tel)}"><span class="ic">📞</span><b>${esc(x.tel)}</b><span class="r"></span></a>`:''}
+      ${zl('🧭','Route planen','','id="pnav2"')}</section>
+    <section class="psek" id="ps-ueber"><h3><span>📖 Über den Park</span></h3>
+      <div id="wiki" class="pbeschr">${beschrOk(x)?`<p>${esc(x.beschr)}</p>`:'<p class="leer">Noch keine Beschreibung.</p>'}</div></section>
     <div id="parknews"></div>
-    <div class="list">
-      ${zl('🐾','#3f8a4b','Tiere in diesem Park',nT?nT+(nT===1?' Tier eingetragen':' Tiere eingetragen'):'Noch keine Tierliste',`data-go="zt-${esc(id)}"`)}
-      ${zl('ℹ️','#e0a400','Park-Infos','Bilder, Zeiten, Preise, Parkplan',`data-go="info-${esc(id)}"`)}
-      ${zl('📓','#7d5530','Meine Besuche',bs.length?bs.length+(bs.length===1?' Besuch':' Besuche')+' · zuletzt '+datumCH(bs[0].datum):'Noch keine · Besuch eintragen',`data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"`)}
-      ${zl('📄','#e0634b','Wertungsblatt (PDF)','Drucken oder teilen',`data-blatt="${esc(id)}"`)}
-      ${zl('✏️','#5b5e58','Angaben bearbeiten','Korrigieren, aus Link, online abgleichen','id="pedit"')}
-    </div>
-    ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}</p>`}`;
-  // Eigenes Titelfoto wählen
-  $('#phcam').onclick=async()=>{const f=await fotoWaehlen();if(f){merke(id);const bb=B(id);if(bb.titel)DB.del(bb.titel);bb.titel=f;spar();park(id)}};
-  // Angaben bearbeiten: Auswahl
+    <section class="psek" id="ps-meins"><h3><span>👤 Meins</span></h3>
+      ${zl('📓','Meine Besuche',bs.length?bs.length+' · zuletzt '+datumKurz(bs[0].datum):'Eintragen',`data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"`)}
+      ${zl('⭐',g!=null?'Bewertung ändern':'Jetzt bewerten',g!=null?de1(g)+' ★':'',`data-go="bewerten-${esc(id)}"`)}
+      ${zl('📄','Wertungsblatt (PDF)','Drucken, teilen',`data-blatt="${esc(id)}"`)}
+      ${zl('ℹ️','Park-Infos','Bilder, Dokumente, Karte',`data-go="info-${esc(id)}"`)}
+      ${zl('✏️','Angaben bearbeiten','','id="pedit"')}</section>
+    ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}${pr?.vz?' Preise recherchiert, ohne Gewähr.':''}</p>`}`;
+  // Titelbild: eigenes Foto sofort, sonst bekannte Bilder aus dem Netz (oder Platzhalter, bis gesucht ist)
+  if(titel)phbSetzen(x,{u:titel,typ:'foto'},true);
+  else{const kc=LS.get('titelkand',{})[id],wn=LS.get('titelnr',{})[id];
+    phbSetzen(x,wn===-1||!kc?.l?.length?null:kc.l[Math.min(wn||0,kc.l.length-1)]);
+    if(wn!==-1)phbLaden(x)}
+  $('#phcam').onclick=()=>phbMenue(x,b?.titel);
   $('#pedit').onclick=()=>angabenDialog(id);
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
-  parkNews(id);     // 2.37: News dieses Parks
-  abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
-  vzLaden().then(d=>{if(!d)return;
-    // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
-    if(!x.web&&vzWeb(id)){const u=vzWeb(id),pw=$('#pweb span');if(pw)pw.innerHTML=`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(webKurz(u))}</a> <span class="muted">(laut Verzeichnis)</span>`;const k=$('#pwk');if(k)k.dataset.href=u}
-    const si=vzStandort(id);if(si==null)return;const n=new Set(VZ.proS[si].map(i=>VZ.n[i][1])).size;
-    const c=[...$$('#view [data-go]')].find(e=>e.dataset.go==='zt-'+id)?.querySelector('.s');if(c&&n)c.textContent=(nT?nT+' auf meiner Liste · ':'')+'📚 '+n+' im Tierverzeichnis'});
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
   $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
+  // Info-Seite mit dem passenden Reiter öffnen
+  $$('#view [data-itab]').forEach(k=>k.addEventListener('click',()=>LS.set('infotab',k.dataset.itab)));
+  // Dokument-Kacheln: Link direkt öffnen, sonst Park-Infos → Dokumente
+  $$('#view [data-dok]').forEach(k=>k.onclick=()=>{const e=bew[id]?.doku?.[k.dataset.dok];
+    if(e?.link&&!e.text&&!e.dateien?.length){window.open(/^https?:/.test(e.link)?e.link:'https://'+e.link,'_blank','noopener');return}
+    LS.set('infotab','dok');LS.set('dokauf',k.dataset.dok);location.hash='info-'+id});
   // Route: Auswahl TomTom, Google Maps, GPX
-  $('#pnav').onclick=()=>{const d=dialog(`<h3 style="margin-top:0">🧭 Route zu ${esc(x.name)}</h3><p class="muted">Womit möchtest du hinfahren?</p>${naviKnoepfe(x)}<div class="row"><button class="btn alt" id="pnz">Schliessen</button></div>`);
+  const route=()=>{const d=dialog(`<h3 style="margin-top:0">🧭 Route zu ${esc(x.name)}</h3><p class="muted">Womit möchtest du hinfahren?</p>${naviKnoepfe(x)}<div class="row"><button class="btn alt" id="pnz">Schliessen</button></div>`);
     d.querySelector('#pnz').onclick=()=>d.remove()};
+  $('#pnav').onclick=route;$('#pnav2').onclick=route;
+  // Sprung-Leiste: zum Abschnitt springen, aktiven Abschnitt hervorheben
+  const sp=$('#psprung');
+  sp.querySelectorAll('[data-sp]').forEach(k=>k.onclick=()=>$('#ps-'+k.dataset.sp)?.scrollIntoView({behavior:'smooth',block:'start'}));
+  $$('#view [data-sprung]').forEach(k=>k.onclick=()=>$('#ps-'+k.dataset.sprung)?.scrollIntoView({behavior:'smooth',block:'start'}));
+  // aktiver Abschnitt = der letzte, dessen Anfang schon unter der Leiste liegt
+  let spAkt='',spRaf=0;
+  const spPruef=()=>{spRaf=0;if(!document.body.contains(sp)){removeEventListener('scroll',spScroll);return}
+    const grenze=sp.getBoundingClientRect().bottom+30;let k='';
+    $$('#view .psek:not([hidden])').forEach(s=>{if(s.getBoundingClientRect().top<=grenze)k=s.id.slice(3)});
+    if(k===spAkt)return;spAkt=k;
+    sp.querySelectorAll('[data-sp]').forEach(bt=>bt.classList.toggle('on',bt.dataset.sp===k));
+    const on=sp.querySelector('.on');if(on)sp.scrollTo({left:on.offsetLeft-16,behavior:'smooth'})};
+  const spScroll=()=>{if(!spRaf)spRaf=requestAnimationFrame(spPruef)};
+  addEventListener('scroll',spScroll,{passive:true});
+  parkNews(id);     // 2.37: News dieses Parks
+  abglBanner(id);   // im Hintergrund prüfen, ob es online Neues gibt
+  vzLaden().then(d=>{if(!d||!$('#ps-tiere'))return;
+    // Website aus dem Verzeichnis nachtragen, wenn OpenStreetMap keine kennt
+    if(!x.web&&vzWeb(id)){const u=vzWeb(id),pw=$('#pweb');if(pw){pw.href=u;pw.querySelector('b').textContent=webKurz(u)}const k=$('#pwk');if(k)k.dataset.href=u}
+    const si=vzStandort(id);if(si==null)return;
+    const vzN=[...new Set(VZ.proS[si].map(i=>vzName(VZ.n[i][1])))];if(!vzN.length)return;
+    $('#pbarten').textContent=nT||vzN.length;
+    if(!nT){$('#ptkach').innerHTML=parkTierKacheln(vzN)+'<p class="klein">Aus dem Tierverzeichnis (zootierliste.de).</p>';$('#ptalle').textContent='Alle '+vzN.length+' ›'}});
+  // Ohne Beschreibung (und ohne Wikipedia) den Abschnitt «Über» weglassen
+  if(!beschrOk(x)&&!x.wiki){$('#ps-ueber').hidden=true;$('#psprung [data-sp=ueber]')?.remove()}
   // Beschreibung kürzen, Tippen zeigt alles
   const wk=$('#wiki');wk.onclick=()=>wk.classList.toggle('auf');
-  // echte Fahrzeit nachladen
   if(fahrzeit(x)&&!fahrzeit(x).echt)fahrzeitenLaden([x],()=>{const t=$('#pfz');if(t)t.textContent='🚗 '+fzText(fahrzeit(x))});
   // Beschreibung aus Wikipedia nachladen (wenn im Park hinterlegt)
   if(x.wiki&&!beschrOk(x)){try{const [l,t]=x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki];
     const j=await holeJSON(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`);
-    if(j?.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="muted" style="font-size:13px">Quelle: Wikipedia · antippen für mehr</p>`}catch(e){}}
-  // Foto vom Park als Hintergrund (eigenes Titelfoto hat Vorrang)
-  if(!titel){const u=await parkBild(x),im=$('#phimg');
-    if(u&&im){im.onload=()=>{im.hidden=false;$('.phic')?.remove()};im.onerror=()=>{const c=LS.get('titelcache',{});c[x.id]='';LS.set('titelcache',c)};im.src=u}}
+    if(j?.extract&&$('#wiki'))$('#wiki').innerHTML=`<p>${esc(j.extract)}</p><p class="klein">Quelle: Wikipedia · antippen für mehr</p>`}catch(e){}}
 }
 
 // Foto eines Parks im Netz suchen: OpenStreetMap-Bild, Wikipedia, Wikidata, sonst Fotos aus Wikimedia Commons in der Nähe
@@ -2671,6 +2890,7 @@ async function dokusZeigen(id){
     <div class="row" style="margin:0"><button class="btn alt" data-add>📷 Foto / PDF hinzufügen</button><button class="btn alt" data-netz>🌐 Bild / PDF aus dem Netz</button></div>
     <div class="row hidden" data-netzform style="margin:8px 0 0"><input data-nu type="url" placeholder="Adresse des Bildes oder PDFs einfügen" style="flex:3 1 200px"><button class="btn" data-nok>Speichern</button></div>
     ${k==='plan'?`<div class="row" style="margin:8px 0 0"><button class="btn" data-planurl>🔗 Plan von Webseite holen</button><button class="btn alt" data-osmplan>🗺️ Gelände-Karte aus OpenStreetMap</button></div>`:''}</details>`}).join('');
+  {const auf=LS.get('dokauf','');if(auf){LS.set('dokauf','');const el=box.querySelector(`[data-dk="${auf}"]`);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'center'}),150)}}}
   box.querySelectorAll('[data-dk]').forEach(el=>{
     const k=el.dataset.dk;
     const e=()=>{merke(id);const b=B(id);b.doku??={};return (b.doku[k]??={text:'',link:'',dateien:[]})};
@@ -8800,7 +9020,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.83 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.84 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9397,7 +9617,7 @@ async function abglSuchen(pid,o={}){
   if(web&&!/^https?:/i.test(web))web='https://'+web;
   let start=null;
   if(web){sch('Website wird gelesen …');start=await seiteLadenC(web);
-    if(start)r.seiten.push(web);
+    if(start){r.seiten.push(web);webBildMerken(pid,start,web)}
     else r.hinweise.push('Die Website konnte nicht gelesen werden. Im Büro- oder Schulnetz ist das oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen.'+(seiteFehler.length?' (Technik: '+seiteFehler.join(' · ')+')':''))}
   else r.hinweise.push('Keine Website bekannt. Trage sie unter «Angaben korrigieren» ein, dann findet die App auch Preise und Öffnungszeiten.');
 
@@ -9820,10 +10040,10 @@ async function parkNews(id){
   const zeig=()=>{const l=newsDB.items.filter(i=>i.pid===id);if(!$('#parknews'))return;
     const v=[...l.filter(i=>i.kat!=='andere'),...l.filter(i=>i.kat==='andere')].slice(0,5);
     $('#parknews').innerHTML=`<div class="sek"><h2>News</h2>${l.length>5?`<a href="#news" id="pnalle">Alle ${l.length} ›</a>`:''}</div>`+
-      (v.length?`<div class="nliste">${v.map(i=>newsZeile(i,false)).join('')}</div>`:`<div class="leer">${newsDB.stand[id]?'Keine News in den letzten 6 Monaten.':'Noch nicht gesucht.'}</div>`)+
-      `<button class="btn alt" id="pnsuch" style="margin-top:10px">↻ News suchen</button>`;
+      (v.length?`<div class="nliste">${v.map(i=>newsZeile(i,false)).join('')}</div><button class="btn alt" id="pnsuch" style="margin:10px 0">↻ News suchen</button>`:'');
+    if(!v.length)$('#parknews').innerHTML=`<p class="muted pnleer">📰 ${newsDB.stand[id]?'Keine News aus diesem Park in den letzten 6 Monaten.':'News noch nicht gesucht.'} <a href="#" id="pnsuch">Jetzt suchen</a></p>`;
     const a=$('#pnalle');if(a)a.onclick=()=>{LS.set('newsfilt',{kat:[],park:id})};
-    $('#pnsuch').onclick=async()=>{const b=$('#pnsuch');b.disabled=true;b.textContent='Suche läuft …';newsDB.web[id]=0;
+    $('#pnsuch').onclick=async ev=>{ev.preventDefault();const b=$('#pnsuch');b.disabled=true;b.textContent='Suche läuft …';newsDB.web[id]=0;
       const e=await newsAktualisieren({pid:id});zeig();if(!e.ok)toast('News konnten nicht geladen werden.')}};
   zeig();
   // Noch nie oder vor über 6 Stunden gesucht: im Hintergrund nachholen
