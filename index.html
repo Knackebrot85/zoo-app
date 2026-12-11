@@ -788,11 +788,9 @@ label.chk{font-weight:600;margin:0}
 .qweg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 10px}
 .qweg .qo{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;min-height:86px;transition:opacity .4s}
 .qweg .qo .e{font-size:34px}.qweg .qo.weg{opacity:.25;text-decoration:line-through;filter:grayscale(1)}
-/* Startseite 2.51: ruhiger Look */
+/* Startseite 2.51: ruhiger Look (2.53: Schnellknöpfe wieder farbig) */
+.qa .ic{width:56px;height:56px;border-radius:17px}.qa .ic svg{width:27px;height:27px}
 .qa{gap:14px 6px}
-.qa .ic{width:54px;height:54px;border-radius:16px;background:color-mix(in srgb,var(--green) 13%,var(--card));box-shadow:none;border:1px solid color-mix(in srgb,var(--green) 18%,transparent)}
-.qa .ic svg{width:26px;height:26px;stroke:var(--green)}
-@media(prefers-color-scheme:dark){.qa .ic svg{stroke:#9fd59a}}
 .qa button{font-size:12px;font-weight:700}
 .sek h2{font-size:19px;font-weight:800}
 .sek{margin:22px 0 10px}
@@ -1393,7 +1391,7 @@ function home(){
   const html=abs.map(x=>x.k==='zahlen'?'':A[x.k]()).join('');
   $('#view').innerHTML=`${abs.some(x=>x.k==='zahlen')?A.zahlen():''}
     <form id="hs" class="hsuch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div class="vw"><input id="hq" type="search" enterkeyhint="search" placeholder="Park suchen oder Link einfügen" autocomplete="off"></div></form>
-    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
+    <div class="qa">${schnellKnoepfe().map(k=>{const x=KACHELN.find(y=>y[0]===k);return `<button data-go="${k}"><div class="ic" style="background:linear-gradient(160deg,${x[2]})">${ICON[k]}</div>${SCHNELL_KURZ[k]||x[1]}</button>`}).join('')}</div>
     ${html}
     <button class="hanp2" id="hanp2"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Startseite anpassen</button>`;
   $$('[data-pbild]').forEach(async el=>{const u=await fotoUrl(bew[el.dataset.pbild]?.titel);if(u){el.style.backgroundImage=`url("${u}")`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';const ic=el.querySelector(".pic");if(ic)ic.remove()}});
@@ -7528,7 +7526,7 @@ function einstellungen(ber){
     </section>
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.53 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.54 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
