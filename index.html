@@ -4154,16 +4154,26 @@ async function seitenRendern(html,opt,proSeite,abbruch){
       if(r.width)im.style.width=r.width+'px';if(r.height)im.style.height=r.height+'px';
       return {im,src:im.getAttribute('src'),t:r.top-o0,b:r.bottom-o0}});
     const zahl=IOS?1.6:2;   // iPhone: etwas kleiner rechnen, spart Speicher
-    for(let i=0;i<n;i++){
+    // Schneller: mehrere Seiten auf einmal rechnen (ein Durchgang statt einer pro Seite), dann in Seiten zerschneiden.
+    //   iPhone: höchstens 5 Seiten pro Durchgang (Bildgrösse-Grenze von Safari)
+    const K=IOS?5:10;
+    for(let s0=0;s0<n;s0+=K){
       if(abbruch?.())throw new Error('abgebrochen');
-      const h=Math.min(ph,gesamt-i*ph);
-      // Nur Bilder dieser Seite behalten, alle anderen vorübergehend leer (das iPhone muss sonst für jede Seite alle Bilder neu laden)
-      bilder.forEach(x=>{const da=x.b>i*ph-2&&x.t<i*ph+h+2;if(!x.src)return;const soll=da?x.src:LEERBILD;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
-      const cv=await mitZeit(html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:i*ph,width:c.offsetWidth,height:h,
-        ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)}),45000,null);
-      if(!cv)throw new Error('Seite '+(i+1)+' dauert zu lange (über 45 Sekunden).');
-      await proSeite(cv,i+1,n,h/ph*275);
-      cv.width=cv.height=0;   // Speicher freigeben
+      const s1=Math.min(n,s0+K),y0=s0*ph,hk=Math.min(gesamt,s1*ph)-y0;
+      // Nur Bilder dieser Seiten behalten, alle anderen vorübergehend leer (sonst müssen alle Bilder jedes Mal neu geladen werden)
+      bilder.forEach(x=>{const da=x.b>y0-2&&x.t<y0+hk+2;if(!x.src)return;const soll=da?x.src:LEERBILD;if(x.im.getAttribute('src')!==soll)x.im.setAttribute('src',soll)});
+      const cv=await mitZeit(html2canvas(c,{scale:zahl,useCORS:true,backgroundColor:'#ffffff',logging:false,imageTimeout:8000,x:0,y:y0,width:c.offsetWidth,height:hk,
+        ignoreElements:el=>el.parentNode===document.body&&el!==ov&&!/^(STYLE|LINK)$/.test(el.tagName)}),30000+15000*(s1-s0),null);
+      if(!cv)throw new Error('Seite '+(s0+1)+' dauert zu lange.');
+      // In einzelne Seiten zerschneiden
+      for(let i=s0;i<s1;i++){
+        const h=Math.min(ph,gesamt-i*ph),py=Math.round((i-s0)*ph*cv.width/c.offsetWidth),pH=Math.max(1,Math.min(cv.height-py,Math.round(h*cv.width/c.offsetWidth)));
+        const sc=document.createElement('canvas');sc.width=cv.width;sc.height=pH;
+        const x=sc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sc.width,sc.height);x.drawImage(cv,0,py,cv.width,pH,0,0,cv.width,pH);
+        await proSeite(sc,i+1,n,h/ph*275);
+        sc.width=sc.height=0;   // Speicher freigeben
+      }
+      cv.width=cv.height=0;
     }
   }finally{box.remove();ov?.remove()}
 }
@@ -7717,7 +7727,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.63 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.64 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
