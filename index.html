@@ -1654,8 +1654,8 @@ window.addEventListener('resize',()=>{if(document.body.classList.contains('vollk
 // 2.31: Typisches Tierbild pro Parkart im Bildstil der App (wenn kein Foto da ist)
 const ART_TIER={zoo:'loewe',tierpark:'rothirsch',vogel:'uhu',streichel:'ziege',aquarium:'clownfisch',safari:'giraffe',andere:'erdmaennchen'};
 function artBild(x){
-  if(appStil()==='E')return '';   // Stil «Emoji»: kein Bild
   if(typeof parkPlatzhalter==='function'){const u=parkPlatzhalter(x);if(u)return u}   // Platzhalter-Bilder (eigener Thread)
+  if(appStil()==='E')return '';   // Stil «Emoji»: kein Tierbild als Ersatz
   const sl=ART_TIER[x.art]||ART_TIER.andere;
   for(const st of [ersatzStil(appStil()||'T'),'T'])if(/^[RHNTK]$/.test(st)&&tbHat(st,sl))return `tierbilder/${st}/${sl}.webp`;
   return '';
