@@ -9726,7 +9726,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.19 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.21 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10642,7 +10642,8 @@ function newsRein(pid,liste){
   const da=new Set(newsDB.items.map(i=>i.id)),g=Date.now()-NEWS_TAGE*864e5;let neu=0;
   liste.forEach(i=>{
     const id=pid+'|'+i.titel.toLowerCase().replace(/[^a-z0-9äöüéèà]+/g,'').slice(0,70);
-    if(da.has(id)){const a=i.qd&&newsDB.items.find(x=>x.id===id);if(a&&!a.qd)a.qd=i.qd;return}   // 3.12: Zeitungs-Website nachtragen
+    if(da.has(id)){const a=newsDB.items.find(x=>x.id===id);if(a){if(i.qd&&!a.qd)a.qd=i.qd;   // 3.12: Zeitungs-Website nachtragen
+      if(i.datum&&dpVerd(a)){a.datum=i.datum;a.dpv=DP_VER;delete a.dart}}return}   // 3.19: Google-Datum statt falschem Seiten-Datum
     if(i.datum&&i.datum<g)return;
     const kat=newsKat(i.titel);
     if(i.web&&kat==='andere')return;   // Überschriften der Website nur, wenn sie klar zu einer Kategorie passen
@@ -11042,7 +11043,7 @@ function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
 // ============================================================
 const DP_MAX=3;
 const DP_WORT=/(publiziert|veröffentlicht|erschienen|publié|pubblicato|published)[^0-9a-z]{0,25}(?:am|le|il|on)?\s*/i;
-const DP_VER=2;   // 3.12: neue Prüfung – alle Meldungen werden einmal neu geprüft
+const DP_VER=3;   // 3.12/3.19: neue Prüfung – alle Meldungen werden einmal neu geprüft
 function artikelDatumAusHtml(h){
   const doc=new DOMParser().parseFromString(h,'text/html');
   // 1. Meta-Angaben
@@ -11081,9 +11082,22 @@ async function echterLink(i){
   }
   return null;
 }
+// 3.19: Datum einer Google-News-Meldung direkt bei Google News nachschlagen (Suche nach dem genauen Titel).
+//   Das Datum im Google-RSS ist das Erscheinungsdatum des Berichts.
+const ttNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9äöüéèàç]+/g,'');
+async function googleDatum(i){
+  const q='"'+i.titel.replace(/["«»]/g,' ').replace(/\s+/g,' ').trim().slice(0,100)+'"';
+  const t=await newsText(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=de&gl=CH&ceid=CH:de`);if(!t)return undefined;
+  const l=rssLesen(t),k=ttNorm(i.titel),qu=ttNorm(i.quelle);
+  const g=l.filter(x=>ttNorm(x.titel)===k&&x.datum);
+  const x=g.find(x=>qu&&ttNorm(x.quelle)===qu)||g.sort((a,b)=>a.datum-b.datum)[0];
+  return x?x.datum:null;
+}
 async function artikelDatum(i){
   let url=i.url;
-  if(/(^|\.)news\.google\./.test(hostVon(url))){url=await echterLink(i);if(!url)return {t:null}}
+  if(/(^|\.)news\.google\./.test(hostVon(url))){
+    const gd=await googleDatum(i);if(gd)return {t:gd};   // 3.19: zuerst Google-News-Datum
+    url=await echterLink(i);if(!url)return gd===undefined?null:{t:null}}
   const h=await jinaHol(url,{headers:{'X-Return-Format':'html'}});
   if(h){const t=artikelDatumAusHtml(h);if(t)return {t}}
   const tx=await jinaHol(url);
@@ -11091,13 +11105,15 @@ async function artikelDatum(i){
   return h||tx?{t:null}:null;   // null = nicht erreichbar (später nochmals)
 }
 // Welche Meldungen zuerst prüfen? Die auf der Startseite, dann neue Tierbabys und News
+// 3.19: Datum evtl. falsch (3.06 las bei Google-Links die Google-Seite statt des Berichts)
+const dpVerd=i=>!!(i.dart&&!i.echt&&/news\.google\./.test(i.url||'')&&i.dpv!==DP_VER);
 let dpLauf=null,dpZuletzt=0;   // dpZuletzt: Seite löst höchstens alle 2 Minuten eine Prüfung aus
 function datumPruefen(){
   if(dpLauf)return dpLauf;
   if(!navigator.onLine)return Promise.resolve(0);
   dpLauf=(async()=>{
     const offen=newsSichtbar().filter(i=>i.kat!=='andere'&&i.dpv!==DP_VER&&!(i.dpf&&Date.now()-i.dpf<2*864e5)&&/^https?:/.test(i.url||''))
-      .sort((a,b)=>(newsDatOk(a)-newsDatOk(b))||(startFrisch(b)-startFrisch(a))||(b.kat==='baby')-(a.kat==='baby')||(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)).slice(0,DP_MAX);
+      .sort((a,b)=>(dpVerd(b)-dpVerd(a))||(newsDatOk(a)-newsDatOk(b))||(startFrisch(b)-startFrisch(a))||(b.kat==='baby')-(a.kat==='baby')||(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)).slice(0,DP_MAX);
     let n=0;
     for(const k of offen){const i=newsDB.items.find(x=>x.id===k.id);if(!i)continue;
       const r=await artikelDatum(i);
