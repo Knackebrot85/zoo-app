@@ -1845,7 +1845,7 @@ function kachelListe(){
   return ord.map(k=>KACHELN.find(x=>x[0]===k));
 }
 let kEdit=false;
-// Willkommen: beim ersten Start kurz erklären, was die App kann
+// Willkommen: bei jedem Öffnen kurz erklären, was die App kann (3.07: ausser angemeldet)
 const EINFACH_K=['naehe','suche','karte','bew','log','entd','lex','einst'];
 // 2.25: Willkommen als 3 Bildschirme zum Wischen (wie bei neuen Apps)
 const WILLK=[
@@ -1869,7 +1869,8 @@ function willkommen(){
     o.querySelectorAll('[data-wkp]').forEach((p,j)=>p.classList.toggle('on',j===i));
     o.querySelector('#wkknopf').innerHTML=i<WILLK.length-1
       ?'<button class="btn" id="wkweiter">Weiter</button>'
-      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button><button class="btn alt" id="wkkonto">👤 Ich habe schon ein Konto</button>';
+      :(pos?'<button class="btn" id="wklos">Los geht\'s</button>'   // 3.07: Standort schon bekannt → nicht nochmals fragen
+        :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>')+'<button class="btn alt" id="wkkonto">👤 Ich habe schon ein Konto</button>';
     const w=o.querySelector('#wkweiter');if(w)w.onclick=()=>band.scrollTo({left:band.clientWidth*(i+1),behavior:'smooth'});
     const l=o.querySelector('#wklos');if(l)l.onclick=zu;
     const kk=o.querySelector('#wkkonto');if(kk)kk.onclick=()=>{LS.set('willk',1);o.remove();location.hash='login'};
@@ -9320,7 +9321,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.06 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.07 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -11784,7 +11785,8 @@ pbListeLaden().then(ch=>{if(ch&&(!location.hash||/^#(naehe|start|home|wunsch|fav
 tierFixLaden().then(ch=>{if(ch&&/^#(lex|arten)/.test(location.hash))route()});
 // Ältere gespeicherte Verzeichnis-Parks: allgemeinen Namen mit Ort ergänzen
 Object.values(parks).forEach(p=>{if(p.quelle==='vz'){const n=nameMitOrt(p.name,p.ort);if(n!==p.name){p.name=n;LS.set('parks',parks)}}});
-if(!LS.get('willk',0)){if(!ERSTER_START)LS.set('willk',1);else if(!location.hash)setTimeout(willkommen,400)}
+// 3.07: Willkommen bei jedem Öffnen zeigen, ausser man ist mit einem Konto angemeldet (oder die App öffnet einen Link)
+if(!angemeldet()&&!location.hash.slice(1))setTimeout(()=>{if(!angemeldet()&&!document.querySelector('.wk'))willkommen()},400);
 // Verzeichnis im Hintergrund laden; danach Liste neu zeichnen (zeigt Parks auch offline)
 vzLaden().then(d=>{if(d&&/^#(naehe|liste)?$/.test(location.hash||'#')&&$('#lade')==null&&location.hash)naeheAnzeigen();if(d&&!location.hash.slice(1))home()});
 // Offline-Modus: App-Dateien im Gerät speichern (nur auf der Internetseite, nicht beim Testen)
