@@ -9672,7 +9672,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.17 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.18 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10448,9 +10448,9 @@ window.__t=Object.assign(window.__t||{},{ztlTiere,abglSuchen,preiseLesen});
 // ============================================================
 //   2.37: News aus Parks in der Umgebung
 //   Quellen: Google News (RSS-Suche pro Park) + News-Seite der Park-Website
-//   Gespeichert im Gerät (localStorage «zt_news»), Abruf höchstens alle 6 Stunden
+//   Gespeichert im Gerät (localStorage «zt_news»), Abruf höchstens alle 2 Stunden (3.14)
 // ============================================================
-const NEWS_ALTER=6*3600e3;      // so oft wird ein Park neu abgefragt
+const NEWS_ALTER=2*3600e3;      // so oft wird automatisch neu gesucht (3.14: 2 Stunden statt 6)
 const NEWS_TAGE=180;             // ältere Meldungen werden nicht angezeigt
 // Kategorien mit Symbol und Farbe
 const NEWS_KAT={
@@ -10513,13 +10513,20 @@ function newsDatumLesen0(s){
   return null;
 }
 // Text über einen Durchreich-Dienst holen (wie seiteLaden, aber ohne Umbau in HTML)
+// 3.14: Jina-Bremse. Ohne Schlüssel erlaubt Jina nur etwa 15 Anfragen pro Minute. Sonst kommen Fehler (429)
+//   und die App wartet bei jeder Suche auf die Ersatz-Dienste: die Suche schien zu «hängen».
+//   Darum startet höchstens alle 4 Sekunden eine Jina-Anfrage der News (der Reihe nach).
+let jinaNaechste=0;
+function jinaPlatz(){const j=Date.now(),t=Math.max(j,jinaNaechste);jinaNaechste=t+4000;return t>j?new Promise(r=>setTimeout(r,t-j)):Promise.resolve()}
 async function newsText(url){
+  let st=0;
   const hol=async(u,opt,sek)=>{try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),sek*1000);
-    const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);if(!r.ok)return null;const t=await r.text();return t.length>100?t:null}catch(e){return null}};
-  return await hol('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},25)
-    ||await hol('https://r.jina.ai/'+url,{},25)
-    ||await hol('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},12)
-    ||await hol('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),{},12);
+    const r=await fetch(u,{...opt,signal:ab.signal});clearTimeout(tm);st=r.status;if(!r.ok)return null;const t=await r.text();return t.length>100?t:null}catch(e){st=-1;return null}};
+  await jinaPlatz();
+  let t=await hol('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},20);if(t)return t;
+  if(st===429){await new Promise(r=>setTimeout(r,6000));await jinaPlatz();t=await hol('https://r.jina.ai/'+url,{headers:{'X-Return-Format':'html'}},20);if(t)return t}
+  return await hol('https://api.allorigins.win/raw?url='+encodeURIComponent(url),{},10)
+    ||await hol('https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),{},10);
 }
 // RSS-Feed lesen: liefert [{titel,url,quelle,datum}]
 function rssLesen(t){
@@ -10596,7 +10603,7 @@ function newsAktualisieren(o={}){
   newsLauf=(async()=>{
     await vzLaden().catch(()=>null);   // Parks aus dem Verzeichnis müssen geladen sein
     const ps=o.pid?[finde(o.pid)||babyMenge().p.get(o.pid)].filter(Boolean):newsParks().sort((a,b)=>(newsDB.stand[a.id]||0)-(newsDB.stand[b.id]||0));
-    const faellig=o.pid?ps:ps.filter(x=>o.jetzt||Date.now()-(newsDB.stand[x.id]||0)>NEWS_ALTER).slice(0,o.jetzt?20:12);
+    const faellig=o.pid?ps:ps.filter(x=>o.jetzt||Date.now()-(newsDB.stand[x.id]||0)>NEWS_ALTER).slice(0,12);
     const fw=new Set([...favs,...wunsch]);let neu=0,ok=0,i=0,fertig=0;
     const arbeiter=async()=>{while(i<faellig.length){const x=faellig[i++];
       const g=await newsGoogle(x);let w=[];
@@ -10608,13 +10615,14 @@ function newsAktualisieren(o={}){
       // Fehlgeschlagen: in 1 Stunde nochmals versuchen
       newsDB.stand[x.id]=g?Date.now():Date.now()-NEWS_ALTER+3600e3;
       fertig++;const st=$('#nst');if(st)st.textContent=`Suche News … ${fertig} von ${faellig.length} Parks`;
+      const nb=$('#nak');if(nb&&nb.disabled)nb.textContent=`Suche läuft … ${fertig} von ${faellig.length} Parks`;   // 3.14
     }};
     // 2.92: Tierbabys zuerst (bis 500 km), danach die Parks im eingestellten Umkreis
-    if(!o.pid){const b=await babySuche({jetzt:o.jetzt});neu+=b.neu;ok+=b.ok}
+    if(!o.pid){const b=await babySuche();neu+=b.neu;ok+=b.ok}   // 3.14: Tierbabys nur, wenn fällig (eigener Knopf auf der Seite Tierbabys)
     await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
     if(!o.pid)newsDB.lauf=Date.now();newsSpar();
     await newsUebersetzen().catch(()=>0);   // 2.94: Fremdsprachiges auf Deutsch
-    await datumPruefen().catch(()=>0);   // 3.06: Datum im Bericht prüfen
+    datumPruefen().then(n=>{if(n)newsNeuZeigen()}).catch(()=>0);   // 3.06: Datum im Bericht prüfen (3.14: im Hintergrund)
     return {neu,ok,zahl:faellig.length};
   })();
   return newsLauf.finally(()=>{newsLauf=null});
@@ -10744,7 +10752,7 @@ function newsSeite(baby){
       <label for="npk">Park</label><select id="npk"><option value="">Alle Parks</option>${mitNews.map(x=>`<option value="${esc(x.id)}"${f.park===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
       ${baby?`<p class="muted" style="font-size:13px">Tierbabys sucht die App immer in allen Parks bis ${BABY_KM} km. Der Umkreis unten gilt für die übrigen News.</p>`:''}
       <label for="nkm">Umkreis</label><select id="nkm">${[25,50,100,200].map(k=>`<option value="${k}"${k===r?' selected':''}>bis ${k} km</option>`).join('')}</select>
-      <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 6 Stunden)</label>
+      <label class="nauto"><input type="checkbox" id="nau"${einst.newsAuto!==false?' checked':''}> Automatisch im Hintergrund suchen (höchstens alle 2 Stunden)</label>
       <p class="muted" style="font-size:13px">Quellen: Google News und die Websites der Parks. Die App ordnet die Meldungen nach Stichworten ein, das klappt nicht immer perfekt. Tippe auf eine Meldung, um den ganzen Artikel zu lesen.</p>
       <div class="row"><button class="btn" id="nfz">Fertig</button></div></div>`);
     const zu=()=>{$('.sheet')?.remove();$('.shade')?.remove()};
@@ -10760,8 +10768,11 @@ function newsSeite(baby){
   $('#nak').onclick=async()=>{
     if(!navigator.onLine){toast('Offline: News können gerade nicht geladen werden.');return}
     const b=$('#nak');b.disabled=true;b.textContent='Suche läuft …';
-    const e=baby?await babySuche({jetzt:true}):await newsAktualisieren({jetzt:true});   // 2.92: auf der Seite Tierbabys nur Tierbabys
+    const lauf=baby?babySuche({jetzt:true}):newsAktualisieren({jetzt:true});   // 2.92: auf der Seite Tierbabys nur Tierbabys
+    // 3.14: höchstens 2 Minuten warten; danach Liste zeigen, die Suche läuft im Hintergrund fertig
+    const e=await Promise.race([lauf,new Promise(r=>setTimeout(()=>r(null),120e3))]);
     if(location.hash!==hs)return;
+    if(!e){newsSeite(baby);toast('Die Suche braucht länger und läuft im Hintergrund weiter.');lauf.then(()=>newsNeuZeigen());return}
     newsSeite(baby);toast(e.ok?(e.neu?`${e.neu} neue Meldungen`:'Keine neuen Meldungen'):'News konnten nicht geladen werden. Später nochmals versuchen.');
   };
   if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf&&!babyLauf)$('#nak').click();   // erster Besuch: gleich suchen
@@ -10769,6 +10780,9 @@ function newsSeite(baby){
   else if(navigator.onLine&&!newsLauf&&!babyLauf&&newsDB.items.some(i=>!i.sp&&!i.uef))newsUebersetzen().then(n=>{if(n&&location.hash===hs)newsSeite(baby)});
   else if(navigator.onLine&&!newsLauf&&!babyLauf&&!dpLauf&&Date.now()-dpZuletzt>120e3&&(dpZuletzt=Date.now()))datumPruefen().then(n=>{if(n&&location.hash===hs)newsSeite(baby)});   // 3.06
 }
+// 3.14: Nach einer Hintergrund-Arbeit die offene Seite neu zeigen (nicht, wenn gerade gesucht wird)
+function newsNeuZeigen(){const h=location.hash,b=$('#nak');if(b&&b.disabled)return;
+  if(h==='#news')newsSeite(false);else if(h==='#babys')newsSeite(true);else if(!h.slice(1))home()}
 // Park-Seite: News dieses Parks
 async function parkNews(id){
   const box=$('#parknews');if(!box)return;
@@ -10782,7 +10796,7 @@ if(!$('#parknews'))return;
     $('#pnsuch').onclick=async ev=>{ev.preventDefault();const b=$('#pnsuch');b.disabled=true;b.textContent='Suche läuft …';newsDB.web[id]=0;
       const e=await newsAktualisieren({pid:id});zeig();if(!e.ok)toast('News konnten nicht geladen werden.')}};
   zeig();
-  // Noch nie oder vor über 6 Stunden gesucht: im Hintergrund nachholen
+  // Noch nie oder vor über 2 Stunden gesucht: im Hintergrund nachholen
   if(navigator.onLine&&Date.now()-(newsDB.stand[id]||0)>NEWS_ALTER&&!newsLauf){await newsAktualisieren({pid:id});if(location.hash==='#park-'+encodeURIComponent(id))zeig()}
 }
 // Beim Start im Hintergrund (nach 6 Sekunden), wenn eingeschaltet und fällig
@@ -10856,7 +10870,7 @@ async function babyGoogle(q,hl,gl,tage){
   const u=`https://news.google.com/rss/search?q=${encodeURIComponent(q+' when:'+tage+'d')}&hl=${hl}&gl=${gl}&ceid=${gl}:${hl}`;
   const t=await newsText(u);return t?rssLesen(t):null;
 }
-// Suche: höchstens alle 6 Stunden (o.jetzt = sofort)
+// Suche: höchstens alle 2 Stunden (o.jetzt = sofort)
 let babyLauf=null;
 function babySuche(o={}){
   if(babyLauf)return babyLauf;
@@ -10864,10 +10878,11 @@ function babySuche(o={}){
   babyLauf=(async()=>{
     await vzLaden().catch(()=>null);
     const m=babyMenge(),tage=newsDB.blauf?30:180;   // erster Lauf: ein halbes Jahr zurück
-    let neu=0,ok=0,i=0;
+    let neu=0,ok=0,i=0,fertig=0;
+    const zeig=()=>{fertig++;const b=$('#nak');if(b&&b.disabled)b.textContent=`Suche läuft … ${fertig} von ${BABY_SUCHEN.length+6}`};   // 3.14: Fortschritt
     // 1) Breite Suchen, Treffer den Parks zuordnen
     const arb=async()=>{while(i<BABY_SUCHEN.length){const [q,hl,gl]=BABY_SUCHEN[i++];
-      const l=await babyGoogle(q,hl,gl,tage);if(!l)continue;ok++;
+      const l=await babyGoogle(q,hl,gl,tage);zeig();if(!l)continue;ok++;
       const pp=new Map();
       l.forEach(it=>{if(newsKat(it.titel)!=='baby')return;const x=babyPark(it.titel);if(!x)return;
         if(!pp.has(x.id))pp.set(x.id,[]);pp.get(x.id).push(it)});
@@ -10879,12 +10894,12 @@ function babySuche(o={}){
     const rot=[...m.keys()].filter(id=>!nb.has(id)).sort((a,b)=>(newsDB.bstand[a]||0)-(newsDB.bstand[b]||0)).slice(0,6);
     let j=0;
     const arb2=async()=>{while(j<rot.length){const id=rot[j++],x=m.p.get(id);
-      const l=await babyGoogle(newsSuchwort(x)+' (Nachwuchs OR geboren OR Jungtier OR Tierbaby OR naissance OR nascita)','de','CH',180);
+      const l=await babyGoogle(newsSuchwort(x)+' (Nachwuchs OR geboren OR Jungtier OR Tierbaby OR naissance OR nascita)','de','CH',180);zeig();
       if(l){ok++;newsDB.bstand[id]=Date.now();neu+=newsRein(id,l.filter(it=>newsKat(it.titel)==='baby'))}}};
     await Promise.all([arb2(),arb2()]);
     if(ok)newsDB.blauf=Date.now();newsSpar();
     await newsUebersetzen().catch(()=>0);   // 2.94
-    await datumPruefen().catch(()=>0);   // 3.06
+    datumPruefen().then(n=>{if(n)newsNeuZeigen()}).catch(()=>0);   // 3.06 (3.14: im Hintergrund)
     return {neu,ok};
   })();
   return babyLauf.finally(()=>{babyLauf=null});
@@ -10994,7 +11009,7 @@ function artikelDatumAusText(t){   // Jina-Textausgabe: Zeile «Published Time: 
 }
 function hostVon(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}}
 const DP_SUCH_NICHT=/(^|\.)(google\.[a-z.]+|duckduckgo\.com|bing\.com|jina\.ai|youtube\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|wikipedia\.org|msn\.com|yahoo\.com|microsoft\.com|w3\.org|schema\.org)$/;
-async function jinaHol(url,opt={}){try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);
+async function jinaHol(url,opt={}){await jinaPlatz();try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);
   const r=await fetch('https://r.jina.ai/'+url,{...opt,signal:ab.signal});clearTimeout(tm);return r.ok?await r.text():null}catch(e){return null}}
 // Google-News-Links führen nicht direkt zum Bericht: Titel bei DuckDuckGo/Bing suchen und den Link der Zeitung nehmen
 async function echterLink(i){
@@ -11046,7 +11061,7 @@ function datumPruefen(){
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
   const st=newsDB.blauf?' Stand '+new Date(newsDB.blauf).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'';
-  return `<div class="vbox nbeob"><h3>So suche ich Tierbabys</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${pos?`Alle ${l.length} Parks im Umkreis von ${BABY_KM} km`:`Alle ${l.length} Parks im Verzeichnis (kein Standort)`}${la?' ('+esc(la)+')':''}, egal welches Suchgebiet eingestellt ist. Automatisch, höchstens alle 6 Stunden. Die übrigen News bleiben beim eingestellten Umkreis (${einst.newsKm||50} km).${st}</p>
+  return `<div class="vbox nbeob"><h3>So suche ich Tierbabys</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${pos?`Alle ${l.length} Parks im Umkreis von ${BABY_KM} km`:`Alle ${l.length} Parks im Verzeichnis (kein Standort)`}${la?' ('+esc(la)+')':''}, egal welches Suchgebiet eingestellt ist. Automatisch, höchstens alle 2 Stunden. Die übrigen News bleiben beim eingestellten Umkreis (${einst.newsKm||50} km).${st}</p>
     <button class="btn alt" id="nak" style="width:100%;margin-top:10px">↻ Jetzt aktualisieren</button></div>`;
 }
 
