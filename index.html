@@ -426,6 +426,68 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 .fam .hinweis{font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:14px 0}
 .fam table.cmp{width:100%}
 .fam .card .pf{margin-left:auto;color:var(--mute);font-size:22px;align-self:center}
+/* 3.09: Online und Nutzer, «Wer sieht was?», Familie und Gruppen aufgeräumt */
+.wsw{max-width:640px;margin:0 auto}
+.wsw .wlead{margin:2px 2px 12px;color:var(--mute);font-size:15px}
+.wab{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:20px 6px 8px}
+.wgrp{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.wzl{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);min-height:60px;width:100%;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.wgrp>.wzl:first-child{border-top:0}
+.wzl:active{background:rgba(31,95,74,.06)}
+.wzl.aus{opacity:.6;cursor:default}
+.wic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;flex:none}
+.wt{flex:1;min-width:0}.wt strong{display:block;font-size:16px}.wt small{display:block;color:var(--mute);font-size:13.5px;margin-top:1px}
+.wpf{color:var(--mute);font-size:22px;flex:none}
+.wrot{color:#b3261e;font-weight:800;justify-content:flex-start}
+.wrotx{color:#b3261e;font-weight:700}
+.wpills{margin-top:4px;display:flex;flex-wrap:wrap;gap:5px}
+.wpill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;line-height:1.3}
+.w-ich{background:#ececec;color:#555}.w-fam{background:#fde3d6;color:#9a3f17}.w-grp{background:#e5ddf7;color:#4f3a98}.w-alle{background:#d9efe2;color:#1f5f4a}.w-per{background:#dcecf6;color:#245a7a}
+.wprof{background:linear-gradient(135deg,#1f5f4a,#2f7d63);color:#fff;border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;margin-top:6px}
+.wprof strong{font-size:19px}.wprof small{display:block;opacity:.92;font-size:13.5px;margin-top:2px}
+.wadm{display:inline-block;background:#f5c04a;color:#3a2a00;font-size:11.5px;font-weight:800;border-radius:9px;padding:2px 8px;margin-left:8px;vertical-align:3px}
+.wok{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7be39a;margin-right:6px}
+.wsync{background:#fff2;border:0;border-radius:14px;width:46px;height:46px;font-size:22px;cursor:pointer;flex:none}
+.wav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:17px;flex:none;vertical-align:middle}
+.wav.gross{width:46px;height:46px;border-radius:14px;font-size:26px}
+.wstapel{display:flex;margin-top:6px}.wstapel span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid var(--card);margin-left:-8px}.wstapel span:first-child{margin-left:0}
+.wstapel .mehr{background:#ececec;color:#555;font-size:12px;font-weight:800}
+.wban{display:flex;align-items:center;gap:10px;background:#fff6dc;border:1px solid #f1d98f;border-radius:16px;padding:10px 12px;margin:6px 0 10px;color:#1d2a24}
+.wban .wt small{color:#6b5a2a}
+.wban{flex-wrap:wrap}.wban .wt{flex:1 1 130px}.wbk{display:flex;gap:6px;margin-left:auto}
+#wfertig{position:sticky;bottom:0;box-shadow:0 -8px 16px var(--card)}
+.wja,.wnein{border:0;border-radius:12px;min-height:44px;padding:0 12px;font:inherit;font-weight:800;cursor:pointer}
+.wja{background:#1f5f4a;color:#fff}.wnein{background:#fff;color:#555;border:1px solid #e2d6b0}
+.wschnell{display:flex;gap:8px;flex-wrap:wrap}.wschnell .btn{flex:1 1 160px;margin:0}
+.wbreit{display:block;width:100%;margin-top:10px;box-sizing:border-box}
+.wsw .wgrp+.wbreit{margin-top:16px}
+.wmx{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto}
+.wmx table{width:100%;border-collapse:collapse;font-size:14px}
+.wmx th,.wmx td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.wmx tr:last-child td{border-bottom:0}
+.wmx th{font-size:12.5px;font-weight:700;color:var(--mute)}
+.wmx td:first-child,.wmx th:first-child{text-align:left;padding-left:12px;white-space:nowrap}
+.wmx .wj{color:var(--green);font-weight:900;font-size:17px}.wmx .wn{color:#bdb6a6}
+.wmxh{font-size:13px;color:var(--mute);margin:6px 4px 0}
+.wpers{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.wpk{flex:none;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:5px 14px 5px 6px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;min-height:44px}
+.wpk.on{border-color:var(--green);background:#eef6f1}
+.wkarte{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:12px}
+.wkk{display:flex;align-items:center;gap:12px;padding:14px;background:rgba(31,95,74,.07)}.wkk strong{display:block;font-size:18px}.wkk small{color:var(--mute)}
+.wkarte .wzl{cursor:default}
+/* Auswahlblatt (unten auf dem Handy) */
+.dlg.wblatt{align-items:flex-end}
+.dlg.wblatt .dlgbox{border-radius:24px 24px 0 0;max-height:88vh;overflow:auto;width:100%;max-width:560px;margin:0 auto;padding:10px 16px calc(var(--safe-b,0px) + 18px)}
+@media(min-width:700px){.dlg.wblatt{align-items:center}.dlg.wblatt .dlgbox{border-radius:24px}}
+.wgriff{width:44px;height:5px;border-radius:3px;background:#ccc;margin:0 auto 12px}
+.wbt{font-size:19px;font-weight:800;margin-bottom:12px}
+.wopt{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:56px;box-sizing:border-box}
+.wopt.klein{border-width:1px;min-height:50px}
+.wopt.on{border-color:var(--green);background:#eef6f1}
+.wopt .wot{flex:1}.wopt small{display:block;color:var(--mute);font-size:13px}
+.wrad{width:22px;height:22px;border-radius:50%;border:2px solid #9aa39d;flex:none;box-sizing:border-box}.wopt.on .wrad{border:7px solid var(--green)}
+.wchk{width:24px;height:24px;border-radius:7px;border:2px solid #9aa39d;flex:none;display:grid;place-items:center;font-size:14px;color:#fff;font-weight:900;box-sizing:border-box}.wopt.on .wchk{background:var(--green);border-color:var(--green)}
+@media(prefers-color-scheme:dark){.wopt.on,.wpk.on{background:#24382d}.wban{background:#3a321c;border-color:#5a4a20;color:#eef3ef}.wban .wt small{color:#d8c8a0}.wnein{background:#1f2723;color:#ddd}.w-ich{background:#33403a;color:#ddd}}
 
 @media(prefers-reduced-motion:reduce){.spin{animation:none}.tile .ic{transition:none}}
 
@@ -6049,25 +6111,35 @@ function nutzerHTML(){
     <input id="nup" placeholder="PIN (4–8 Ziffern)" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
     <div class="row"><button class="btn" id="nuan">Anmelden</button><button class="btn alt" id="nuneu">➕ Neu registrieren</button></div>
     <p style="margin:8px 0 0"><a href="#" data-pinvg>PIN vergessen?</a></p>`;
-  const BER=[['bew','⭐ Bewertungen'],['log','📓 Logbuch (Besuche)'],['stat','📊 Statistik'],['sicht','🔭 Sichtungen (ohne Fotos)'],['entd','🔍 Entdecker-Listen'],['doku','📄 Park-Infos (Texte, Links, Pläne)']];
-  const meineG=GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied');
-  const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
-  return `<label style="margin-top:14px">👤 Angemeldet als ${esc(ONL.user.anzeige||ONL.user.name)}</label>
-    <div class="row" style="margin-top:0"><button class="btn" data-geraet>📲 Neues Gerät verbinden</button><button class="btn alt" id="nusync">🔄 Jetzt abgleichen</button><button class="btn alt" id="nuab">Abmelden</button></div>
-    <p class="muted">Nutzer der Familie: ${NLISTE.map(esc).join(', ')||'–'}${ONL.user.admin?' · Du bist ⭐ Admin':''}</p>
-    <label>👪 Wer darf was sehen?</label>
-    <p class="muted" style="margin:0 0 6px">Standard: niemand. Einzelne Bewertungen oder Besuche kannst du dort mit «🙈 Nicht teilen» ausnehmen. Fotos werden nie geteilt.</p>
-    ${BER.map(([b,t])=>{const l=einst.frei[b]||[];return `<div class="lfr"><span>${t}</span><div class="chips" style="flex-wrap:wrap">
-      <button class="chip ${!l.length?'on':''}" data-fr="${b}" data-fv="-">Niemand</button><button class="chip ${l.includes('*')?'on':''}" data-fr="${b}" data-fv="*">Alle</button>
-      ${meineG.map(g=>`<button class="chip ${l.includes('g:'+g.id)?'on':''}" data-fr="${b}" data-fv="g:${esc(g.id)}">👥 ${esc(g.name)}</button>`).join('')}
-      ${andere.map(n=>`<button class="chip ${l.includes(tkey(n))?'on':''}" data-fr="${b}" data-fv="${esc(tkey(n))}">${esc(n)}</button>`).join('')}</div></div>`}).join('')}
-    <p class="muted">👥 = alle Mitglieder dieser Gruppe. Gruppen verwaltest du unter Einstellungen → «👥 Gruppen».</p>`;
+  // 3.09: aufgeräumt in Abschnitten (Profil, Privatsphäre, Familie, Geräte, Konto)
+  const mg=meineGruppen(),anfr=mg.filter(g=>g.rolle==='leiter').reduce((s,g)=>s+(g.anfragen||0),0),emp=freiAlleEmpf();
+  const zl=(attr,ic,bg,t,s,extra)=>`<div class="wzl" ${attr} role="button" tabindex="0"><div class="wic" style="background:${bg}">${ic}</div><div class="wt"><strong>${t}</strong>${s?`<small>${s}</small>`:''}${extra||''}</div><span class="wpf">›</span></div>`;
+  return `<div class="wsw">
+    <div class="wprof"><span class="wav gross" style="background:#fff3">${pEmoji(tkey(ONL.user.name))}</span><div style="flex:1;min-width:0"><strong>${esc(ONL.user.anzeige||ONL.user.name)}</strong>${ONL.user.admin?'<span class="wadm">⭐ Admin</span>':''}
+      <small><span class="wok"></span>Verbunden${ONLD.stand?' · abgeglichen '+datumCH(ONLD.stand.slice(0,10))+', '+new Date(ONLD.stand).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):''}</small></div>
+      <button type="button" class="wsync" id="nusync" aria-label="Jetzt abgleichen" title="Jetzt abgleichen">🔄</button></div>
+    <div class="wab">Privatsphäre</div>
+    <div class="wgrp">${zl('data-go="wer-sieht"','👁️','#d9efe2','Wer sieht was?',`${freiGeteilt()} von ${FREI_BER.length} Bereichen geteilt`,emp.length?`<div class="wpills">${emp.slice(0,4).map(v=>freiPills([v])).join('')}${emp.length>4?`<span class="wpill w-ich">+${emp.length-4}</span>`:''}</div>`:'')}
+      ${zl('data-go="wer-vorschau"','🪞','#e8f0fb','So sehen mich andere','Vorschau: was eine Person von dir sieht')}</div>
+    <div class="wab">Familie</div>
+    <div class="wgrp">${zl('data-go="familie"','👨‍👩‍👧','#fde3d6','Familie und Gruppen',`${mg.length} ${mg.length===1?'Gruppe':'Gruppen'}${anfr?` · <span class="wrotx">${anfr} ${anfr===1?'Anfrage':'Anfragen'}</span>`:''} · ${NLISTE.length} Nutzer`)}
+      ${zl('id="nuein"','📨','#fff6dc','Person einladen','Ein Link, 7 Tage gültig')}</div>
+    <div class="wab">Meine Geräte</div>
+    <div class="wgrp">${zl('data-geraet','📲','#e5ddf7','Neues Gerät verbinden','Mit Name + PIN oder QR-Code (10 Minuten gültig)')}
+      ${zl('id="onup"','⬆️','#eeeeee','Alle Zoo-Listen hochladen','Für die Familie sichtbar machen')}</div>
+    <div class="wab">Konto</div>
+    <div class="wgrp">${zl('data-pinvg','🔑','#eeeeee','PIN vergessen','Ein Admin setzt einen neuen PIN')}
+      <button type="button" class="wzl wrot" id="nuab">Abmelden</button>
+      <button type="button" class="wzl wrot" id="onx">Gerät von der Familie trennen</button></div>
+    <p class="hinweis">🔒 Fotos werden nie geteilt. Abmelden: deine Daten bleiben auf diesem Gerät.</p></div>`;
 }
 function nutzerEvents(){
   $$('[data-nw]').forEach(c=>c.onclick=()=>{$('#nun').value=c.dataset.nw;$('#nup').focus()});
   const a=$('#nuan');if(a)a.onclick=()=>anmelden($('#nun').value,$('#nup').value,false);
   const n=$('#nuneu');if(n)n.onclick=()=>anmelden($('#nun').value,$('#nup').value,true);
-  const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳ …';await syncAlles(false);einstellungen()};
+  const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳';s.disabled=true;await syncAlles(false);einstellungen()};
+  const ne=$('#nuein');if(ne)ne.onclick=einladenWahl;   // 3.09
+  $$('.wsw .wzl[role=button]').forEach(z=>z.onkeydown=ev=>{if(ev.key==='Enter')z.click()});
   const ab=$('#nuab');if(ab)ab.onclick=()=>{if(!ab.dataset.ok){ab.dataset.ok=1;ab.textContent='Sicher abmelden?';return}
     delete ONL.user;LS.set('online',ONL);sessionStorage.removeItem('zt_adminpw');GRUPPEN=[];LS.set('gruppen',[]);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
   $$('[data-fr]').forEach(c=>c.onclick=async()=>{const b=c.dataset.fr,v=c.dataset.fv;let l=[...(einst.frei[b]||[])];
@@ -6183,7 +6255,7 @@ const gruppenLink=code=>location.origin+location.pathname+'#gruppe='+code;
 function gruppenHTML(){
   if(!angemeldet())return '<p class="muted">Zuerst unter «Online und Nutzer» mit Name und PIN anmelden.</p>';
   const meine=GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied'),andere=GRUPPEN.filter(g=>!(g.rolle==='leiter'||g.rolle==='mitglied'));
-  return `<p class="muted" style="margin-top:0">In einer Gruppe seht ihr, was jedes Mitglied für die Gruppe freigibt (unter «Online und Nutzer» → «Wer darf was sehen?»). Fotos werden nie geteilt.</p>
+  return `<p class="muted" style="margin-top:0">In einer Gruppe seht ihr, was jedes Mitglied für die Gruppe freigibt (unter <a href="#wer-sieht">«Wer sieht was?»</a>). Fotos werden nie geteilt.</p>
     <label>Meine Gruppen</label><div class="list">${meine.map(g=>`<div class="card" data-gz="${esc(g.id)}"><div class="dot" style="background:#4f3a98">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div>
       <div class="s">${g.rolle==='leiter'?'Du leitest die Gruppe':'Leiter: '+esc(g.leiter||'')} · ${g.mitglieder} ${g.mitglieder===1?'Mitglied':'Mitglieder'}${g.anfragen?` · <b>${g.anfragen} ${g.anfragen===1?'Anfrage':'Anfragen'}</b>`:''}</div></div><span class="muted">›</span></div>`).join('')||'<p class="muted">Noch in keiner Gruppe.</p>'}</div>
     <div class="row"><input id="gnn" placeholder="Name der neuen Gruppe, z. B. Familie" style="flex:3 1 180px"><button class="btn" id="gnb">➕ Gruppe gründen</button></div>
@@ -9296,9 +9368,9 @@ function einstellungen(ber){
     <div class="row"><button class="btn alt" id="std">Gewichtung zurücksetzen</button></div>
     </section>
     <section data-eb="online" ${ber==="online"?"":"hidden"}>
-    ${ONLINE_SICHTBAR?`<label>🌐 Mit der Familie teilen</label>
-    <p class="muted">Bewertungen, Besuche und Zoo-Tierlisten mit der Familie teilen. Fotos bleiben auf dem Gerät.</p>
-    ${onlineAn()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
+    ${ONLINE_SICHTBAR?`${angemeldet()?'':`<label>🌐 Mit der Familie teilen</label>
+    <p class="muted">Bewertungen, Besuche und Zoo-Tierlisten mit der Familie teilen. Fotos bleiben auf dem Gerät.</p>`}
+    ${onlineAn()&&!angemeldet()?`<div class="row"><button class="btn alt" id="onlink">📲 Andere Geräte verbinden (QR)</button><button class="btn alt" id="onup">⬆️ Alle meine Zoo-Listen hochladen</button><button class="btn alt" id="onx">Trennen</button></div>`:''}
     ${onlineAn()?nutzerHTML()
       :`<div class="box" style="margin-top:10px"><b>👤 Schon ein Konto?</b><br>Mit Name und PIN anmelden, dann ist alles wie auf deinem anderen Gerät.<div class="row"><button class="btn" data-go="login">Anmelden</button></div></div>
       <label style="margin-top:14px">📲 Einrichtungs-Link einfügen</label><p class="muted" style="margin:0 0 6px">Hast du von der Familie einen Einrichtungs-Link bekommen? Hier einfügen, dann ist alles ausgefüllt.</p>
@@ -9308,7 +9380,7 @@ function einstellungen(ber){
     ${techHier()?`<details class="lfd" style="margin-top:16px"><summary>🔧 Technik (nur für die Einrichtung)</summary>
       <p class="muted">Die Daten liegen in einer kostenlosen Online-Datenbank (Supabase), geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich.</p>
       ${onlineTechHTML()}</details>`:`<p class="muted" style="margin-top:14px">🔧 Die technische Einrichtung ist ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
-    <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
+    <p class="muted" id="onst" ${angemeldet()?'hidden':''}>${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     </section>
     <section data-eb="gruppen" ${ber==="gruppen"?"":"hidden"}>${ber==='gruppen'?gruppenHTML():''}</section>
     <section data-eb="admin" ${ber==="admin"?"":"hidden"}>${ber==='admin'?adminHTML():''}</section>
@@ -9321,7 +9393,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.07 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.09 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9424,7 +9496,7 @@ const HILFE=[
  ['Daten und Teilen','users',[
   ['Wo sind meine Daten gespeichert?','Alles bleibt auf deinem Gerät. Erstelle regelmässig eine Sicherung: Einstellungen → Daten sichern.'],
   ['Wie nutze ich die App auf mehreren Geräten?','Einstellungen → Online und Nutzer: mit Name und PIN anmelden, auf jedem Gerät gleich. Dann sind Bewertungen, Besuche, Sichtungen, Favoriten und Listen überall gleich. Fotos werden nie geteilt.'],
-  ['Wer sieht meine Bewertungen?','Unter «Wer darf was sehen?» gibst du Bewertungen, Logbuch und Statistik für alle, einzelne Nutzer oder eine Gruppe frei.'],
+  ['Wer sieht meine Bewertungen?','Einstellungen → Online und Nutzer → «Wer sieht was?» (oder Mehr → Familie und Gruppen). Pro Bereich antippen und wählen: Nur ich, Ausgewählte (Gruppen, Personen) oder Alle. «So sehen mich andere» zeigt, was eine Person von dir sieht.'],
   ['Was sind Gruppen?','Einstellungen → Gruppen: Gruppe gründen und mit Code, Link oder QR-Code einladen, oder bei einer Gruppe den Beitritt anfragen. Der Leiter bestätigt.'],
   ['Zoo-Tierlisten teilen','<b>Online:</b> Änderungen sehen alle sofort. <b>Datei:</b> «zoo-tiere.json» auf GitHub hochladen. Mit «Online-Einträge in Datei übernehmen» kommen Online-Einträge in die Datei.']]],
  ['Meine Ausflüge','log',[
@@ -10868,38 +10940,60 @@ function famAuffrischen(neuZeichnen){
 }
 function familieSeite(){
   seite('familie','Familie und Gruppen');if(famNichtBereit())return;
-  const mg=meineGruppen(),anfr=mg.filter(g=>g.rolle==='leiter'&&g.anfragen>0),leite=mg.filter(g=>g.rolle==='leiter'||ONL.user.admin);
-  $('#view').innerHTML=`<div class="fam">${startCheckHTML()}
-    <div class="list">${mg.map(g=>`<div class="card" data-go="familie-g-${esc(g.id)}"><div class="dot" style="background:#f08a5d">${gEmoji(g)}</div>
-      <div style="flex:1"><div class="t">${esc(g.name)}</div><div class="s">${g.mitglieder} ${g.mitglieder===1?'Mitglied':'Mitglieder'} · ${g.rolle==='leiter'?'du leitest die Gruppe':'Leiter: '+esc(g.leiter||'')}</div></div><span class="pf">›</span></div>`).join('')
-      ||'<div class="leer">Noch keine Gruppe. Gründe eine Gruppe, z. B. «Familie», und lade dann alle mit einem Link ein.</div>'}
-    ${anfr.map(g=>`<div class="card" data-gz="${esc(g.id)}"><div class="dot" style="background:#fdf0cc">📨</div><div style="flex:1"><div class="t">Anfragen<span class="badge">${g.anfragen}</span></div><div class="s">für «${esc(g.name)}»: bitte bestätigen</div></div><span class="pf">›</span></div>`).join('')}
-    ${mg.length?`<div class="card" data-go="familie-ich"><div class="dot" style="background:#eee">🙋</div><div style="flex:1"><div class="t">Was ich teile</div><div class="s">Wählen, was deine Gruppen von dir sehen</div></div><span class="pf">›</span></div>`:''}</div>
-    <div class="row">${leite.length?'<button class="btn" id="fein">📨 Person einladen</button>':''}<button class="btn alt" id="fneu">👥 Neue Gruppe</button><button class="btn alt" data-geraet>📲 Neues Gerät verbinden</button></div>
-    <p class="hinweis">🔒 Fotos werden nie geteilt. Jede Person wählt selbst, was ihre Gruppen sehen.<br>Angemeldet als <b>${esc(ONL.user.anzeige||ONL.user.name)}</b>${ONL.user.admin?' · ⭐ Admin':''} · <a href="#" data-pinvg>PIN vergessen?</a></p></div>`;
+  const mg=meineGruppen(),leite=mg.filter(g=>g.rolle==='leiter'||ONL.user.admin);
+  // 3.09: offene Anfragen direkt oben (Namen aus den geladenen Mitgliedern)
+  const anfr=mg.filter(g=>g.rolle==='leiter').flatMap(g=>(MITGL[g.id]||[]).filter(m=>m.status==='anfrage').map(m=>({g,m})));
+  const anfrOhne=mg.filter(g=>g.rolle==='leiter'&&g.anfragen>0&&!MITGL[g.id]);
+  const zl=(attr,ic,bg,t,s,extra)=>`<div class="wzl" ${attr} role="button" tabindex="0"><div class="wic" style="background:${bg}">${ic}</div><div class="wt"><strong>${t}</strong>${s?`<small>${s}</small>`:''}${extra||''}</div><span class="wpf">›</span></div>`;
+  $('#view').innerHTML=`<div class="fam wsw">${startCheckHTML()}
+    ${anfr.map(({g,m})=>`<div class="wban"><span class="wav" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span><div class="wt"><strong>${esc(m.anzeige)}</strong><small>möchte in «${esc(g.name)}»</small></div>
+      <span class="wbk"><button type="button" class="wja" data-wan="${esc(g.id)}|${esc(m.nutzer)}|ja">✓ Aufnehmen</button><button type="button" class="wnein" data-wan="${esc(g.id)}|${esc(m.nutzer)}|nein" aria-label="Ablehnen">✕</button></span></div>`).join('')}
+    ${anfrOhne.map(g=>`<div class="wban" data-gz="${esc(g.id)}" role="button"><span class="wav" style="background:#f5c04a">📨</span><div class="wt"><strong>${g.anfragen} ${g.anfragen===1?'Anfrage':'Anfragen'}</strong><small>für «${esc(g.name)}»: bitte ansehen</small></div><span class="wpf">›</span></div>`).join('')}
+    <div class="wab">Meine Gruppen</div>
+    ${mg.length?`<div class="wgrp">${mg.map(g=>zl(`data-go="familie-g-${esc(g.id)}"`,gEmoji(g),/fam/i.test(g.name)?'#fde3d6':'#dcecf6',esc(g.name),
+      `${g.rolle==='leiter'?'du leitest':'Leiter: '+esc(g.leiter||'')} · ${g.mitglieder} ${g.mitglieder===1?'Person':'Personen'}`,gesichter(g.id))).join('')}</div>`
+      :'<div class="leer">Noch keine Gruppe. Gründe eine Gruppe, z. B. «Familie», und lade dann alle mit einem Link ein.</div>'}
+    <div class="wab">Meine Privatsphäre</div>
+    <div class="wgrp">${zl('data-go="wer-sieht"','👁️','#d9efe2','Wer sieht was?',`${freiGeteilt()} von ${FREI_BER.length} Bereichen geteilt`)}
+      ${zl('data-go="wer-vorschau"','🪞','#e8f0fb','So sehen mich andere','Vorschau pro Person')}</div>
+    ${leite.length?'<button class="btn wbreit" id="fein">📨 Person einladen</button>':''}
+    <button class="btn alt wbreit" id="fneu">👥 Neue Gruppe gründen</button>
+    <button class="btn alt wbreit" data-geraet>📲 Neues Gerät verbinden</button>
+    <p class="hinweis">Angemeldet als <strong>${esc(ONL.user.anzeige||ONL.user.name)}</strong>${ONL.user.admin?' · ⭐ Admin':''} · 🔒 Fotos werden nie geteilt · <a href="#" data-pinvg>PIN vergessen?</a></p></div>`;
   $$('[data-gz]').forEach(k=>k.onclick=()=>gruppeDialog(k.dataset.gz));
-  const e=$('#fein');if(e)e.onclick=()=>{if(leite.length===1){einladenDialog(leite[0].id);return}
-    const d=dialog(`<h3 style="margin-top:0">📨 In welche Gruppe einladen?</h3><div class="list">${leite.map(g=>`<div class="card" data-wg="${esc(g.id)}"><div class="dot" style="background:#f08a5d">${gEmoji(g)}</div><div style="flex:1"><div class="t">${esc(g.name)}</div></div></div>`).join('')}</div><div class="row"><button class="btn alt" id="wgz">Abbrechen</button></div>`);
-    d.querySelector('#wgz').onclick=()=>d.remove();d.querySelectorAll('[data-wg]').forEach(k=>k.onclick=()=>{d.remove();einladenDialog(k.dataset.wg)})};
+  $$('[data-wan]').forEach(b=>b.onclick=async()=>{const [gid,nutzer,a]=b.dataset.wan.split('|');b.disabled=true;
+    try{await rpc('zt_gruppe_aendern',{...auth(),p_gruppe:gid,p_aktion:a,p_nutzer:nutzer});delete MITGL[gid];await ichLaden();toast(a==='ja'?'✓ Aufgenommen':'Anfrage abgelehnt');
+      await mitglAlleLaden();if(location.hash==='#familie')familieSeite()}catch(x){b.disabled=false;toast(onlineFehler(x))}});
+  const e=$('#fein');if(e)e.onclick=einladenWahl;
   $('#fneu').onclick=async()=>{const n=(prompt('Name der neuen Gruppe, z. B. Familie:')||'').trim();if(!n)return;if(n.length<2){toast('Bitte einen Namen eingeben.');return}
     try{await rpc('zt_gruppe_neu',{...auth(),p_gname:n});await ichLaden();toast('✓ Gruppe gegründet');familieSeite()}catch(x){toast(onlineFehler(x))}};
+  if(mg.some(g=>!MITGL[g.id]))mitglAlleLaden().then(()=>{if(location.hash==='#familie')familieSeite()});
   famAuffrischen('#familie');
 }
 async function familieGruppe(id){
   seite('familie','Gruppe');if(famNichtBereit())return;
   const g=GRUPPEN.find(x=>x.id===id);if(!g){location.hash='familie';return}
   $('#title').textContent=g.name;
-  const zeichne=()=>{const l=(MITGL[id]||[]).filter(m=>m.status==='mitglied'),ich=tkey(ONL.user.name),leiter=g.rolle==='leiter';
-    $('#view').innerHTML=`<div class="fam"><h2>${gEmoji(g)} ${esc(g.name)}</h2>
-      <div class="list">${MITGL[id]?l.filter(m=>tkey(m.nutzer)!==ich).map(m=>{const f=famGeteilt(m.nutzer);
-        return `<div class="card" data-go="familie-p-${esc(tkey(m.nutzer))}"><div class="dot" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div><div class="s">${esc(famZahlen(f))}</div></div><span class="pf">›</span></div>`}).join('')
-        +`<div class="card" data-go="familie-ich"><div class="dot" style="background:#eee">🙋</div><div style="flex:1"><div class="t">Ich</div><div class="s">Was ich mit der Gruppe teile</div></div><span class="pf">›</span></div>`
-        :'<p class="muted"><span class="spin"></span> Lade Mitglieder …</p>'}</div>
-      <div class="row">${leiter||ONL.user.admin?`<button class="btn" data-einl="${esc(id)}">📨 Person einladen</button>`:''}<button class="btn alt" id="fgv">${leiter?'⚙️ Gruppe verwalten':'🚪 Gruppe verlassen …'}</button></div>
+  const KURZ={bew:'⭐ Bewertungen',log:'📓 Besuche',sicht:'🔭 Sichtungen',entd:'🔍 Listen',stat:'📊 Statistik',doku:'📄 Park-Infos'};
+  const zeichne=()=>{const ich=tkey(ONL.user.name),leiter=g.rolle==='leiter';
+    const l=(MITGL[id]||[]).filter(m=>m.status==='mitglied'&&tkey(m.nutzer)!==ich);
+    const kurz=n=>String(n).replace(/^Test-/,'').slice(0,8);
+    $('#view').innerHTML=`<div class="fam wsw">
+      ${MITGL[id]?(l.length?`<div class="wab" style="margin-top:4px">Das sehen die anderen von dir</div>
+      <div class="wmx"><table><tr><th></th>${l.map(m=>`<th><span class="wav" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span><br>${esc(kurz(m.anzeige))}</th>`).join('')}</tr>
+        ${FREI_BER.map(([b])=>`<tr><td>${KURZ[b]}</td>${l.map(m=>siehtVon(tkey(m.nutzer),b)?'<td class="wj" aria-label="sieht es">✓</td>':'<td class="wn" aria-label="sieht es nicht">–</td>').join('')}</tr>`).join('')}</table></div>
+      <p class="wmxh">✓ = sieht es · – = sieht es nicht · <a href="#wer-sieht">Ändern</a></p>`:'')
+      :'<p class="muted"><span class="spin"></span> Lade Mitglieder …</p>'}
+      <div class="wab">Personen</div>
+      <div class="wgrp">${l.map(m=>{const f=famGeteilt(m.nutzer);
+        return `<div class="wzl" data-go="familie-p-${esc(tkey(m.nutzer))}" role="button" tabindex="0"><span class="wav gross" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span><div class="wt"><strong>${esc(m.anzeige)}</strong><small>↘ zeigt dir: ${esc(famZahlen(f).replace('teilt noch nichts mit dir','noch nichts'))}</small></div><span class="wpf">›</span></div>`}).join('')
+        ||(MITGL[id]?'<div class="wzl"><div class="wt"><small>Noch niemand ausser dir. Lade jemanden ein.</small></div></div>':'')}</div>
+      ${leiter||ONL.user.admin?`<button class="btn wbreit" data-einl="${esc(id)}">📨 Person einladen</button>`:''}
+      <button class="btn alt wbreit" id="fgv">${leiter?'⚙️ Gruppe verwalten':'🚪 Gruppe verlassen …'}</button>
       ${leiter&&g.anfragen?`<p class="hinweis">📨 ${g.anfragen} ${g.anfragen===1?'Anfrage wartet':'Anfragen warten'}: «Gruppe verwalten» tippen.</p>`:''}</div>`;
     $('#fgv').onclick=()=>gruppeDialog(id)};
   zeichne();
-  try{MITGL[id]=await rpc('zt_gruppe_mitglieder',{...auth(),p_gruppe:id})||[];if(location.hash==='#familie-g-'+id)zeichne()}
+  try{MITGL[id]=await rpc('zt_gruppe_mitglieder',{...auth(),p_gruppe:id})||[];await mitglAlleLaden();if(location.hash==='#familie-g-'+id)zeichne()}
   catch(e){if(location.hash==='#familie-g-'+id)$('#view').innerHTML=`<p class="muted">✗ ${esc(onlineFehler(e))}</p>`}
   famAuffrischen('#familie-g-'+id);
 }
@@ -10924,6 +11018,115 @@ function familiePerson(key){
     ${inhalt()}<p class="hinweis">Du siehst nur, was ${esc(name)} freigegeben hat. Fotos werden nie geteilt.</p></div>`;
     $$('[data-ft]').forEach(b=>b.onclick=()=>{famTab=b.dataset.ft;zeichne()})};
   zeichne();famAuffrischen('#familie-p-'+key);
+}
+// ============================================================
+//   3.09: «Wer sieht was?» – eine Seite für alle Freigaben, Vorschau «So sehen mich andere»
+//   Freigabe pro Bereich: [] = nur ich, ['*'] = alle in der App, sonst Gruppen ('g:<id>') und Personen (Name klein)
+// ============================================================
+const FREI_BER=[['bew','⭐','Bewertungen','','#fff2c9'],['log','📓','Besuche (Logbuch)','','#f0e3d2'],['sicht','🔭','Sichtungen','ohne Fotos','#e5ddf7'],
+  ['entd','🔍','Entdecker-Listen','','#dff1d8'],['stat','📊','Statistik','','#dcecf6'],['doku','📄','Park-Infos','Texte, Links, Pläne','#eeeeee']];
+const freiListe=b=>einst.frei?.[b]||[];
+const freiGeteilt=()=>FREI_BER.filter(([b])=>freiListe(b).length).length;
+// Familien-Gruppe (für «Alles Familie»): Name mit «Fam», sonst die erste eigene Gruppe
+const famGruppe=()=>{const mg=meineGruppen();return mg.find(g=>/fam/i.test(g.name))||mg[0]||null};
+// Schildchen (Pills) für eine Freigabe-Liste
+function freiPills(l,max){
+  if(!l||!l.length)return '<span class="wpill w-ich">🔒 Nur ich</span>';
+  if(l.includes('*'))return '<span class="wpill w-alle">🌍 Alle in der App</span>';
+  const p=l.map(v=>{if(v.startsWith('g:')){const g=GRUPPEN.find(x=>x.id===v.slice(2));const n=g?g.name:'Gruppe';return `<span class="wpill ${/fam/i.test(n)?'w-fam':'w-grp'}">${g?gEmoji(g):'👥'} ${esc(n)}</span>`}
+    return `<span class="wpill w-per">👤 ${esc(NLISTE.find(x=>tkey(x)===v)||v)}</span>`});
+  return max&&p.length>max?p.slice(0,max).join('')+`<span class="wpill w-ich">+${p.length-max}</span>`:p.join('');
+}
+// alle verschiedenen Empfänger über alle Bereiche (für die Übersicht in den Einstellungen)
+function freiAlleEmpf(){const s=new Set();FREI_BER.forEach(([b])=>freiListe(b).forEach(v=>s.add(v)));return [...s].sort((a,b)=>(b==='*')-(a==='*')||(b.startsWith('g:'))-(a.startsWith('g:')))}
+// Sieht diese Person (Schlüssel) den Bereich b von mir?
+function siehtVon(key,b){
+  const l=freiListe(b);if(!l.length)return false;if(l.includes('*')||l.includes(key))return true;
+  return l.some(v=>v.startsWith('g:')&&(MITGL[v.slice(2)]||[]).some(m=>m.status==='mitglied'&&tkey(m.nutzer)===key));
+}
+// Mitglieder aller meiner Gruppen laden (für Namen im Auswahlblatt, Gesichter und Tabelle)
+async function mitglAlleLaden(){
+  await Promise.all(meineGruppen().filter(g=>!MITGL[g.id]).map(g=>rpc('zt_gruppe_mitglieder',{...auth(),p_gruppe:g.id}).then(r=>{MITGL[g.id]=r||[]}).catch(()=>{})));
+}
+const mitglNamen=id=>(MITGL[id]||[]).filter(m=>m.status==='mitglied'&&tkey(m.nutzer)!==tkey(ONL.user.name)).map(m=>m.anzeige);
+// Gesichter-Stapel einer Gruppe
+function gesichter(id,max){
+  const l=(MITGL[id]||[]).filter(m=>m.status==='mitglied');if(!l.length)return '';max=max||5;
+  return `<div class="wstapel">${l.slice(0,max).map(m=>`<span style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span>`).join('')}${l.length>max?`<span class="mehr">+${l.length-max}</span>`:''}</div>`;
+}
+
+// --- Seite «Wer sieht was?» ---
+function werSiehtSeite(){
+  seite('familie','Wer sieht was?');if(famNichtBereit())return;
+  const fg=famGruppe();
+  $('#view').innerHTML=`<div class="fam wsw"><p class="wlead">Du bestimmst selbst, wer was von dir sieht. Standard ist <strong>🔒 Nur ich</strong>.</p>
+    <div class="wgrp">${FREI_BER.map(([b,ic,t,u,bg])=>`<div class="wzl" data-wb="${b}" role="button" tabindex="0"><div class="wic" style="background:${bg}">${ic}</div>
+      <div class="wt"><strong>${t}</strong>${u?`<small>${u}</small>`:''}<div class="wpills">${freiPills(freiListe(b))}</div></div><span class="wpf">›</span></div>`).join('')}</div>
+    <div class="wab">Schnell für alles</div>
+    <div class="wschnell"><button class="btn alt" id="wsprivat">🔒 Alles privat</button>${fg?`<button class="btn alt" id="wsfam">${gEmoji(fg)} Alles für «${esc(fg.name)}»</button>`:''}</div>
+    <div class="wgrp" style="margin-top:14px"><div class="wzl" data-go="wer-vorschau" role="button" tabindex="0"><div class="wic" style="background:#e8f0fb">🪞</div><div class="wt"><strong>So sehen mich andere</strong><small>Vorschau: was eine Person von dir sieht</small></div><span class="wpf">›</span></div></div>
+    <p class="hinweis">🙈 Einzelne Bewertungen oder Besuche nimmst du dort mit «Nicht teilen» aus. 🔒 Fotos werden nie geteilt.</p></div>`;
+  $$('[data-wb]').forEach(z=>{z.onclick=()=>werSiehtBlatt(z.dataset.wb);z.onkeydown=e=>{if(e.key==='Enter')z.click()}});
+  const alle=async(l,txt)=>{for(const [b] of FREI_BER)await freigabeSetzen(b,l(b));toast(txt);werSiehtSeite()};
+  $('#wsprivat').onclick=e=>{const k=e.currentTarget;if(!k.dataset.ok){k.dataset.ok=1;k.textContent='Sicher alles privat?';return}alle(()=>[],'🔒 Alles ist jetzt privat')};
+  const f=$('#wsfam');if(f)f.onclick=e=>{const k=e.currentTarget;if(!k.dataset.ok){k.dataset.ok=1;k.textContent='Sicher? Alle Bereiche';return}
+    alle(b=>{const l=freiListe(b).filter(x=>x!=='*');return l.includes('g:'+fg.id)?l:[...l,'g:'+fg.id]},'Alles sichtbar für «'+fg.name+'»')};
+  if(meineGruppen().some(g=>!MITGL[g.id]))mitglAlleLaden();
+  famAuffrischen('#wer-sieht');
+}
+// Auswahlblatt für einen Bereich
+function werSiehtBlatt(b){
+  const [,ic,t]=FREI_BER.find(x=>x[0]===b);
+  let l=[...freiListe(b)],modus=!l.length?'ich':l.includes('*')?'alle':'aus';let aus=l.filter(x=>x!=='*');
+  const mg=meineGruppen(),andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
+  const d=dialog('');d.classList.add('wblatt');
+  const zeichne=()=>{d.querySelector('.dlgbox').innerHTML=`<div class="wgriff"></div><div class="wbt">${ic} Wer sieht deine ${esc(t.replace(/ \(.*\)/,''))}?</div>
+    ${[['ich','🔒','Nur ich','Niemand sonst sieht etwas'],['aus','🎯','Ausgewählte','Gruppen und Personen unten'],['alle','🌍','Alle in der App',`Alle ${NLISTE.length||''} Nutzer`.replace('  ',' ')]].map(([m,e,n,s])=>
+      `<button type="button" class="wopt ${modus===m?'on':''}" data-wm="${m}"><span class="wrad"></span><span class="wot">${e} <strong>${n}</strong><small>${s}</small></span></button>`).join('')}
+    <div class="wausw" ${modus==='aus'?'':'hidden'}>
+    ${mg.length?`<div class="wab">Gruppen</div>${mg.map(g=>{const nm=mitglNamen(g.id);const on=aus.includes('g:'+g.id);
+      return `<button type="button" class="wopt klein ${on?'on':''}" data-wv="g:${esc(g.id)}"><span class="wchk">${on?'✓':''}</span><span class="wot">${gEmoji(g)} <strong>${esc(g.name)}</strong><small>${nm.length?esc(nm.join(', ')):g.mitglieder+' Personen'}</small></span></button>`}).join('')}`:''}
+    ${andere.length?`<div class="wab">Einzelne Personen</div>${andere.map(n=>{const k=tkey(n),on=aus.includes(k);
+      return `<button type="button" class="wopt klein ${on?'on':''}" data-wv="${esc(k)}"><span class="wchk">${on?'✓':''}</span><span class="wot"><span class="wav" style="background:${pFarbe(k)}">${pEmoji(k)}</span> <strong>${esc(n)}</strong></span></button>`}).join('')}`:''}
+    </div>
+    <button class="btn" id="wfertig" style="width:100%;margin-top:12px">Fertig</button>`;
+    d.querySelectorAll('[data-wm]').forEach(o=>o.onclick=()=>{modus=o.dataset.wm;zeichne()});
+    d.querySelectorAll('[data-wv]').forEach(o=>o.onclick=()=>{const v=o.dataset.wv;aus=aus.includes(v)?aus.filter(x=>x!==v):[...aus,v];zeichne()});
+    d.querySelector('#wfertig').onclick=async e=>{e.currentTarget.disabled=true;
+      const neu=modus==='ich'?[]:modus==='alle'?['*']:aus;
+      await freigabeSetzen(b,neu);d.remove();toast('Sichtbar für: '+(neu.length?freiText(neu):'nur dich'));
+      if(location.hash==='#wer-sieht')werSiehtSeite();else route()}};
+  zeichne();
+}
+// --- Vorschau «So sehen mich andere» ---
+let wvWer='';
+async function werVorschau(){
+  seite('familie','So sehen mich andere');if(famNichtBereit())return;
+  const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
+  if(!wvWer||!andere.some(n=>tkey(n)===wvWer))wvWer=andere[0]?tkey(andere[0]):'';
+  const T=teilBlobs();const anz={bew:T['teil-bew'].length,log:T['teil-log'].length,sicht:T['teil-sicht'].length,entd:T['teil-entd'].length,stat:1,doku:(()=>{const x=T['teil-doku'];return Array.isArray(x)?x.length:x&&typeof x==='object'?Object.keys(x).length:0})()};
+  const wort={bew:['Bewertung','Bewertungen'],log:['Besuch','Besuche'],sicht:['Sichtung','Sichtungen'],entd:['Liste','Listen'],doku:['Park','Parks']};
+  const bsp={bew:T['teil-bew'].slice(0,3).map(x=>x.name+' '+de1(x.note)),log:T['teil-log'].slice(-3).reverse().map(x=>x.name+' '+datumCH(x.datum)),sicht:T['teil-sicht'].slice(-3).reverse().map(x=>x.tier),entd:T['teil-entd'].slice(0,3).map(x=>x.name),stat:[`${T['teil-stat'].besuche} Besuche · ${T['teil-stat'].parks} Parks`],doku:[]};
+  const zeichne=()=>{const name=NLISTE.find(n=>tkey(n)===wvWer)||'';
+    $('#view').innerHTML=`<div class="fam wsw">${andere.length?`<p class="wlead">Wähle eine Person. Du siehst, was sie von dir sieht.</p>
+      <div class="wpers">${andere.map(n=>{const k=tkey(n);return `<button type="button" class="wpk ${k===wvWer?'on':''}" data-wp="${esc(k)}"><span class="wav" style="background:${pFarbe(k)}">${pEmoji(k)}</span>${esc(n)}</button>`}).join('')}</div>
+      <div class="wkarte"><div class="wkk"><span class="wav gross" style="background:${pFarbe(wvWer)}">${pEmoji(wvWer)}</span><div><strong>${esc(name)}</strong><small>sieht von dir:</small></div></div>
+      ${FREI_BER.map(([b,ic,t,,bg])=>{const ja=siehtVon(wvWer,b);const n=anz[b];
+        return `<div class="wzl ${ja?'':'aus'}"><div class="wic" style="background:${ja?bg:'#eee'}">${ja?ic:'🔒'}</div><div class="wt"><strong>${t}</strong><small>${ja?(b==='stat'?esc(bsp.stat[0]):n?`${n} ${wort[b][n===1?0:1]}${bsp[b].length?' · z. B. '+esc(bsp[b].join(', ')):''}`:'nichts vorhanden'):'sieht nichts'}</small></div></div>`}).join('')}</div>`
+      :'<div class="leer">Noch keine anderen Personen in der App.</div>'}
+      <div class="row"><button class="btn" data-go="wer-sieht">👁️ Freigaben ändern</button></div>
+      <p class="hinweis">🔒 Fotos werden nie geteilt. «Nicht teilen» bei einzelnen Einträgen ist schon abgezogen.</p></div>`;
+    $$('[data-wp]').forEach(b=>b.onclick=()=>{wvWer=b.dataset.wp;zeichne()})};
+  zeichne();
+  if(meineGruppen().some(g=>!MITGL[g.id])){await mitglAlleLaden();if(location.hash==='#wer-vorschau')zeichne()}
+}
+// Person einladen: bei mehreren Gruppen zuerst wählen
+function einladenWahl(){
+  const leite=meineGruppen().filter(g=>g.rolle==='leiter'||ONL.user.admin);
+  if(!leite.length){toast('Gründe zuerst eine Gruppe, z. B. «Familie».');location.hash='familie';return}
+  if(leite.length===1){einladenDialog(leite[0].id);return}
+  const d=dialog(`<h3 style="margin-top:0">📨 In welche Gruppe einladen?</h3><div class="list">${leite.map(g=>`<div class="card" data-wg="${esc(g.id)}"><div class="dot" style="background:#fde3d6">${gEmoji(g)}</div><div style="flex:1"><div class="t">${esc(g.name)}</div></div></div>`).join('')}</div><div class="row"><button class="btn alt" id="wgz">Abbrechen</button></div>`);
+  d.querySelector('#wgz').onclick=()=>d.remove();d.querySelectorAll('[data-wg]').forEach(k=>k.onclick=()=>{d.remove();einladenDialog(k.dataset.wg)});
 }
 // «Was ich teile»: pro Bereich die Gruppen an- und abwählen
 function familieIch(){
@@ -11748,7 +11951,8 @@ function route(){
   if(h==='einl')return einladungZeigen();
   if(h.startsWith('geraet='))return geraetAusLink(location.hash.slice(8));
   if(h==='login')return loginSeite();
-  if(h==='familie-ich')return familieIch();
+  if(h==='familie-ich'||h==='wer-sieht')return werSiehtSeite();   // 3.09: eine Seite für alle Freigaben
+  if(h==='wer-vorschau')return werVorschau();
   if(h.startsWith('familie-g-'))return familieGruppe(h.slice(10));
   if(h.startsWith('familie-p-'))return familiePerson(h.slice(10));
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
