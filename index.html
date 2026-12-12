@@ -957,6 +957,8 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .ngr{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 3px #0000001a}
 .ngr>.nz,.ngr>.bzeile{border:0;box-shadow:none;border-radius:0}
 .nanz{display:inline-block;background:color-mix(in srgb,var(--sky) 13%,var(--card));color:var(--sky);font-weight:800;font-size:11.5px;border-radius:999px;padding:1px 8px;margin-top:5px}
+.nanz{cursor:pointer}.nanz i{font-style:normal;display:inline-block;transition:transform .15s}.nanz.auf i{transform:rotate(180deg)}
+.nmehr[hidden]{display:none}
 .nmehr{border-top:1px solid var(--line);padding:6px 12px 8px;font-size:13px}
 .nmehr .k{font-weight:800;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 2px}
 .nmehr a{display:flex;gap:10px;justify-content:space-between;align-items:baseline;color:var(--sky);text-decoration:none;padding:7px 0;border-bottom:1px dashed var(--line)}.nmehr a:last-child{border:0}
@@ -10362,9 +10364,13 @@ function newsGruppieren(l){
   return aus;
 }
 // Weitere Berichte unter einer Meldung (Links), und die kleine Zahl «📰 3 Berichte»
-function mehrAnz(i){return i.mehr?.length?`<span class="nanz">📰 ${i.mehr.length+1} Berichte</span>`:''}
+function mehrAnz(i){return i.mehr?.length?`<span class="nanz" role="button" tabindex="0" aria-expanded="false">📰 ${i.mehr.length+1} Berichte <i>▾</i></span>`:''}
 function mehrLinks(i){if(!i.mehr?.length)return '';
-  return `<div class="nmehr"><div class="k">Auch berichtet</div>${i.mehr.slice(0,6).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc([m.quelle,nTitel(m)].filter(Boolean).join(': '))}</b><span>${esc(newsWann(m))} ›</span></a>`).join('')}</div>`}
+  return `<div class="nmehr" hidden><div class="k">Auch berichtet</div>${i.mehr.slice(0,6).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc([m.quelle,nTitel(m)].filter(Boolean).join(': '))}</b><span>${esc(newsWann(m))} ›</span></a>`).join('')}</div>`}
+// Antippen von «📰 3 Berichte»: weitere Berichte auf- und zuklappen (öffnet nicht den Artikel)
+document.addEventListener('click',e=>{const b=e.target.closest?.('.nanz');if(!b)return;
+  e.preventDefault();e.stopPropagation();const m=b.closest('.ngr')?.querySelector('.nmehr');if(!m)return;
+  m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));b.classList.toggle('auf',!m.hidden)},true);
 const mitMehr=(i,html)=>i.mehr?.length?`<div class="ngr">${html}${mehrLinks(i)}</div>`:html;
 // Startseite: Karussell «Neu in der Umgebung»
 function newsStartHtml(){
