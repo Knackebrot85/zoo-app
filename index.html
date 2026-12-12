@@ -466,6 +466,26 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 .wsync{background:#fff2;border:0;border-radius:14px;width:46px;height:46px;font-size:22px;cursor:pointer;flex:none}
 .wav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:17px;flex:none;vertical-align:middle}
 .wav.gross{width:46px;height:46px;border-radius:14px;font-size:26px}
+/* 3.17: Profilbild */
+.pbild{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+:is(span,div):has(>img.pbild){border-radius:50%!important;overflow:hidden;padding:0!important}
+.wpbild{position:relative;width:68px;height:68px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-size:36px;flex:none;cursor:pointer;box-shadow:0 0 0 3px #fff8}
+.wpbild>.pbild{border-radius:50%}
+.wpstift{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:#f5c04a;display:grid;place-items:center;font-size:13px;border:2px solid #2f7d63}
+.pbvor{width:112px;height:112px;border-radius:50%;margin:0 auto 14px;overflow:hidden;display:grid;place-items:center;font-size:58px;box-shadow:0 0 0 4px #e6efe9}
+.pbk{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#f2f6f1;border-radius:14px;padding:12px 14px;margin-bottom:9px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:60px}
+.pbk:active{background:#e3ece2}.pbk strong{display:block;font-size:16.5px}.pbk small{display:block;color:var(--mute);font-size:13px}
+.pbi{font-size:26px;width:34px;text-align:center}
+.pbweg{display:block;width:100%;background:none;border:0;color:#b3261e;font:inherit;font-weight:700;padding:10px;cursor:pointer}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-bottom:8px}
+.pbz{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px;font:inherit;font-size:12.5px;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pbz img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#eef3ee}
+.pbz.on{border-color:#1f5f4a;background:#e9f3ee}
+.pbmehr{grid-column:1/-1}
+.pbcrop{position:relative;width:280px;height:280px;max-width:100%;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:none}
+.pbcrop canvas{width:100%;height:100%;display:block;cursor:grab}
+.pbring{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 400px rgba(0,0,0,.55);border:2px solid #fff}
+.pbzoom{display:flex;align-items:center;gap:10px;margin:14px 6px 6px}.pbzoom input{flex:1}
 .wstapel{display:flex;margin-top:6px}.wstapel span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;border:2px solid var(--card);margin-left:-8px}.wstapel span:first-child{margin-left:0}
 .wstapel .mehr{background:#ececec;color:#555;font-size:12px;font-weight:800}
 .wban{display:flex;align-items:center;gap:10px;background:#fff6dc;border:1px solid #f1d98f;border-radius:16px;padding:10px 12px;margin:6px 0 10px;color:#1d2a24}
@@ -5927,7 +5947,7 @@ language plpgsql security definer set search_path = public as $$
 #variable_conflict use_column
 declare n text := zt_pruefe(pw, p_name, p_pin);
 begin
-  if p_bereich not in ('bew', 'log', 'stat', 'sicht', 'entd', 'doku') then raise exception 'Unbekannter Bereich'; end if;
+  if p_bereich not in ('bew', 'log', 'stat', 'sicht', 'entd', 'doku', 'profil') then raise exception 'Unbekannter Bereich'; end if;
   insert into zt_freigabe (nutzer, bereich, empfaenger) values (n, p_bereich, coalesce(p_empfaenger, '[]'::jsonb))
   on conflict (nutzer, bereich) do update set empfaenger = excluded.empfaenger;
 end $$;
@@ -6273,7 +6293,8 @@ const EINST_GERAET=['darst','kachel','gkey','appIcon','frei','v'];
 const einstTeil=()=>Object.fromEntries(Object.entries(einst).filter(([k])=>!EINST_GERAET.includes(k)));
 function einstSetzen(v){if(!v||typeof v!=='object'||Array.isArray(v))return;Object.entries(v).forEach(([k,w])=>{if(!EINST_GERAET.includes(k))einst[k]=w});LS.set('einst',einst);try{darstellung();leisteZeichnen()}catch(e){}}
 const SYNC={einst:[()=>einstTeil(),v=>einstSetzen(v)],favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
-  wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v],geloescht:[()=>geloescht,v=>geloescht=v]};
+  wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v],geloescht:[()=>geloescht,v=>geloescht=v],
+  profilbild:[()=>PBILD,v=>{PBILD=pbGueltig(v);LS.set('profilbild',PBILD)}]};   // 3.17
 const hashJ=o=>{const s=JSON.stringify(o??null);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+':'+h};
 let SST=LS.get('syncstand',{hash:{},stand:{}});
 // Zwei Stände zusammenführen (wenn auf zwei Geräten gleichzeitig geändert wurde): nichts geht verloren
@@ -6298,7 +6319,7 @@ function teilBlobs(){
   const pn=id=>(finde(id)||parks[id])?.name||'';
   const tsi=sicht.filter(v=>v.tier&&v.fam!==false).slice(-500).map(v=>({tier:v.tier,gruppe:v.gruppe||'',datum:v.datum||'',zeit:v.zeit||'',ort:pn(v.park)||v.ort||'',wetter:v.wetter||'',notiz:(v.notiz||'').slice(0,200)}));
   const te=listen.map(l=>({name:l.name||'Liste',art:l.art,tiere:(l.tiere||[]).map(t=>({n:t.n,ok:!!t.ok,wo:t.woName||'',am:t.am||''}))}));
-  return {'teil-bew':tb,'teil-log':tl,'teil-stat':ts,'teil-sicht':tsi,'teil-entd':te,'teil-doku':eaTeilDoku()};
+  return {'teil-bew':tb,'teil-log':tl,'teil-stat':ts,'teil-sicht':tsi,'teil-entd':te,'teil-doku':eaTeilDoku(),'teil-profil':pbGueltig(PBILD)};
 }
 async function syncPull(){
   const rows=await rpc('zt_daten_laden',auth())||[];let neu=false;
@@ -6312,6 +6333,7 @@ async function syncPull(){
 async function syncPush(){
   let n=0;
   if(einst.frei&&einst.frei.doku===undefined){try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:'doku',p_empfaenger:['*']});einst.frei.doku=['*'];spar()}catch(e){}}   // 2.89
+  if(einst.frei&&einst.frei.profil===undefined)await pbFreiStart();   // 3.17
   const alle=[...Object.entries(SYNC).map(([k,[get]])=>[k,get()]),...Object.entries(teilBlobs())];
   for(const [k,v] of alle){const h=hashJ(v);if(h===SST.hash[k])continue;
     const t=await rpc('zt_daten_speichern',{...auth(),p_schluessel:k,p_daten:v});SST.hash[k]=h;if(SYNC[k])SST.stand[k]=t;n++}
@@ -6348,7 +6370,10 @@ async function anmelden(name,pin,neu){
 }
 async function freigabeSetzen(bereich,liste){
   einst.frei[bereich]=liste;spar();
-  try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:bereich,p_empfaenger:liste});await syncPush()}catch(e){toast('Freigabe: '+onlineFehler(e))}
+  try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:bereich,p_empfaenger:liste});await syncPush();return true}
+  catch(e){const sql=bereich==='profil'&&/Unbekannter Bereich/.test(String(e?.message||e));
+    if(sql){delete einst.frei.profil;pbFreiVersucht=false;spar()}   // 3.17: später nochmals versuchen
+    toast(sql?'Für das Profilbild fehlt in Supabase noch der SQL-Befehl 3.17.':'Freigabe: '+onlineFehler(e));return false}
 }
 function freiText(l){return !l||!l.length?'niemand':l.includes('*')?'alle':l.map(n=>n.startsWith('g:')?'👥 '+gName(n.slice(2)):NLISTE.find(x=>tkey(x)===n)||n).join(', ')}
 // Bereich «Nutzer» in den Einstellungen
@@ -6365,7 +6390,7 @@ function nutzerHTML(){
   const mg=meineGruppen(),anfr=mg.filter(g=>g.rolle==='leiter').reduce((s,g)=>s+(g.anfragen||0),0),emp=freiAlleEmpf();
   const zl=(attr,ic,bg,t,s,extra)=>`<div class="wzl" ${attr} role="button" tabindex="0"><div class="wic" style="background:${bg}">${ic}</div><div class="wt"><strong>${t}</strong>${s?`<small>${s}</small>`:''}${extra||''}</div><span class="wpf">›</span></div>`;
   return `<div class="wsw">
-    <div class="wprof"><span class="wav gross" style="background:#fff3">${pEmoji(tkey(ONL.user.name))}</span><div style="flex:1;min-width:0"><strong>${esc(ONL.user.anzeige||ONL.user.name)}</strong>${ONL.user.admin?'<span class="wadm">⭐ Admin</span>':''}
+    <div class="wprof"><button type="button" class="wpbild" id="nupb" aria-label="Profilbild ändern" title="Profilbild ändern" style="background:${PBILD?'#fff':'#fff3'}">${pEmoji(tkey(ONL.user.name))}<span class="wpstift">✏️</span></button><div style="flex:1;min-width:0"><strong>${esc(ONL.user.anzeige||ONL.user.name)}</strong>${ONL.user.admin?'<span class="wadm">⭐ Admin</span>':''}
       <small><span class="wok"></span>Verbunden${ONLD.stand?' · abgeglichen '+datumCH(ONLD.stand.slice(0,10))+', '+new Date(ONLD.stand).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):''}</small></div>
       <button type="button" class="wsync" id="nusync" aria-label="Jetzt abgleichen" title="Jetzt abgleichen">🔄</button></div>
     <div class="wab">Privatsphäre</div>
@@ -6389,6 +6414,7 @@ function nutzerEvents(){
   const n=$('#nuneu');if(n)n.onclick=()=>anmelden($('#nun').value,$('#nup').value,true);
   const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳';s.disabled=true;await syncAlles(false);einstellungen()};
   const ne=$('#nuein');if(ne)ne.onclick=einladenWahl;   // 3.09
+  const pb=$('#nupb');if(pb)pb.onclick=profilbildBlatt;   // 3.17
   $$('.wsw .wzl[role=button]').forEach(z=>z.onkeydown=ev=>{if(ev.key==='Enter')z.click()});
   const ab=$('#nuab');if(ab)ab.onclick=()=>{if(!ab.dataset.ok){ab.dataset.ok=1;ab.textContent='Sicher abmelden?';return}
     delete ONL.user;LS.set('online',ONL);sessionStorage.removeItem('zt_adminpw');GRUPPEN=[];LS.set('gruppen',[]);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
@@ -9646,7 +9672,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.15 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.17 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -11261,9 +11287,124 @@ const MITGL={};   // Mitglieder pro Gruppe (nur im Speicher)
 const meineGruppen=()=>GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied');
 const gEmoji=g=>/fam/i.test(g.name)?'🏠':/schwimm/i.test(g.name)?'🏊':/freund/i.test(g.name)?'🤝':'👥';
 const P_EMOJI=['🦊','🐻','🐼','🦁','🐯','🐨','🐸','🐧','🦉','🐢','🦒','🐘'];
-const pEmoji=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return P_EMOJI[h%P_EMOJI.length]};
+const pEmojiStd=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return P_EMOJI[h%P_EMOJI.length]};
+// 3.17: Profilbild statt Emoji, wenn gewählt (eigenes) oder freigegeben (Familie)
+const pEmoji=n=>{const p=pbVon(n);return p?pbImg(p,pEmojiStd(n)):pEmojiStd(n)};
 const P_FARBE=['#f08a5d','#9b7bd0','#3f8a4b','#4e95bb','#e5934a','#c2405a','#3aa0a0','#b88a5a'];
 const pFarbe=n=>{let h=0;for(const c of String(n))h=(h*17+c.charCodeAt(0))>>>0;return P_FARBE[h%P_FARBE.length]};
+// ============================================================
+//   3.17: Profilbild – Tierbild aus der App oder eigenes Foto (Kamera / Album)
+//   Gespeichert: LS 'profilbild' = {typ:'tier',n:'Luchs',st:'T'} oder {typ:'foto',d:'data:image/jpeg;base64,…'} (256 × 256 Pixel)
+//   Angemeldet: geht mit dem Konto auf alle eigenen Geräte (Schlüssel 'profilbild') und als 'teil-profil' an die Freigabe «Profilbild»
+// ============================================================
+let PBILD=LS.get('profilbild',null);
+const PB_STILE=['T','R','N','H','K'];
+const PB_BELIEBT=['Luchs','Tiger','Roter Panda','Erdmännchen','Königspinguin','Giraffe','Eisbär','Flamingo','Schneeleopard','Braunbär','Rotfuchs','Elefant','Löwe','Koala','Otter','Steinbock','Uhu','Wolf','Zebra','Gorilla','Seehund','Waschbär','Eichhörnchen','Igel'];
+// Prüft ein Profilbild (auch von anderen), damit nichts Fremdes in die Seite kommt
+function pbGueltig(p){
+  if(!p||typeof p!=='object')return null;
+  if(p.typ==='tier'&&typeof p.n==='string'&&PB_STILE.includes(p.st)&&tbSlug(p.n))return {typ:'tier',n:p.n.slice(0,80),st:p.st};
+  if(p.typ==='foto'&&typeof p.d==='string'&&p.d.length<120000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.d))return {typ:'foto',d:p.d};
+  return null;
+}
+const pbSrc=p=>{p=pbGueltig(p);if(!p)return '';return p.typ==='foto'?p.d:`tierbilder/${p.st}/${tbSlug(p.n)}.webp`};
+// Profilbild einer Person (Schlüssel = Name klein): eigenes oder von der Familie freigegebenes
+function pbVon(key){
+  if(angemeldet()&&tkey(key)===tkey(ONL.user.name))return pbGueltig(PBILD);
+  const r=(FAMD.rows||[]).find(x=>x.bereich==='profil'&&tkey(x.nutzer)===tkey(key));
+  return r?pbGueltig(r.daten):null;
+}
+const pbImg=(p,alt)=>`<img class="pbild" src="${esc(pbSrc(p))}" alt="${esc(alt||'')}" onerror="this.outerHTML='${alt||'🙂'}'">`;
+function pbSetzen(p){
+  PBILD=pbGueltig(p);LS.set('profilbild',PBILD);
+  if(angemeldet()){if(einst.frei&&einst.frei.profil===undefined)pbFreiStart();famSpaeter()}
+}
+// Neuer Bereich «Profilbild»: startet mit «Alle in der App» (Roman 12.12.2026)
+let pbFreiVersucht=false;
+async function pbFreiStart(){
+  if(pbFreiVersucht||!angemeldet()||!einst.frei||einst.frei.profil!==undefined)return;pbFreiVersucht=true;
+  try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:'profil',p_empfaenger:['*']});einst.frei.profil=['*'];LS.set('einst',einst)}catch(e){}
+}
+// Auswahlblatt: Tierbild / Foto aufnehmen / Album / Entfernen
+function profilbildBlatt(){
+  const d=dialog('');d.classList.add('wblatt','pbblatt');
+  const p=pbGueltig(PBILD),k=tkey(ONL.user?.name||'');
+  d.querySelector('.dlgbox').innerHTML=`<div class="wgriff"></div><div class="wbt" style="text-align:center">Profilbild</div>
+    <div class="pbvor" style="background:${pFarbe(k)}">${p?pbImg(p,pEmojiStd(k)):`<span>${pEmojiStd(k)}</span>`}</div>
+    <button type="button" class="pbk" id="pbtier"><span class="pbi">🐾</span><span><strong>Tierbild wählen</strong><small>Aus den Tierbildern der App</small></span></button>
+    <button type="button" class="pbk" id="pbkam"><span class="pbi">📷</span><span><strong>Foto aufnehmen</strong><small>Die Kamera öffnet sich</small></span></button>
+    <button type="button" class="pbk" id="pbalb"><span class="pbi">🖼️</span><span><strong>Aus dem Album wählen</strong><small>Ein Foto vom Handy oder PC</small></span></button>
+    ${p?`<button type="button" class="pbweg" id="pbweg">Bild entfernen (wieder ${pEmojiStd(k)})</button>`:''}
+    <p class="hinweis" style="text-align:center;margin-top:10px">🔒 Gespeichert wird nur ein kleines Bild. Wer es sieht, bestimmst du in «Wer sieht was?».</p>`;
+  d.querySelector('#pbtier').onclick=()=>{d.remove();profilbildTier()};
+  d.querySelector('#pbkam').onclick=()=>{d.remove();pbDatei(true)};
+  d.querySelector('#pbalb').onclick=()=>{d.remove();pbDatei(false)};
+  const w=d.querySelector('#pbweg');if(w)w.onclick=()=>{pbSetzen(null);d.remove();toast('Profilbild entfernt');einstellungen()};
+}
+// Tierbild wählen: Suche, Bildstil, Raster
+function profilbildTier(){
+  const d=dialog('');d.classList.add('wblatt','pbblatt');
+  let st=PB_STILE.includes(PBILD?.st)?PBILD.st:ersatzStil(appStil()||'T','x');if(!PB_STILE.includes(st))st='T';
+  let q='',max=60;
+  const alle=()=>{const s=new Set(),l=[];TIERDATEN.forEach(t=>{if(t.eigen||s.has(t.n))return;s.add(t.n);if(tbHat(st,tbSlug(t.n)))l.push(t.n)});return l};
+  const zeichne=()=>{
+    let l=alle();const qn=tippNorm(q.trim());
+    if(qn)l=l.filter(n=>tippNorm(n).includes(qn)).sort((a,b)=>tippNorm(a).indexOf(qn)-tippNorm(b).indexOf(qn)||a.localeCompare(b,'de'));
+    else{const b=PB_BELIEBT.filter(n=>l.includes(n));l=[...b,...l.filter(n=>!b.includes(n)).sort((a,c)=>a.localeCompare(c,'de'))]}
+    const gew=PBILD?.typ==='tier'&&PBILD.st===st?PBILD.n:'';
+    d.querySelector('#pbgrid').innerHTML=l.length?l.slice(0,max).map(n=>`<button type="button" class="pbz ${n===gew?'on':''}" data-pbn="${esc(n)}"><img src="tierbilder/${st}/${tbSlug(n)}.webp" alt="" loading="lazy"><span>${esc(n)}${n===gew?' ✓':''}</span></button>`).join('')
+      +(l.length>max?`<button type="button" class="btn alt pbmehr" id="pbmehr">Weitere zeigen (${l.length-max})</button>`:'')
+      :'<p class="muted" style="grid-column:1/-1;text-align:center">Kein Tierbild gefunden.</p>';
+    d.querySelector('#pbinfo').textContent=qn?`${l.length} Treffer`:'Oben: beliebte Tiere · Die Suche findet alle';
+    d.querySelectorAll('[data-pbn]').forEach(b=>b.onclick=()=>{pbSetzen({typ:'tier',n:b.dataset.pbn,st});d.remove();toast('✓ Profilbild: '+b.dataset.pbn);einstellungen()});
+    const m=d.querySelector('#pbmehr');if(m)m.onclick=()=>{max+=60;zeichne()};
+    d.querySelectorAll('[data-pbs]').forEach(c=>c.classList.toggle('on',c.dataset.pbs===st));
+  };
+  d.querySelector('.dlgbox').innerHTML=`<div class="wgriff"></div><div class="wbt">🐾 Tierbild wählen</div>
+    <input id="pbq" type="search" placeholder="🔍 Tier suchen, z. B. Luchs" autocomplete="off" style="width:100%;box-sizing:border-box">
+    <div class="chips" style="flex-wrap:wrap;margin:10px 0">${PB_STILE.filter(s=>tbAnz(s)||!TBL).map(s=>`<button type="button" class="chip" data-pbs="${s}">${TBSTIL[s]}</button>`).join('')}</div>
+    <div class="pbgrid" id="pbgrid"></div><p class="muted" id="pbinfo" style="text-align:center;font-size:13px"></p>
+    <button class="btn alt" id="pbzur" style="width:100%">Abbrechen</button>`;
+  d.querySelector('#pbq').oninput=e=>{q=e.target.value;max=60;zeichne()};
+  d.querySelectorAll('[data-pbs]').forEach(c=>c.onclick=()=>{st=c.dataset.pbs;max=60;zeichne()});
+  d.querySelector('#pbzur').onclick=()=>d.remove();
+  zeichne();
+}
+// Foto aufnehmen (Kamera) oder aus dem Album wählen, danach zuschneiden
+function pbDatei(kamera){
+  const i=document.createElement('input');i.type='file';i.accept='image/*';if(kamera)i.setAttribute('capture','user');
+  i.onchange=async()=>{const f=i.files[0];if(!f)return;
+    try{const img=new Image();img.src=URL.createObjectURL(f);await img.decode();pbZuschneiden(img)}
+    catch(e){toast('Das Bild konnte nicht gelesen werden.')}};
+  i.click();
+}
+// Zuschneiden: runder Ausschnitt, mit dem Finger verschieben, mit dem Regler zoomen
+function pbZuschneiden(img){
+  const d=dialog('');d.classList.add('wblatt','pbblatt');
+  const G=280;   // Grösse der Vorschau in Pixel
+  const basis=G/Math.min(img.width,img.height);   // so füllt das Bild den Kreis
+  let z=1,x=0,y=0;   // Zoom und Verschiebung (Mitte)
+  d.querySelector('.dlgbox').innerHTML=`<div class="wgriff"></div><div class="wbt">✂️ Ausschnitt wählen</div>
+    <div class="pbcrop"><canvas width="${G*2}" height="${G*2}"></canvas><div class="pbring"></div></div>
+    <div class="pbzoom"><span>➖</span><input type="range" id="pbz" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>➕</span></div>
+    <p class="muted" style="text-align:center;font-size:13px;margin:0 0 12px">Mit dem Finger verschieben, mit dem Regler zoomen</p>
+    <button class="btn" id="pbok" style="width:100%">✓ Übernehmen</button><button class="btn alt" id="pbab" style="width:100%;margin-top:8px">Abbrechen</button>`;
+  const cv=d.querySelector('canvas'),c=cv.getContext('2d');
+  // Verschiebung begrenzen, damit der Kreis immer ganz gefüllt ist
+  const grenze=()=>{const s=basis*z,mx=Math.max(0,(img.width*s-G)/2),my=Math.max(0,(img.height*s-G)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))};
+  const male=(ctx,gr)=>{const f=gr/G,s=basis*z*f,w=img.width*s,h=img.height*s;ctx.fillStyle='#fff';ctx.fillRect(0,0,gr,gr);ctx.drawImage(img,gr/2-w/2+x*f,gr/2-h/2+y*f,w,h)};
+  const zeig=()=>{grenze();male(c,G*2)};
+  let zug=null;
+  cv.onpointerdown=e=>{zug={px:e.clientX,py:e.clientY,x,y};cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!zug)return;const r=G/cv.getBoundingClientRect().width;x=zug.x+(e.clientX-zug.px)*r;y=zug.y+(e.clientY-zug.py)*r;zeig()};
+  cv.onpointerup=cv.onpointercancel=()=>zug=null;
+  cv.onwheel=e=>{e.preventDefault();z=Math.max(1,Math.min(4,z*(e.deltaY<0?1.08:1/1.08)));d.querySelector('#pbz').value=z;zeig()};
+  d.querySelector('#pbz').oninput=e=>{z=+e.target.value;zeig()};
+  d.querySelector('#pbab').onclick=()=>d.remove();
+  d.querySelector('#pbok').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=256;male(o.getContext('2d'),256);
+    pbSetzen({typ:'foto',d:o.toDataURL('image/jpeg',.82)});d.remove();toast('✓ Profilbild gespeichert');einstellungen()};
+  zeig();
+}
 // was eine Person mit mir teilt (aus den geladenen Freigaben)
 function famGeteilt(key){
   const rows=(FAMD.rows||[]).filter(r=>tkey(r.nutzer)===tkey(key));const o={};
@@ -11323,7 +11464,7 @@ async function familieGruppe(id){
   seite('familie','Gruppe');if(famNichtBereit())return;
   const g=GRUPPEN.find(x=>x.id===id);if(!g){location.hash='familie';return}
   $('#title').textContent=g.name;
-  const KURZ={bew:'⭐ Bewertungen',log:'📓 Besuche',sicht:'🔭 Sichtungen',entd:'🔍 Listen',stat:'📊 Statistik',doku:'📄 Park-Infos'};
+  const KURZ={bew:'⭐ Bewertungen',log:'📓 Besuche',sicht:'🔭 Sichtungen',entd:'🔍 Listen',stat:'📊 Statistik',doku:'📄 Park-Infos',profil:'🖼️ Profilbild'};
   const zeichne=()=>{const ich=tkey(ONL.user.name),leiter=g.rolle==='leiter';
     const l=(MITGL[id]||[]).filter(m=>m.status==='mitglied'&&tkey(m.nutzer)!==ich);
     const kurz=n=>String(n).replace(/^Test-/,'').slice(0,8);
@@ -11373,7 +11514,7 @@ function familiePerson(key){
 //   Freigabe pro Bereich: [] = nur ich, ['*'] = alle in der App, sonst Gruppen ('g:<id>') und Personen (Name klein)
 // ============================================================
 const FREI_BER=[['bew','⭐','Bewertungen','','#fff2c9'],['log','📓','Besuche (Logbuch)','','#f0e3d2'],['sicht','🔭','Sichtungen','ohne Fotos','#e5ddf7'],
-  ['entd','🔍','Entdecker-Listen','','#dff1d8'],['stat','📊','Statistik','','#dcecf6'],['doku','📄','Park-Infos','Texte, Links, Pläne','#eeeeee']];
+  ['entd','🔍','Entdecker-Listen','','#dff1d8'],['stat','📊','Statistik','','#dcecf6'],['doku','📄','Park-Infos','Texte, Links, Pläne','#eeeeee'],['profil','🖼️','Profilbild','Tierbild oder Foto','#fde3d6']];
 const freiListe=b=>einst.frei?.[b]||[];
 const freiGeteilt=()=>FREI_BER.filter(([b])=>freiListe(b).length).length;
 // Familien-Gruppe (für «Alles Familie»): Name mit «Fam», sonst die erste eigene Gruppe
@@ -11443,7 +11584,7 @@ function werSiehtBlatt(b){
     d.querySelectorAll('[data-wv]').forEach(o=>o.onclick=()=>{const v=o.dataset.wv;aus=aus.includes(v)?aus.filter(x=>x!==v):[...aus,v];zeichne()});
     d.querySelector('#wfertig').onclick=async e=>{e.currentTarget.disabled=true;
       const neu=modus==='ich'?[]:modus==='alle'?['*']:aus;
-      await freigabeSetzen(b,neu);d.remove();toast('Sichtbar für: '+(neu.length?freiText(neu):'nur dich'));
+      const ok=await freigabeSetzen(b,neu);d.remove();if(ok)toast('Sichtbar für: '+(neu.length?freiText(neu):'nur dich'));
       if(location.hash==='#wer-sieht')werSiehtSeite();else route()}};
   zeichne();
 }
@@ -11453,9 +11594,9 @@ async function werVorschau(){
   seite('familie','So sehen mich andere');if(famNichtBereit())return;
   const andere=NLISTE.filter(n=>tkey(n)!==tkey(ONL.user.name));
   if(!wvWer||!andere.some(n=>tkey(n)===wvWer))wvWer=andere[0]?tkey(andere[0]):'';
-  const T=teilBlobs();const anz={bew:T['teil-bew'].length,log:T['teil-log'].length,sicht:T['teil-sicht'].length,entd:T['teil-entd'].length,stat:1,doku:(()=>{const x=T['teil-doku'];return Array.isArray(x)?x.length:x&&typeof x==='object'?Object.keys(x).length:0})()};
-  const wort={bew:['Bewertung','Bewertungen'],log:['Besuch','Besuche'],sicht:['Sichtung','Sichtungen'],entd:['Liste','Listen'],doku:['Park','Parks']};
-  const bsp={bew:T['teil-bew'].slice(0,3).map(x=>x.name+' '+de1(x.note)),log:T['teil-log'].slice(-3).reverse().map(x=>x.name+' '+datumCH(x.datum)),sicht:T['teil-sicht'].slice(-3).reverse().map(x=>x.tier),entd:T['teil-entd'].slice(0,3).map(x=>x.name),stat:[`${T['teil-stat'].besuche} Besuche · ${T['teil-stat'].parks} Parks`],doku:[]};
+  const T=teilBlobs();const anz={bew:T['teil-bew'].length,log:T['teil-log'].length,sicht:T['teil-sicht'].length,entd:T['teil-entd'].length,stat:1,profil:T['teil-profil']?1:0,doku:(()=>{const x=T['teil-doku'];return Array.isArray(x)?x.length:x&&typeof x==='object'?Object.keys(x).length:0})()};
+  const wort={bew:['Bewertung','Bewertungen'],log:['Besuch','Besuche'],sicht:['Sichtung','Sichtungen'],entd:['Liste','Listen'],doku:['Park','Parks'],profil:['Bild','Bild']};
+  const bsp={bew:T['teil-bew'].slice(0,3).map(x=>x.name+' '+de1(x.note)),log:T['teil-log'].slice(-3).reverse().map(x=>x.name+' '+datumCH(x.datum)),sicht:T['teil-sicht'].slice(-3).reverse().map(x=>x.tier),entd:T['teil-entd'].slice(0,3).map(x=>x.name),stat:[`${T['teil-stat'].besuche} Besuche · ${T['teil-stat'].parks} Parks`],doku:[],profil:[]};
   const zeichne=()=>{const name=NLISTE.find(n=>tkey(n)===wvWer)||'';
     $('#view').innerHTML=`<div class="fam wsw">${andere.length?`<p class="wlead">Wähle eine Person. Du siehst, was sie von dir sieht.</p>
       <div class="wpers">${andere.map(n=>{const k=tkey(n);return `<button type="button" class="wpk ${k===wvWer?'on':''}" data-wp="${esc(k)}"><span class="wav" style="background:${pFarbe(k)}">${pEmoji(k)}</span>${esc(n)}</button>`}).join('')}</div>
