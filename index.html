@@ -953,6 +953,27 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .saeulen i.o{background:var(--line)}
 .saeulen b{font-size:11px;color:var(--ink)}
 .nbaby{width:250px;border-color:#f3b6cc}
+/* 2.98: Tierbabys im neuen Look */
+.bsub{margin:-4px 0 10px;font-size:13px;color:var(--mute)}
+.bkarte{width:236px;border:0;border-radius:20px;box-shadow:0 1px 3px #0000001a,0 6px 18px #0000000f}
+.bkb{height:150px;position:relative;display:grid;place-items:center;font-size:54px;overflow:hidden;background:linear-gradient(160deg,#fbd3e1,#f293b8)}
+.bkb>img,.bbi>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.bkb>.em,.bbi>.em{position:relative}
+.bkb:after{content:"";position:absolute;inset:auto 0 0 0;height:64px;background:linear-gradient(transparent,#0000008c);pointer-events:none}
+.bkm{position:absolute;z-index:1;top:10px;left:10px;background:#fffffff2;color:#1d2a24;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 9px}
+.bneu{position:absolute;z-index:1;top:10px;right:10px;background:#e0563b;color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 8px}
+.bkw{position:absolute;z-index:1;bottom:9px;left:12px;right:12px;color:#fff;font-size:12.5px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkarte .tx b{-webkit-line-clamp:2;min-height:2.6em}
+.bpark{display:flex!important;gap:6px;align-items:center;font-size:13px;color:var(--green)!important;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpark i{flex:none;width:7px;height:7px;border-radius:50%;background:#d9638f}
+.bhero{background:linear-gradient(135deg,#fde3ec,#f7c3d6);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;margin:0 0 12px;color:#3a1726}
+.bhero .ic{font-size:34px}.bhero b{font-size:19px;display:block}.bhero span{font-size:13px;color:#7b3352}
+.bgrp{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 4px 0}
+.bzeile{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:18px;padding:10px;text-decoration:none;color:inherit;box-shadow:0 1px 3px #0000001a}
+.bbi{flex:none;width:88px;height:88px;border-radius:14px;position:relative;overflow:hidden;display:grid;place-items:center;font-size:38px;background:linear-gradient(160deg,#fbd3e1,#f293b8)}
+.bkm2{position:absolute;left:5px;bottom:5px;background:#ffffffeb;color:#1d2a24;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.bt{flex:1;min-width:0}.bt b{display:block;font-size:15.5px;line-height:1.28}.bt .bpark{margin-top:4px;white-space:normal;align-items:baseline}.bt small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+@media(prefers-color-scheme:dark){.bkarte{box-shadow:none;border:1px solid var(--line)}.bzeile{box-shadow:none;border:1px solid var(--line)}.bpark{color:#9fd59a!important}}
 .nbadge{display:inline-block;vertical-align:middle;margin-left:6px;background:#e7f3e8;color:#2f7a3d;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}
 .nbb{height:84px;display:grid;place-items:center;font-size:44px;background:linear-gradient(160deg,#fbd3e1,#f293b8);position:relative}
 .nbb img{height:72px;width:auto;object-fit:contain}.nbb .em{font-size:44px}
@@ -9373,7 +9394,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.99 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.00 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10320,10 +10341,16 @@ function newsStartHtml(){
     return `<a class="nkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nkb" style="background:${k.f}">${k.ic} ${k.n}${ueMarke(i)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
       <div class="tx"><b>${esc(nTitel(i))}</b><span>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
 }
+// Wortteile, die kein Tier sind (z. B. «Tierpark», «Wildgehege»)
+const NT_NICHT=/^(tier|wild|park|haus|nach|jung|baby|zoo|neu|klein|gross|geburt|welt|stadt|land|berg|wald|see|natur|vogel)$/i;
 // Welches Tier steht im Titel? (z. B. «Schneeleoparden» → Schneeleopard)
 function newsTier(titel){
   for(const w0 of titel.split(/[\s\-–:,.!?«»"„“()]+/)){const w=w0.trim();if(w.length<3||!/^[A-ZÄÖÜ]/.test(w))continue;
     for(const v of [w,w.replace(/(en|n|e|s)$/,''),w.replace(/(chen|lein)$/,''),w.replace(/innen$/,'')]){const t=v.length>2&&lexFinde(v);if(t)return t}}
+  // 3.00: zusammengesetzte Wörter wie «Wolfsjunge», «Giraffenbaby», «Eisbär-Zwillinge»: vorderen Teil prüfen
+  for(const w0 of titel.split(/[\s–:,.!?«»"„“()]+/)){const w=w0.replace(/-.*$/,'').trim();if(w.length<8||!/^[A-ZÄÖÜ]/.test(w))continue;
+    for(let k=w.length-3;k>=4;k--){const v=w.slice(0,k);if(NT_NICHT.test(v))continue;
+      for(const u of [v,v.replace(/(en|n|s|es)$/,'')]){const t=u.length>=4&&lexFinde(u);if(t)return t}}}
   return null;
 }
 // 2.6x: Bild zur Meldung: Tier aus dem Titel, sonst Bild des Parks
@@ -10333,9 +10360,11 @@ function newsBild(i,gross){const t=newsTier(nTitel(i))||(i.de?newsTier(i.titel):
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
   const l=babySort(newsSichtbar().filter(i=>i.kat==='baby')).slice(0,8);if(!l.length)return '';
-  return `<div class="sek"><h2>Tierbabys <span class="nbadge">bis ${BABY_KM} km</span></h2><a href="#babys">Alle ›</a></div><div class="karus">${l.map(i=>{const x=finde(i.pid);
-    return `<a class="nkarte nbaby" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="nbb">${newsBild(i,true)}${ueMarke(i)}${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</div>
-      <div class="tx"><b>${esc(nTitel(i))}</b><span>${esc([x?.name,babyKmTxt(i.pid),newsWann(i)].filter(Boolean).join(' · '))}</span></div></a>`}).join('')}</div>`;
+  // 3.00: Fotokarten im neuen Look: Entfernung oben links, Datum unten im Bild, darunter Titel und Park
+  const alle=newsSichtbar().filter(i=>i.kat==='baby').length;
+  return `<div class="sek"><h2>🍼 Tierbabys</h2><a href="#babys">Alle ${alle} ›</a></div><p class="bsub">${pos?'Die nächsten zuerst · ':''}bis ${BABY_KM} km</p><div class="karus">${l.map(i=>{const x=finde(i.pid),km=babyKmTxt(i.pid);
+    return `<a class="nkarte bkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="bkb">${newsBild(i,true)}${km?`<span class="bkm">📍 ${esc(km)}</span>`:''}${i.gef>(newsDB.gesehen||0)?'<span class="bneu">neu</span>':''}<span class="bkw">${esc(newsWann(i))}${i.de?' · 🌐 '+esc((i.sp||'').toUpperCase()):''}</span></div>
+      <div class="tx"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}</div></a>`}).join('')}</div>`;
 }
 // Eigene Seite «News» (baby=true: Seite «Tierbabys»)
 function newsSeite(baby){
@@ -10355,6 +10384,7 @@ function newsSeite(baby){
   const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
   const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   $('#view').innerHTML=`
+    ${baby&&alleN.length?`<div class="bhero"><span class="ic">🍼</span><div><b>${alleN.length} ${alleN.length===1?'Tierbaby':'Tierbabys'}</b><span>Im Umkreis von ${BABY_KM} km${pos?' · die nächsten zuerst':''}</span></div></div>`:''}
     <div class="fchips">
       <button class="chip" id="nfil">Filter${f.park||r!==50?' <span class="bad">•</span>':''}</button>
       ${baby?(pos?[0,50,100,200].map(k=>`<button class="chip${(f.bkm||0)===k?' on':''}" data-bkm="${k}">${k?'bis '+k+' km':'Alle'}</button>`).join(''):''):`<button class="chip${f.kat.length?'':' on'}" data-nkat="">Alle</button>
@@ -10362,7 +10392,7 @@ function newsSeite(baby){
       ${Object.entries(NEWS_KAT).filter(([k])=>k!=='baby').map(([k,v])=>`<button class="chip${f.kat.includes(k)?' on':''}" data-nkat="${k}">${v.n}${zahl(k)?` <span class="bad">${zahl(k)}</span>`:''}</button>`).join('')}`}
     </div>
     ${f.park?`<p class="muted" style="margin:0 0 8px">Nur: <b>${esc(finde(f.park)?.name||'')}</b> · <a href="#" id="npx">alle Parks</a></p>`:''}
-    <div id="nliste" class="nliste">${sicht.length?sicht.slice(0,150).map(i=>newsZeile(i,true)).join('')
+    <div id="nliste" class="nliste">${sicht.length?(baby?babyListe(sicht.slice(0,150)):sicht.slice(0,150).map(i=>newsZeile(i,true)).join(''))
       :`<div class="leerbox">${tierBild(baby?'Luchs':'Erdmännchen',null)}<b>${newsDB.lauf?(baby?'Zurzeit keine Tierbabys':'Keine passenden News'):'Noch keine News geladen'}</b><p>Tippe auf «Jetzt aktualisieren».</p></div>`}</div>
     ${baby?babyBox():(()=>{const np=newsParks(),zn=id=>alleN.filter(i=>i.pid===id).length;
       const l=[...np].sort((a,b)=>zn(b.id)-zn(a.id)||(a.km??1e9)-(b.km??1e9));
@@ -10582,6 +10612,17 @@ document.addEventListener('click',e=>{const u=e.target.closest?.('.nue');if(!u)r
 //   Ohne Standort bleibt die Reihenfolge nach Datum.
 function babySort(l){if(!pos)return l;const m=babyMenge();
   return [...l].sort((a,b)=>(m.get(a.pid)??1e9)-(m.get(b.pid)??1e9)||(b.datum||b.gef)-(a.datum||a.gef))}
+// 3.00: Liste der Tierbabys, mit Standort in Gruppen nach Entfernung
+const BABY_GRP=[[50,'In der Nähe · bis 50 km'],[150,'Tagesausflug · 50–150 km'],[1e9,'Weiter weg · über 150 km']];
+function babyListe(l){
+  if(!pos)return l.map(babyZeile).join('');
+  const m=babyMenge(),gr=BABY_GRP.map(()=>[]);
+  l.forEach(i=>{const k=m.get(i.pid)??1e9;gr[BABY_GRP.findIndex(g=>k<=g[0])].push(i)});
+  return gr.map((g,j)=>g.length?`<div class="bgrp"><span>${BABY_GRP[j][1]}</span><span>${g.length}</span></div>`+g.map(babyZeile).join(''):'').join('');
+}
+function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
+  return `<a class="bzeile" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="bbi">${newsBild(i,true)}${km?`<span class="bkm2">${esc(km)}</span>`:''}</span>
+    <span class="bt"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}<small>${[newsWann(i),i.quelle].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
