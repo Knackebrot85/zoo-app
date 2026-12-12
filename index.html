@@ -1284,6 +1284,52 @@ body:not(.home) .hkr{display:none}
 .abhw{background:#fff4e0;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14.5px}
 .techd{color:var(--mute);font-size:12.5px;margin:4px 2px}.techd summary{cursor:pointer;font-weight:700}
 #pfakten:empty{display:none}#pfakten{margin-top:10px}
+
+/* 3.10: Untere Leiste mit Gruppen + Schnell-Menü + Seite «Untere Leiste» */
+#tabbar .tic{font-style:normal;position:relative;display:inline-flex}
+#tabbar .tgr .tic:after,.lvt.tgr .tic:after{content:"";position:absolute;right:-3px;top:-1px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 1.5px var(--card)}
+body.leiste-onamen #tabbar .tab span{display:none}body.leiste-onamen #tabbar .tab{min-height:46px;justify-content:center}
+#gdim{position:fixed;left:0;right:0;top:0;z-index:48;background:rgba(0,0,0,.28);animation:gdIn .18s ease}
+#gmenu{position:fixed;left:10px;right:10px;z-index:60;max-width:480px;margin:0 auto;background:var(--card);border-radius:22px;padding:12px 10px 6px;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:gmIn .22s cubic-bezier(.2,.9,.3,1.2)}
+#gmenu .gmk{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:2px 8px 8px}
+#gmenu .gmg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#gmenu .gmg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border:0;background:none;border-radius:14px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:84px}
+#gmenu .gmg button:active,#gmenu .gmg button:hover{background:color-mix(in srgb,var(--line) 55%,transparent)}
+#gmenu .gmg i{font-style:normal;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:25px}
+#gmenu .gmall{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:800;color:var(--green);padding:12px;margin-top:6px;cursor:pointer;font-size:15px}
+@keyframes gmIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}@keyframes gdIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#gmenu,#gdim{animation:none}}
+@media(prefers-color-scheme:dark){#gmenu .gmall{color:#7cc26a}}
+.lsx{max-width:640px;margin:0 auto}
+.lvor{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 4px 8px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.lvt{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0;color:var(--mute);font-size:11px}
+.lvt b{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvor.onamen .lvt b{display:none}
+.lvt .tic{font-style:normal;position:relative;display:inline-flex}
+.lvt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lvt:first-child{color:var(--green)}
+.lkopf{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:22px 6px 7px}
+.lsub{font-size:14px;font-weight:700;color:var(--ink);margin:12px 6px 6px}
+.lgrp{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lr{display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:50px;border-bottom:1px solid var(--line);background:var(--card);position:relative;transition:transform .15s ease;box-sizing:border-box}
+.lr:last-child{border-bottom:0}
+.lr.zieh{z-index:3;transition:none;box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:12px}
+.lic{font-style:normal;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:18px;flex:none;color:var(--mute);font-weight:900;letter-spacing:-1px}
+.lt{flex:1;min-width:0;font-size:16px;font-weight:600}.lt small{display:block;color:var(--mute);font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpm{width:26px;height:26px;border-radius:50%;border:0;color:#fff;font:900 19px/1 system-ui,sans-serif;display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
+.lpm.minus{background:#e0453a}.lpm.plus{background:#2f9e5b}.lpm.leer{background:none;cursor:default}
+.lpm[aria-disabled="true"]{opacity:.35}
+.lfx{font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:7px;padding:3px 8px}
+.lmv{display:flex;gap:2px}.lmv button{width:30px;height:34px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:8px;display:grid;place-items:center;padding:0}.lmv svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.lmv button:hover:not(:disabled){background:color-mix(in srgb,var(--line) 55%,transparent)}.lmv button:disabled{opacity:.2;cursor:default}
+.lgriff{color:#b3ad9f;font-size:24px;cursor:grab;touch-action:none;padding:4px 4px 4px 8px;user-select:none;-webkit-user-select:none}
+.lhin{color:var(--mute);font-size:13.5px;margin:8px 6px 0}.lhin .rot{color:#e0453a}
+.lsw{cursor:pointer}.lsw input{position:absolute;opacity:0;pointer-events:none}
+.swi{width:51px;height:31px;border-radius:99px;background:#d6d2c7;position:relative;flex:none;transition:background .2s}
+.swi:after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.lsw input:checked+.swi{background:#34c759}.lsw input:checked+.swi:after{transform:translateX(20px)}
+.lsw input:focus-visible+.swi{outline:2px solid var(--green);outline-offset:2px}
+.lres{width:100%;justify-content:center;border:0;font:inherit;font-weight:700;color:#e0453a;cursor:pointer}
+.lzl{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+@media(hover:none),(pointer:coarse){.lmv{display:none}}
 </style>
 </head>
 <body>
@@ -1754,19 +1800,61 @@ function darstellung(){
   if(einst.kachel!=='auto')document.body.classList.add('k-'+einst.kachel);
 }
 
-// 2.27: Untere Leiste – Start und Mehr fix, die 3 Plätze dazwischen sind wählbar (einst.leiste)
-const LEISTE_STD=['naehe','karte','tiere'];
+// 3.10: Untere Leiste – Start und Mehr fix, dazwischen 2 bis 4 Plätze: einzelne Seiten ODER Gruppen (g:…)
+const LEISTE_STD=['naehe','karte','g:tiere'];
+const LEISTE_MIN=2,LEISTE_MAX=4;
 const LEISTE_NAME={news:'News',babys:'Babys',naehe:'Nähe',suche:'Suchen',karte:'Karte',tiere:'Tiere',bew:'Wertungen',log:'Logbuch',wunsch:'Wunsch',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',
-  lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe'};
+  lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe',familie:'Familie',teilen:'Teilen'};
+// Gruppen wie unter «Mehr»: [Name lang, Name kurz (Leiste), Emoji, Seiten]
+const LGRUPPEN={
+  parks:['Parks','Parks','🏞️',['naehe','suche','karte','babys','news','neu']],
+  tiere:['Tiere','Tiere','🐾',['lex','entd','album','sichtl','quiz','jahr']],
+  ausfl:['Meine Ausflüge','Ausflüge','🎒',['bew','log','wunsch','fav','rang','stat']],
+  app:['App und Hilfe','App','📱',['pdf','einst','hilfe','familie','teilen']]};
+const istGr=k=>k.startsWith('g:'),grDat=k=>LGRUPPEN[k.slice(2)];
+const lName=k=>istGr(k)?grDat(k)[1]:LEISTE_NAME[k];
+const lLang=k=>istGr(k)?grDat(k)[0]:((KACHELN.find(x=>x[0]===k)||KZUSATZ.find(x=>x[0]===k))?.[1]||LEISTE_NAME[k]);
+const GR_IC={parks:'<svg viewBox="0 0 24 24"><path d="M12 3l5.2 7H14l4.5 6.5h-13L10 10H6.8z"/><path d="M12 16.5V21"/></svg>',
+  ausfl:'<svg viewBox="0 0 24 24"><path d="M4 7.5h16V10a2 2 0 0 0 0 4v2.5H4V14a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 1.8"/></svg>',
+  app:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>'};
 const TAB_IC={'':'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>',
   tiere:'<svg viewBox="0 0 24 24"><ellipse cx="5.5" cy="9.6" rx="1.6" ry="2.1" transform="rotate(-30 5.5 9.6)"/><ellipse cx="9.6" cy="5.7" rx="1.7" ry="2.3" transform="rotate(-10 9.6 5.7)"/><ellipse cx="14.4" cy="5.7" rx="1.7" ry="2.3" transform="rotate(10 14.4 5.7)"/><ellipse cx="18.5" cy="9.6" rx="1.6" ry="2.1" transform="rotate(30 18.5 9.6)"/><path d="M12 11.6c-2.4 0-3.6 1.6-4.6 3.1-.9 1.3-2 2-2 3.4 0 1.6 1.4 2.3 2.8 2.1 1.4-.2 2.4-.8 3.8-.8s2.4.6 3.8.8c1.4.2 2.8-.5 2.8-2.1 0-1.4-1.1-2.1-2-3.4-1-1.5-2.2-3.1-4.6-3.1z"/></svg>',
+  teilen:'<svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M7 10.5H5.5v10h13v-10H17"/></svg>',
   mehr:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
-function leiste(){const l=einst.leiste;return Array.isArray(l)&&l.length===3&&l.every(k=>LEISTE_NAME[k])?l:LEISTE_STD}
+GR_IC.tiere=TAB_IC.tiere;
+const lIcon=k=>istGr(k)?GR_IC[k.slice(2)]:(TAB_IC[k]||ICON[k]||'');
+// Gültige Leiste lesen (alte 3er-Leiste mit «tiere» wird zur Gruppe «Tiere»)
+function leiste(){let l=einst.leiste;if(!Array.isArray(l))return LEISTE_STD;
+  l=[...new Set(l.map(k=>k==='tiere'?'g:tiere':k))].filter(k=>istGr(k)?grDat(k):LEISTE_NAME[k]);
+  return l.length>=LEISTE_MIN&&l.length<=LEISTE_MAX?l:LEISTE_STD}
 function leisteZeichnen(){
-  const t=[['','Start'],...leiste().map(k=>[k,LEISTE_NAME[k]]),['mehr','Mehr']];
-  $('#tabbar').innerHTML=t.map(([k,n])=>`<button class="tab" data-tab="${k}" data-go="${k}">${TAB_IC[k]||ICON[k]||''}<span>${n}</span></button>`).join('');
+  gmenuZu();
+  document.body.classList.toggle('leiste-onamen',einst.leisteNamen===false);
+  const t=[['','Start'],...leiste().map(k=>[k,lName(k)]),['mehr','Mehr']];
+  $('#tabbar').innerHTML=t.map(([k,n])=>istGr(k)
+    ?`<button class="tab tgr" data-tab="${k}" data-grp="${k.slice(2)}" aria-haspopup="true" aria-expanded="false"><i class="tic">${lIcon(k)}</i><span>${n}</span></button>`
+    :`<button class="tab" data-tab="${k}" data-go="${k}">${lIcon(k)}<span>${n}</span></button>`).join('');
+  $$('#tabbar [data-grp]').forEach(b=>b.onclick=e=>{e.stopPropagation();gmenuAuf(b.dataset.grp)});
   tabAktiv();
 }
+// 3.10: Schnell-Menü einer Gruppe (klappt über der Leiste hoch)
+function gmenuZu(){const m=$('#gmenu');if(!m)return;m.remove();$('#gdim')?.remove();$$('#tabbar [data-grp]').forEach(b=>b.setAttribute('aria-expanded','false'));tabAktiv()}
+function gmenuAuf(g){
+  const offen=$('#gmenu')?.dataset.g;gmenuZu();if(offen===g)return; // nochmals tippen = schliessen
+  const G=LGRUPPEN[g];if(!G)return;
+  const bh=$('#tabbar').offsetHeight||70;
+  document.body.insertAdjacentHTML('beforeend',`<div id="gdim" style="bottom:${bh}px"></div>
+   <div id="gmenu" role="menu" aria-label="${G[0]}" data-g="${g}" style="bottom:${bh+8}px"><div class="gmk">${G[0]}</div>
+   <div class="gmg">${G[3].map(k=>`<button type="button" role="menuitem" data-go="${k}"><i style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</i><span>${lLang(k)}</span></button>`).join('')}</div>
+   <button type="button" class="gmall" data-go="bereich-${g}">Alle als Übersicht <span aria-hidden="true">›</span></button></div>`);
+  const b=$(`#tabbar [data-grp="${g}"]`);b?.setAttribute('aria-expanded','true');
+  $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x===b));
+  $('#gdim').onclick=gmenuZu;
+  $$('#gmenu [data-go]').forEach(x=>x.addEventListener('click',()=>setTimeout(gmenuZu,0)));
+  $('#gmenu [data-go]')?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#gmenu'))gmenuZu()});
+window.addEventListener('hashchange',()=>{if($('#gmenu'))gmenuZu()});
 // Welcher Platz der unteren Leiste passt zur aktuellen Seite?
 // 2.69: Beschreibung nur zeigen, wenn sie mehr ist als die Parkart (z. B. «Tierpark / Wildgehege»)
 const beschrOk=x=>{const t=(x?.beschr||'').trim();return t.length>=45||/[.!?]/.test(t)};
@@ -1778,6 +1866,12 @@ function tabAktiv(){
     if(/^(naehe|liste|suche|neu)$/.test(h)||/^(park|info|link|bewerten|zt)-/.test(h))kand.push('naehe','suche','karte');
     if(/^(tiere|lex|album|albumpdf|sichtl|entd|quiz|jahr|sicht-neu|liste-neu)$/.test(h)||/^(lex|arten|tier|sicht|liste)-/.test(h))kand.push('tiere');
   }
+  // 3.10: liegt die Seite in einer Gruppe der Leiste? (direkte Seite hat Vorrang)
+  if(h.startsWith('bereich-'))kand.unshift('g:'+h.slice(8));
+  const grVon=k=>Object.keys(LGRUPPEN).find(g=>LGRUPPEN[g][3].includes(k)&&l.includes('g:'+g));
+  kand.slice().forEach(k=>{const g=grVon(k);if(g)kand.push('g:'+g)});
+  if(kand.includes('tiere'))kand.push('g:tiere');
+  if(/^(familie|einl|login|wer-)/.test(h)&&l.includes('g:app'))kand.push('g:app');
   const t=h?(kand.find(k=>l.includes(k))??'mehr'):'';
   $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
 }
@@ -1800,8 +1894,61 @@ function hubSeite(titel,gruppen){
   $('#view').innerHTML=gruppen.map(([g,ks])=>`${g?`<h2>${g}</h2>`:''}<div class="hub">${ks.map(hubKarte).join('')}</div>`).join('');
 }
 const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
-const mehrSeite=()=>{const l=leiste(),w=ks=>ks.filter(k=>!l.includes(k));
-  hubSeite('Mehr',[['Parks',w(['naehe','suche','karte','babys','news','neu'])],['Tiere',l.includes('tiere')?[]:['lex','entd','album','sichtl','quiz','jahr']],['Meine Ausflüge',w(['bew','log','wunsch','fav','rang','stat'])],['Familie',w(['familie'])],['App',w(['pdf','einst','hilfe','teilen'])]].filter(g=>g[1].length))};
+// 3.10: «Mehr» zeigt nur, was nicht schon unten in der Leiste steht (einzeln oder als Gruppe)
+const mehrSeite=()=>{const l=leiste(),w=(g,ks)=>l.includes('g:'+g)?[]:ks.filter(k=>!l.includes(k));
+  hubSeite('Mehr',[['Parks',w('parks',LGRUPPEN.parks[3])],['Tiere',w('tiere',LGRUPPEN.tiere[3])],['Meine Ausflüge',w('ausfl',LGRUPPEN.ausfl[3])],['Familie',w('app',['familie'])],['App',w('app',['pdf','einst','hilfe','teilen'])]].filter(g=>g[1].length));
+  $('#view').insertAdjacentHTML('beforeend',`<button type="button" class="ezl lzl" data-go="leiste"><span class="eic" style="background:#66756d">${TAB_IC.mehr}</span><span class="t">Untere Leiste anpassen</span><span class="p">›</span></button>`)};
+const bereichSeite=g=>{const G=LGRUPPEN[g];if(!G){location.hash='mehr';return}hubSeite(G[0],[['',G[3]]])};
+
+// ============================================================
+//   3.10: Seite «Untere Leiste» (wie «Leiste bearbeiten» bei iOS-Apps)
+// ============================================================
+function leisteSpeichern(l,txt){einst.leiste=l;spar();leisteZeichnen();leisteSeite();if(txt)toast(txt)}
+function leisteSeite(){
+  seite('leiste','Untere Leiste');
+  const l=leiste(),voll=l.length>=LEISTE_MAX,knapp=l.length<=LEISTE_MIN;
+  const ic=k=>istGr(k)?`<i class="lic" style="background:#e3efe9">${grDat(k)[2]}</i>`:`<i class="lic" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</i>`;
+  const unter=k=>istGr(k)?`Gruppe · ${grDat(k)[3].map(x=>LEISTE_NAME[x]).join(', ')}`:'Einzelne Seite';
+  const vor=[['','Start'],...l.map(k=>[k,lName(k)]),['mehr','Mehr']].map(([k,n])=>`<span class="lvt ${istGr(k)?'tgr':''}"><i class="tic">${lIcon(k)}</i><b>${n}</b></span>`).join('');
+  const gs=Object.keys(LGRUPPEN).filter(g=>!l.includes('g:'+g));
+  // Einzelne Seiten nach Gruppe sortiert, ohne die schon gewählten
+  const es=Object.entries(LGRUPPEN).map(([g,G])=>[G[0],G[3].filter(k=>!l.includes(k))]).filter(x=>x[1].length);
+  const plus=(k,txt,u)=>`<div class="lr"><button type="button" class="lpm plus" data-ladd="${k}" aria-label="${txt} hinzufügen" ${voll?'aria-disabled="true"':''}>+</button>${ic(k)}<span class="lt">${txt}${u?`<small>${u}</small>`:''}</span></div>`;
+  $('#view').innerHTML=`<div class="lsx">
+   <p class="muted" style="margin:2px 4px 10px">So sieht deine Leiste aus. «Start» und «Mehr» bleiben immer. Dazwischen ${LEISTE_MIN} bis ${LEISTE_MAX} Plätze.</p>
+   <div class="lvor ${einst.leisteNamen===false?'onamen':''}" aria-label="Vorschau der unteren Leiste">${vor}</div>
+   <div class="lkopf">In der Leiste (${l.length} von ${LEISTE_MAX})</div>
+   <div class="lgrp" id="lin">
+    <div class="lr fix"><span class="lpm leer"></span><i class="lic" style="background:#e3efe9">🏠</i><span class="lt">Start</span><span class="lfx">immer</span></div>
+    ${l.map((k,i)=>`<div class="lr" data-lk="${k}"><button type="button" class="lpm minus" data-lweg="${k}" aria-label="${lLang(k)} entfernen" ${knapp?'aria-disabled="true"':''}>–</button>${ic(k)}<span class="lt">${lLang(k)}<small>${unter(k)}</small></span>
+      <span class="lmv"><button type="button" data-lauf="${i}" aria-label="nach oben (weiter links)" ${i?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-lab="${i}" aria-label="nach unten (weiter rechts)" ${i<l.length-1?'':'disabled'}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span><span class="lgriff" aria-hidden="true" title="Ziehen zum Verschieben">≡</span></div>`).join('')}
+    <div class="lr fix"><span class="lpm leer"></span><i class="lic" style="background:#eceae4">•••</i><span class="lt">Mehr</span><span class="lfx">immer</span></div>
+   </div>
+   ${voll?`<p class="lhin">Die Leiste ist voll. Entferne zuerst einen Platz mit <b class="rot">–</b>.</p>`:''}
+   ${gs.length?`<div class="lkopf">Gruppen hinzufügen</div><p class="lhin" style="margin-top:0">Eine Gruppe öffnet unten ein Schnell-Menü mit allen Seiten.</p><div class="lgrp">${gs.map(g=>plus('g:'+g,LGRUPPEN[g][0],LGRUPPEN[g][3].map(x=>LEISTE_NAME[x]).join(', '))).join('')}</div>`:''}
+   <div class="lkopf">Einzelne Seiten hinzufügen</div>
+   ${es.map(([n,ks])=>`<div class="lsub">${n}</div><div class="lgrp">${ks.map(k=>plus(k,lLang(k))).join('')}</div>`).join('')}
+   <div class="lkopf">Darstellung</div>
+   <div class="lgrp"><label class="lr lsw"><span class="lt">Namen unter den Symbolen</span><input type="checkbox" id="lnam" ${einst.leisteNamen===false?'':'checked'} role="switch"><span class="swi" aria-hidden="true"></span></label>
+   <button type="button" class="lr lres" id="lres">Ursprüngliche Leiste</button></div>
+  </div>`;
+  $$('[data-ladd]').forEach(b=>b.onclick=()=>{if(voll)return toast(`Höchstens ${LEISTE_MAX} Plätze. Entferne zuerst einen.`);leisteSpeichern([...l,b.dataset.ladd],`«${lLang(b.dataset.ladd)}» hinzugefügt`)});
+  $$('[data-lweg]').forEach(b=>b.onclick=()=>{if(knapp)return toast(`Mindestens ${LEISTE_MIN} Plätze. Füge zuerst einen hinzu.`);leisteSpeichern(l.filter(k=>k!==b.dataset.lweg),`«${lLang(b.dataset.lweg)}» entfernt`)});
+  const tausch=(i,j)=>{const n=l.slice();[n[i],n[j]]=[n[j],n[i]];leisteSpeichern(n)};
+  $$('[data-lauf]').forEach(b=>b.onclick=()=>tausch(+b.dataset.lauf,+b.dataset.lauf-1));
+  $$('[data-lab]').forEach(b=>b.onclick=()=>tausch(+b.dataset.lab,+b.dataset.lab+1));
+  $('#lnam').onchange=e=>{einst.leisteNamen=e.target.checked?undefined:false;if(e.target.checked)delete einst.leisteNamen;spar();leisteZeichnen();leisteSeite()};
+  $('#lres').onclick=()=>{delete einst.leiste;delete einst.leisteNamen;spar();leisteZeichnen();leisteSeite();toast('Ursprüngliche Leiste')};
+  // Ziehen am Griff ≡ (Finger oder Maus): Zeile wandert mit, beim Loslassen neue Reihenfolge
+  $$('#lin .lgriff').forEach(gr=>gr.onpointerdown=e=>{
+    e.preventDefault();const z=gr.closest('.lr'),zeilen=$$('#lin [data-lk]'),von=zeilen.indexOf(z),hoch=z.offsetHeight,y0=e.clientY;let nach=von;
+    z.classList.add('zieh');gr.setPointerCapture(e.pointerId);
+    gr.onpointermove=ev=>{const dy=ev.clientY-y0;z.style.transform=`translateY(${dy}px)`;
+      nach=Math.max(0,Math.min(zeilen.length-1,von+Math.round(dy/hoch)));
+      zeilen.forEach((x,i)=>{if(x===z)return;x.style.transform=i>von&&i<=nach?`translateY(${-hoch}px)`:i<von&&i>=nach?`translateY(${hoch}px)`:''})};
+    gr.onpointerup=gr.onpointercancel=()=>{gr.onpointermove=gr.onpointerup=gr.onpointercancel=null;
+      if(nach!==von){const n=l.slice(),[k]=n.splice(von,1);n.splice(nach,0,k);leisteSpeichern(n)}else{z.classList.remove('zieh');zeilen.forEach(x=>x.style.transform='')}}});
+}
 
 // ============================================================
 //   2.25: Neue Startseite mit Inhalten
@@ -9444,9 +9591,8 @@ function einstellungen(ber){
     <p class="muted" style="margin:4px 0 8px">Bis 8 Schnellknöpfe, Abschnitte ein- und ausschalten, Reihenfolge.</p>
     <div class="row" style="margin:0"><button class="btn alt" id="sanp">Startseite anpassen</button></div></div>
     <div class="fkast"><h3>Untere Leiste</h3>
-    <p class="muted" style="margin:4px 0 8px">«Start» links und «Mehr» rechts bleiben immer. Die 3 Plätze dazwischen wählst du hier.</p>
-    <div class="grid2" style="gap:8px 12px">${leiste().map((k,i)=>`<select data-leiste="${i}" aria-label="Platz ${i+2} der unteren Leiste">${Object.keys(LEISTE_NAME).map(kk=>`<option value="${kk}" ${kk===k?'selected':''}>${i+2}. ${kk==='tiere'?'Tiere (Übersicht)':KACHELN.find(x=>x[0]===kk)?.[1]||LEISTE_NAME[kk]}</option>`).join('')}</select>`).join('')}</div>
-    <div class="row" style="margin-bottom:0"><button class="btn alt" id="lreset">Ursprüngliche Leiste</button></div></div>
+    <p class="muted" style="margin:4px 0 4px">Einzelne Seiten oder ganze Gruppen wie «Parks» oder «Meine Ausflüge».</p>
+    <button type="button" class="ezl" data-go="leiste"><span class="t">Leiste bearbeiten</span><span class="v">${leiste().map(lName).join(' · ')}</span><span class="p">›</span></button></div>
     <div class="fkast"><h3>Startbild oben</h3>
     ${bildWahl('startStil',STOPT,appStil()?'app':'R',true)}
     ${startBalken()?`<div class="bvor" style="--hb:url('${startBalken()}')" title="Vorschau"></div>`:''}
@@ -9518,9 +9664,6 @@ function einstellungen(ber){
   if($('#gk'))$('#gk').onchange=e=>{einst.gkey=e.target.value.trim();spar();toast(einst.gkey?'Schlüssel gespeichert':'Schlüssel entfernt')};
   $$('[data-ekx]').forEach(d=>d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Sicher?';return}einst.eigKrit=einst.eigKrit.filter(i=>i.k!==d.dataset.ekx);spar();einstellungen()});
   // 2.25: Schnellknöpfe der Startseite wählen
-  // 2.27: Plätze der unteren Leiste (doppelte Wahl = Plätze tauschen)
-  $$('[data-leiste]').forEach(sel=>sel.onchange=()=>{const l=leiste().slice(),i=+sel.dataset.leiste,alt=l[i],j=l.indexOf(sel.value);if(j>=0&&j!==i)l[j]=alt;l[i]=sel.value;einst.leiste=l;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=l[k]);toast('Untere Leiste gespeichert')});
-  const lr=$('#lreset');if(lr)lr.onclick=()=>{delete einst.leiste;spar();leisteZeichnen();$$('[data-leiste]').forEach((x,k)=>x.value=LEISTE_STD[k]);toast('Ursprüngliche Leiste')};
   $$('[data-schnell]').forEach(sel=>sel.onchange=()=>{const l=schnellKnoepfe().slice();l[+sel.dataset.schnell]=sel.value;einst.schnell=l;spar();toast('Schnellknopf gespeichert')});
   const sa=$('#sanp');if(sa)sa.onclick=()=>{location.hash='';setTimeout(startAnpassen,80)};
   const sr=$('#sreset');if(sr)sr.onclick=()=>{einst.schnell=null;spar();einstellungen('darst');toast('Ursprüngliche Schnellknöpfe')};
@@ -12157,6 +12300,8 @@ function route(){
   if(h==='einl')return einladungZeigen();
   if(h.startsWith('geraet='))return geraetAusLink(location.hash.slice(8));
   if(h==='login')return loginSeite();
+  if(h==='leiste')return leisteSeite(); // 3.10
+  if(h.startsWith('bereich-'))return bereichSeite(h.slice(8));
   if(h==='familie-ich'||h==='wer-sieht')return werSiehtSeite();   // 3.09: eine Seite für alle Freigaben
   if(h==='wer-vorschau')return werVorschau();
   if(h.startsWith('familie-g-'))return familieGruppe(h.slice(10));
