@@ -406,6 +406,22 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 @keyframes sp{to{transform:rotate(360deg)}}
 /* 2.78: Einladung und Seite «Familie und Gruppen» */
 .einl{text-align:center;max-width:460px;margin:0 auto;padding-top:14px}
+/* 3.11: Seite «App teilen» */
+.teil{max-width:460px;margin:0 auto;text-align:center}
+.teil .tkopf{display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(135deg,var(--green),var(--leaf));color:#fff;border-radius:22px;padding:16px 18px}
+.teil .tkopf img{width:60px;height:60px;border-radius:15px;box-shadow:0 4px 14px #0003;flex:none;background:#fff}
+.teil .tkopf b{display:block;font-size:20px}.teil .tkopf small{opacity:.9;font-size:14px}
+.teil .tqr{background:#fff;border-radius:22px;padding:18px;margin:16px auto 6px;box-shadow:0 6px 22px #0000001a;max-width:290px}
+.teil .tqr svg{width:100%;height:auto;display:block}
+.teil .tqr p{margin:10px 0 0;font-size:14px;color:#555}
+.teil .turl{display:flex;align-items:center;gap:8px;background:var(--card,#fff);border:1px solid #0000001a;border-radius:14px;padding:10px 12px;margin:12px 0;text-align:left;cursor:pointer}
+.teil .turl code{flex:1;font-size:13px;word-break:break-all;color:#333}
+.teil .turl span{font-size:13px;font-weight:700;color:var(--green);flex:none}
+.teil .tkn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.teil .tkn .btn{margin:0;width:100%}
+.teil .tkn .gross{grid-column:1/-1}
+.teil .box{text-align:left;margin-top:10px}
+.teil ol{margin:6px 0 0;padding-left:20px}.teil li{margin:3px 0}
 .einl .gross{font-size:60px;line-height:1.1}
 .einl h2{margin:8px 0 6px;font-size:24px}
 .einl .box{text-align:left}
@@ -1787,21 +1803,22 @@ function darstellung(){
 const LEISTE_STD=['naehe','karte','g:tiere'];
 const LEISTE_MIN=2,LEISTE_MAX=4;
 const LEISTE_NAME={news:'News',babys:'Babys',naehe:'Nähe',suche:'Suchen',karte:'Karte',tiere:'Tiere',bew:'Wertungen',log:'Logbuch',wunsch:'Wunsch',fav:'Favoriten',rang:'Rangliste',stat:'Statistik',
-  lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe',familie:'Familie'};
+  lex:'Tierwelt',entd:'Entdecker',album:'Album',sichtl:'Sichtungen',quiz:'Quiz',jahr:'Rückblick',pdf:'PDF',neu:'Erfassen',einst:'Einstellen',hilfe:'Hilfe',familie:'Familie',teilen:'Teilen'};
 // Gruppen wie unter «Mehr»: [Name lang, Name kurz (Leiste), Emoji, Seiten]
 const LGRUPPEN={
   parks:['Parks','Parks','🏞️',['naehe','suche','karte','babys','news','neu']],
   tiere:['Tiere','Tiere','🐾',['lex','entd','album','sichtl','quiz','jahr']],
   ausfl:['Meine Ausflüge','Ausflüge','🎒',['bew','log','wunsch','fav','rang','stat']],
-  app:['App und Hilfe','App','📱',['pdf','einst','hilfe','familie']]};
+  app:['App und Hilfe','App','📱',['pdf','einst','hilfe','familie','teilen']]};
 const istGr=k=>k.startsWith('g:'),grDat=k=>LGRUPPEN[k.slice(2)];
 const lName=k=>istGr(k)?grDat(k)[1]:LEISTE_NAME[k];
-const lLang=k=>istGr(k)?grDat(k)[0]:(KACHELN.find(x=>x[0]===k)?.[1]||LEISTE_NAME[k]);
+const lLang=k=>istGr(k)?grDat(k)[0]:((KACHELN.find(x=>x[0]===k)||KZUSATZ.find(x=>x[0]===k))?.[1]||LEISTE_NAME[k]);
 const GR_IC={parks:'<svg viewBox="0 0 24 24"><path d="M12 3l5.2 7H14l4.5 6.5h-13L10 10H6.8z"/><path d="M12 16.5V21"/></svg>',
   ausfl:'<svg viewBox="0 0 24 24"><path d="M4 7.5h16V10a2 2 0 0 0 0 4v2.5H4V14a2 2 0 0 0 0-4z"/><path d="M14.5 7.5v9" stroke-dasharray="1.6 1.8"/></svg>',
   app:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>'};
 const TAB_IC={'':'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11.5h13V9"/></svg>',
   tiere:'<svg viewBox="0 0 24 24"><ellipse cx="5.5" cy="9.6" rx="1.6" ry="2.1" transform="rotate(-30 5.5 9.6)"/><ellipse cx="9.6" cy="5.7" rx="1.7" ry="2.3" transform="rotate(-10 9.6 5.7)"/><ellipse cx="14.4" cy="5.7" rx="1.7" ry="2.3" transform="rotate(10 14.4 5.7)"/><ellipse cx="18.5" cy="9.6" rx="1.6" ry="2.1" transform="rotate(30 18.5 9.6)"/><path d="M12 11.6c-2.4 0-3.6 1.6-4.6 3.1-.9 1.3-2 2-2 3.4 0 1.6 1.4 2.3 2.8 2.1 1.4-.2 2.4-.8 3.8-.8s2.4.6 3.8.8c1.4.2 2.8-.5 2.8-2.1 0-1.4-1.1-2.1-2-3.4-1-1.5-2.2-3.1-4.6-3.1z"/></svg>',
+  teilen:'<svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M7 10.5H5.5v10h13v-10H17"/></svg>',
   mehr:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'};
 GR_IC.tiere=TAB_IC.tiere;
 const lIcon=k=>istGr(k)?GR_IC[k.slice(2)]:(TAB_IC[k]||ICON[k]||'');
@@ -1827,7 +1844,7 @@ function gmenuAuf(g){
   const bh=$('#tabbar').offsetHeight||70;
   document.body.insertAdjacentHTML('beforeend',`<div id="gdim" style="bottom:${bh}px"></div>
    <div id="gmenu" role="menu" aria-label="${G[0]}" data-g="${g}" style="bottom:${bh+8}px"><div class="gmk">${G[0]}</div>
-   <div class="gmg">${G[3].map(k=>`<button type="button" role="menuitem" data-go="${k}"><i style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</i><span>${KACHELN.find(x=>x[0]===k)?.[1]||LEISTE_NAME[k]}</span></button>`).join('')}</div>
+   <div class="gmg">${G[3].map(k=>`<button type="button" role="menuitem" data-go="${k}"><i style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</i><span>${lLang(k)}</span></button>`).join('')}</div>
    <button type="button" class="gmall" data-go="bereich-${g}">Alle als Übersicht <span aria-hidden="true">›</span></button></div>`);
   const b=$(`#tabbar [data-grp="${g}"]`);b?.setAttribute('aria-expanded','true');
   $$('#tabbar .tab').forEach(x=>x.classList.toggle('on',x===b));
@@ -1861,12 +1878,14 @@ function tabAktiv(){
 const HUB_TEXT={news:'Neue Tiere, Umbauten, Eröffnungen, Events',babys:'Nachwuchs in den Parks in deiner Nähe',lex:'Alle Arten, Steckbriefe und Bilder',album:'Deine Tierfotos',sichtl:'Wo du welches Tier gesehen hast',entd:'Listen zum Abhaken und Entdecker-Pass',
   quiz:'Tierwissen spielerisch testen',jahr:'Dein Jahr in Zahlen und Bildern',suche:'Park mit Namen oder Ort finden',neu:'Fehlenden Park selbst eintragen',
   bew:'Alle deine bewerteten Parks',log:'Alle deine Besuche',wunsch:'Parks, die du noch besuchen willst',fav:'Deine Lieblingsparks',rang:'Deine Parks nach Note',
-  stat:'Zahlen zu deinen Ausflügen',familie:'Gruppen, Personen und was sie mit dir teilen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App'};
+  stat:'Zahlen zu deinen Ausflügen',familie:'Gruppen, Personen und was sie mit dir teilen',pdf:'Wertungsblätter und Album drucken',einst:'Darstellung, Bewertung, Sichern',hilfe:'So funktioniert die App',teilen:'Link oder QR-Code für Freunde, ohne Konto'};
 // 2.76: farbige Emoji-Kacheln (gleiches Emoji und gleiche Farbe überall)
-const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📣',babys:'🍼',bew:'👍',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'⭐',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪'};
-const emoFarbe=k=>(KACHELN.find(y=>y[0]===k)?.[2]||'#66756d').split(',')[0];
+const EMO={naehe:'📍',suche:'🔎',karte:'🗺️',news:'📣',babys:'🍼',bew:'👍',log:'📓',wunsch:'❤️',album:'📷',sichtl:'👀',entd:'🧭',lex:'🦁',quiz:'❓',jahr:'📅',rang:'🏆',stat:'📊',fav:'⭐',pdf:'🖨️',neu:'➕',einst:'⚙️',hilfe:'💡',familie:'👪',teilen:'📤'};
+// 3.11: Karten nur für Mehr/Einstellungen (keine Startseiten-Kachel)
+const KZUSATZ=[['teilen','App teilen','#3aa0d0,#1d6b96']];
+const emoFarbe=k=>((KACHELN.find(y=>y[0]===k)||KZUSATZ.find(y=>y[0]===k))?.[2]||'#66756d').split(',')[0];
 const emoHell=c=>c+'26'; // Farbe mit 15 % Deckkraft
-function hubKarte(k){const x=KACHELN.find(y=>y[0]===k);if(!x)return'';
+function hubKarte(k){const x=KACHELN.find(y=>y[0]===k)||KZUSATZ.find(y=>y[0]===k);if(!x)return'';
   return `<div class="card" data-go="${k}"><div class="dot emo" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
 function hubSeite(titel,gruppen){
   seite('hub',titel);
@@ -1875,7 +1894,7 @@ function hubSeite(titel,gruppen){
 const tiereSeite=()=>hubSeite('Tiere',[['',['lex','entd','album','sichtl','quiz','jahr']]]);
 // 3.10: «Mehr» zeigt nur, was nicht schon unten in der Leiste steht (einzeln oder als Gruppe)
 const mehrSeite=()=>{const l=leiste(),w=(g,ks)=>l.includes('g:'+g)?[]:ks.filter(k=>!l.includes(k));
-  hubSeite('Mehr',[['Parks',w('parks',LGRUPPEN.parks[3])],['Tiere',w('tiere',LGRUPPEN.tiere[3])],['Meine Ausflüge',w('ausfl',LGRUPPEN.ausfl[3])],['Familie',w('app',['familie'])],['App',w('app',['pdf','einst','hilfe'])]].filter(g=>g[1].length));
+  hubSeite('Mehr',[['Parks',w('parks',LGRUPPEN.parks[3])],['Tiere',w('tiere',LGRUPPEN.tiere[3])],['Meine Ausflüge',w('ausfl',LGRUPPEN.ausfl[3])],['Familie',w('app',['familie'])],['App',w('app',['pdf','einst','hilfe','teilen'])]].filter(g=>g[1].length));
   $('#view').insertAdjacentHTML('beforeend',`<button type="button" class="ezl lzl" data-go="leiste"><span class="eic" style="background:#66756d">${TAB_IC.mehr}</span><span class="t">Untere Leiste anpassen</span><span class="p">›</span></button>`)};
 const bereichSeite=g=>{const G=LGRUPPEN[g];if(!G){location.hash='mehr';return}hubSeite(G[0],[['',G[3]]])};
 
@@ -2053,6 +2072,29 @@ function kachelListe(){
   return ord.map(k=>KACHELN.find(x=>x[0]===k));
 }
 let kEdit=false;
+// 3.11: Seite «App teilen»: Link und QR-Code zur App, ohne Einladung in eine Gruppe
+const appLink=()=>location.origin+location.pathname;
+function teilenSeite(){
+  seite('teilen','App teilen');
+  const u=appLink(),ic=document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href')||'icon-180.png';
+  let qr='';try{const q=qrcode(0,'M');q.addData(u);q.make();qr=q.createSvgTag({cellSize:6,margin:1,scalable:true})}catch(e){}
+  const txt='Schau dir die Zoo-App an: Zoos und Tierparks finden, bewerten und Tiere entdecken.';
+  $('#view').innerHTML=`<div class="teil">
+    <div class="tkopf"><img src="${esc(ic)}" alt=""><div><b>Zoo & Tierpark</b><small>Zeig die App deinen Freunden. Sie brauchen dafür kein Konto.</small></div></div>
+    ${qr?`<div class="tqr">${qr}<p>📷 Mit der Handy-Kamera scannen</p></div>`:''}
+    <div class="turl" id="tlk" role="button" tabindex="0"><code>${esc(u)}</code><span>📋 Kopieren</span></div>
+    <div class="tkn">
+      ${navigator.share?'<button class="btn gross" id="tsh">📤 Teilen …</button>':''}
+      <a class="btn alt" href="https://wa.me/?text=${encodeURIComponent(txt+' '+u)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+      <a class="btn alt" href="mailto:?subject=${encodeURIComponent('Zoo-App')}&body=${encodeURIComponent(txt+'\n\n'+u)}">✉️ E-Mail</a>
+    </div>
+    <div class="box"><b>📱 So kommt die App aufs iPhone</b><ol><li>Link in <b>Safari</b> öffnen.</li><li>Unten auf das Teilen-Symbol tippen (Viereck mit Pfeil).</li><li>«Zum Home-Bildschirm» wählen.</li></ol></div>
+    <div class="box">👪 <b>Familie mit Konto?</b> Damit ihr Bewertungen und Besuche teilt, schick lieber eine Einladung: «Mehr» → «Familie und Gruppen» → «Person einladen».</div>
+  </div>`;
+  const kop=async()=>{try{await navigator.clipboard.writeText(u);toast('✓ Link kopiert')}catch(e){prompt('Link kopieren:',u)}};
+  $('#tlk').onclick=kop;$('#tlk').onkeydown=e=>{if(e.key==='Enter')kop()};
+  const sh=$('#tsh');if(sh)sh.onclick=()=>navigator.share({title:'Zoo & Tierpark',text:txt,url:u}).catch(()=>{});
+}
 // Willkommen: bei jedem Öffnen kurz erklären, was die App kann (3.07: ausser angemeldet)
 const EINFACH_K=['naehe','suche','karte','bew','log','entd','lex','einst'];
 // 2.25: Willkommen als 3 Bildschirme zum Wischen (wie bei neuen Apps)
@@ -9390,10 +9432,10 @@ function neuPark(id){
 // Bereiche der Einstellungen (eigene Unterseiten)
 const EBER=[['darst','🎨','Bildstil und Darstellung','Bildstil der App, Gerät, Ausnahmen'],['start','🏠','Startseite und Leiste','Schnellknöpfe, untere Leiste, Startbild'],['icon','📱','App-Icon','Bild auf dem Home-Bildschirm'],
   ['parks','🏞️','Parks und Suche','Parkarten ausblenden, Netzsuche, Online prüfen'],['bew','⭐','Bewertung','Gewichtung, eigene Kriterien'],
-  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Hilfe und Info','Version und Quellen']];
+  ['online','🌐','Online und Nutzer','Familie, Anmelden, wer was sieht'],['gruppen','👥','Gruppen','Gruppe gründen, beitreten, einladen'],['admin','🔐','Admin','Nur für Admins, mit Passwort'],['teilen','📤','App teilen','Link oder QR-Code, ohne Konto'],['daten','💾','Daten sichern','Sicherungsdatei erstellen und einlesen'],['info','ℹ️','Hilfe und Info','Version und Quellen']];
 // 2.55: Gruppen der Übersicht, Farbe der Symbole und aktueller Wert rechts
-const EGRP=[['Aussehen',['darst','start','icon']],['Parks und Bewertung',['parks','bew']],['Familie',['online','gruppen','admin']],['Daten',['daten','info']]];
-const EFARBE={darst:'#3f8a4b',start:'#2f7fa6',icon:'#d0842c',parks:'#5a8f3c',bew:'#e0a100',online:'#6a4aa8',gruppen:'#8a5bb8',admin:'#5b5e58',daten:'#1f5f4a',info:'#66756d'};
+const EGRP=[['Aussehen',['darst','start','icon']],['Parks und Bewertung',['parks','bew']],['Familie',['online','gruppen','teilen','admin']],['Daten',['daten','info']]];
+const EFARBE={darst:'#3f8a4b',start:'#2f7fa6',icon:'#d0842c',parks:'#5a8f3c',bew:'#e0a100',online:'#6a4aa8',gruppen:'#8a5bb8',admin:'#5b5e58',teilen:'#3aa0d0',daten:'#1f5f4a',info:'#66756d'};
 function ewert(k){
   if(k==='darst'){const a=appStil();return a?APPSTILE.find(x=>x[0]===a)?.[1]||'':'nicht gewählt'}
   if(k==='start')return schnellKnoepfe().length+' Knöpfe';
@@ -9467,7 +9509,7 @@ function einstellungen(ber){
     return `<details class="lfd" style="margin-top:8px"><summary>📲 So kommt das neue Icon auf den Home-Bildschirm</summary>${s}</details>`};
   $('#view').innerHTML=`
     <div class="list" ${ber?'hidden':''}>${ONLINE_SICHTBAR?`<div class="eprof" data-go="einst-online"><span class="av">${onlineAn()?'👨‍👩‍👧':'🌐'}</span><div style="flex:1"><b>${onlineAn()?esc(ONL.user?.name||'Familie verbunden'):'Mit der Familie teilen'}</b><small>${onlineAn()?'Online eingeschaltet':'Bewertungen und Listen auf allen Geräten'}</small></div><span>›</span></div>`:''}
-    ${EGRP.map(([gt,ks])=>{const z=ks.map(k=>EBER.find(x=>x[0]===k)).filter(x=>x&&ebZeigen(x[0]));return z.length?`<div class="egrp"><h3>${gt}</h3>${z.map(([k,ic,t])=>`<button type="button" class="ezl" data-go="einst-${k}"><span class="eic" style="background:${emoHell(EFARBE[k]||'#66756d')}">${ic}</span><span class="t">${t}</span><span class="v">${esc(ewert(k))}</span><span class="p">›</span></button>`).join('')}</div>`:''}).join('')}</div>
+    ${EGRP.map(([gt,ks])=>{const z=ks.map(k=>EBER.find(x=>x[0]===k)).filter(x=>x&&ebZeigen(x[0]));return z.length?`<div class="egrp"><h3>${gt}</h3>${z.map(([k,ic,t])=>`<button type="button" class="ezl" data-go="${k==='teilen'?'teilen':'einst-'+k}"><span class="eic" style="background:${emoHell(EFARBE[k]||'#66756d')}">${ic}</span><span class="t">${t}</span><span class="v">${esc(ewert(k))}</span><span class="p">›</span></button>`).join('')}</div>`:''}).join('')}</div>
     <section data-eb="darst" ${ber==="darst"?"":"hidden"}>
     <div class="fkast"><h3>Bildstil der App</h3>
     <div class="estile">${APPSTILE.map(([k,t])=>`<button type="button" class="${appStil()===k?'on':''}" data-e="bildStil" data-v="${k}"><span class="eb">${tierBild('Löwe','Säugetier',null,k)}</span>${t}${appStil()===k?' ✓':''}</button>`).join('')}</div>
@@ -9539,7 +9581,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.10 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.13 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -12106,7 +12148,7 @@ function route(){
   if(h==='albumpdf')return albumPdf();
   if(h.startsWith('sicht-'))return sichtung(h.slice(6));
   if(h.startsWith('tier-'))return tierSeite(h.slice(5));
-  ({news:()=>newsSeite(false),babys:()=>newsSeite(true),suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe,tiere:tiereSeite,mehr:mehrSeite,familie:familieSeite}[h]||home)();
+  ({news:()=>newsSeite(false),babys:()=>newsSeite(true),suche:suchSeite,naehe:()=>naehe(true),liste:()=>naehe(false),karte:zeigeKarte,bew:meineBew,log:logbuch,wunsch:wunschliste,album,sichtl:sichtListe,entd:entdecker,lex:lexikon,quiz,jahr:jahresrueckblick,rang:rangliste,stat:statistik,fav:favoriten,pdf:pdfSeite,neu:()=>neuPark(null),einst:einstellungen,hilfe,tiere:tiereSeite,mehr:mehrSeite,familie:familieSeite,teilen:teilenSeite}[h]||home)();
 }
 window.addEventListener('hashchange',route);
 $('#back').onclick=()=>history.length>1?history.back():(location.hash='');
