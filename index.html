@@ -1915,7 +1915,7 @@ const WILLK=[
   ['tierbilder/T/koenigspinguin.webp','Bewerten und erinnern','Bewerte jeden Park nach deinen Kriterien und halte deine Besuche im Logbuch fest.'],
   ['tierbilder/T/fuchs.webp','Tiere entdecken','Listen zum Abhaken, Tier-Album, Quiz und Entdecker-Pass für die ganze Familie.']
 ];
-function willkommen(){
+function willkommen(modus){   // modus 'einl': nach dem Öffnen eines Einladungs-Links (3.08)
   document.querySelector('.wk')?.remove();
   const o=document.createElement('div');o.className='wk';
   const wst=ersatzStil(appStil()||'T');
@@ -1931,8 +1931,9 @@ function willkommen(){
     o.querySelectorAll('[data-wkp]').forEach((p,j)=>p.classList.toggle('on',j===i));
     o.querySelector('#wkknopf').innerHTML=i<WILLK.length-1
       ?'<button class="btn" id="wkweiter">Weiter</button>'
-      :(pos?'<button class="btn" id="wklos">Los geht\'s</button>'   // 3.07: Standort schon bekannt → nicht nochmals fragen
-        :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>')+'<button class="btn alt" id="wkkonto">👤 Ich habe schon ein Konto</button>';
+      :(modus==='einl'?'<button class="btn" id="wklos">Weiter zur Einladung</button>'   // 3.08: danach kommt «Du bist eingeladen!»
+        :pos?'<button class="btn" id="wklos">Los geht\'s</button>'   // 3.07: Standort schon bekannt → nicht nochmals fragen
+      :'<button class="btn" id="wkort">Standort erlauben</button><button class="btn alt" id="wklos">Später</button>')+(modus==='einl'?'':'<button class="btn alt" id="wkkonto">👤 Ich habe schon ein Konto</button>');   // bei der Einladung kommt diese Wahl gleich danach
     const w=o.querySelector('#wkweiter');if(w)w.onclick=()=>band.scrollTo({left:band.clientWidth*(i+1),behavior:'smooth'});
     const l=o.querySelector('#wklos');if(l)l.onclick=zu;
     const kk=o.querySelector('#wkkonto');if(kk)kk.onclick=()=>{LS.set('willk',1);o.remove();location.hash='login'};
@@ -10821,7 +10822,8 @@ async function einladungAusLink(code){
   if(!d||!d.u||!d.k||!d.t){einladungFehler('Der Einladungs-Link ist unvollständig. Bitte den ganzen Link nochmals öffnen.');return}
   $('#view').innerHTML='<div class="einl"><p><span class="spin"></span> Einladung wird geprüft …</p></div>';
   try{const r=(await rpc('zt_einladung_info',{p_token:d.t},{url:d.u,key:d.k}))?.[0];if(!r)throw new Error('Einladung ungültig');
-    EINL={...d,gruppe:r.gruppe,von:r.von,bis:r.gueltig_bis};LS.set('einladung',EINL);einladungZeigen()}
+    EINL={...d,gruppe:r.gruppe,von:r.von,bis:r.gueltig_bis};LS.set('einladung',EINL);einladungZeigen();
+    if(!angemeldet())willkommen('einl')}   // 3.08: zuerst zeigen, was die App kann
   catch(e){einladungFehler(onlineFehler(e))}
 }
 function einladungFehler(t){
