@@ -1785,7 +1785,7 @@ function home(){
     news:()=>newsStartListe(),
     tagesquiz:()=>{const tg=qTag(),fertig=tg.d===heute(),serie=tg.d===heute()||tg.d===gestern()?(tg.serie||0):0;
       return `<div class="qtag ${fertig?'fertig':''}" id="htag" style="margin-top:22px"><div class="qti">${fertig?'✓':'📅'}</div><div style="flex:1"><b>Tagesquiz</b><span>${fertig?`Heute: ${tg.p} von 5 richtig`:'5 neue Fragen, jeden Tag'}</span></div>${serie?`<div class="qserie">🔥 ${serie}<small>${serie===1?'Tag':'Tage'}</small></div>`:''}</div>`},
-    besucht:()=>letzte.length?sek('Zuletzt besucht','#log','Logbuch')+`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'}))).join('')}</div>`:'',
+    besucht:()=>letzte.length?sek('Zuletzt besucht','#log','Logbuch')+`<div class="karus">${letzte.slice(0,10).map(([x,v])=>parkKarteKlein(x,new Date(v.datum).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit'}))).join('')}</div>`:'',
     wunsch:()=>wl.length?sek('Auf der Wunschliste','#wunsch')+`<div class="karus">${wl.slice(0,10).map(x=>parkKarteKlein(x)).join('')}</div>`:''};
   const abs=startAbschnitte().filter(x=>x.an);
   const html=abs.map(x=>x.k==='zahlen'?'':A[x.k]()).join('');
@@ -2134,7 +2134,7 @@ function naeheAnzeigen(){
     ${osmLaeuft?'<p class="muted" id="lade"><span class="spin"></span>Weitere Parks werden geladen …</p>':''}
     <div class="list">${l.map(zeile).join('')||(osmLaeuft?'':'<div class="status">Keine Parks gefunden. Tippe auf «Filter» und wähle einen grösseren Umkreis.</div>')}</div>
     ${fehler.length?`<div class="netzbox"><b>📡 Gerade keine Verbindung zur Park-Suche</b><span class="muted">Du siehst die Parks aus dem Verzeichnis der App. Weitere Parks kommen, sobald die Verbindung wieder geht.</span><div class="row" style="margin-bottom:0"><button class="btn alt" id="netznochmal">Nochmals versuchen</button></div></div>`:''}`;
-  if(fehler.length){LS.set('netzfehler',{zeit:new Date().toLocaleString('de-CH'),fehler:[...fehler]});const nn=$('#netznochmal');if(nn)nn.onclick=()=>naehe(false)}
+  if(fehler.length){LS.set('netzfehler',{zeit:new Date().toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),fehler:[...fehler]});const nn=$('#netznochmal');if(nn)nn.onclick=()=>naehe(false)}
   $('#ortz').onclick=()=>filterFenster(true);
   $('#fbtn').onclick=()=>filterFenster(false);
   const sn=$('#sortn');if(sn)sn.onchange=()=>{einst.sortN=sn.value;spar();naeheAnzeigen()};
@@ -2622,7 +2622,7 @@ async function park(id){
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
     <section class="psek" id="ps-zeiten"><h3><span>🕒 Öffnungszeiten</span><span class="hr">${zeitText&&b?.zeitenWeb?.quelle?`<a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}<button class="mehr kl" data-zpm aria-label="Zeiten und Preise ändern">⋯</button></span></h3>
-      ${zeitText?`${o?`<p style="margin:0 0 4px;font-weight:900">Heute: ${esc(o.txt)}</p>`:''}<div class="pzt">${esc(zeitText)}</div><div class="klein">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.${b?.zeitenWeb?.stand&&!zt?' Stand '+new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')+'.':''}</div>`
+      ${zeitText?`${o?`<p style="margin:0 0 4px;font-weight:900">Heute: ${esc(o.txt)}</p>`:''}<div class="pzt">${esc(zeitText)}</div><div class="klein">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.${b?.zeitenWeb?.stand&&!zt?' Stand '+new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})+'.':''}</div>`
         :`<p class="leer">Noch keine Öffnungszeiten.</p><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button>`}</section>
     <section class="psek" id="ps-preise"><h3><span>🎟️ Eintritt</span><span class="hr">${pr?.quelle?`<a href="${esc(pr.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}<button class="mehr kl" data-zpm aria-label="Zeiten und Preise ändern">⋯</button></span></h3>
       ${pr?ptab(pr):`<p class="leer">Noch keine Preise.</p><div class="row" style="margin:0"><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button><button class="btn alt" data-zpm>✏️ Selbst eintragen</button></div>`}</section>
@@ -2727,14 +2727,14 @@ function vzPreise(pid){if(!VZ?.pp)return null;const si=vzStandort(pid);if(si==nu
   const p={};PREISK.forEach(([k])=>{if(e[k])p[k]=e[k];if(e[k+'Von'])p[k+'Von']=e[k+'Von'];if(e[k+'Bis'])p[k+'Bis']=e[k+'Bis']});
   if(e.gratis&&!p.erw)p.erw='gratis';if(!hatPreis(p))return null;p.stand=e.stand||VZ.ppStand;if(e.quelle)p.quelle=e.quelle;p.vz=true;return p}
 // Preise als Tabelle (eine Zeile pro Kategorie) für den Tab «Zeiten & Preise»
-function preisTabelle(p){if(p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k]))return '<b>Eintritt frei</b>'+(p.stand?`<div class="muted">Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''}</div>`:'');
-  return '<div class="ptab">'+PREISK.filter(([k])=>p[k]).map(([k,n])=>`<div><span>${esc(n+alterTxt(p,k))}</span><b>${esc(p[k])}</b></div>`).join('')+'</div>'+(p.stand?`<div class="muted" style="margin-top:4px">Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''}</div>`:'')}
+function preisTabelle(p){if(p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k]))return '<b>Eintritt frei</b>'+(p.stand?`<div class="muted">Stand ${new Date(p.stand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}${p.vz?', aus dem Verzeichnis':''}</div>`:'');
+  return '<div class="ptab">'+PREISK.filter(([k])=>p[k]).map(([k,n])=>`<div><span>${esc(n+alterTxt(p,k))}</span><b>${esc(p[k])}</b></div>`).join('')+'</div>'+(p.stand?`<div class="muted" style="margin-top:4px">Stand ${new Date(p.stand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}${p.vz?', aus dem Verzeichnis':''}</div>`:'')}
 // Preise zum Anzeigen: eigene, sonst die aus dem Verzeichnis
 const preiseVon=pid=>hatPreis(bew[pid]?.preise)?bew[pid].preise:vzPreise(pid);
 const parkPreise=preiseVon;   // Name für die neue Park-Seite
 // Link zur Website des Parks; fehlt sie, wird bei Google danach gesucht
 const webLink = x => x.web ? (/^https?:\/\//.test(x.web)?x.web:'https://'+x.web) : 'https://www.google.com/search?q='+encodeURIComponent(x.name+' '+(x.ort||''));
-const preisText = p => (p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k])?'Eintritt frei':PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · '))+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH')}${p.vz?', aus dem Verzeichnis':''})`:'');
+const preisText = p => (p.erw==='gratis'&&!PREISK.some(([k])=>k!=='erw'&&p[k])?'Eintritt frei':PREISK.filter(([k])=>p[k]).map(([k,n])=>n+alterTxt(p,k)+' '+p[k]).join(' · '))+(p.stand?` (Stand ${new Date(p.stand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}${p.vz?', aus dem Verzeichnis':''})`:'');
 
 // --- Info-Seite eines Parks (Daten aus OpenStreetMap, Wikidata, Wikipedia, Wikimedia Commons) ---
 // Öffnungszeiten von OpenStreetMap lesbar machen (Mo-Su 09:00-18:00 -> Mo–So 09:00–18:00)
@@ -2823,7 +2823,7 @@ function googleBox(id,x){
   box.innerHTML=`<h3>⭐ Google-Bewertung übernehmen</h3>
     <div class="grid2"><div><label>Note</label><input id="gn" inputmode="decimal" placeholder="z. B. 4.5" value="${esc(gTxt(b.google))}"></div>
     <div><label>Anzahl Bewertungen</label><input id="ga" inputmode="numeric" placeholder="z. B. 12345" value="${esc(b.googleAnz||'')}"></div></div>
-    <p class="muted">${b.googleStand?'Stand '+new Date(b.googleStand).toLocaleDateString('de-CH'):'Werte aus der Karte oben abtippen. Sie erscheinen dann in der Liste, im Vergleich und im PDF.'}</p>
+    <p class="muted">${b.googleStand?'Stand '+new Date(b.googleStand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'}):'Werte aus der Karte oben abtippen. Sie erscheinen dann in der Liste, im Vergleich und im PDF.'}</p>
     ${einst.gkey?'<div class="row" style="margin:0"><button class="btn" id="gauto">🔄 Automatisch von Google holen</button></div>':'<p class="muted">Automatisch geht es mit einem eigenen Google-Schlüssel (Einstellungen).</p>'}`;
   const sp=()=>{merke(id);const bb=B(id);bb.google=$('#gn').value.replace(',','.').trim();bb.googleAnz=$('#ga').value.replace(/\D/g,'');bb.googleStand=heute();spar()};
   $('#gn').oninput=sp;$('#ga').oninput=sp;
@@ -2967,7 +2967,7 @@ function preisEditor(id,box,nachher){
       ${k==='fam'||k==='abo'?'<div></div><div></div>':`<div><label style="margin:6px 0 4px;font-size:12px">Alter von</label><input data-pv="${k}" inputmode="numeric" placeholder="${v}" value="${esc(p[k+'Von']||'')}"></div>
       <div><label style="margin:6px 0 4px;font-size:12px">bis</label><input data-pb="${k}" inputmode="numeric" placeholder="${bi}" value="${esc(p[k+'Bis']||'')}"></div>`}</div>`).join('')}
     <div class="row"><button class="btn alt" data-std>Standard-Alter einsetzen</button><button class="btn" data-web>🔎 Preise auf der Website suchen</button></div>
-    <p class="muted" data-pinfo>${p.stand?'Stand '+new Date(p.stand).toLocaleDateString('de-CH'):''}${p.quelle?' · Quelle: <a href="'+esc(p.quelle)+'" target="_blank" rel="noopener">Website</a>':''}</p>`;
+    <p class="muted" data-pinfo>${p.stand?'Stand '+new Date(p.stand).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'}):''}${p.quelle?' · Quelle: <a href="'+esc(p.quelle)+'" target="_blank" rel="noopener">Website</a>':''}</p>`;
   const sp=()=>{p.stand=heute();merke(id);spar();nachher&&nachher()};
   box.querySelectorAll('[data-pk]').forEach(i=>i.oninput=()=>{p[i.dataset.pk]=i.value;sp()});
   box.querySelectorAll('[data-pv]').forEach(i=>i.oninput=()=>{p[i.dataset.pv+'Von']=i.value.replace(/\D/g,'');sp()});
@@ -8242,7 +8242,7 @@ async function albumHTML(o){
         ${erst?`<div>Zuerst gesehen: ${datumCH(erst.datum).replace(/^\w+, /,'')}${erst.park?' · '+esc(parkName(erst.park)):erst.ort?' · '+esc(erst.ort):''}</div>`:t.parks.size?`<div>Gesehen in: ${[...t.parks].slice(0,3).map(p=>esc(parkName(p))).join(', ')}</div>`:''}
         ${sv.length>1?`<div class="sub">${sv.length} Mal gesehen</div>`:''}${sv.find(v=>v.notiz)?`<div class="no">«${esc(sv.find(v=>v.notiz).notiz)}»</div>`:''}
         ${lt?`<div class="ff">💡 ${esc(lt.fakt)}</div>`:''}</div></div>`}).join('')}</div>
-      <div class="foot"><span>Zoo &amp; Tierpark · ${new Date().toLocaleDateString('de-CH')}</span><span>${nf} Fotos</span></div></div>`);
+      <div class="foot"><span>Zoo &amp; Tierpark · ${new Date().toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}</span><span>${nf} Fotos</span></div></div>`);
 }
 // Route #albumpdf: PDF-Export mit «Tier-Album»
 function albumPdf(){LS.set('pdfart','album');pdfSeite('album')}
@@ -9109,7 +9109,7 @@ async function blatt(id){
    ${b.tiere.length?`<h2>🐾 Tiere im Park</h2><div class="tiere">${b.tiere.map((t,i)=>`<div class="tier">${modus==='titel'?'':tf[i]?`<img src="${tf[i]}" alt="">`:`<div class="ph">${TIERIC[t.gruppe]||'🐾'}</div>`}<div class="b"><b>${esc(t.name)}</b> ${t.herkunft?`<span class="pill">${esc(t.herkunft)}</span>`:''}<br>${t.groesse||t.n?`Gehege: ${esc(t.groesse||'')} ${t.n?sterne(t.n):''}<br>`:''}<span class="sub">${esc([t.notiz,...sk.filter(s=>tkey(s.tier)===tkey(t.name)&&s.notiz).map(s=>s.notiz)].filter(Boolean).join(' · '))}</span></div></div>`).join('')}</div>`:''}
    ${gal.length?`<h2>📷 Fotos</h2><div class="gal">${gal.map(u=>`<img src="${u}" alt="">`).join('')}</div>`:''}
    <div class="rev"><div class="k"><b>${b.rezension?'Meine Google-Rezension':'Vorlage für die Google-Rezension'}</b>${g!=null?sterne(Math.round(g)):''}</div><p>${esc(b.rezension||rezension(id))}</p></div>
-   <div class="foot"><span>Zoo &amp; Tierpark · erstellt am ${new Date().toLocaleDateString('de-CH')}</span><span>Gewichtung: ${K(id).map(k=>k.name.split(' ')[0]+' ×'+gw(k.k)).join(', ')}</span></div></div></div>`;
+   <div class="foot"><span>Zoo &amp; Tierpark · erstellt am ${new Date().toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}</span><span>Gewichtung: ${K(id).map(k=>k.name.split(' ')[0]+' ×'+gw(k.k)).join(', ')}</span></div></div></div>`;
 }
 async function drucken(ids){
   if(!ids.length){toast('Bitte mindestens einen Park wählen.');return}
@@ -9307,7 +9307,7 @@ function einstellungen(ber){
     ${techHier()?`<details class="lfd" style="margin-top:16px"><summary>🔧 Technik (nur für die Einrichtung)</summary>
       <p class="muted">Die Daten liegen in einer kostenlosen Online-Datenbank (Supabase), geschützt mit einem Familien-Passwort. Mit Name + PIN sind deine eigenen Daten auf allen deinen Geräten gleich.</p>
       ${onlineTechHTML()}</details>`:`<p class="muted" style="margin-top:14px">🔧 Die technische Einrichtung ist ${istAdmin()?'im Bereich «🔐 Admin»':'nur für Admins sichtbar'}.</p>`}
-    <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
+    <p class="muted" id="onst">${onlineAn()?'🌐 Eingeschaltet'+(ONLD.stand?' · zuletzt geladen '+new Date(ONLD.stand).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+Object.keys(ONLD.parks).length+' Zoo-Listen':''):'Ausgeschaltet'}</p>`:''}
     </section>
     <section data-eb="gruppen" ${ber==="gruppen"?"":"hidden"}>${ber==='gruppen'?gruppenHTML():''}</section>
     <section data-eb="admin" ${ber==="admin"?"":"hidden"}>${ber==='admin'?adminHTML():''}</section>
@@ -9320,7 +9320,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.04 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.05 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9665,7 +9665,7 @@ function linkVorschau(pid,url,r){
 // Liest man denselben Link später nochmals, wird sein alter Block ersetzt (nicht doppelt).
 function linkUebernehmen(pid,url,r,wahl,tiere){
   merke(pid);const b=B(pid);b.doku??={};
-  const kurz=url.replace(/^https?:\/\/(www\.)?/,'').replace(/[#?].*$/,'').replace(/\/$/,''),datum=new Date().toLocaleDateString('de-CH');
+  const kurz=url.replace(/^https?:\/\/(www\.)?/,'').replace(/[#?].*$/,'').replace(/\/$/,''),datum=new Date().toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'});
   const teile=[];
   for(const k of ['speise','preise','programm','andere']){
     const l=wahl.filter(f=>f.ziel===k);if(!l.length)continue;
@@ -10031,7 +10031,7 @@ async function abglSeite(pid,nurTiere){
     r=await abglSuchen(pid,{infos:!nurTiere,schritt:sch});ABGL_ERG[pid]=r;
   }
   if(location.hash!==ziel)return;
-  $('#abglst').innerHTML=`✓ ${r.seiten.length} Seite${r.seiten.length===1?'':'n'} gelesen · Stand ${new Date(r.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}`;
+  $('#abglst').innerHTML=`✓ ${r.seiten.length} Seite${r.seiten.length===1?'':'n'} gelesen · Stand ${new Date(r.stand).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}`;
   abglVorschau(pid,r,nurTiere);
 }
 function abglVorschau(pid,r,nurTiere){
@@ -10140,10 +10140,27 @@ function entDec(s){const t=document.createElement('textarea');t.innerHTML=s;retu
 // Datum aus Text lesen: «11.12.2026» oder «11. Dezember 2026»
 const NEWS_MON=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
 function newsDatumLesen(s){const t=newsDatumLesen0(s);return t&&t<=Date.now()+864e5&&t>946684800000?t:null}   // 3.04: kein Datum in der Zukunft
+// 3.05: Schweizer Regel: TT.MM.JJJJ (auch mit / oder -). Nur wenn das Jahr vorne steht: JJJJ-MM-TT bzw. JJJJ.MM.TT.
+//   Nie Monat vor Tag (amerikanisch). Monatsnamen auf Deutsch, Französisch, Italienisch und Englisch.
+const NEWS_MONW={januar:1,jan:1,janvier:1,gennaio:1,january:1,februar:2,feb:2,février:2,fevrier:2,febbraio:2,february:2,'märz':3,maerz:3,mär:3,mars:3,marzo:3,march:3,mar:3,
+  april:4,apr:4,avril:4,aprile:4,mai:5,may:5,maggio:5,juni:6,jun:6,juin:6,giugno:6,june:6,juli:7,jul:7,juillet:7,luglio:7,july:7,
+  august:8,aug:8,août:8,aout:8,agosto:8,september:9,sep:9,sept:9,septembre:9,settembre:9,oktober:10,okt:10,oct:10,octobre:10,ottobre:10,october:10,
+  november:11,nov:11,novembre:11,dezember:12,dez:12,dec:12,décembre:12,decembre:12,dicembre:12,december:12};
+const NEWS_MONRE=Object.keys(NEWS_MONW).sort((a,b)=>b.length-a.length).join('|');
+function datBau(j,m,t,h,mi){j=+j;m=+m;t=+t;if(m<1||m>12||t<1||t>31)return null;
+  const d=new Date(j,m-1,t,+h||12,+mi||0);return d.getMonth()===m-1&&d.getDate()===t?d.getTime():null}
 function newsDatumLesen0(s){
-  let m=s.match(/(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b/);if(m)return new Date(+m[3],m[2]-1,+m[1]).getTime();
-  m=s.toLowerCase().match(/(?<!\d)(\d{1,2})\.\s?(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s(20\d\d)\b/);
-  if(m)return new Date(+m[3],NEWS_MON.indexOf(m[2]),+m[1]).getTime();
+  s=String(s||'');const k=s.toLowerCase();let m;
+  // RSS-Form «Sat, 05 Dec 2026 10:00:00 GMT» oder ISO mit Zeitzone: genaue Zeit vom Browser
+  if(/^\s*[a-z]{3},\s*\d{1,2}\s+[a-z]{3}\s+\d{4}/i.test(s)||/^\s*\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?(\.\d+)?(z|[+-]\d\d:?\d\d)\s*$/i.test(s)){const t=Date.parse(s);if(!isNaN(t))return t}
+  // Jahr vorne: 2026-12-05, 2026.12.05, 2026/12/05 (optional mit Uhrzeit)
+  if(m=s.match(/(?<!\d)(20\d\d)[-./](\d{1,2})[-./](\d{1,2})(?!\d)(?:[T\s]+(\d{1,2}):(\d\d))?/))return datBau(m[1],m[2],m[3],m[4],m[5]);
+  // Tag vorne: 05.12.2026, 5.12.2026, 05/12/2026, 05-12-2026
+  if(m=s.match(/(?<!\d)(\d{1,2})\s?[./-]\s?(\d{1,2})\s?[./-]\s?(20\d\d)(?!\d)/))return datBau(m[3],m[2],m[1]);
+  // 5. Dezember 2026, 5 décembre 2026, 5 dicembre 2026, 5 Dec 2026
+  if(m=k.match(new RegExp('(?<!\\d)(\\d{1,2})(?:\\.|er|ème)?\\s+('+NEWS_MONRE+')\\.?\\s+(20\\d\\d)(?!\\d)')))return datBau(m[3],NEWS_MONW[m[2]],m[1]);
+  // Englisch: December 5, 2026
+  if(m=k.match(new RegExp('\\b('+NEWS_MONRE+')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)(?!\\d)')))return datBau(m[3],NEWS_MONW[m[1]],m[2]);
   return null;
 }
 // Text über einen Durchreich-Dienst holen (wie seiteLaden, aber ohne Umbau in HTML)
@@ -10170,7 +10187,7 @@ function rssLesen(t){
     // Google hängt die Quelle an den Titel: «Titel - Zeitung»
     if(quelle&&titel.endsWith(' - '+quelle))titel=titel.slice(0,-(quelle.length+3));
     else{const k=titel.lastIndexOf(' - ');if(!quelle&&k>20){quelle=titel.slice(k+3);titel=titel.slice(0,k)}}
-    let d=Date.parse(g('pubDate')||g('published')||g('updated'));if(d>Date.now()+864e5||d<946684800000)d=NaN;   // 3.04: unmögliches Datum = unbekannt
+    let d=newsDatumLesen(g('pubDate')||g('published')||g('updated')||g('dc:date'))??NaN;   // 3.05: Schweizer Regel, unmögliches Datum = unbekannt
     aus.push({titel,url:entDec(url),quelle,datum:isNaN(d)?null:d});
   }
   // Reserve: Text-Ausgabe mit Markdown-Links [Titel](https://news.google.com/…)
@@ -10204,7 +10221,8 @@ async function newsWebsite(x){
     const t=hh.textContent.replace(/\s+/g,' ').trim();if(t.length<15||t.length>160||ges.has(t))return;ges.add(t);
     const l=hh.querySelector('a[href]')||hh.closest('a[href]')||hh.parentElement?.querySelector('a[href]');
     let url=nu;try{if(l)url=new URL(l.getAttribute('href'),nu).href}catch(e){}
-    aus.push({titel:t,url,quelle:q,datum:newsDatumLesen(hh.parentElement?.textContent||'')});
+    const tm=hh.parentElement?.querySelector('time[datetime]');   // 3.05: maschinenlesbares Datum zuerst
+    aus.push({titel:t,url,quelle:q,datum:(tm&&newsDatumLesen(tm.getAttribute('datetime')))||newsDatumLesen(hh.parentElement?.textContent||'')});
   });
   return aus.slice(0,20);
 }
@@ -10255,7 +10273,7 @@ function newsAktualisieren(o={}){
 function newsWann(i){if(!newsDatOk(i))return 'Datum unbekannt';
   const tag=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
   const d=tag(Date.now())-tag(i.datum);
-  return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(i.datum).toLocaleDateString('de-CH',{day:'numeric',month:'numeric',year:'numeric'})}
+  return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(i.datum).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}
 // Ist das Datum plausibel? (vorhanden, nicht in der Zukunft, nicht vor dem Jahr 2000)
 function newsDatOk(i){return !!i.datum&&i.datum<=Date.now()+864e5&&i.datum>946684800000}
 // Startseite: nur Meldungen mit sicherem Datum, höchstens 4 Monate alt
@@ -10349,7 +10367,7 @@ function newsSeite(baby){
 
   const zahl=k=>alleN.filter(i=>i.kat===k&&(!f.park||i.pid===f.park)).length;
   const mitNews=[...new Set(alleN.map(i=>i.pid))].map(finde).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name));
-  const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const stand=newsDB.lauf?'Stand '+new Date(newsDB.lauf).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   $('#view').innerHTML=`
     ${baby&&alleN.length?`<div class="bhero"><span class="ic">🍼</span><div><b>${alleN.length} ${alleN.length===1?'Tierbaby':'Tierbabys'}</b><span>Im Umkreis von ${BABY_KM} km${pos?' · die nächsten zuerst':''}</span></div></div>`:''}
     <div class="fchips">
@@ -10595,7 +10613,7 @@ function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
-  const st=newsDB.blauf?' Stand '+new Date(newsDB.blauf).toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':'';
+  const st=newsDB.blauf?' Stand '+new Date(newsDB.blauf).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'.':'';
   return `<div class="vbox nbeob"><h3>So suche ich Tierbabys</h3><p class="muted" style="margin:0 0 6px;font-size:13px">${pos?`Alle ${l.length} Parks im Umkreis von ${BABY_KM} km`:`Alle ${l.length} Parks im Verzeichnis (kein Standort)`}${la?' ('+esc(la)+')':''}, egal welches Suchgebiet eingestellt ist. Automatisch, höchstens alle 6 Stunden. Die übrigen News bleiben beim eingestellten Umkreis (${einst.newsKm||50} km).${st}</p>
     <button class="btn alt" id="nak" style="width:100%;margin-top:10px">↻ Jetzt aktualisieren</button></div>`;
 }
@@ -10608,7 +10626,7 @@ function babyBox(){
 // ============================================================
 const einladLink=t=>location.origin+location.pathname+'#einladung='+b64u(JSON.stringify({u:ONL.url,k:ONL.key,t}));
 let EINL=null;   // offene Einladung: {u,k,t,gruppe,von,bis}
-const datumLang=d=>{try{return new Date(d).toLocaleDateString('de-CH',{day:'numeric',month:'numeric',year:'numeric'})}catch(e){return ''}};
+const datumLang=d=>{try{return new Date(d).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}};
 
 // «PIN vergessen?» überall gleich erklären
 function pinVergessen(){
@@ -11453,7 +11471,7 @@ function fbBearbeiten(pid,k){
   const o=fbDok(pid,k),e=bew[pid]?.doku?.[k]||{};
   const eig=(e.dateien||[]).map((f,i)=>`<div class="fbdat"><span>${f.typ==='pdf'||fbIstPdf(f.url)?'📄':f.typ==='netz'?'🌐':'🖼️'}</span><span class="n">${esc((f.name||'Datei').slice(0,40))}</span><button class="chip" data-fbdel="${i}">✕</button></div>`).join('');
   const d=blattDlg(`<h3>${fbIc(k)} ${esc(fbName(k))} bearbeiten</h3>
-    ${o.quelle||o.pd?`<p class="muted" style="margin:0 0 6px">${o.quelle?'Quelle: '+esc(zlHost(o.quelle)):''}${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH')):''}</p>`:''}
+    ${o.quelle||o.pd?`<p class="muted" style="margin:0 0 6px">${o.quelle?'Quelle: '+esc(zlHost(o.quelle)):''}${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})):''}</p>`:''}
     ${k==='preise'?'':eaBox(pid,k)}
     ${fbZeile('data-fbf','📷','Foto oder PDF vom Handy','')}
     ${fbZeile('data-fbp','📋','Kopierten Text einfügen','')}
@@ -11486,7 +11504,7 @@ async function dokusZeigen(id){
   await vzLaden();await pdLaden().catch(()=>null);await plLaden();if(!$('#dokus'))return;
   const alle=FB_ARTEN.map(([k])=>fbDok(id,k)).filter(o=>o.k!=='preise'||!o.leer);
   const voll=alle.filter(o=>!o.leer),leer=alle.filter(o=>o.leer);
-  const stat=o=>o.inApp?`<span class="ok">✓ in der App</span>${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH')):''}`:'Link zur Website';
+  const stat=o=>o.inApp?`<span class="ok">✓ in der App</span>${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric'})):''}`:'Link zur Website';
   const karte=o=>{const sl=o.k==='speise'?eaSpeiseHTML(id):'';
     const ei=sl?[]:o.texte.filter(t=>t.eigen),fremd=o.texte.filter(t=>!t.eigen);   // erkannte Speisekarte statt Rohtext
     return `<div class="dkc" data-dk="${o.k}"><div class="hd"><span class="ic">${fbIc(o.k)}</span><div class="t"><b>${esc(fbName(o.k))}</b><small>${stat(o)}</small></div><button class="mehr" data-dkm="${o.k}" aria-label="Bearbeiten">⋯</button></div>
