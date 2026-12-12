@@ -1091,6 +1091,87 @@ body:not(.home) .hkr{display:none}
 .schalt.an{background:var(--green)}.schalt.an::after{left:23px}
 .skn{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);font-size:11px;margin-right:5px}
 .ptab>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line,#e6e1d6)}.ptab>div:last-child{border-bottom:0}.ptab b{white-space:nowrap}
+/* 3.02: Park-Seite aufgeräumt: Blatt von unten, «Für den Besuch», Dokument-Karten */
+.dlg.bl{padding:0}
+.dlg.bl .dlgbox{border-radius:24px 24px 0 0;margin-bottom:0;padding:10px 18px calc(var(--safe-b,0px) + 16px);max-height:90vh}
+@media(min-width:700px){.dlg.bl{padding:12px}.dlg.bl .dlgbox{border-radius:20px;margin-bottom:8px}}
+.dlgbox>.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.dlg.bl h3{margin:0 0 6px;font-size:20px}
+.dlg.bl .eabox{margin:8px 0;background:var(--bg);border:1px solid var(--line)}
+.fbz{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:52px}
+.fbz .i{width:36px;height:36px;border-radius:11px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+.fbz .t{flex:1;font-weight:800;font-size:15.5px}.fbz small{display:block;font-weight:500;color:var(--mute);font-size:12.5px;margin-top:1px}
+.fbz.rot{color:var(--red)}
+.fbdat{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.fbdat .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehr{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:20px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.mehr.kl{width:32px;height:32px;font-size:17px}
+.psek>h3 .hr{display:flex;align-items:center;gap:10px}
+.psek>h3 .hr button.mehr{padding:0;color:var(--ink)}
+/* Für den Besuch */
+.fbg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.fbg{grid-template-columns:repeat(4,1fr)}}
+.fbt{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.fbpv{position:relative;height:96px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.fbpv img{width:100%;height:100%;object-fit:cover}
+.fbpv.fbtick{background:#e5efe9}
+.fbbad{position:absolute;left:6px;top:6px;font-size:11px;font-weight:800;background:rgba(255,255,255,.93);color:var(--green);border-radius:99px;padding:2px 8px}
+.fbtx{padding:8px 10px 9px}.fbtx b{display:block;font-size:15px}.fbtx small{color:var(--mute);font-size:12.5px}
+.fbic{font-size:38px}
+.fbtxt{font-size:12.5px;line-height:1.35;padding:28px 10px 8px;align-self:stretch;justify-self:stretch;overflow:hidden;color:var(--ink)}
+.fbpdf{width:56px;height:72px;background:#fff;border:1px solid #d8d2c2;border-radius:4px;box-shadow:2px 2px 0 var(--line);display:flex;flex-direction:column;padding:6px;gap:4px}
+.fbpdf i{display:block;height:4px;background:#d9d4c6;border-radius:2px}.fbpdf i.r{background:var(--red);width:60%}
+.fbpdf.klein{width:34px;height:42px;padding:4px;gap:3px;flex:none}
+.fbchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fbchip{border:1px solid var(--line);border-radius:99px;padding:8px 13px;font-weight:800;font-size:14px;background:var(--card);color:var(--ink);text-decoration:none}
+.fbchip span{color:var(--mute);font-weight:600}
+.fbadd{background:none;border:0;color:var(--green);font:inherit;font-weight:800;font-size:14.5px;padding:12px 0 2px;cursor:pointer}
+/* Seite Dokumente */
+.dkh{margin:4px 2px 10px}
+.dkkopf{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;gap:10px}
+.dkkopf b{font-size:17px}.dkkopf .btn{flex:none;min-height:40px;padding:6px 16px;width:auto}
+.dkc{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden;scroll-margin-top:90px}
+.dkc.hl{box-shadow:0 0 0 3px rgba(63,138,75,.35)}
+.dkc .hd{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.dkc .hd .ic{width:40px;height:40px;border-radius:12px;background:#e9f4ec;display:grid;place-items:center;font-size:21px;flex:none}
+.dkc .hd .t{flex:1;min-width:0}.dkc .hd .t b{display:block;font-size:16.5px}.dkc .hd .t small{color:var(--mute);font-size:12.5px}
+.dkc .ok{color:var(--leaf);font-weight:800}
+.dkbild{display:block;width:100%;height:190px;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);cursor:zoom-in;overflow:hidden}
+.dkbild img{width:100%;height:100%;object-fit:cover}
+.dkmini{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto}.dkmini button{width:64px;height:64px;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:var(--bg)}
+.dkmini img{width:100%;height:100%;object-fit:cover}
+.dksp{padding:2px 12px}.dksp .easpk{margin:6px 0}
+.dkpdf{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;cursor:pointer}
+.datei.dkpdf{border-radius:0;margin:0;min-height:0;text-align:left}
+.dktx{white-space:pre-wrap;padding:8px 12px 12px;font-size:14.5px;line-height:1.45;max-height:7.5em;overflow:hidden;position:relative;cursor:pointer;border-top:1px solid var(--line)}
+.dktx::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2em;background:linear-gradient(transparent,var(--card))}
+.dktx.auf{max-height:none}.dktx.auf::after{display:none}
+.hd+.dktx{border-top:0}
+.dklink{display:block;padding:10px 12px 12px;color:var(--green);font-weight:800;text-decoration:none}
+.dkleer{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:11px 12px;font-size:14px;color:var(--mute)}
+.dkleer button{background:none;border:0;padding:0;font:inherit;color:var(--ink);font-weight:800;cursor:pointer;text-decoration:underline}
+.dkleer b{color:var(--green)}
+/* Links bearbeiten */
+.zlz{border-bottom:1px solid var(--line)}
+.zlk{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer;min-height:54px}
+.zlk .i{width:36px;height:36px;border-radius:11px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+.zlk .t{flex:1;min-width:0}.zlk b{display:block;font-size:15.5px}.zlk small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zlk small.fehlt{color:var(--green);font-weight:700}
+.zlin{padding:0 0 10px 48px}.zlin input{width:100%}
+.sw{position:relative;width:48px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;border-radius:14px;background:#d5cfbf;transition:.2s}
+.sw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.sw input:checked+i{background:var(--leaf)}.sw input:checked+i::after{left:23px}
+/* Tierliste */
+.ztz{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ztn{font-size:30px;line-height:1}
+.ztliste{padding:4px 14px}
+.ztr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ztr:last-child{border-bottom:0}
+.ztr .e{font-size:22px;width:30px;text-align:center}.ztr .n{flex:1;font-weight:700;cursor:pointer}.ztr .s{font-size:13px;opacity:.7}
+.ztr .x{border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer;padding:6px 8px}
+/* Abgleich */
+.abhw{background:#fff4e0;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14.5px}
+.techd{color:var(--mute);font-size:12.5px;margin:4px 2px}.techd summary{cursor:pointer;font-weight:700}
+#pfakten:empty{display:none}#pfakten{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2471,22 +2552,7 @@ function zlFuellen(pid){
   const pk=$('#zlgrid [data-zl=plan]');
   if(pk&&l.plan.app&&!/\.pdf$/i.test(l.plan.u)&&typeof eaPlanAnsicht==='function')pk.onclick=e=>{e.preventDefault();eaPlanAnsicht(l.plan.u,'pd:'+l.plan.u,'Zooplan')};
 }
-// Links selbst eintragen, ändern oder ausblenden
-function zlBearbeiten(pid){
-  const l=zlinks(pid),eig=bew[pid]?.links||{};
-  const d=dialog(`<h3 style="margin-top:0">🔗 Links zur Zoo-Website</h3>
-    <p class="muted" style="margin-top:0">Adresse einfügen (z. B. aus dem Browser kopiert). Leer lassen = automatisch. Häkchen weg = Knopf ausblenden.</p>
-    ${ZL_ARTEN.map(([k,ic,t])=>`<label class="zlfeld"><span><input type="checkbox" data-zlan="${k}" ${eig[k]==='-'?'':'checked'}> ${ic} ${t}</span>
-      <input type="url" inputmode="url" data-zlu="${k}" placeholder="${esc(l[k]&&!l[k].app&&eig[k]!=='-'?l[k].u:'https://…')}" value="${esc(eig[k]&&eig[k]!=='-'?eig[k]:'')}"></label>`).join('')}
-    <div class="row"><button class="btn" id="zlok">Speichern</button><button class="btn alt" id="zlab">Abbrechen</button></div>`);
-  d.querySelector('#zlab').onclick=()=>d.remove();
-  d.querySelector('#zlok').onclick=()=>{
-    const neu={};
-    ZL_ARTEN.forEach(([k])=>{let u=d.querySelector(`[data-zlu=${k}]`).value.trim();const an=d.querySelector(`[data-zlan=${k}]`).checked;
-      if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
-      if(!an)neu[k]='-';else if(u)neu[k]=u});
-    merke(pid);B(pid).links=neu;spar();d.remove();zlFuellen(pid);toast('Links gespeichert')};
-}
+
 
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
@@ -2519,33 +2585,29 @@ async function park(id){
       <div data-sprung="preise">${pk?`<b class="${pk.w.length>8?'kl':''}">${esc(pk.w)}</b><small>${esc(pk.t)}</small>`:'<b>–</b><small>Eintritt</small>'}</div>
       <div data-go="zt-${esc(id)}"><b id="pbarten">${nT||'–'}</b><small>Arten</small></div>
     </div>
-    <nav class="psprung" id="psprung">${[['zeiten','Zeiten'],['preise','Preise'],['links','Links'],['essen','Essen'],['tiere','Tiere'],['anfahrt','Anfahrt'],['ueber','Über'],['meins','Meins']].map(([k,t])=>`<button data-sp="${k}">${t}</button>`).join('')}</nav>
+    <nav class="psprung" id="psprung">${[['zeiten','Zeiten'],['preise','Preise'],['besuch','Besuch'],['tiere','Tiere'],['anfahrt','Anfahrt'],['ueber','Über'],['meins','Meins']].map(([k,t])=>`<button data-sp="${k}">${t}</button>`).join('')}</nav>
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
-    <section class="psek" id="ps-zeiten"><h3><span>🕒 Öffnungszeiten</span> ${zeitText&&b?.zeitenWeb?.quelle?`<a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
+    <section class="psek" id="ps-zeiten"><h3><span>🕒 Öffnungszeiten</span><span class="hr">${zeitText&&b?.zeitenWeb?.quelle?`<a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}<button class="mehr kl" data-zpm aria-label="Zeiten und Preise ändern">⋯</button></span></h3>
       ${zeitText?`${o?`<p style="margin:0 0 4px;font-weight:900">Heute: ${esc(o.txt)}</p>`:''}<div class="pzt">${esc(zeitText)}</div><div class="klein">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.${b?.zeitenWeb?.stand&&!zt?' Stand '+new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')+'.':''}</div>`
         :`<p class="leer">Noch keine Öffnungszeiten.</p><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button>`}</section>
-    <section class="psek" id="ps-preise"><h3><span>🎟️ Eintritt</span> ${pr?.quelle?`<a href="${esc(pr.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
-      ${pr?ptab(pr):`<p class="leer">Noch keine Preise.</p><div class="row" style="margin:0"><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button><button class="btn alt" data-go="info-${esc(id)}" data-itab="zp">✏️ Selbst eintragen</button></div>`}</section>
-    <section class="psek" id="ps-links" hidden><h3><span>🔗 Direkt zur Zoo-Website</span> <button id="zlbe">Bearbeiten</button></h3>
-      <div class="plink" id="zlgrid"></div><p class="klein" id="zlfuss" style="margin:8px 0 0"></p></section>
-    <section class="psek" id="ps-essen"><h3><span>🍽️ Essen, Parkplan, Programm</span> <a href="#info-${esc(id)}" data-itab="dok">Alle ›</a></h3>${parkDokKacheln(id)}</section>
+    <section class="psek" id="ps-preise"><h3><span>🎟️ Eintritt</span><span class="hr">${pr?.quelle?`<a href="${esc(pr.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}<button class="mehr kl" data-zpm aria-label="Zeiten und Preise ändern">⋯</button></span></h3>
+      ${pr?ptab(pr):`<p class="leer">Noch keine Preise.</p><div class="row" style="margin:0"><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button><button class="btn alt" data-zpm>✏️ Selbst eintragen</button></div>`}</section>
+    <section class="psek" id="ps-besuch"><h3><span>📂 Für den Besuch</span> <a href="#info-${esc(id)}" data-itab="dok">Alle ›</a></h3><div id="fbinhalt"></div></section>
     <section class="psek" id="ps-tiere"><h3><span>🐾 Tiere im Park</span> <a href="#zt-${esc(id)}" id="ptalle">${nT?'Alle '+nT+' ›':'Liste ›'}</a></h3>
       <div id="ptkach">${nT?parkTierKacheln(zooTiere(id)):'<p class="leer">Noch keine Tierliste.</p>'}</div></section>
-    <section class="psek" id="ps-anfahrt"><h3><span>📍 Anfahrt und Kontakt</span> <a href="#info-${esc(id)}" data-itab="anf">Karte ›</a></h3>
+    <section class="psek" id="ps-anfahrt"><h3><span>📍 Anfahrt und Kontakt</span> <a href="#anfahrt-${esc(id)}">Karte ›</a></h3>
       ${x.adresse?zl('📍',esc(x.adresse),'','id="padr"'):''}
       <a class="pzeile" id="pweb" href="${esc(web||webLink(x))}" target="_blank" rel="noopener"><span class="ic">🌐</span><b>${web?esc(webKurz(web)):'Website suchen'}</b><span class="r"></span></a>
       ${x.tel?`<a class="pzeile" href="tel:${esc(x.tel)}"><span class="ic">📞</span><b>${esc(x.tel)}</b><span class="r"></span></a>`:''}
       ${zl('🧭','Route planen','','id="pnav2"')}</section>
     <section class="psek" id="ps-ueber"><h3><span>📖 Über den Park</span></h3>
-      <div id="wiki" class="pbeschr">${beschrOk(x)?`<p>${esc(x.beschr)}</p>`:'<p class="leer">Noch keine Beschreibung.</p>'}</div></section>
+      <div id="wiki" class="pbeschr">${beschrOk(x)?`<p>${esc(x.beschr)}</p>`:'<p class="leer">Noch keine Beschreibung.</p>'}</div><div class="fakten" id="pfakten"></div></section>
     <div id="parknews"></div>
     <section class="psek" id="ps-meins"><h3><span>👤 Meins</span></h3>
       ${zl('📓','Meine Besuche',bs.length?bs.length+' · zuletzt '+datumKurz(bs[0].datum):'Eintragen',`data-go="${bs.length?'besuch-'+bs[0].id:'besuch-neu-'+esc(id)}"`)}
       ${zl('⭐',g!=null?'Bewertung ändern':'Jetzt bewerten',g!=null?de1(g)+' ★':'',`data-go="bewerten-${esc(id)}"`)}
       ${zl('📄','Wertungsblatt (PDF)','Drucken, teilen',`data-blatt="${esc(id)}"`)}
-      ${zl('ℹ️','Park-Infos','Bilder, Dokumente, Karte',`data-go="info-${esc(id)}"`)}
-      ${zl('🔗','Links zur Zoo-Website','Lexikon, Plan …','id="zlbe2"')}
       ${zl('✏️','Angaben bearbeiten','','id="pedit"')}</section>
     ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}${pr?.vz?' Preise recherchiert, ohne Gewähr.':''}</p>`}`;
   // Titelbild: eigenes Foto sofort, sonst bekannte Bilder aus dem Netz (oder Platzhalter, bis gesucht ist)
@@ -2555,18 +2617,14 @@ async function park(id){
     if(wn!==-1)phbLaden(x)}
   $('#phcam').onclick=()=>phbMenue(x,b?.titel);
   $('#pedit').onclick=()=>angabenDialog(id);
-  $('#zlbe').onclick=()=>zlBearbeiten(id);$('#zlbe2').onclick=()=>zlBearbeiten(id);
-  $('#psprung [data-sp=links]').hidden=true;zlFuellen(id);
-  Promise.all([vzLaden(),plLaden(),typeof pdLaden==='function'?pdLaden().catch(()=>null):null]).then(()=>zlFuellen(id));
+  fbFuellen(id);   // 3.02: Für den Besuch
+  Promise.all([vzLaden(),plLaden(),typeof pdLaden==='function'?pdLaden().catch(()=>null):null]).then(()=>fbFuellen(id));
+  $$('#view [data-zpm]').forEach(k=>k.onclick=()=>fbZpBlatt(id));
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
   $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
   // Info-Seite mit dem passenden Reiter öffnen
   $$('#view [data-itab]').forEach(k=>k.addEventListener('click',()=>LS.set('infotab',k.dataset.itab)));
-  // Dokument-Kacheln: Link direkt öffnen, sonst Park-Infos → Dokumente
-  $$('#view [data-dok]').forEach(k=>k.onclick=()=>{const e=bew[id]?.doku?.[k.dataset.dok];
-    if(e?.link&&!e.text&&!e.dateien?.length){window.open(/^https?:/.test(e.link)?e.link:'https://'+e.link,'_blank','noopener');return}
-    LS.set('infotab','dok');LS.set('dokauf',k.dataset.dok);location.hash='info-'+id});
   // Route: Auswahl TomTom, Google Maps, GPX
   const route=()=>{const d=dialog(`<h3 style="margin-top:0">🧭 Route zu ${esc(x.name)}</h3><p class="muted">Womit möchtest du hinfahren?</p>${naviKnoepfe(x)}<div class="row"><button class="btn alt" id="pnz">Schliessen</button></div>`);
     d.querySelector('#pnz').onclick=()=>d.remove()};
@@ -2596,6 +2654,7 @@ async function park(id){
     if(!nT){$('#ptkach').innerHTML=parkTierKacheln(vzN)+'<p class="klein">Aus dem Tierverzeichnis (zootierliste.de).</p>';$('#ptalle').textContent='Alle '+vzN.length+' ›'}});
   // Ohne Beschreibung (und ohne Wikipedia) den Abschnitt «Über» weglassen
   if(!beschrOk(x)&&!x.wiki){$('#ps-ueber').hidden=true;$('#psprung [data-sp=ueber]')?.remove()}
+  if(navigator.onLine)parkFakten(x).catch(()=>{});   // 3.02: Fläche, eröffnet, Besucher (früher auf Park-Infos)
   // Beschreibung kürzen, Tippen zeigt alles
   const wk=$('#wiki');wk.onclick=()=>wk.classList.toggle('auf');
   if(fahrzeit(x)&&!fahrzeit(x).echt)fahrzeitenLaden([x],()=>{const t=$('#pfz');if(t)t.textContent='🚗 '+fzText(fahrzeit(x))});
@@ -2711,85 +2770,6 @@ async function findeWikidata(x){
   }
   return null;
 }
-async function info(id){
-  const x=finde(id);if(!x){location.hash='';return}
-  seite('info',x.name);
-  const a=ART[x.art]||ART.andere,b=bew[id],itab=LS.get('infotab','zp');
-  $('#view').innerHTML=`
-    <div class="ihero" style="${typeof phStyle==='function'?phStyle(x,a,2):'background-color:'+a.farbe}" data-pbild="${esc(id)}">${typeof phIc==='function'?phIc(x,a):''}<div class="ov"></div><div class="tx"><small>${esc(a.name)}${x.km!=null?' · '+km(x.km):''}</small><b>${esc(x.name)}</b></div></div>
-    <div class="galerie" id="gal">${x.bild?`<img src="${esc(/^https?:/.test(x.bild)?x.bild:commonsBild(x.bild))}" alt="">`:''}</div>
-    <div id="beschr">${beschrOk(x)?`<p>${esc(x.beschr)}</p>`:''}</div>
-    <div class="fakten" id="fakten"></div>
-    <div class="seg" role="tablist">${[['zp','Zeiten & Preise'],['dok','Dokumente'],['anf','Anfahrt']].map(([k,t])=>`<button role="tab" data-itab="${k}" class="${itab===k?'on':''}">${t}</button>`).join('')}</div>
-    <section data-isek="zp" ${itab==='zp'?'':'hidden'}>
-    ${linkWartetBox(id)}
-    ${!x.zeiten&&!b?.zeitenWeb&&!preiseVon(id)?`<div class="box ileer"><span class="ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>Noch keine Zeiten und Preise</b><p class="muted">Ich kann sie auf der Website des Parks suchen.</p><button class="btn" data-go="abgl-${esc(id)}">Online suchen</button><p class="muted" style="margin:10px 0 0"><a href="#" id="iselbst">oder selbst eintragen</a></p><div hidden><div id="ptxt"></div><div id="ipreis"></div></div></div>`:`
-    ${!x.zeiten&&!b?.zeitenWeb?'':`<h3>Öffnungszeiten</h3>
-    <div class="box zeiten">${x.zeiten?esc(zeitenDE(x.zeiten)):b?.zeitenWeb?'':'<span class="muted">Nicht hinterlegt.</span>'}${b?.zeitenWeb?`<div${x.zeiten?' style="margin-top:8px"':''}>${x.zeiten?'<b>Von der Website:</b>\n':''}${esc(b.zeitenWeb.text)}<div class="muted">Quelle: <a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">${esc(webKurz(b.zeitenWeb.quelle))}</a>, ${new Date(b.zeitenWeb.stand).toLocaleDateString('de-CH')}</div></div>`:''}
-      <div class="muted" style="margin-top:6px">Ohne Gewähr, bitte vor dem Besuch auf der Website prüfen.</div></div>`}
-    <h3>Eintrittspreise</h3>
-    <div class="box"><div id="ptxt">${preiseVon(id)?preisTabelle(preiseVon(id))+(preiseVon(id).quelle?`<div class="muted" style="margin-top:4px">Quelle: <a href="${esc(preiseVon(id).quelle)}" target="_blank" rel="noopener">${esc(webKurz(preiseVon(id).quelle))}</a> · ohne Gewähr</div>`:''):'<span class="muted">Noch keine Preise. Unter «Preise bearbeiten / suchen» kannst du sie online suchen lassen.</span>'}</div>
-      <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:var(--green)">Preise bearbeiten / suchen</summary><div id="ipreis"></div></details></div>`}
-    ${eaBox(id,'zp')}
-    </section>
-    <section data-isek="dok" ${itab==='dok'?'':'hidden'}>
-    <div id="eaallbox">${eaAllesBox(id)}</div>
-    <p class="muted" style="margin-top:0">Preise, Speisekarte, Parkplan und mehr: Text, Link, Fotos oder PDFs speichern.</p>
-    <div id="dokus"></div>
-    </section>
-    <section data-isek="anf" ${itab==='anf'?'':'hidden'}>
-    <iframe class="gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(x.name+' '+(x.ort||x.adresse||''))}&ll=${x.lat},${x.lon}&z=14&hl=de&output=embed" title="Karte mit Google-Bewertung"></iframe>
-    <p class="muted">Oben links in der Karte zeigt Google den Park mit Sternen und Anzahl Bewertungen.</p>
-    <div class="box" id="gbox"></div>
-    <p>${esc(x.adresse||'')}</p>
-    ${naviKnoepfe(x)}
-    <div class="row" style="margin-top:0"><a class="btn alt" href="${webLink(x)}" target="_blank" rel="noopener">🌐 ${x.web?'Website öffnen':'Website suchen'}</a>
-      ${x.tel?`<a class="btn alt" href="tel:${esc(x.tel)}">📞 Anrufen</a>`:''}
-      <a class="btn alt" href="${gBew(x)}" target="_blank" rel="noopener">⭐ Google-Bewertungen</a></div>
-    <div id="wlinks"></div>
-    </section>
-    <p style="margin:14px 2px 4px"><a href="#" id="iedit" style="font-weight:800;color:var(--green)">✏️ Angaben bearbeiten</a></p>
-    <p class="muted" id="quelle">Daten: OpenStreetMap-Mitwirkende</p>`;
-  dokusZeigen(id);googleBox(id,x);pbildLaden();eaEvents(id,$('[data-isek="zp"]'));eaAllesEvents(id);setTimeout(()=>eaPruefen(id),1500);
-  // Reiter wechseln (Wahl wird gemerkt)
-  $$('[data-itab]').forEach(t=>t.onclick=()=>{LS.set('infotab',t.dataset.itab);$$('[data-itab]').forEach(u=>u.classList.toggle('on',u===t));$$('[data-isek]').forEach(sk=>sk.hidden=sk.dataset.isek!==t.dataset.itab)});
-  $('#iedit').onclick=e=>{e.preventDefault();angabenDialog(id)};
-  const isb=$('#iselbst');if(isb)isb.onclick=e=>{e.preventDefault();angabenDialog(id)}; // 2.71
-  preisEditor(id,$('#ipreis'),()=>{const t=$('#ptxt');if(t)t.innerHTML=preisTabelle(B(id).preise)});
-  // Zusatzdaten aus Wikidata / Wikipedia / Wikimedia Commons nachladen
-  const q=await findeWikidata(x);
-  const gal=$('#gal');if(!gal)return;
-  const bilder=[];
-  let ent=null;
-  if(q){const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);ent=d?.entities?.[q]}
-  const cl=k=>ent?.claims?.[k]?.[0]?.mainsnak?.datavalue?.value;
-  if(ent){
-    if(cl('P18'))bilder.push(commonsBild(cl('P18')));
-    // weitere Bilder aus der Commons-Kategorie
-    const kat=cl('P373');
-    if(kat){const j=await holeJSON(`https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent('Category:'+kat)}&gcmtype=file&gcmlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=900&format=json&origin=*`);
-      Object.values(j?.query?.pages||{}).forEach(pg=>{const u=pg.imageinfo?.[0]?.thumburl;if(u&&/\.(jpe?g|png)/i.test(pg.title)&&bilder.length<8)bilder.push(u)})}
-    // Kennzahlen
-    const f=[];const zahl=v=>v?Math.round(+String(v.amount).replace('+','')).toLocaleString('de-CH'):null;
-    const flaeche=cl('P2046');if(flaeche){let v=+String(flaeche.amount).replace('+','');const u=flaeche.unit||'';
-      if(/Q35852/.test(u))v=v*10000;else if(/Q712226/.test(u))v=v*1e6;else if(/Q25343/.test(u))v=v;f.push([v>=10000?(v/10000).toLocaleString('de-CH',{maximumFractionDigits:1})+' ha':Math.round(v).toLocaleString('de-CH')+' m²','Fläche'])}
-    const arten=cl('P1436');if(arten)f.push([zahl(arten),'Tiere / Arten (Sammlung)']);
-    const bes=cl('P1174');if(bes)f.push([zahl(bes),'Besucher pro Jahr']);
-    const seit=cl('P571');if(seit?.time)f.push([seit.time.slice(1,5),'eröffnet']);
-    if(f.length)$('#fakten').innerHTML=f.map(([w,t])=>`<div><b>${esc(w)}</b><span>${t}</span></div>`).join('');
-    // Website aus Wikidata, falls OSM keine hat
-    const web=cl('P856');if(web&&!x.web)$('#wlinks').innerHTML=`<p>🌐 Offizielle Website (Wikidata): <a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\//,''))}</a></p>`;
-  }
-  // Beschreibung aus Wikipedia (deutsch, sonst englisch)
-  const sl=ent?.sitelinks;const wp=sl?.dewiki?['de',sl.dewiki.title]:sl?.enwiki?['en',sl.enwiki.title]:x.wiki?(x.wiki.includes(':')?x.wiki.split(/:(.+)/):['de',x.wiki]):null;
-  if(wp){const j=await holeJSON(`https://${wp[0]}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wp[1])}`);
-    if(j?.extract&&$('#beschr')){$('#beschr').innerHTML=`<p>${esc(j.extract)}</p><p class="muted"><a href="${esc(j.content_urls?.mobile?.page||'#')}" target="_blank" rel="noopener">Mehr auf Wikipedia</a></p>`}
-    if(j?.originalimage?.source&&!bilder.length)bilder.push(j.thumbnail?.source||j.originalimage.source)}
-  if(!$('#gal'))return;
-  if(bilder.length)gal.insertAdjacentHTML('beforeend',bilder.map(u=>`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join(''));
-  if(q)$('#quelle').innerHTML='Daten: OpenStreetMap, Wikidata, Wikipedia, Bilder: Wikimedia Commons (freie Lizenzen)';
-}
-
 // --- Google-Bewertung: abtippen oder (mit eigenem Schlüssel) automatisch holen ---
 async function googleHolen(x){
   try{
@@ -3039,53 +3019,6 @@ async function preiseVonWebsite(id,x){
 }
 
 // --- Dokumente eines Parks anzeigen und bearbeiten ---
-async function dokusZeigen(id){
-  const box=$('#dokus');if(!box)return;
-  const dk=bew[id]?.doku||{};
-  await vzLaden();await pdLaden();if(!$('#dokus'))return;
-  const vorschau={};
-  for(const [k] of DOKU)for(const d of (dk[k]?.dateien||[]))if(d.typ==='bild')vorschau[d.key]=await DB.get(d.key);
-  box.innerHTML=DOKU.map(([k,n])=>{const e=dk[k]||{};return `<details class="doku" data-dk="${k}" ${e.text||e.link||e.dateien?.length?'open':''}>
-    <summary style="cursor:pointer;font-weight:900;list-style:none">${n} ${e.dateien?.length?`<span class="muted">· ${e.dateien.length} Datei${e.dateien.length>1?'en':''}</span>`:''}</summary>
-    ${pdHTML(id,k)}${k==='speise'?eaSpeiseHTML(id):''}
-    <textarea data-t placeholder="${({preise:"z. B. Erwachsene CHF 14.–, Kinder CHF 7.–",speise:"z. B. Pommes CHF 6.–, Menü CHF 18.–",plan:"z. B. Eingang Nord, Rundgang ca. 2 Std.",programm:"z. B. Fütterung Pinguine 14.30 Uhr",andere:"Notizen"})[k]}" style="margin-top:8px">${esc(e.text||'')}</textarea>
-    ${k==='preise'?`<div class="row" style="margin:8px 0 0"><input data-l type="url" placeholder="Link zur passenden Seite auf der Website" value="${esc(e.link||'')}" style="flex:3 1 200px">
-      ${e.link?`<a class="btn alt" href="${esc(/^https?:/.test(e.link)?e.link:'https://'+e.link)}" target="_blank" rel="noopener">Öffnen</a>`:''}</div>`:eaBox(id,k)}
-    <div class="dateien">${(e.dateien||[]).map((d,i)=>d.typ==='pdf'?`<div class="datei eapdf" data-i="${i}" data-eapdf="${k}|${i}" data-pid="${esc(id)}">📄<br>${esc(d.name.slice(0,22))}<button class="x" data-del="${i}" aria-label="Löschen">✕</button></div>`:`<div class="datei" data-i="${i}">${d.typ==='bild'&&vorschau[d.key]?`<img src="${vorschau[d.key]}" alt="">`:d.typ==='netz'?`🌐<br>${esc(d.name.slice(0,22))}${/\.pdf(\?|$)/i.test(d.url)?'':`<img src="${esc(d.url)}" alt="" onerror="this.remove()">`}`:`📄<br>${esc(d.name.slice(0,22))}`}<button class="x" data-del="${i}" aria-label="Löschen">✕</button></div>`).join('')}</div>
-    <div class="row" style="margin:0 0 8px"><button class="btn alt" data-paste>📋 Kopierten Text einfügen</button></div>
-    <div class="row" style="margin:0"><button class="btn alt" data-add>📷 Foto / PDF hinzufügen</button><button class="btn alt" data-netz>🌐 Bild / PDF aus dem Netz</button></div>
-    <div class="row hidden" data-netzform style="margin:8px 0 0"><input data-nu type="url" placeholder="Adresse des Bildes oder PDFs einfügen" style="flex:3 1 200px"><button class="btn" data-nok>Speichern</button></div>
-    ${k==='plan'?`<div class="row" style="margin:8px 0 0"><button class="btn" data-planurl>🔗 Plan von Webseite holen</button><button class="btn alt" data-osmplan>🗺️ Gelände-Karte aus OpenStreetMap</button></div>`:''}</details>`}).join('');
-  box.insertAdjacentHTML('afterbegin',eaFamHTML(id));eaFamEvents(id,box);eaEvents(id,box);pdEvents(id,box);
-  box.querySelectorAll('[data-spf]').forEach(c=>c.onclick=()=>{LS.set('spfilt',c.dataset.spf);dokusZeigen(id)});
-  {const auf=LS.get('dokauf','');if(auf){LS.set('dokauf','');const el=box.querySelector(`[data-dk="${auf}"]`);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'center'}),150)}}}
-  box.querySelectorAll('[data-dk]').forEach(el=>{
-    const k=el.dataset.dk;
-    const e=()=>{merke(id);const b=B(id);b.doku??={};return (b.doku[k]??={text:'',link:'',dateien:[]})};
-    el.querySelector('[data-t]').oninput=ev=>{e().text=ev.target.value;spar()};
-    const dl=el.querySelector('[data-l]');if(dl)dl.onchange=ev=>{e().link=ev.target.value.trim();spar();dokusZeigen(id)};
-    el.querySelector('[data-paste]').onclick=async()=>{
-      let t='';try{t=await navigator.clipboard.readText()}catch(err){}
-      if(!t){toast('Nichts kopiert, oder Einfügen nicht erlaubt. Sonst lange ins Textfeld tippen → «Einsetzen».');el.querySelector('[data-t]').focus();return}
-      const ta=el.querySelector('[data-t]');ta.value=(ta.value?ta.value+'\n\n':'')+t.trim();e().text=ta.value;
-      if(!e().link&&/^https?:\/\/\S+$/.test(t.trim())){e().link=t.trim()}
-      spar();
-      if(k==='preise'){const n=preiseErkennen(id,t);toast(n?n+' Preis(e) erkannt und übernommen':'Text eingefügt');info(id)}else{toast('Text eingefügt');dokusZeigen(id)}};
-    el.querySelector('[data-netz]').onclick=()=>{el.querySelector('[data-netzform]').classList.toggle('hidden');el.querySelector('[data-nu]').focus()};
-    el.querySelector('[data-nok]').onclick=()=>{let u=el.querySelector('[data-nu]').value.trim();if(!u){toast('Bitte eine Adresse einfügen.');return}
-      if(!/^https?:/.test(u))u='https://'+u;
-      e().dateien.push({key:null,typ:'netz',url:u,name:decodeURIComponent(u.split('/').pop().split('?')[0])||'Link'});spar();toast('Gespeichert');dokusZeigen(id)};
-    const op=el.querySelector('[data-osmplan]');if(op)op.onclick=()=>gelaende(id);
-    const pu=el.querySelector('[data-planurl]');if(pu)pu.onclick=()=>planVonWebseite(id,()=>dokusZeigen(id));
-    el.querySelector('[data-add]').onclick=async()=>{const neu=await dateienWaehlen();if(neu.length){e().dateien.push(...neu);spar();toast(neu.length+' Datei(en) gespeichert');dokusZeigen(id)}};
-    el.querySelectorAll('[data-i]').forEach(t=>t.onclick=ev=>{
-      const i=+t.dataset.i,d=e().dateien[i];
-      if(ev.target.closest('[data-del]')){const x=ev.target.closest('[data-del]');if(x.dataset.ok){if(d.key)DB.del(d.key);e().dateien.splice(i,1);spar();dokusZeigen(id)}else{x.dataset.ok=1;x.textContent='?';toast('Nochmals ✕ tippen zum Löschen')}return}
-      zeigeDatei(d)});
-  });
-  eaPdfKarten(box).catch(()=>{});
-}
-
 // --- Bewerten ---
 // 2.76: Was bedeuten die Sterne? Bei Punkten mit einer Skala (z. B. Gehegegrösse Riesig … Zu klein) die passende Stufe, sonst allgemein
 const STERNW=['','schlecht','eher schlecht','mittel','gut','sehr gut'];
@@ -5122,7 +5055,7 @@ async function sichtung(sid){
 //   Hilfen: Dialogfenster und Drucken
 // ============================================================
 function dialog(html){
-  const o=document.createElement('div');o.className='dlg';o.innerHTML=`<div class="dlgbox">${html}</div>`;
+  const o=document.createElement('div');o.className='dlg';o.dataset.h=location.hash;o.innerHTML=`<div class="dlgbox">${html}</div>`;
   o.onclick=e=>{if(e.target===o)o.remove()};document.body.append(o);return o;
 }
 // Wertungsblatt: Seite 1 (alle Wertungen) muss auf ein A4-Blatt passen, sonst verkleinern
@@ -6662,46 +6595,27 @@ function zooListe(pid){
   const datei=(GEM.parks?.[pid]?.tiere||[]).map(tkey),onl=(ONLD.parks?.[pid]?.tiere||[]).map(tkey),gem=[...datei,...onl];
   const liste=zooTiere(pid).sort((a,c)=>a.localeCompare(c,'de'));
   const nicht=b.nichtDa||[];
-  $('#view').innerHTML=`<p class="muted">Diese Liste nutzt das Tierlexikon («Im Zoo»-Filter), die Entdecker-Listen und das Quiz. 🌐 = online für alle, 👥 = in der Datei für alle, 📱 = nur auf diesem Gerät.</p>
+  const sym=n=>onl.includes(tkey(n))?'🌐':datei.includes(tkey(n))?'👥':'📱';
+  // 3.02: zuerst die Tiere, Hinzufügen und Teilen als Blatt
+  $('#view').innerHTML=`<div class="psek ztkopf"><div class="ztz"><div><b class="ztn">${liste.length}</b> ${liste.length===1?'Art':'Arten'} auf deiner Liste<div class="muted" style="font-size:13px">${esc(zooName(pid))}</div></div><button class="mehr" id="ztm" aria-label="Mehr">⋯</button></div>
+      <div class="row" style="margin:10px 0 0"><button class="btn" id="zthinzu">＋ Tiere hinzufügen</button></div></div>
     <div class="box" id="vzbox"><span class="spin"></span> Tierverzeichnis wird geladen …</div>
-    <h2>Tiere hinzufügen</h2>
-    <div class="row" style="margin-top:0"><button class="btn" data-go="abglt-${esc(pid)}">✨ Automatisch ausfüllen</button></div>
-    <p class="muted" style="margin:4px 0 0">Sucht im Tierverzeichnis, auf zootierliste.de, auf der Website des Parks und in OpenStreetMap. Du bestätigst danach jedes Tier.</p>
-    <div class="row"><label class="btn alt" style="cursor:pointer">📷 Foto vom Plan / Screenshot<input type="file" id="zfo" accept="image/*" multiple hidden></label>
-      <button class="btn alt" id="zosm">🗺️ Aus OpenStreetMap</button></div>
-    <form id="zwf" class="row"><input id="zwu" placeholder="Webseite mit Tieren (Unterseiten werden mitgelesen)" value="${esc(webAdr(x))}" style="flex:3 1 200px"><button class="btn alt">🌐 Lesen</button></form>
-    <form id="zaf" class="row"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">➕</button></form>
-    <p id="zinfo" class="muted"></p>
-    <details class="lfd"><summary>✅ Aus dem Lexikon abhaken (${TIERDATEN.length} Tiere)</summary>
+    <details class="lfd" hidden><summary>✅ Aus dem Lexikon abhaken (${TIERDATEN.length} Tiere)</summary>
       <input id="zls" placeholder="Filtern …" style="width:100%;margin:8px 0">
       <div id="zlg" style="max-height:55vh;overflow:auto">${[...TIERDATEN].sort((a,c)=>a.n.localeCompare(c.n,'de')).map(t=>`<label class="chk" data-zn="${esc(tkey(t.n))}" style="display:flex;gap:8px;padding:5px 0"><input type="checkbox" data-zk="${esc(t.n)}" ${liste.some(n=>tkey(n)===tkey(t.n))?'checked':''}> ${t.e} ${esc(t.n)} <span class="muted">${esc(t.g)}</span></label>`).join('')}</div></details>
-    <h2>${liste.length} Tiere auf der Liste</h2>
-    <div class="chips" style="flex-wrap:wrap">${liste.map(n=>`<span class="chip on" style="display:inline-flex;gap:6px;align-items:center">${lexFinde(n)?.e||'🐾'} ${esc(n)} ${onl.includes(tkey(n))?'🌐':datei.includes(tkey(n))?'👥':'📱'}<button class="chip" data-zdel="${esc(n)}" title="entfernen" style="padding:0 8px">✕</button></span>`).join('')||'<p class="muted">Noch keine Tiere. Nutze oben Foto, Webseite, OpenStreetMap oder Abhaken.</p>'}</div>
-    ${nicht.length?`<p class="muted">Gibt es hier nicht: ${nicht.map(esc).join(', ')}</p>`:''}
-    <h2>Für alle teilen</h2>
-    ${onlineAn()?`<div class="box">🌐 <b>Online-Teilen ist eingeschaltet.</b> Jede Änderung hier sehen alle in der Familie sofort.${ONLD.stand?'<br><span class="muted">Zuletzt geladen: '+new Date(ONLD.stand).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+'</span>':''}
-      <div class="row"><button class="btn alt" id="zonl">🔄 Online neu laden</button><button class="btn alt" id="zons">⬆️ Diese Liste jetzt online speichern</button></div></div>`
-      :ONLINE_SICHTBAR?'<p class="muted">Tipp: Mit «Online teilen» (Einstellungen) sehen alle neue Einträge sofort.</p>':''}
-    <p class="muted">Datei für alle: Erstellt «zoo-tiere.json» mit allen Zoo-Listen${onlineAn()?' (auch allen Online-Einträgen)':''}. Hochgeladen auf GitHub, sehen sie alle, die die App nutzen, auch ohne Online-Datenbank.</p>
-    <div class="row" style="margin-top:0"><button class="btn" id="zexp">📤 ${onlineAn()?'Online-Einträge in Datei übernehmen':'Für alle exportieren'}</button><button class="btn alt" data-go="lex">📖 Zum Lexikon</button></div>`;
-  const zo=$('#zonl');if(zo)zo.onclick=async()=>{toast('⏳ Lade …');if(await onlineLaden())zooListe(pid)};
-  const zs=$('#zons');if(zs)zs.onclick=()=>onlineSpeichern(pid);
-  const info=$('#zinfo');
+    ${liste.length?`<div class="psek ztliste">${liste.map(n=>{const t=lexFinde(n);return `<div class="ztr"><span class="e">${t?.e||'🐾'}</span><span class="n" ${t?`data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}"`:''}>${esc(n)}</span><span class="s" title="${sym(n)==='🌐'?'online für alle':sym(n)==='👥'?'in der Datei für alle':'nur auf diesem Gerät'}">${sym(n)}</span><button class="x" data-zdel="${esc(n)}" aria-label="entfernen">✕</button></div>`}).join('')}</div>`
+      :'<p class="muted" style="margin:10px 2px">Noch keine Tiere auf deiner Liste. Übernimm oben die Tiere aus dem Verzeichnis oder tippe «＋ Tiere hinzufügen».</p>'}
+    ${nicht.length?`<p class="muted">Gibt es hier nicht: ${nicht.map(esc).join(', ')}</p>`:''}`;
   vzBox(pid);
-  $('#zfo').onchange=e=>{if(e.target.files.length)zooFoto(pid,e.target.files,info)};
-  $('#zwf').onsubmit=e=>{e.preventDefault();zooWeb(pid,$('#zwu').value.trim(),info)};
-  $('#zosm').onclick=async()=>{info.textContent='⏳ OpenStreetMap wird abgefragt …';const o=await parkTiereOSM(pid);info.textContent='';
-    if(!o){toast('OpenStreetMap hat nicht geantwortet.');return}zooVorschlag(pid,tiereImText(o.join('\n')),'OpenStreetMap')};
-  $('#zaf').onsubmit=e=>{e.preventDefault();const n=$('#zan').value.trim();if(!n)return;const bb=B(pid);const lt=lexFinde(n);const name=lt?lt.n:n;
-    bb.zooTiere=[...new Set([...(bb.zooTiere||[]),name])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(name));spar();onlineMerk(pid);zooListe(pid)};
+  $('#zthinzu').onclick=()=>ztHinzu(pid);$('#ztm').onclick=()=>ztMehr(pid);
   $('#zls').oninput=e=>{const q=tkey(e.target.value);$$('#zlg [data-zn]').forEach(l=>l.style.display=l.dataset.zn.includes(q)?'flex':'none')};
   $$('[data-zk]').forEach(c=>c.onchange=()=>{const bb=B(pid),n=c.dataset.zk;
     if(c.checked){bb.zooTiere=[...new Set([...(bb.zooTiere||[]),n])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(n))}
     else{bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])]}
     spar();onlineMerk(pid)});
-  $$('[data-zdel]').forEach(k=>k.onclick=()=>{const bb=B(pid),n=k.dataset.zdel;bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));
+  $$('[data-zdel]').forEach(k=>k.onclick=()=>{if(!k.dataset.ok){k.dataset.ok=1;k.textContent='?';toast('Nochmals ✕ tippen zum Entfernen');return}
+    const bb=B(pid),n=k.dataset.zdel;bb.zooTiere=(bb.zooTiere||[]).filter(y=>tkey(y)!==tkey(n));
     if(gem.includes(tkey(n)))bb.nichtDa=[...new Set([...(bb.nichtDa||[]),n])];spar();onlineMerk(pid);zooListe(pid)});
-  $('#zexp').onclick=zooExport;
   // Beim Schliessen des Abhak-Bereichs Liste neu zeichnen
   $('details.lfd').ontoggle=e=>{if(!e.target.open)zooListe(pid)};
 }
@@ -9373,7 +9287,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.99 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.02 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9487,8 +9401,8 @@ const HILFE=[
   ['Was bedeuten die Sterne beim Bewerten?','Unter den Sternen steht, was die Zahl heisst, z. B. «4 = Gross». Die Sterne wählen die passende Antwort gleich mit. Weitere Merkmale und «nicht vorhanden» stehen unter «＋ Details und Notiz». «zählt 3×» heisst: Dieser Punkt zählt dreifach in der Gesamtnote.'],
   ['Wer war dabei?','Beim Besuch tippst du die Personen aus der App an (Familie) oder schreibst weitere Namen ins Feld. Die Reisezeit kann die App aus der Fahrzeit übernehmen.'],
   ['Warum steht «Symbolbild» auf dem Bild?','Das Bild ist ein gezeichneter Platzhalter, kein Foto des Parks. Mit dem Kamera-Knopf setzt du ein eigenes Foto.'],
-  ['Wie finde ich Zeiten und Preise?','Park öffnen → <b>Park-Infos</b>. Die App kann sie auf der Website suchen. Gefundenes erscheint als Vorschlag, du bestätigst mit einem Tipp. Selbst eintragen: «Preise bearbeiten / suchen».'],
-  ['Was ist der Parkplan?','Unter Park-Infos kannst du einen Plan des Parks (Foto oder PDF) speichern und darauf Gehege markieren.'],
+  ['Wie finde ich Zeiten und Preise?','Park öffnen: Öffnungszeiten und Eintritt stehen zuoberst. Die App kann sie auf der Website suchen. Gefundenes erscheint als Vorschlag, du bestätigst mit einem Tipp. Ändern oder selbst eintragen: «⋯» neben dem Titel.'],
+  ['Was ist der Parkplan?','Park öffnen → «Für den Besuch» → Parkplan. Antippen zeigt ihn gross mit Zoom. Einen eigenen Plan (Foto oder PDF) fügst du unter «Alle» → «⋯» hinzu.'],
   ['Was ist die Karte?','Unten auf <b>Karte</b>: alle Parks als Punkte. Oben filterst du nach Art, der Knopf rechts zeigt deinen Standort. Tippe auf einen Punkt für die Park-Karte.'],
   ['Wie erfasse ich einen fehlenden Park?','Mehr → <b>Park erfassen</b>. In 3 Schritten: 1 Name und Art, 2 Ort auf der Karte, 3 Kontakt (freiwillig).']]],
  ['Tiere entdecken','paw',[
@@ -9677,7 +9591,7 @@ async function linkLesen(pid,url){
   await vzLaden();
   const h=await seiteLaden(url);
   if(!$('#lkres'))return;
-  if(!h){box.innerHTML=`<div class="status">😕 Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).<br><span class="muted">Technik: ${esc(seiteFehler.join(' · '))}</span><br>Tipp: Im Büro- oder Schulnetz sind solche Dienste oft gesperrt. Dann mit dem Handy (Mobilfunk) versuchen.<br>Tipp: Text auf der Seite markieren, kopieren und bei «Park-Infos» in der passenden Rubrik «📋 Kopierten Text einfügen».</div>`;return}
+  if(!h){box.innerHTML=`<div class="status">😕 Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).<details class="techd"><summary>Technische Details</summary>${esc(seiteFehler.join(' · '))}</details><br>Tipp: Im Büro- oder Schulnetz sind solche Dienste oft gesperrt. Dann mit dem Handy (Mobilfunk) versuchen.<br>Tipp: Text auf der Seite markieren, kopieren und bei «Park-Infos» in der passenden Rubrik «📋 Kopierten Text einfügen».</div>`;return}
   const r=linkAnalyse(h,url);
   linkVorschau(pid,url,r);
 }
@@ -9688,7 +9602,7 @@ function linkVorschau(pid,url,r){
   const schon=zooTiere(pid).map(tkey),neuT=r.tiere.filter(n=>!schon.includes(tkey(n)));
   const gruppen=Object.keys(LZIEL).filter(k=>k!=='tiere').map(k=>[k,r.funde.map((f,i)=>({...f,i})).filter(f=>f.ziel===k)]).filter(([,l])=>l.length);
   if(!gruppen.length&&!neuT.length){
-    box.innerHTML=`<div class="status">Auf dieser Seite habe ich nichts Passendes erkannt.${r.titel?' (Seite: «'+esc(r.titel)+'»)':''}<br>Manche Seiten laden Preise erst nach einer Auswahl (z. B. Datum) nach. Dann bitte den Text kopieren und bei «Park-Infos» einfügen.</div>`;return}
+    box.innerHTML=`<div class="status">Auf dieser Seite habe ich nichts Passendes erkannt.${r.titel?' (Seite: «'+esc(r.titel)+'»)':''}<br>Manche Seiten laden Preise erst nach einer Auswahl (z. B. Datum) nach. Dann bitte den Text kopieren und bei «Dokumente» → «⋯» einfügen.</div>`;return}
   const zeig=z=>`<div style="margin:4px 0 0 34px;font-size:14px;line-height:1.35">${z.slice(0,6).map(t=>`<div>${esc(t)}</div>`).join('')}${z.length>6?`<div class="muted">… und ${z.length-6} weitere Zeilen</div>`:''}</div>`;
   box.innerHTML=`<h2>Gefunden auf «${esc(r.titel||linkHost(url))}»</h2>
     <p class="muted">Häkchen weg bei allem, was nicht stimmt oder was du nicht willst. Dann «Übernehmen».</p>
@@ -9971,7 +9885,7 @@ async function abglSuchen(pid,o={}){
   let start=null;
   if(web){sch('Website wird gelesen …');start=await seiteLadenC(web);
     if(start){r.seiten.push(web);webBildMerken(pid,start,web);try{zlMerken(pid,start,web)}catch(e){}}
-    else r.hinweise.push('Die Website konnte nicht gelesen werden. Im Büro- oder Schulnetz ist das oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen.'+(seiteFehler.length?' (Technik: '+seiteFehler.join(' · ')+')':''))}
+    else{r.hinweise.push('📶 Website gerade nicht erreichbar. Später nochmals oder mit dem Handy (Mobilfunk) versuchen.');r.technik=seiteFehler.join(' · ')}}
   else r.hinweise.push('Keine Website bekannt. Trage sie unter «Angaben korrigieren» ein, dann findet die App auch Preise und Öffnungszeiten.');
 
   // ---- 1. Preise und Öffnungszeiten ----
@@ -10004,7 +9918,7 @@ async function abglSuchen(pid,o={}){
       const liste=Object.entries(best.p).filter(([k,v])=>pnorm(alt[k])!==pnorm(v.p)||(v.von&&v.von!==(alt[k+'Von']||''))||(v.bis&&v.bis!==(alt[k+'Bis']||'')))
         .map(([k,v])=>({k,alt:alt[k]||'',...v}));
       r.preise={liste,quelle:best.quelle,alle:best.n,saison:best.p._saison||''};
-    }else if(datum)r.hinweise.push(`Auf ${webKurz(datum)} erscheinen die Preise erst nach einer Datumswahl. Das kann die App nicht lesen. Tipp: Seite öffnen, Preise markieren, kopieren und bei «Park-Infos» → «Preise» einfügen.`);
+    }else if(datum)r.hinweise.push(`Auf ${webKurz(datum)} erscheinen die Preise erst nach einer Datumswahl. Das kann die App nicht lesen. Tipp: Seite öffnen, Preise markieren, kopieren und beim Park unter Eintritt → «⋯» → «Kopierten Preis-Text einfügen» einsetzen.`);
     else r.hinweise.push('Auf der Website habe ich keine Eintrittspreise erkannt.');
     if(zeiten.length){
       const z=zeiten.slice(0,4),text=z.map(f=>(f.h&&!/^[öo]ffnungszeit/i.test(f.h)?f.h+'\n':'')+f.zeilen.join('\n')).join('\n').trim();
@@ -10094,7 +10008,8 @@ function abglVorschau(pid,r,nurTiere){
   const alter=p=>p.von&&p.bis?p.von+'–'+p.bis+' J.':p.von?'ab '+p.von+' J.':p.bis?'bis '+p.bis+' J.':'';
   const pl=nurTiere?[]:(r.preise?.liste||[]),zt=nurTiere?null:r.zeiten;
   const nichts=!pl.length&&!zt&&!r.tiere.length;
-  box.innerHTML=`${r.hinweise.filter(h=>!nurTiere||!/Preise|Website konnte/.test(h)).map(h=>`<div class="status" style="margin:8px 0">ℹ️ ${esc(h)}</div>`).join('')}
+  box.innerHTML=`${r.hinweise.filter(h=>!nurTiere||!/Preise|Website gerade/.test(h)).map(h=>`<div class="abhw">${/^📶/.test(h)?'':'ℹ️ '}${esc(h)}</div>`).join('')}
+    ${r.technik&&!nurTiere?`<details class="techd"><summary>Technische Details</summary>${esc(r.technik)}</details>`:''}
     ${nichts?`<div class="status" style="margin:8px 0">Nichts Neues gefunden.${r.preise?.alle&&!nurTiere?' Die Preise stimmen mit der Website überein.':''}</div>`:''}
     ${pl.length?`<h2>🎟️ Eintrittspreise</h2><p class="muted" style="margin-top:0">Quelle: <a href="${esc(r.preise.quelle)}" target="_blank" rel="noopener">${esc(webKurz(r.preise.quelle))}</a>${r.preise.saison?'<br>Mehrere Saisons gefunden, gewählt: «'+esc(r.preise.saison)+'»':''}</p>
       <div class="box">${pl.map((p,i)=>`<label class="chk" style="display:flex;gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-ap="${i}" checked>
@@ -10107,7 +10022,8 @@ function abglVorschau(pid,r,nurTiere){
       <div class="chips"><button class="chip" id="aall">Alle</button><button class="chip" id="anone">Keine</button></div>
       <div class="box" style="max-height:60vh;overflow:auto">${r.tiere.map((t,i)=>`${i&&!t.sicher&&r.tiere[i-1].sicher?'<div class="muted" style="padding:8px 0 2px;font-weight:800">Unsicher</div>':''}<label class="chk" style="display:flex;gap:8px;padding:5px 0;align-items:center"><input type="checkbox" data-at="${i}" ${t.sicher?'checked':''}> <span style="font-size:20px">${taEm(t.n)}</span>
         <span style="flex:1">${esc(t.n)}<br><span class="muted" style="font-size:12px">${t.src.map(s=>QT[s]||s).join(' · ')}</span></span></label>`).join('')}</div>`:''}
-    <div class="row">${nichts?'':'<button class="btn" id="aok">✓ Übernehmen</button>'}<button class="btn alt" id="anoch">🔄 Nochmals suchen</button><button class="btn alt" id="ax">${nichts?'Zurück':'Abbrechen'}</button></div>
+    <div class="row">${nichts?'':'<button class="btn" id="aok">✓ Übernehmen</button>'}<button class="btn alt" id="ax">${nichts?'Zurück':'Abbrechen'}</button></div>
+    <p style="text-align:center;margin:4px 0"><button class="plink" id="anoch">🔄 Nochmals suchen</button></p>
     <p class="muted" style="font-size:13px">Ohne Gewähr: Preise und Zeiten vor dem Besuch auf der Website prüfen. Tierlisten sind ein öffentlich belegter Arbeitsstand.</p>`;
   const cb=s=>[...box.querySelectorAll(s)];
   const aa=$('#aall');if(aa)aa.onclick=()=>cb('[data-at]').forEach(c=>c.checked=true);
@@ -11046,7 +10962,7 @@ async function eaLesen(pid,k,url0){
   const h=await seiteLaden(url);
   if(!document.body.contains(d))return;
   if(!h){d.firstElementChild.innerHTML=`<h3 style="margin-top:0">😕 Seite nicht lesbar</h3><p>Die Seite konnte nicht gelesen werden (keine Verbindung, oder die Seite blockt den Zugriff).</p>
-    <p class="muted">Tipp: Im Büro- oder Schulnetz sind solche Dienste oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen. Oder den Text auf der Seite kopieren und bei «Dokumente» → «📋 Kopierten Text einfügen» einsetzen.<br>Technik: ${esc(seiteFehler.join(' · '))}</p>
+    <p class="muted">Tipp: Im Büro- oder Schulnetz sind solche Dienste oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen. Oder den Text auf der Seite kopieren und bei «Dokumente» → «⋯» → «📋 Kopierten Text einfügen» einsetzen.</p><details class="techd"><summary>Technische Details</summary>${esc(seiteFehler.join(' · '))}</details>
     <div class="row"><button class="btn alt" id="eax">Schliessen</button></div>`;d.querySelector('#eax').onclick=()=>d.remove();return}
   const r=linkAnalyse(h,url);
   if(k==='auto'){   // Idee 2: am meisten Funde entscheiden
@@ -11312,10 +11228,332 @@ function eaFamEvents(pid,root){
     spar();eaRueck(pid,snap,'✓ Von '+x.von+' übernommen');dokusZeigen(pid)});
 }
 
+
+// ============================================================
+//   3.02: Park-Seite und Unterseiten aufgeräumt (Romans Wunsch 12.12.2026)
+//   Grundsatz: zuerst anschauen (mit echter Vorschau), Bearbeiten nur hinter «⋯».
+//   «Für den Besuch» = Dokumente (Plan, Speisekarte, Programm) + Links zur Zoo-Website in einem Abschnitt.
+//   Die frühere Seite «Park-Infos» ist aufgelöst: Dokumente (#info-…) und Anfahrt (#anfahrt-…) sind eigene Seiten.
+// ============================================================
+// Blatt von unten (wie bei Handy-Apps), sonst wie ein normales Fenster
+function blattDlg(html){const d=dialog(`<div class="grab"></div>${html}`);d.classList.add('bl');return d}
+// Offene Fenster schliessen, wenn man die Seite wechselt (nur Fenster der alten Seite)
+addEventListener('hashchange',()=>document.querySelectorAll('.dlg').forEach(d=>{if(d.dataset.h!==location.hash)d.remove()}));
+
+const FB_ARTEN=[['plan','🗺️','Parkplan'],['speise','🍽️','Speisekarte'],['programm','📅','Programm'],['andere','📎','Weitere Infos'],['preise','🎟️','Preise (Notizen)']];
+const fbName=k=>(FB_ARTEN.find(a=>a[0]===k)||[,'',k])[2];
+const fbIc=k=>(FB_ARTEN.find(a=>a[0]===k)||['','📎'])[1];
+const fbIstPdf=u=>/\.pdf(\?|#|$)/i.test(u||'');
+// Eintrag im Speicher (wird bei Bedarf angelegt)
+const fbE=(pid,k)=>{merke(pid);const b=B(pid);b.doku??={};return (b.doku[k]??={text:'',link:'',dateien:[]})};
+
+// Alles, was die App zu einem Dokument kennt: eigene Dateien, Text, Link und Dateien aus parkdoku.json
+function fbDok(pid,k){
+  const e=bew[pid]?.doku?.[k]||{};
+  let pd=[];try{pd=(typeof PD!=='undefined'&&PD?.p?.[eaVz(pid)]?.[k])||[]}catch(err){}
+  const bilder=[],pdfs=[],texte=[];
+  (e.dateien||[]).forEach((d,i)=>{
+    if(d.typ==='pdf'||(d.typ==='netz'&&fbIstPdf(d.url)))pdfs.push({d,i,name:d.name});
+    else bilder.push({d,i,name:d.name,url:d.typ==='netz'?d.url:null,key:d.key})});
+  pd.forEach(x=>{if(x.f){if(fbIstPdf(x.f))pdfs.push({url:x.f,name:x.t||fbName(k),pd:1});else bilder.push({url:x.f,name:x.t||fbName(k),pd:1})}
+    else if(x.text)texte.push({t:x.text,titel:x.t,q:x.q,pd:1})});
+  if(e.text)texte.unshift({t:e.text,eigen:1});
+  let link=e.link||'';
+  if(k==='plan'&&!bilder.length&&!pdfs.length&&!link){const z=zlinks(pid).plan;if(z&&!z.app)link=z.u}
+  const quelle=[...new Set(pd.map(x=>x.q).filter(Boolean))][0]||bew[pid]?.eig?.[k]?.url||'';
+  const inApp=bilder.length||pdfs.length||texte.length;
+  return {k,bilder,pdfs,texte,link,quelle,pd:pd.length?(typeof PD!=='undefined'?PD.stand:''):'',leer:!inApp&&!link,inApp:!!inApp,
+    sp:k==='speise'?eaSpeiseItems(e.text).length:0};
+}
+// Kurzer Untertitel einer Kachel
+function fbUnter(o){
+  if(o.k==='speise'&&o.sp>=3)return o.sp+' Gerichte erkannt'+(o.pdfs.length?' · PDF':'');
+  if(o.bilder.length)return o.k==='plan'?'Antippen = gross, zoomen':o.bilder.length+' Bild'+(o.bilder.length>1?'er':'');
+  if(o.pdfs.length)return 'PDF'+(o.pdfs.length>1?' · '+o.pdfs.length+' Dateien':'');
+  if(o.texte.length)return o.k==='programm'?'Fütterungen, Shows':'Text';
+  return 'Link zur Website';
+}
+// Vorschau einer Kachel (Bild, PDF-Seite, erste Zeilen)
+function fbVorschau(o){
+  const b=o.bilder[0];
+  if(b?.url)return `<img src="${esc(b.url)}" alt="" class="nofit" loading="lazy" onerror="this.remove()">`;
+  if(b?.key)return `<img data-fbkey="${esc(b.key)}" alt="" class="nofit">`;
+  if(o.pdfs.length)return '<span class="fbpdf"><i class="r"></i><i></i><i></i><i></i><i></i></span>';
+  if(o.texte.length){const z=o.texte[0].t.split('\n').map(s=>s.trim()).filter(s=>s&&!s.startsWith('🔗')).slice(0,3);
+    return `<span class="fbtxt">${z.map(esc).join('<br>')}</span>`}
+  return `<span class="fbic">${fbIc(o.k)}</span>`;
+}
+// eigene Fotos (im Gerät gespeichert) in die Vorschau laden
+async function fbBilderLaden(root){
+  for(const im of root.querySelectorAll('img[data-fbkey]')){const u=await DB.get(im.dataset.fbkey);if(u)im.src=u;else im.remove()}
+}
+// Dokument direkt öffnen: ein Bild → gross mit Zoom, ein PDF → öffnen, nur ein Link → Website; sonst Dokumente-Seite
+function fbOeffnen(pid,k){
+  const o=fbDok(pid,k),n=o.bilder.length+o.pdfs.length+(o.texte.length?1:0);
+  if(n===1&&o.bilder.length){const b=o.bilder[0];if(b.pd){eaPlanAnsicht(b.url,'pd:'+b.url,b.name);return}zeigeDatei(b.d);return}
+  if(n===1&&o.pdfs.length){const p=o.pdfs[0];if(p.pd){window.open(p.url,'_blank','noopener');return}zeigeDatei(p.d);return}
+  if(!n&&o.link){window.open(/^https?:/.test(o.link)?o.link:'https://'+o.link,'_blank','noopener');return}
+  LS.set('dokauf',k);location.hash='info-'+pid;
+}
+
+// --- Abschnitt «Für den Besuch» auf der Park-Seite ---
+function fbFuellen(pid){
+  const box=$('#fbinhalt');if(!box)return;
+  const doks=FB_ARTEN.filter(([k])=>k!=='preise').map(([k])=>fbDok(pid,k)).filter(o=>!o.leer);
+  const l=zlinks(pid);
+  const kach=doks.map(o=>`<button class="fbt" data-fbo="${o.k}"><span class="fbpv">${fbVorschau(o)}${o.inApp?'<span class="fbbad">✓ in der App</span>':''}</span>
+      <span class="fbtx"><b>${fbIc(o.k)} ${fbName(o.k)}</b><small>${esc(fbUnter(o))}</small></span></button>`);
+  if(l.tick)kach.push(`<a class="fbt" href="${esc(l.tick.u)}" target="_blank" rel="noopener"><span class="fbpv fbtick"><span class="fbic">🎟️</span></span>
+      <span class="fbtx"><b>Tickets ↗</b><small>Online kaufen</small></span></a>`);
+  const chips=ZL_ARTEN.filter(([k])=>k!=='tick'&&k!=='plan'&&l[k]).map(([k,ic,t])=>`<a class="fbchip" href="${esc(l[k].u)}" target="_blank" rel="noopener">${ic} ${t} <span>↗</span></a>`);
+  // Zooplan nur als Link bekannt (kein Plan in der App)? Dann als Chip
+  if(l.plan&&!l.plan.app&&!doks.some(o=>o.k==='plan'))chips.unshift(`<a class="fbchip" href="${esc(l.plan.u)}" target="_blank" rel="noopener">🗺️ Zooplan <span>↗</span></a>`);
+  box.innerHTML=(kach.length?`<div class="fbg">${kach.join('')}</div>`:'<p class="leer" style="margin:0">Noch keine Pläne, Speisekarten oder Links.</p>')
+    +(chips.length?`<div class="fbchips">${chips.join('')}</div>`:'')
+    +`<button class="fbadd" id="fbadd">＋ Dokument oder Link hinzufügen</button>`;
+  box.querySelectorAll('[data-fbo]').forEach(t=>t.onclick=()=>fbOeffnen(pid,t.dataset.fbo));
+  $('#fbadd').onclick=()=>fbNeuBlatt(pid);
+  fbBilderLaden(box);
+}
+// nach einer Änderung die offene Seite neu zeichnen
+function fbNeu(pid){if($('#dokus'))dokusZeigen(pid);if($('#fbinhalt'))fbFuellen(pid)}
+
+// --- Gemeinsame Aktionen (Foto/PDF, Bild aus dem Netz, Text einfügen) ---
+async function fbFoto(pid,k,d){const neu=await dateienWaehlen();if(!neu.length)return;fbE(pid,k).dateien.push(...neu);spar();d?.remove();toast('✓ '+neu.length+' Datei(en) bei «'+fbName(k)+'» gespeichert');fbNeu(pid)}
+function fbNetz(pid,k,u,d){u=String(u||'').trim();if(!u){toast('Bitte eine Adresse einfügen.');return}if(!/^https?:/.test(u))u='https://'+u;
+  fbE(pid,k).dateien.push({key:null,typ:'netz',url:u,name:decodeURIComponent(u.split('/').pop().split('?')[0])||'Link'});spar();d?.remove();toast('✓ Gespeichert');fbNeu(pid)}
+async function fbPaste(pid,k,d){
+  let t='';try{t=await navigator.clipboard.readText()}catch(err){}
+  if(!t){toast('Nichts kopiert, oder Einfügen nicht erlaubt. Sonst «Notiz schreiben» und lange tippen → «Einsetzen».');return}
+  const e=fbE(pid,k);e.text=((e.text?e.text+'\n\n':'')+t.trim());if(!e.link&&/^https?:\/\/\S+$/.test(t.trim()))e.link=t.trim();spar();d?.remove();
+  if(k==='preise'){const n=preiseErkennen(pid,t);toast(n?n+' Preis(e) erkannt und übernommen':'Text eingefügt')}else toast('✓ Text eingefügt');fbNeu(pid)}
+// Zeile in einem Blatt
+const fbZeile=(attr,ic,t,s,rot)=>`<button class="fbz${rot?' rot':''}" ${attr}><span class="i">${ic}</span><span class="t">${t}${s?`<small>${s}</small>`:''}</span></button>`;
+
+// «＋ Hinzufügen»: Web-Adresse (App erkennt die Art) oder Datei/Text für eine gewählte Art
+function fbNeuBlatt(pid,k0){
+  let k=k0||'plan';
+  const d=blattDlg(`<h3>＋ Hinzufügen</h3>
+    ${k0?'':eaAllesBox(pid)}
+    <b style="display:block;margin:10px 0 6px">${k0?'Zu «'+esc(fbName(k0))+'»':'Oder selbst: wohin?'}</b>
+    ${k0?'':`<div class="chips" style="margin:0 0 4px">${FB_ARTEN.filter(a=>a[0]!=='preise').map(([a,ic,n])=>`<button class="chip ${a===k?'on':''}" data-fbk="${a}">${ic} ${n}</button>`).join('')}</div>`}
+    ${k0?eaBox(pid,k0):''}
+    ${fbZeile('data-fbf','📷','Foto oder PDF vom Handy','')}
+    ${fbZeile('data-fbp','📋','Kopierten Text einfügen','')}
+    ${fbZeile('data-fbn','🌐','Bild oder PDF aus dem Netz','Adresse direkt zur Datei')}
+    <div class="row hidden" data-fbnf style="margin:4px 0 6px"><input data-fbnu type="url" inputmode="url" placeholder="https://… .jpg oder .pdf" style="flex:3 1 200px"><button class="btn" data-fbnok>Speichern</button></div>
+    ${k0?'':fbZeile('data-fbl','🔗','Links zur Zoo-Website','Lexikon, Jungtiere, Tickets …')}
+    <div class="row"><button class="btn alt" data-fbx>Schliessen</button></div>`);
+  if(!k0)eaAllesEvents(pid);else eaEvents(pid,d);
+  d.querySelectorAll('[data-fbk]').forEach(c=>c.onclick=()=>{k=c.dataset.fbk;d.querySelectorAll('[data-fbk]').forEach(x=>x.classList.toggle('on',x===c))});
+  d.querySelector('[data-fbf]').onclick=()=>fbFoto(pid,k,d);
+  d.querySelector('[data-fbp]').onclick=()=>fbPaste(pid,k,d);
+  d.querySelector('[data-fbn]').onclick=()=>{const f=d.querySelector('[data-fbnf]');f.classList.toggle('hidden');f.querySelector('input').focus()};
+  d.querySelector('[data-fbnok]').onclick=()=>fbNetz(pid,k,d.querySelector('[data-fbnu]').value,d);
+  const ll=d.querySelector('[data-fbl]');if(ll)ll.onclick=()=>{d.remove();zlBearbeiten(pid)};
+  d.querySelector('[data-fbx]').onclick=()=>d.remove();
+}
+
+// «⋯» eines Dokuments: alles zum Ändern an einem Ort
+function fbBearbeiten(pid,k){
+  const o=fbDok(pid,k),e=bew[pid]?.doku?.[k]||{};
+  const eig=(e.dateien||[]).map((f,i)=>`<div class="fbdat"><span>${f.typ==='pdf'||fbIstPdf(f.url)?'📄':f.typ==='netz'?'🌐':'🖼️'}</span><span class="n">${esc((f.name||'Datei').slice(0,40))}</span><button class="chip" data-fbdel="${i}">✕</button></div>`).join('');
+  const d=blattDlg(`<h3>${fbIc(k)} ${esc(fbName(k))} bearbeiten</h3>
+    ${o.quelle||o.pd?`<p class="muted" style="margin:0 0 6px">${o.quelle?'Quelle: '+esc(zlHost(o.quelle)):''}${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH')):''}</p>`:''}
+    ${k==='preise'?'':eaBox(pid,k)}
+    ${fbZeile('data-fbf','📷','Foto oder PDF vom Handy','')}
+    ${fbZeile('data-fbp','📋','Kopierten Text einfügen','')}
+    ${fbZeile('data-fbt','✏️','Notiz schreiben',({plan:'z. B. Eingang Nord, Rundgang 2 Std.',speise:'z. B. Pommes CHF 6.–',programm:'z. B. Fütterung Pinguine 14.30 Uhr'})[k]||'')}
+    <textarea data-fbta class="hidden" style="margin:4px 0 8px" placeholder="Notiz">${esc(e.text||'')}</textarea>
+    ${fbZeile('data-fbn','🌐','Bild oder PDF aus dem Netz','Adresse direkt zur Datei')}
+    <div class="row hidden" data-fbnf style="margin:4px 0 6px"><input data-fbnu type="url" inputmode="url" placeholder="https://… .jpg oder .pdf" style="flex:3 1 200px"><button class="btn" data-fbnok>Speichern</button></div>
+    ${k==='plan'?fbZeile('data-fbpw','🔗','Plan von einer Webseite holen','Die App sucht den Plan auf der Seite')+fbZeile('data-fbosm','🗺️','Gelände-Karte aus OpenStreetMap',''):''}
+    ${eig?`<b style="display:block;margin:12px 0 4px">Eigene Dateien</b>${eig}<p class="muted" style="margin:4px 0 0">✕ zweimal tippen zum Löschen.</p>`:''}
+    <div class="row"><button class="btn" data-fbx>Fertig</button></div>`);
+  eaEvents(pid,d);
+  d.querySelector('[data-fbf]').onclick=()=>fbFoto(pid,k,d);
+  d.querySelector('[data-fbp]').onclick=()=>fbPaste(pid,k,d);
+  const ta=d.querySelector('[data-fbta]');
+  d.querySelector('[data-fbt]').onclick=()=>{ta.classList.toggle('hidden');if(!ta.classList.contains('hidden'))ta.focus()};
+  ta.oninput=()=>{fbE(pid,k).text=ta.value;spar()};
+  d.querySelector('[data-fbn]').onclick=()=>{const f=d.querySelector('[data-fbnf]');f.classList.toggle('hidden');f.querySelector('input').focus()};
+  d.querySelector('[data-fbnok]').onclick=()=>fbNetz(pid,k,d.querySelector('[data-fbnu]').value,d);
+  const pw=d.querySelector('[data-fbpw]');if(pw)pw.onclick=()=>{d.remove();planVonWebseite(pid,()=>fbNeu(pid))};
+  const os=d.querySelector('[data-fbosm]');if(os)os.onclick=()=>{d.remove();gelaende(pid)};
+  d.querySelectorAll('[data-fbdel]').forEach(x=>x.onclick=()=>{
+    if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Löschen?';return}
+    const ee=fbE(pid,k),f=ee.dateien[+x.dataset.fbdel];if(f?.key)DB.del(f.key);ee.dateien.splice(+x.dataset.fbdel,1);spar();d.remove();fbNeu(pid);fbBearbeiten(pid,k)});
+  d.querySelector('[data-fbx]').onclick=()=>{d.remove();fbNeu(pid)};
+}
+
+// --- Seite «Dokumente» (früher Park-Infos → Dokumente) ---
+async function dokusZeigen(id){
+  const box=$('#dokus');if(!box)return;
+  await vzLaden();await pdLaden().catch(()=>null);await plLaden();if(!$('#dokus'))return;
+  const alle=FB_ARTEN.map(([k])=>fbDok(id,k)).filter(o=>o.k!=='preise'||!o.leer);
+  const voll=alle.filter(o=>!o.leer),leer=alle.filter(o=>o.leer);
+  const stat=o=>o.inApp?`<span class="ok">✓ in der App</span>${o.pd?' · Stand '+esc(new Date(o.pd).toLocaleDateString('de-CH')):''}`:'Link zur Website';
+  const karte=o=>{const sl=o.k==='speise'?eaSpeiseHTML(id):'';
+    const ei=sl?[]:o.texte.filter(t=>t.eigen),fremd=o.texte.filter(t=>!t.eigen);   // erkannte Speisekarte statt Rohtext
+    return `<div class="dkc" data-dk="${o.k}"><div class="hd"><span class="ic">${fbIc(o.k)}</span><div class="t"><b>${esc(fbName(o.k))}</b><small>${stat(o)}</small></div><button class="mehr" data-dkm="${o.k}" aria-label="Bearbeiten">⋯</button></div>
+      ${o.bilder.length?`<button class="dkbild" data-dkb="${o.k}|0">${o.bilder[0].url?`<img src="${esc(o.bilder[0].url)}" alt="" class="nofit" loading="lazy">`:`<img data-fbkey="${esc(o.bilder[0].key)}" alt="" class="nofit">`}</button>
+        ${o.bilder.length>1?`<div class="dkmini">${o.bilder.slice(1,6).map((b,i)=>`<button data-dkb="${o.k}|${i+1}">${b.url?`<img src="${esc(b.url)}" alt="" class="nofit" loading="lazy">`:`<img data-fbkey="${esc(b.key)}" alt="" class="nofit">`}</button>`).join('')}</div>`:''}`:''}
+      ${sl?`<div class="dksp">${sl}</div>`:''}
+      ${o.pdfs.map((p,i)=>p.d&&p.d.typ==='pdf'?`<div class="datei eapdf dkpdf" data-eapdf="${o.k}|${p.i}" data-pid="${esc(id)}" data-dkp="${o.k}|${i}">📄 ${esc(p.name||'PDF')}</div>`
+        :`<button class="dkpdf" data-dkp="${o.k}|${i}"><span class="fbpdf klein"><i class="r"></i><i></i><i></i></span><span style="flex:1;text-align:left"><b>${esc((p.name||'PDF').slice(0,50))}</b><br><span class="muted">PDF · antippen zum Öffnen</span></span></button>`).join('')}
+      ${ei.map(t=>`<div class="dktx" data-dktx>${esc(t.t)}</div>`).join('')}
+      ${fremd.map(t=>`<div class="dktx" data-dktx>${t.titel?'<b>'+esc(t.titel)+'</b>\n':''}${esc(t.t)}</div>`).join('')}
+      ${!o.inApp&&o.link?`<a class="dklink" href="${esc(/^https?:/.test(o.link)?o.link:'https://'+o.link)}" target="_blank" rel="noopener">🔗 ${esc(webKurz(o.link))} ↗</a>`:''}
+      ${o.bilder.length?`<div class="row" style="margin:0;padding:10px 12px"><button class="btn" data-dkb="${o.k}|0">🔍 Gross ansehen</button></div>`:''}</div>`};
+  box.innerHTML=`${eaFamHTML(id)}
+    <div class="dkkopf"><b>${voll.length?voll.length+' Dokument'+(voll.length>1?'e':''):'Noch keine Dokumente'}</b><button class="btn alt" id="dkneu">＋ Hinzufügen</button></div>
+    ${voll.map(karte).join('')}
+    ${leer.length?`<div class="dkleer">Noch leer: ${leer.map(o=>`<button data-dkl="${o.k}">${esc(fbName(o.k))}</button>`).join(', ')} · <b>＋ hinzufügen</b></div>`:''}
+    <p class="muted" style="margin:12px 2px">Öffnungszeiten und Preise stehen auf der <a href="#park-${esc(encodeURIComponent(id))}">Park-Seite</a>.</p>`;
+  eaFamEvents(id,box);
+  $('#dkneu').onclick=()=>fbNeuBlatt(id);
+  box.querySelectorAll('[data-dkm]').forEach(b=>b.onclick=()=>fbBearbeiten(id,b.dataset.dkm));
+  box.querySelectorAll('[data-dkl]').forEach(b=>b.onclick=()=>fbNeuBlatt(id,b.dataset.dkl));
+  box.querySelectorAll('[data-dkb]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.dkb.split('|'),x=fbDok(id,k).bilder[+i];if(!x)return;
+    if(x.pd)eaPlanAnsicht(x.url,'pd:'+x.url,x.name);else zeigeDatei(x.d)});
+  box.querySelectorAll('button[data-dkp]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.dkp.split('|'),p=fbDok(id,k).pdfs[+i];if(!p)return;
+    if(p.pd)window.open(p.url,'_blank','noopener');else zeigeDatei(p.d)});
+  box.querySelectorAll('[data-dktx]').forEach(t=>t.onclick=()=>t.classList.toggle('auf'));
+  box.querySelectorAll('[data-spf]').forEach(c=>c.onclick=()=>{LS.set('spfilt',c.dataset.spf);dokusZeigen(id)});
+  {const auf=LS.get('dokauf','');if(auf){LS.set('dokauf','');const el=box.querySelector(`[data-dk="${auf}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),150)}
+    else if(FB_ARTEN.some(a=>a[0]===auf))setTimeout(()=>fbNeuBlatt(id,auf),200)}}
+  fbBilderLaden(box);eaPdfKarten(box).catch(()=>{});
+}
+// Route #info-…: Dokumente (Reiter-Wahl von früher wird umgeleitet)
+async function info(id){
+  const x=finde(id);if(!x){location.hash='';return}
+  const t=LS.get('infotab','dok');
+  if(t==='zp'){LS.set('infotab','dok');location.replace('#park-'+encodeURIComponent(id));setTimeout(()=>$('#ps-preise')?.scrollIntoView({block:'start'}),700);return}
+  if(t==='anf'){LS.set('infotab','dok');location.replace('#anfahrt-'+encodeURIComponent(id));return}
+  seite('info',x.name);
+  $('#view').innerHTML=`<h2 class="dkh">📂 Dokumente</h2><div id="dokus"><p class="muted"><span class="spin"></span> Wird geladen …</p></div>`;
+  dokusZeigen(id);setTimeout(()=>eaPruefen(id),1500);
+}
+// --- Seite «Anfahrt» (früher Park-Infos → Anfahrt) ---
+function anfahrt(id){
+  const x=finde(id);if(!x){location.hash='';return}
+  seite('info',x.name);
+  const b=bew[id]||{},web=webAdr(x),fz=fahrzeit(x);
+  $('#view').innerHTML=`
+    <section class="psek"><h3><span>📍 Anfahrt</span></h3>
+      <iframe class="gmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(x.name+' '+(x.ort||x.adresse||''))}&ll=${x.lat},${x.lon}&z=14&hl=de&output=embed" title="Karte"></iframe>
+      <p style="margin:10px 0 0;font-weight:800">${esc(x.adresse||x.ort||x.name)}</p>
+      ${fz?`<p class="muted" style="margin:2px 0 0" id="anfz">🚗 ${esc(fzText(fz))}</p>`:''}
+      <div class="row" style="margin:12px 0 0"><button class="btn" id="anroute">🧭 Route starten</button></div>
+      <p class="muted" style="text-align:center;margin:6px 0 0;font-size:13px">Google Maps, TomTom oder GPX wählst du im nächsten Schritt.</p></section>
+    <section class="psek"><h3><span>☎️ Kontakt</span></h3>
+      <a class="pzeile" href="${esc(web||webLink(x))}" target="_blank" rel="noopener"><span class="ic">🌐</span><b>${web?esc(webKurz(web)):'Website suchen'}</b><span class="r"></span></a>
+      ${x.tel?`<a class="pzeile" href="tel:${esc(x.tel)}"><span class="ic">📞</span><b>${esc(x.tel)}</b><span class="r"></span></a>`:''}
+      <div class="pzeile pzg"><span class="ic">⭐</span><a href="${esc(gBew(x))}" target="_blank" rel="noopener" style="flex:1;color:inherit;text-decoration:none"><b>Google${b.google?' '+esc(gTxt(b.google))+' ★':''}</b><br><span class="muted" style="font-size:13px">Bewertungen ansehen ↗</span></a><button class="mehr" id="angm" aria-label="Google-Note eintragen">⋯</button></div></section>`;
+  $('#anroute').onclick=()=>{const d=blattDlg(`<h3>🧭 Route zu ${esc(x.name)}</h3><p class="muted" style="margin-top:0">Womit möchtest du hinfahren?</p>${naviKnoepfe(x)}<div class="row"><button class="btn alt" id="anz">Schliessen</button></div>`);
+    d.querySelector('#anz').onclick=()=>d.remove()};
+  $('#angm').onclick=()=>{const d=blattDlg(`<div id="gbox"></div><div class="row"><button class="btn" id="ggz">Fertig</button></div>`);googleBox(id,x);
+    d.querySelector('#ggz').onclick=()=>{d.remove();anfahrt(id)}};
+  if(fz&&!fz.echt)fahrzeitenLaden([x],()=>{const t=$('#anfz');if(t)t.textContent='🚗 '+fzText(fahrzeit(x))});
+}
+
+// --- «⋯» bei Öffnungszeiten und Preisen auf der Park-Seite ---
+function fbZpBlatt(id){
+  const d=blattDlg(`<h3>🕒 Zeiten und Preise ändern</h3>
+    ${fbZeile(`data-go="abgl-${esc(id)}"`,'✨','Online suchen','Auf der Website des Parks nachschauen')}
+    ${eaBox(id,'zp')}
+    ${fbZeile('data-zpp','🎟️','Preise selbst eintragen','')}
+    <div data-zpbox class="hidden" style="margin:4px 0 8px"><div id="zppreis"></div></div>
+    ${fbZeile('data-zpt','📋','Kopierten Preis-Text einfügen','Die App erkennt die Preise')}
+    ${fbZeile(`data-go="neu-${esc(id)}"`,'✏️','Öffnungszeiten, Adresse, Website korrigieren','')}
+    <div class="row"><button class="btn" data-fbx>Fertig</button></div>`);
+  eaEvents(id,d);
+  d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()));
+  d.querySelector('[data-zpp]').onclick=()=>{const bx=d.querySelector('[data-zpbox]');bx.classList.toggle('hidden');if(!bx.dataset.ok){bx.dataset.ok=1;preisEditor(id,d.querySelector('#zppreis'),()=>{})}};
+  d.querySelector('[data-zpt]').onclick=()=>fbPaste(id,'preise',d);
+  d.querySelector('[data-fbx]').onclick=()=>{d.remove();if(location.hash==='#park-'+encodeURIComponent(id)||decodeURIComponent(location.hash)==='#park-'+id)park(id)};
+}
+
+// --- Fakten aus Wikidata für «Über den Park» (früher auf Park-Infos) ---
+async function parkFakten(x){
+  const box=$('#pfakten');if(!box)return;
+  const q=await findeWikidata(x);if(!q||!$('#pfakten'))return;
+  const d=await holeJSON(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);const ent=d?.entities?.[q];if(!ent||!$('#pfakten'))return;
+  const cl=k=>ent.claims?.[k]?.[0]?.mainsnak?.datavalue?.value;const f=[];
+  const zahl=v=>v?Math.round(+String(v.amount).replace('+','')).toLocaleString('de-CH'):null;
+  const fl=cl('P2046');if(fl){let v=+String(fl.amount).replace('+','');const u=fl.unit||'';if(/Q35852/.test(u))v*=10000;else if(/Q712226/.test(u))v*=1e6;
+    f.push([v>=10000?(v/10000).toLocaleString('de-CH',{maximumFractionDigits:1})+' ha':Math.round(v).toLocaleString('de-CH')+' m²','Fläche'])}
+  const seit=cl('P571');if(seit?.time)f.push([seit.time.slice(1,5),'eröffnet']);
+  const bes=cl('P1174');if(bes)f.push([zahl(bes),'Besucher/Jahr']);
+  if(f.length){box.innerHTML=f.map(([w,t])=>`<div><b>${esc(w)}</b><span>${t}</span></div>`).join('');const s=$('#ps-ueber');if(s)s.hidden=false}
+}
+
+// --- Links zur Zoo-Website bearbeiten: Liste mit Schaltern statt 6 offene Felder ---
+function zlBearbeiten(pid){
+  const l=zlinks(pid),eig=bew[pid]?.links||{};
+  const zeile=([k,ic,t])=>{const an=eig[k]!=='-',u=eig[k]&&eig[k]!=='-'?eig[k]:'',auto=!u&&l[k]?l[k]:null;
+    const st=u?webKurz(u):auto?(auto.app?'in der App':'automatisch: '+webKurz(auto.u)):'nicht gefunden · ＋ Adresse';
+    return `<div class="zlz"><div class="zlk" data-zlk><span class="i">${ic}</span><span class="t"><b>${t}</b><small class="${u||auto?'':'fehlt'}">${esc(st)}</small></span>
+      <label class="sw" title="Auf der Park-Seite zeigen"><input type="checkbox" data-zlan="${k}" ${an?'checked':''}><i></i></label></div>
+      <div class="zlin" hidden><input type="url" inputmode="url" data-zlu="${k}" placeholder="${esc(auto&&!auto.app?auto.u:'https://…')}" value="${esc(u)}"><small class="muted">Leer lassen = automatisch</small></div></div>`};
+  const d=blattDlg(`<h3>🔗 Links zur Zoo-Website</h3><p class="muted" style="margin:0 0 6px">Antippen zum Ändern. Schalter aus = auf der Park-Seite nicht zeigen.</p>
+    ${ZL_ARTEN.map(zeile).join('')}<div class="row"><button class="btn" id="zlok">Fertig</button></div>`);
+  d.querySelectorAll('[data-zlk]').forEach(r=>r.onclick=e=>{if(e.target.closest('.sw'))return;const i=r.nextElementSibling;i.hidden=!i.hidden;if(!i.hidden)i.querySelector('input').focus()});
+  d.querySelector('#zlok').onclick=()=>{
+    const neu={};
+    ZL_ARTEN.forEach(([k])=>{let u=d.querySelector(`[data-zlu=${k}]`).value.trim();const an=d.querySelector(`[data-zlan=${k}]`).checked;
+      if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+      if(!an)neu[k]='-';else if(u)neu[k]=u});
+    merke(pid);B(pid).links=neu;spar();d.remove();fbNeu(pid);toast('Links gespeichert')};
+}
+
+// --- Tierliste: «Tiere hinzufügen» als Blatt ---
+function ztHinzu(pid){
+  const x=finde(pid)||parks[pid];
+  const d=blattDlg(`<h3>＋ Tiere hinzufügen</h3>
+    ${fbZeile(`data-go="abglt-${esc(pid)}"`,'✨','Automatisch ausfüllen','Verzeichnis, Website und OpenStreetMap. Du bestätigst jedes Tier.')}
+    <label class="fbz" style="cursor:pointer"><span class="i">📷</span><span class="t">Foto vom Plan oder Screenshot<small>Die App liest die Tiernamen</small></span><input type="file" id="zfo" accept="image/*" multiple hidden></label>
+    ${fbZeile('id="zosm"','🗺️','Aus OpenStreetMap','')}
+    ${fbZeile('data-zw','🌐','Von einer Webseite lesen','')}
+    <form id="zwf" class="row hidden" style="margin:4px 0 6px"><input id="zwu" placeholder="Webseite mit Tieren" value="${esc(webAdr(x))}" style="flex:3 1 200px"><button class="btn alt">Lesen</button></form>
+    <form id="zaf" class="row" style="margin:10px 0 0"><input id="zan" list="zadl" placeholder="Tier von Hand eintragen" style="flex:3 1 200px"><datalist id="zadl">${alleTiernamen().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn alt">＋</button></form>
+    <p id="zinfo" class="muted"></p>
+    <div class="row"><button class="btn" data-fbx>Fertig</button></div>`);
+  const info=d.querySelector('#zinfo');
+  d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()));
+  d.querySelector('#zfo').onchange=e=>{if(e.target.files.length)zooFoto(pid,e.target.files,info)};
+  d.querySelector('[data-zw]').onclick=()=>{const f=d.querySelector('#zwf');f.classList.toggle('hidden');f.querySelector('input').focus()};
+  d.querySelector('#zwf').onsubmit=e=>{e.preventDefault();zooWeb(pid,d.querySelector('#zwu').value.trim(),info)};
+  d.querySelector('#zosm').onclick=async()=>{info.textContent='⏳ OpenStreetMap wird abgefragt …';const o=await parkTiereOSM(pid);info.textContent='';
+    if(!o){toast('OpenStreetMap hat nicht geantwortet.');return}zooVorschlag(pid,tiereImText(o.join('\n')),'OpenStreetMap')};
+  d.querySelector('#zaf').onsubmit=e=>{e.preventDefault();const n=d.querySelector('#zan').value.trim();if(!n)return;const bb=B(pid);const lt=lexFinde(n);const name=lt?lt.n:n;
+    bb.zooTiere=[...new Set([...(bb.zooTiere||[]),name])];bb.nichtDa=(bb.nichtDa||[]).filter(y=>tkey(y)!==tkey(name));spar();onlineMerk(pid);
+    d.querySelector('#zan').value='';toast('✓ '+name+' hinzugefügt');zooListe(pid)};
+  d.querySelector('[data-fbx]').onclick=()=>{d.remove();zooListe(pid)};
+}
+// --- Tierliste: «⋯» mit Teilen und Erklärungen ---
+function ztMehr(pid){
+  const d=blattDlg(`<h3>🐾 Tierliste</h3>
+    <p class="muted" style="margin:0 0 8px">Die Liste nutzt das Tierlexikon («Im Zoo»), die Entdecker-Listen und das Quiz.</p>
+    ${fbZeile('data-zab','✅','Aus dem Lexikon abhaken',TIERDATEN.length+' Tiere zum Durchsuchen')}
+    ${onlineAn()?fbZeile('id="zonl"','🔄','Online neu laden','')+fbZeile('id="zons"','⬆️','Diese Liste jetzt online speichern','Alle in der Familie sehen sie sofort'):''}
+    ${fbZeile('id="zexp"','📤',onlineAn()?'Online-Einträge in Datei übernehmen':'Für alle exportieren','Datei zoo-tiere.json für das Hochladen auf GitHub')}
+    ${fbZeile('data-go="lex"','📖','Zum Lexikon','')}
+    <p class="muted" style="margin:10px 0 0;font-size:13px">Zeichen bei den Tieren: 🌐 online für alle · 👥 in der Datei für alle · 📱 nur auf diesem Gerät.</p>
+    <div class="row"><button class="btn alt" data-fbx>Schliessen</button></div>`);
+  d.querySelectorAll('[data-go]').forEach(c=>c.addEventListener('click',()=>d.remove()));
+  const zo=d.querySelector('#zonl');if(zo)zo.onclick=async()=>{toast('⏳ Lade …');if(await onlineLaden()){d.remove();zooListe(pid)}};
+  const zs=d.querySelector('#zons');if(zs)zs.onclick=()=>onlineSpeichern(pid);
+  d.querySelector('#zexp').onclick=zooExport;
+  d.querySelector('[data-zab]').onclick=()=>{d.remove();const el=$('details.lfd');if(el){el.hidden=false;el.open=true;el.scrollIntoView({block:'start',behavior:'smooth'})}};
+  d.querySelector('[data-fbx]').onclick=()=>d.remove();
+}
+
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('park-'))return park(h.slice(5));
   if(h.startsWith('bewerten-'))return bewerten(h.slice(9));
+  if(h.startsWith('anfahrt-'))return anfahrt(h.slice(8));
   if(h.startsWith('info-'))return info(h.slice(5));
   if(h.startsWith('link-'))return linkSeite(h.slice(5));
   if(h.startsWith('abglt-'))return abglSeite(h.slice(6),true);
