@@ -1,4 +1,4 @@
-// Zoo-App 3.11: Seite «App teilen» (Link und QR-Code), enthält 3.09
+// Zoo-App 3.14: Profilbild wählen (Tierbild, Kamera, Album)
 // Die App-Dateien werden im Gerät zwischengespeichert. Ohne Netz startet die App trotzdem.
 const CACHE='zoo-app-v124';
 const DATEIEN=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./tierwelt-ch.json','./tierwelt-sued.json','./tierwelt-nachbar.json','./parkpreise.json','./parkdoku.json','./parklinks.json','./lexikon-mehr.js','./tierbilder/liste.json','./kategoriebilder/liste.json','./parkbilder/liste.json','./pdf/html2canvas.min.js','./pdf/jspdf.umd.min.js','./pdf/html2pdf.min.js',
