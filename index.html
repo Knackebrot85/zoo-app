@@ -466,7 +466,7 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 .wsync{background:#fff2;border:0;border-radius:14px;width:46px;height:46px;font-size:22px;cursor:pointer;flex:none}
 .wav{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:17px;flex:none;vertical-align:middle}
 .wav.gross{width:46px;height:46px;border-radius:14px;font-size:26px}
-/* 3.14: Profilbild */
+/* 3.17: Profilbild */
 .pbild{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 :is(span,div):has(>img.pbild){border-radius:50%!important;overflow:hidden;padding:0!important}
 .wpbild{position:relative;width:68px;height:68px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-size:36px;flex:none;cursor:pointer;box-shadow:0 0 0 3px #fff8}
@@ -492,8 +492,9 @@ table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);t
 .wban .wt small{color:#6b5a2a}
 .wban{flex-wrap:wrap}.wban .wt{flex:1 1 130px}.wbk{display:flex;gap:6px;margin-left:auto}
 #wfertig{position:sticky;bottom:0;box-shadow:0 -8px 16px var(--card)}
-.wja,.wnein{border:0;border-radius:12px;min-height:44px;padding:0 12px;font:inherit;font-weight:800;cursor:pointer}
-.wja{background:#1f5f4a;color:#fff}.wnein{background:#fff;color:#555;border:1px solid #e2d6b0}
+.wja,.wnein,.wwart{border:0;border-radius:12px;min-height:44px;padding:0 12px;font:inherit;font-weight:800;cursor:pointer}
+.wja{background:#1f5f4a;color:#fff}.wwart{background:#fff6dc;color:#8a6a10;border:1px solid #f1d98f}
+.wja:disabled,.wnein:disabled,.wwart:disabled{cursor:default}.wnein:disabled{opacity:.85}.wnein{background:#fff;color:#555;border:1px solid #e2d6b0}
 .wschnell{display:flex;gap:8px;flex-wrap:wrap}.wschnell .btn{flex:1 1 160px;margin:0}
 .wbreit{display:block;width:100%;margin-top:10px;box-sizing:border-box}
 .wsw .wgrp+.wbreit{margin-top:16px}
@@ -1906,7 +1907,8 @@ const KZUSATZ=[['teilen','App teilen','#3aa0d0,#1d6b96']];
 const emoFarbe=k=>((KACHELN.find(y=>y[0]===k)||KZUSATZ.find(y=>y[0]===k))?.[2]||'#66756d').split(',')[0];
 const emoHell=c=>c+'26'; // Farbe mit 15 % Deckkraft
 function hubKarte(k){const x=KACHELN.find(y=>y[0]===k)||KZUSATZ.find(y=>y[0]===k);if(!x)return'';
-  return `<div class="card" data-go="${k}"><div class="dot emo" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
+  const ne=k==='familie'&&angemeldet()?GEINL.length:0;   // 3.15: offene Einladungen zeigen
+  return `<div class="card" data-go="${k}"><div class="dot emo" style="background:${emoHell(emoFarbe(k))}">${EMO[k]||''}</div><div style="flex:1"><div class="t">${x[1]}</div><div class="s">${ne?`<b style="color:var(--red)">📨 ${ne} ${ne===1?'Einladung':'Einladungen'}</b> · `:''}${HUB_TEXT[k]||''}</div></div><span class="pf">›</span></div>`}
 function hubSeite(titel,gruppen){
   seite('hub',titel);
   $('#view').innerHTML=gruppen.map(([g,ks])=>`${g?`<h2>${g}</h2>`:''}<div class="hub">${ks.map(hubKarte).join('')}</div>`).join('');
@@ -5590,7 +5592,7 @@ function onlineFehler(e){const m=String(e?.message||e||'');
   if(/name oder pin/i.test(m))return 'Name oder PIN falsch.';
   if(/schon vergeben/i.test(m))return 'Diesen Namen gibt es schon. Bitte «Anmelden» tippen.';
   if(/pin zu kurz/i.test(m))return 'Der PIN muss aus 4 bis 8 Ziffern bestehen.';
-  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|zt_tierinfo|zt_einladung|zt_login|zt_geraetlink|gen_salt|crypt/i.test(m))return /could not find|does not exist|schema cache|PGRST202/i.test(m)?'Für «Nutzer», «Admin», «Gruppen», «Einladung» oder «Geteilte Tiere» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen. (Details: '+m+')':'Datenbank-Fehler: '+m;
+  if(/zt_nutzer|zt_registrieren|zt_anmelden|zt_daten|zt_freigabe|zt_geteilt|zt_pruefe|zt_ich|zt_admin|zt_gruppe|zt_tierinfo|zt_einladung|zt_login|zt_geraetlink|zt_meine_einladungen|gen_salt|crypt/i.test(m))return /could not find|does not exist|schema cache|PGRST202/i.test(m)?'Für «Nutzer», «Admin», «Gruppen», «Einladung» oder «Geteilte Tiere» fehlt die Erweiterung: SQL-Befehl nochmals in Supabase ausführen. (Details: '+m+')':'Datenbank-Fehler: '+m;
   if(/could not find the function|PGRST202|zt_laden|zt_speichern/i.test(m))return 'Die Datenbank ist noch nicht eingerichtet (SQL-Befehl fehlt).';
   if(/api key|apikey|jwt|401|403/i.test(m))return 'Der Schlüssel stimmt nicht.';
   return m}
@@ -6171,6 +6173,65 @@ grant execute on function zt_geraetlink_neu(text, text, text) to anon;
 grant execute on function zt_geraetlink_info(text) to anon;
 grant execute on function zt_geraetlink_annehmen(text, text) to anon;
 
+-- ===== Version 3.15: Gruppen-Einladung direkt an ein Konto =====
+alter table zt_mitglied add column if not exists von text;
+-- Leiter oder Admin: alle Konten mit ihrem Stand in der Gruppe (leer, eingeladen, abgelehnt, anfrage, mitglied)
+create or replace function zt_gruppe_kandidaten(pw text, p_name text, p_pin text, p_gruppe text)
+returns table(nutzer text, anzeige text, status text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  if not exists (select 1 from zt_gruppe g where g.id = p_gruppe and (g.leiter = n or exists (select 1 from zt_nutzer u where u.name = n and u.admin))) then
+    raise exception 'Nur der Gruppenleiter darf das'; end if;
+  return query select u.name, u.anzeige, m.status from zt_nutzer u
+    left join zt_mitglied m on m.gruppe = p_gruppe and m.nutzer = u.name
+    where u.name <> n order by lower(u.anzeige);
+end $$;
+
+-- Leiter oder Admin: Person mit Konto einladen (wer schon angefragt hat, ist gleich drin)
+create or replace function zt_gruppe_einladen(pw text, p_name text, p_pin text, p_gruppe text, p_nutzer text) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin); z text := lower(trim(p_nutzer)); s text;
+begin
+  if not exists (select 1 from zt_gruppe g where g.id = p_gruppe and (g.leiter = n or exists (select 1 from zt_nutzer u where u.name = n and u.admin))) then
+    raise exception 'Nur der Gruppenleiter darf das'; end if;
+  if not exists (select 1 from zt_nutzer u where u.name = z) then raise exception 'Konto unbekannt'; end if;
+  insert into zt_mitglied (gruppe, nutzer, status, von) values (p_gruppe, z, 'eingeladen', n)
+    on conflict (gruppe, nutzer) do update set
+      status = case when zt_mitglied.status in ('mitglied', 'anfrage') then 'mitglied' else 'eingeladen' end, von = n
+    returning status into s;
+  return s;
+end $$;
+
+-- Eigene offene Einladungen (für das Banner)
+create or replace function zt_meine_einladungen(pw text, p_name text, p_pin text)
+returns table(gruppe text, gname text, von text)
+language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  return query select g.id, g.name, coalesce((select u.anzeige from zt_nutzer u where u.name = coalesce(m.von, g.leiter)), '')
+    from zt_mitglied m join zt_gruppe g on g.id = m.gruppe
+    where m.nutzer = n and m.status = 'eingeladen' order by g.name;
+end $$;
+
+-- Einladung annehmen (p_ja = true) oder ablehnen
+create or replace function zt_einladung_antwort(pw text, p_name text, p_pin text, p_gruppe text, p_ja boolean) returns text
+language plpgsql security definer set search_path = public as $$
+declare n text := zt_pruefe(pw, p_name, p_pin);
+begin
+  update zt_mitglied set status = case when p_ja then 'mitglied' else 'abgelehnt' end
+    where gruppe = p_gruppe and nutzer = n and status = 'eingeladen';
+  if not found then raise exception 'Diese Einladung gibt es nicht mehr'; end if;
+  return (select g.name from zt_gruppe g where g.id = p_gruppe);
+end $$;
+
+grant execute on function zt_gruppe_kandidaten(text, text, text, text) to anon;
+grant execute on function zt_gruppe_einladen(text, text, text, text, text) to anon;
+grant execute on function zt_meine_einladungen(text, text, text) to anon;
+grant execute on function zt_einladung_antwort(text, text, text, text, boolean) to anon;
+
 -- Supabase: Liste der Funktionen sofort auffrischen
 notify pgrst, 'reload schema';`;
 }
@@ -6233,7 +6294,7 @@ const einstTeil=()=>Object.fromEntries(Object.entries(einst).filter(([k])=>!EINS
 function einstSetzen(v){if(!v||typeof v!=='object'||Array.isArray(v))return;Object.entries(v).forEach(([k,w])=>{if(!EINST_GERAET.includes(k))einst[k]=w});LS.set('einst',einst);try{darstellung();leisteZeichnen()}catch(e){}}
 const SYNC={einst:[()=>einstTeil(),v=>einstSetzen(v)],favs:[()=>favs,v=>favs=v],parks:[()=>parks,v=>parks=v],bew:[()=>bew,v=>bew=v],besuche:[()=>besuche,v=>besuche=v],
   wunsch:[()=>wunsch,v=>wunsch=v],sicht:[()=>sicht,v=>sicht=v],listen:[()=>listen,v=>listen=v],personen:[()=>personen,v=>personen=v],geloescht:[()=>geloescht,v=>geloescht=v],
-  profilbild:[()=>PBILD,v=>{PBILD=pbGueltig(v);LS.set('profilbild',PBILD)}]};   // 3.14
+  profilbild:[()=>PBILD,v=>{PBILD=pbGueltig(v);LS.set('profilbild',PBILD)}]};   // 3.17
 const hashJ=o=>{const s=JSON.stringify(o??null);let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return s.length+':'+h};
 let SST=LS.get('syncstand',{hash:{},stand:{}});
 // Zwei Stände zusammenführen (wenn auf zwei Geräten gleichzeitig geändert wurde): nichts geht verloren
@@ -6272,7 +6333,7 @@ async function syncPull(){
 async function syncPush(){
   let n=0;
   if(einst.frei&&einst.frei.doku===undefined){try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:'doku',p_empfaenger:['*']});einst.frei.doku=['*'];spar()}catch(e){}}   // 2.89
-  if(einst.frei&&einst.frei.profil===undefined)await pbFreiStart();   // 3.14
+  if(einst.frei&&einst.frei.profil===undefined)await pbFreiStart();   // 3.17
   const alle=[...Object.entries(SYNC).map(([k,[get]])=>[k,get()]),...Object.entries(teilBlobs())];
   for(const [k,v] of alle){const h=hashJ(v);if(h===SST.hash[k])continue;
     const t=await rpc('zt_daten_speichern',{...auth(),p_schluessel:k,p_daten:v});SST.hash[k]=h;if(SYNC[k])SST.stand[k]=t;n++}
@@ -6311,8 +6372,8 @@ async function freigabeSetzen(bereich,liste){
   einst.frei[bereich]=liste;spar();
   try{await rpc('zt_freigabe_setzen',{...auth(),p_bereich:bereich,p_empfaenger:liste});await syncPush();return true}
   catch(e){const sql=bereich==='profil'&&/Unbekannter Bereich/.test(String(e?.message||e));
-    if(sql){delete einst.frei.profil;pbFreiVersucht=false;spar()}   // 3.14: später nochmals versuchen
-    toast(sql?'Für das Profilbild fehlt in Supabase noch der SQL-Befehl 3.14.':'Freigabe: '+onlineFehler(e));return false}
+    if(sql){delete einst.frei.profil;pbFreiVersucht=false;spar()}   // 3.17: später nochmals versuchen
+    toast(sql?'Für das Profilbild fehlt in Supabase noch der SQL-Befehl 3.17.':'Freigabe: '+onlineFehler(e));return false}
 }
 function freiText(l){return !l||!l.length?'niemand':l.includes('*')?'alle':l.map(n=>n.startsWith('g:')?'👥 '+gName(n.slice(2)):NLISTE.find(x=>tkey(x)===n)||n).join(', ')}
 // Bereich «Nutzer» in den Einstellungen
@@ -6336,7 +6397,7 @@ function nutzerHTML(){
     <div class="wgrp">${zl('data-go="wer-sieht"','👁️','#d9efe2','Wer sieht was?',`${freiGeteilt()} von ${FREI_BER.length} Bereichen geteilt`,emp.length?`<div class="wpills">${emp.slice(0,4).map(v=>freiPills([v])).join('')}${emp.length>4?`<span class="wpill w-ich">+${emp.length-4}</span>`:''}</div>`:'')}
       ${zl('data-go="wer-vorschau"','🪞','#e8f0fb','So sehen mich andere','Vorschau: was eine Person von dir sieht')}</div>
     <div class="wab">Familie</div>
-    <div class="wgrp">${zl('data-go="familie"','👨‍👩‍👧','#fde3d6','Familie und Gruppen',`${mg.length} ${mg.length===1?'Gruppe':'Gruppen'}${anfr?` · <span class="wrotx">${anfr} ${anfr===1?'Anfrage':'Anfragen'}</span>`:''} · ${NLISTE.length} Nutzer`)}
+    <div class="wgrp">${zl('data-go="familie"','👨‍👩‍👧','#fde3d6','Familie und Gruppen',`${GEINL.length?`<span class="wrotx">📨 ${GEINL.length} ${GEINL.length===1?'Einladung':'Einladungen'}</span> · `:''}${mg.length} ${mg.length===1?'Gruppe':'Gruppen'}${anfr?` · <span class="wrotx">${anfr} ${anfr===1?'Anfrage':'Anfragen'}</span>`:''} · ${NLISTE.length} Nutzer`)}
       ${zl('id="nuein"','📨','#fff6dc','Person einladen','Ein Link, 7 Tage gültig')}</div>
     <div class="wab">Meine Geräte</div>
     <div class="wgrp">${zl('data-geraet','📲','#e5ddf7','Neues Gerät verbinden','Mit Name + PIN oder QR-Code (10 Minuten gültig)')}
@@ -6353,7 +6414,7 @@ function nutzerEvents(){
   const n=$('#nuneu');if(n)n.onclick=()=>anmelden($('#nun').value,$('#nup').value,true);
   const s=$('#nusync');if(s)s.onclick=async()=>{s.textContent='⏳';s.disabled=true;await syncAlles(false);einstellungen()};
   const ne=$('#nuein');if(ne)ne.onclick=einladenWahl;   // 3.09
-  const pb=$('#nupb');if(pb)pb.onclick=profilbildBlatt;   // 3.14
+  const pb=$('#nupb');if(pb)pb.onclick=profilbildBlatt;   // 3.17
   $$('.wsw .wzl[role=button]').forEach(z=>z.onkeydown=ev=>{if(ev.key==='Enter')z.click()});
   const ab=$('#nuab');if(ab)ab.onclick=()=>{if(!ab.dataset.ok){ab.dataset.ok=1;ab.textContent='Sicher abmelden?';return}
     delete ONL.user;LS.set('online',ONL);sessionStorage.removeItem('zt_adminpw');GRUPPEN=[];LS.set('gruppen',[]);FAMD={rows:[],stand:null};LS.set('famdaten',FAMD);toast('Abgemeldet. Die Daten bleiben auf diesem Gerät.');einstellungen()};
@@ -6408,6 +6469,7 @@ function famStatHTML(){
 //   Admin-Passwort bleibt nur für diese Sitzung im Speicher (sessionStorage), nie in der Sicherung
 // ============================================================
 let GRUPPEN=LS.get('gruppen',[]);
+let GEINL=LS.get('einladungen',[]);   // 3.15: offene Gruppen-Einladungen an mich
 const adminPW=()=>sessionStorage.getItem('zt_adminpw')||'';
 const istAdmin=()=>angemeldet()&&!!ONL.user?.admin;
 const adminOffen=()=>istAdmin()&&!!adminPW();
@@ -6418,6 +6480,7 @@ async function ichLaden(){
   if(!angemeldet())return;
   try{const r=(await rpc('zt_ich',auth()))?.[0];if(r){ONL.user.admin=!!r.admin;ONL.user.hatAdminPW=!!r.hat_adminpw;LS.set('online',ONL)}}catch(e){}
   try{GRUPPEN=await rpc('zt_gruppen',auth())||[];LS.set('gruppen',GRUPPEN)}catch(e){}
+  try{GEINL=await rpc('zt_meine_einladungen',auth())||[];LS.set('einladungen',GEINL);einladungHinweis()}catch(e){}   // 3.15
 }
 
 // --- Admin-Bereich (Einstellungen → 🔐 Admin) ---
@@ -6477,7 +6540,7 @@ function gruppenHTML(){
     <label>🔑 Mit Einladung beitreten</label>
     <div class="row" style="margin-top:0"><input id="gcd" placeholder="Code (6 Zeichen) oder Link" autocomplete="off" style="flex:3 1 160px;text-transform:uppercase"><button class="btn alt" id="gcb">Beitreten</button><button class="btn alt" id="gqr">📷 QR scannen</button></div>
     ${andere.length?`<label>Andere Gruppen</label><div class="list">${andere.map(g=>`<div class="card"><div class="dot" style="background:#8d8f89">👥</div><div style="flex:1"><div class="t">${esc(g.name)}</div><div class="s">Leiter: ${esc(g.leiter||'')} · ${g.mitglieder} Mitglieder</div></div>
-      ${g.rolle==='anfrage'?'<span class="muted">⏳ angefragt</span>':`<button class="chip" data-gan="${esc(g.id)}">Beitritt anfragen</button>`}</div>`).join('')}</div>`:''}`;
+      ${g.rolle==='eingeladen'?`<button class="chip on" data-eja="${esc(g.id)}|1">✓ Annehmen</button><button class="chip" data-eja="${esc(g.id)}|0" aria-label="Ablehnen">✕</button>`:g.rolle==='anfrage'?'<span class="muted">⏳ angefragt</span>':`<button class="chip" data-gan="${esc(g.id)}">Beitritt anfragen</button>`}</div>`).join('')}</div>`:''}`;
 }
 function gruppenEvents(){
   const n=$('#gnb');if(n)n.onclick=async()=>{const name=$('#gnn').value.trim();if(name.length<2){toast('Bitte einen Namen eingeben.');return}
@@ -6486,6 +6549,7 @@ function gruppenEvents(){
   const q=$('#gqr');if(q)q.onclick=()=>qrScannen(qrAuswerten);
   $$('[data-gan]').forEach(b=>b.onclick=async()=>{try{await rpc('zt_gruppe_anfragen',{...auth(),p_gruppe:b.dataset.gan});await ichLaden();toast('Anfrage geschickt. Der Leiter muss bestätigen.');einstellungen()}catch(e){toast(onlineFehler(e))}});
   $$('[data-gz]').forEach(k=>k.onclick=()=>gruppeDialog(k.dataset.gz));
+  einladungBannerEvents(()=>einstellungen('gruppen'));   // 3.15
 }
 async function gruppeBeitreten(text){
   const m=String(text||'').match(/gruppe=([A-Za-z0-9]{6})/)||String(text||'').trim().match(/^([A-Za-z0-9]{6})$/);
@@ -6504,14 +6568,15 @@ async function gruppeDialog(id){
   let l=[];try{l=await rpc('zt_gruppe_mitglieder',{...auth(),p_gruppe:id})||[]}catch(e){d.querySelector('#gdm').innerHTML=`<p>✗ ${esc(onlineFehler(e))}</p>`}
   const leiter=g.rolle==='leiter';
   let qr='';if(leiter&&g.code){try{const q=qrcode(0,'M');q.addData(gruppenLink(g.code));q.make();qr=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){}}
-  const anfr=l.filter(m=>m.status==='anfrage'),mitg=l.filter(m=>m.status==='mitglied');
+  const anfr=l.filter(m=>m.status==='anfrage'),mitg=l.filter(m=>m.status==='mitglied'),eing=l.filter(m=>m.status==='eingeladen');
   d.querySelector('.dlgbox').innerHTML=`<h3 style="margin-top:0">👥 ${esc(g.name)}</h3>
-    ${leiter?`<div class="row" style="margin-top:0"><button class="btn" data-einl="${esc(id)}">📨 Person einladen (Link)</button></div>`:''}
+    ${leiter?`<div class="row" style="margin-top:0"><button class="btn" data-einl="${esc(id)}">📨 Person einladen</button></div>`:''}
     ${leiter?`<div class="box"><b>🔑 Code für Geräte, die schon verbunden sind</b><br>Code: <b style="font-size:22px;letter-spacing:3px">${esc(g.code)}</b>
       ${qr?`<div style="max-width:200px;margin:8px auto;background:#fff;padding:6px;border-radius:10px">${qr}</div>`:''}
       <div class="row"><button class="btn" id="gdl">📋 Link kopieren</button>${navigator.share?'<button class="btn alt" id="gds">📤 Teilen</button>':''}<button class="btn alt" id="gdc">🔄 Neuer Code</button></div>
       <p class="muted" style="margin:0">Wer den Code oder Link hat, ist sofort in der Gruppe. Mit «Neuer Code» wird der alte ungültig.</p></div>`:''}
     ${leiter&&anfr.length?`<label>Anfragen</label><div class="list">${anfr.map(m=>`<div class="card"><div class="dot" style="background:#e0a400">⏳</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div></div><button class="chip" data-gm="${esc(m.nutzer)}" data-ga="ja">✓ Aufnehmen</button><button class="chip" data-gm="${esc(m.nutzer)}" data-ga="nein">✕</button></div>`).join('')}</div>`:''}
+    ${leiter&&eing.length?`<label>Eingeladen, noch nicht angenommen</label><div class="list">${eing.map(m=>`<div class="card"><div class="dot" style="background:#f5c04a">📨</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div><div class="s">⏳ wartet auf Antwort</div></div><button class="chip" data-gm="${esc(m.nutzer)}" data-ga="nein">Zurückziehen</button></div>`).join('')}</div>`:''}
     <label>Mitglieder (${mitg.length})</label><div class="list">${mitg.map(m=>`<div class="card"><div class="dot" style="background:#4f3a98">👤</div><div style="flex:1"><div class="t">${esc(m.anzeige)}</div></div>${leiter&&tkey(m.nutzer)!==tkey(ONL.user.name)?`<button class="chip" data-gm="${esc(m.nutzer)}" data-ga="nein">Entfernen</button>`:''}</div>`).join('')}</div>
     <div class="row">${leiter?'<button class="btn alt" id="gdx">🗑️ Gruppe löschen</button>':'<button class="btn alt" id="gdv">Gruppe verlassen</button>'}<button class="btn" id="gdz">Schliessen</button></div>`;
   const ak=async(a,nutzer)=>{try{const r=await rpc('zt_gruppe_aendern',{...auth(),p_gruppe:id,p_aktion:a,p_nutzer:nutzer||null});await ichLaden();return r??true}catch(e){toast(onlineFehler(e));return false}};
@@ -9607,7 +9672,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.14 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.17 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -11026,8 +11091,82 @@ function altLinkHinweis(){
   d.querySelector('#alz').onclick=()=>d.remove();
 }
 
-// --- Einladung erstellen (Leiter oder Admin) ---
-async function einladenDialog(gid){
+// --- 3.15: Wen einladen? Person mit Konto oder neue Person (Link) ---
+function einladenDialog(gid){
+  if(!angemeldet()){toast('Zuerst anmelden.');return}
+  const g=GRUPPEN.find(x=>x.id===gid);
+  const d=dialog(`<h3 style="margin-top:0">📨 Wen in «${esc(g?.name||'Gruppe')}» einladen?</h3>
+    <div class="wgrp">
+      <div class="wzl" id="ewk" role="button" tabindex="0"><div class="wic" style="background:#d9efe2">👤</div><div class="wt"><strong>Person mit Konto</strong><small>Aus der Liste wählen. Die Einladung erscheint in ihrer App.</small></div><span class="wpf">›</span></div>
+      <div class="wzl" id="ewl" role="button" tabindex="0"><div class="wic" style="background:#fff6dc">🔗</div><div class="wt"><strong>Neue Person (Link)</strong><small>Link oder QR-Code, z. B. per WhatsApp</small></div><span class="wpf">›</span></div>
+    </div>
+    <div class="row"><button class="btn alt" id="ewz">Abbrechen</button></div>`);
+  d.querySelector('#ewz').onclick=()=>d.remove();
+  d.querySelector('#ewk').onclick=()=>{d.remove();location.hash='einladen-'+gid};
+  d.querySelector('#ewl').onclick=()=>{d.remove();einladenLink(gid)};
+}
+// Seite: Personen mit Konto auswählen und einladen
+async function einladenKonto(gid){
+  seite('familie','Einladen');if(famNichtBereit())return;
+  const g=GRUPPEN.find(x=>x.id===gid);if(!g){location.hash='familie';return}
+  $('#title').textContent='In «'+g.name+'» einladen';
+  let liste=null,fehler='',such='';
+  const STAT={mitglied:['✓ drin','wnein','schon Mitglied'],eingeladen:['⏳ Warten','wwart','Einladung offen'],anfrage:['✓ Aufnehmen','wja','möchte in die Gruppe'],abgelehnt:['Nochmals','wja','hat abgelehnt']};
+  const zeichne=()=>{if(location.hash!=='#einladen-'+gid)return;
+    const l=(liste||[]).filter(m=>!such||m.anzeige.toLowerCase().includes(such));
+    $('#view').innerHTML=`<div class="fam wsw">
+      <input id="eksu" type="search" placeholder="🔍 Name suchen …" value="${esc(such)}" autocomplete="off" style="margin:4px 0 2px">
+      <div class="wab">Personen mit Konto</div>
+      ${fehler?`<div class="leer">✗ ${esc(fehler)}</div>`:!liste?'<p class="muted"><span class="spin"></span> Lade Konten …</p>'
+      :l.length?`<div class="wgrp">${l.map(m=>{const s=STAT[m.status]||['Einladen','wja','noch nicht in der Gruppe'];
+        return `<div class="wzl"><span class="wav gross" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span><div class="wt"><strong>${esc(m.anzeige)}</strong><small>${s[2]}</small></div>
+          <button type="button" class="${s[1]}" data-ekn="${esc(m.nutzer)}" ${m.status==='mitglied'||m.status==='eingeladen'?'disabled':''}>${s[0]}</button></div>`}).join('')}</div>`
+      :`<div class="leer">${such?'Niemand gefunden.':'Es gibt noch keine anderen Konten. Lade neue Personen mit einem Link ein.'}</div>`}
+      <p class="hinweis">Die Person sieht die Einladung beim nächsten Öffnen der App und tippt «Annehmen». Offene Einladungen ziehst du unter «Gruppe verwalten» zurück.</p>
+      <button class="btn alt wbreit" id="eklk">🔗 Neue Person mit Link einladen</button></div>`;
+    const su=$('#eksu');su.oninput=()=>{such=su.value.trim().toLowerCase();const pos=su.selectionStart;zeichne();const n=$('#eksu');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+    $('#eklk').onclick=()=>einladenLink(gid);
+    $$('[data-ekn]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='…';
+      try{const s=await rpc('zt_gruppe_einladen',{...auth(),p_gruppe:gid,p_nutzer:b.dataset.ekn});const m=liste.find(x=>x.nutzer===b.dataset.ekn);if(m)m.status=s;
+        toast(s==='mitglied'?'✓ '+(m?.anzeige||'')+' ist jetzt in der Gruppe':'📨 Einladung an '+(m?.anzeige||'')+' geschickt');delete MITGL[gid];ichLaden();zeichne()}
+      catch(e){toast(onlineFehler(e));zeichne()}})};
+  zeichne();
+  try{liste=await rpc('zt_gruppe_kandidaten',{...auth(),p_gruppe:gid})||[]}catch(e){fehler=onlineFehler(e)}
+  zeichne();
+}
+// Offene Einladungen an mich: Banner (Familie, Gruppen) und Antwort
+function einladungBanner(){
+  if(!angemeldet()||!GEINL.length)return '';
+  return GEINL.map(e=>`<div class="wban"><span class="wav" style="background:#f5c04a">📨</span><div class="wt"><strong>Einladung in «${esc(e.gname)}»</strong><small>${e.von?'von '+esc(e.von):'Gruppen-Einladung'}</small></div>
+    <span class="wbk"><button type="button" class="wja" data-eja="${esc(e.gruppe)}|1">✓ Annehmen</button><button type="button" class="wnein" data-eja="${esc(e.gruppe)}|0" aria-label="Ablehnen">✕</button></span></div>`).join('');
+}
+async function einladungAntwort(gid,ja){
+  try{const name=await rpc('zt_einladung_antwort',{...auth(),p_gruppe:gid,p_ja:ja});
+    GEINL=GEINL.filter(e=>e.gruppe!==gid);LS.set('einladungen',GEINL);await ichLaden();
+    toast(ja?'✓ Willkommen in «'+(name||'der Gruppe')+'»':'Einladung abgelehnt');if(ja)await mitglAlleLaden();return true}
+  catch(e){toast(onlineFehler(e));await ichLaden();return false}
+}
+function einladungBannerEvents(neu){
+  $$('[data-eja]').forEach(b=>b.onclick=async()=>{const [gid,ja]=b.dataset.eja.split('|');
+    $$(`[data-eja^="${gid}|"]`).forEach(x=>x.disabled=true);await einladungAntwort(gid,ja==='1');neu()});
+}
+// Beim Öffnen: neue Einladung einmal als Fenster zeigen
+function einladungHinweis(){
+  const gez=LS.get('einlGezeigt',[]),neu=GEINL.filter(e=>!gez.includes(e.gruppe));
+  if(!neu.length||document.querySelector('.dlg')||/^#(einl|einladung=|geraet=|login|familie$)/.test(location.hash))return;
+  LS.set('einlGezeigt',[...gez,...neu.map(e=>e.gruppe)].slice(-50));
+  const e=neu[0];
+  const d=dialog(`<div style="text-align:center"><div style="font-size:46px">📨</div><h3 style="margin:6px 0">Einladung in «${esc(e.gname)}»</h3>
+    <p class="muted" style="margin-top:0">${e.von?esc(e.von)+' lädt dich ein.':'Du bist eingeladen.'} In der Gruppe seht ihr, was jede Person für die Gruppe freigibt. Fotos werden nie geteilt.</p></div>
+    <div class="row"><button class="btn" id="ehja">✓ Annehmen</button><button class="btn alt" id="ehsp">Später</button></div>
+    <p style="text-align:center;margin:4px 0 0"><a href="#" id="ehnein">Ablehnen</a></p>`);
+  d.querySelector('#ehsp').onclick=()=>{d.remove();toast('Du findest die Einladung unter Mehr → Familie und Gruppen.')};
+  d.querySelector('#ehja').onclick=async()=>{d.remove();if(await einladungAntwort(e.gruppe,true))location.hash='familie-g-'+e.gruppe};
+  d.querySelector('#ehnein').onclick=async x=>{x.preventDefault();d.remove();await einladungAntwort(e.gruppe,false);route()};
+}
+
+// --- Einladung erstellen (Leiter oder Admin): Link für neue Personen ---
+async function einladenLink(gid){
   if(!angemeldet()){toast('Zuerst anmelden.');return}
   const g=GRUPPEN.find(x=>x.id===gid);
   const d=dialog(`<h3 style="margin-top:0">📨 Person einladen</h3><p><span class="spin"></span> Link wird erstellt …</p>`);
@@ -11149,12 +11288,12 @@ const meineGruppen=()=>GRUPPEN.filter(g=>g.rolle==='leiter'||g.rolle==='mitglied
 const gEmoji=g=>/fam/i.test(g.name)?'🏠':/schwimm/i.test(g.name)?'🏊':/freund/i.test(g.name)?'🤝':'👥';
 const P_EMOJI=['🦊','🐻','🐼','🦁','🐯','🐨','🐸','🐧','🦉','🐢','🦒','🐘'];
 const pEmojiStd=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return P_EMOJI[h%P_EMOJI.length]};
-// 3.14: Profilbild statt Emoji, wenn gewählt (eigenes) oder freigegeben (Familie)
+// 3.17: Profilbild statt Emoji, wenn gewählt (eigenes) oder freigegeben (Familie)
 const pEmoji=n=>{const p=pbVon(n);return p?pbImg(p,pEmojiStd(n)):pEmojiStd(n)};
 const P_FARBE=['#f08a5d','#9b7bd0','#3f8a4b','#4e95bb','#e5934a','#c2405a','#3aa0a0','#b88a5a'];
 const pFarbe=n=>{let h=0;for(const c of String(n))h=(h*17+c.charCodeAt(0))>>>0;return P_FARBE[h%P_FARBE.length]};
 // ============================================================
-//   3.14: Profilbild – Tierbild aus der App oder eigenes Foto (Kamera / Album)
+//   3.17: Profilbild – Tierbild aus der App oder eigenes Foto (Kamera / Album)
 //   Gespeichert: LS 'profilbild' = {typ:'tier',n:'Luchs',st:'T'} oder {typ:'foto',d:'data:image/jpeg;base64,…'} (256 × 256 Pixel)
 //   Angemeldet: geht mit dem Konto auf alle eigenen Geräte (Schlüssel 'profilbild') und als 'teil-profil' an die Freigabe «Profilbild»
 // ============================================================
@@ -11295,6 +11434,7 @@ function familieSeite(){
   const anfrOhne=mg.filter(g=>g.rolle==='leiter'&&g.anfragen>0&&!MITGL[g.id]);
   const zl=(attr,ic,bg,t,s,extra)=>`<div class="wzl" ${attr} role="button" tabindex="0"><div class="wic" style="background:${bg}">${ic}</div><div class="wt"><strong>${t}</strong>${s?`<small>${s}</small>`:''}${extra||''}</div><span class="wpf">›</span></div>`;
   $('#view').innerHTML=`<div class="fam wsw">${startCheckHTML()}
+    ${einladungBanner()}
     ${anfr.map(({g,m})=>`<div class="wban"><span class="wav" style="background:${pFarbe(m.nutzer)}">${pEmoji(m.nutzer)}</span><div class="wt"><strong>${esc(m.anzeige)}</strong><small>möchte in «${esc(g.name)}»</small></div>
       <span class="wbk"><button type="button" class="wja" data-wan="${esc(g.id)}|${esc(m.nutzer)}|ja">✓ Aufnehmen</button><button type="button" class="wnein" data-wan="${esc(g.id)}|${esc(m.nutzer)}|nein" aria-label="Ablehnen">✕</button></span></div>`).join('')}
     ${anfrOhne.map(g=>`<div class="wban" data-gz="${esc(g.id)}" role="button"><span class="wav" style="background:#f5c04a">📨</span><div class="wt"><strong>${g.anfragen} ${g.anfragen===1?'Anfrage':'Anfragen'}</strong><small>für «${esc(g.name)}»: bitte ansehen</small></div><span class="wpf">›</span></div>`).join('')}
@@ -11314,6 +11454,7 @@ function familieSeite(){
     try{await rpc('zt_gruppe_aendern',{...auth(),p_gruppe:gid,p_aktion:a,p_nutzer:nutzer});delete MITGL[gid];await ichLaden();toast(a==='ja'?'✓ Aufgenommen':'Anfrage abgelehnt');
       await mitglAlleLaden();if(location.hash==='#familie')familieSeite()}catch(x){b.disabled=false;toast(onlineFehler(x))}});
   const e=$('#fein');if(e)e.onclick=einladenWahl;
+  einladungBannerEvents(familieSeite);
   $('#fneu').onclick=async()=>{const n=(prompt('Name der neuen Gruppe, z. B. Familie:')||'').trim();if(!n)return;if(n.length<2){toast('Bitte einen Namen eingeben.');return}
     try{await rpc('zt_gruppe_neu',{...auth(),p_gname:n});await ichLaden();toast('✓ Gruppe gegründet');familieSeite()}catch(x){toast(onlineFehler(x))}};
   if(mg.some(g=>!MITGL[g.id]))mitglAlleLaden().then(()=>{if(location.hash==='#familie')familieSeite()});
@@ -12305,6 +12446,7 @@ function route(){
   if(h==='familie-ich'||h==='wer-sieht')return werSiehtSeite();   // 3.09: eine Seite für alle Freigaben
   if(h==='wer-vorschau')return werVorschau();
   if(h.startsWith('familie-g-'))return familieGruppe(h.slice(10));
+  if(h.startsWith('einladen-'))return einladenKonto(h.slice(9));   // 3.15
   if(h.startsWith('familie-p-'))return familiePerson(h.slice(10));
   if(h.startsWith('zt-'))return zooListe(h.slice(3));
   if(h.startsWith('vz-'))return vzSeite(h.slice(3));
