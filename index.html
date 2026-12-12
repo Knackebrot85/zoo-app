@@ -953,6 +953,18 @@ a.chip{text-decoration:none;color:inherit}.nbchip{border-color:#f3b6cc;color:#8a
 .saeulen i.o{background:var(--line)}
 .saeulen b{font-size:11px;color:var(--ink)}
 .nbaby{width:250px;border-color:#f3b6cc}
+/* 3.01: gleiche Meldung zusammengefasst */
+.ngr{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 3px #0000001a}
+.ngr>.nz,.ngr>.bzeile{border:0;box-shadow:none;border-radius:0}
+.nanz{display:inline-block;background:color-mix(in srgb,var(--sky) 13%,var(--card));color:var(--sky);font-weight:800;font-size:11.5px;border-radius:999px;padding:1px 8px;margin-top:5px}
+.nanz{cursor:pointer}.nanz i{font-style:normal;display:inline-block;transition:transform .15s}.nanz.auf i{transform:rotate(180deg)}
+.nmehr[hidden]{display:none}
+.nmehr{border-top:1px solid var(--line);padding:6px 12px 8px;font-size:13px}
+.nmehr .k{font-weight:800;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin:2px 0 2px}
+.nmehr a{display:flex;gap:10px;justify-content:space-between;align-items:baseline;color:var(--sky);text-decoration:none;padding:7px 0;border-bottom:1px dashed var(--line)}.nmehr a:last-child{border:0}
+.nmehr a b{font-weight:600;min-width:0}.nmehr a span{flex:none;color:var(--mute);font-size:12px}
+.bber{background:#2f7fa6!important}
+@media(prefers-color-scheme:dark){.ngr{box-shadow:none;border:1px solid var(--line)}}
 /* 2.98: Tierbabys im neuen Look */
 .bsub{margin:-4px 0 10px;font-size:13px;color:var(--mute)}
 .bkarte{width:236px;border:0;border-radius:20px;box-shadow:0 1px 3px #0000001a,0 6px 18px #0000000f}
@@ -9308,7 +9320,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.02 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.03 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10241,13 +10253,41 @@ function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
   return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(t).toLocaleDateString('de-CH')}
 function newsZeile(i,mitPark){
   const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
-  return `<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
-    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(nTitel(i))}</b><small>${[x?.name,i.kat==='baby'?babyKmTxt(i.pid):'',i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+  return mitMehr(i,`<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
+    <span class="nt"><span class="npill" style="color:${k.f};background:color-mix(in srgb,${k.f} 14%,var(--card))">${k.n}</span><b>${esc(nTitel(i))}</b><small>${[x?.name,i.kat==='baby'?babyKmTxt(i.pid):'',i.quelle,newsWann(i)].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}${mehrAnz(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`);
 }
 // Gleiche Meldung bei mehreren Parks nur einmal zeigen
 function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),bm=babyMenge(),ges=new Set();
   // 2.92: Tierbabys immer aus allen Parks bis 500 km (bm), die übrigen News nur aus dem eingestellten Umkreis
-  return newsDB.items.filter(i=>{if(!pm.has(i.pid)&&!(i.kat==='baby'&&(!bm.size||bm.has(i.pid))))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true})}
+  return newsGruppieren(newsDB.items.filter(i=>{if(!pm.has(i.pid)&&!(i.kat==='baby'&&(!bm.size||bm.has(i.pid))))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true}))}
+// 3.03: Gleiche Meldung aus verschiedenen Zeitungen nur einmal zeigen, die anderen Berichte als Links darunter (i.mehr)
+//   Gleich = gleicher Park und höchstens 14 Tage auseinander und (gleiches Tier im Titel oder sehr ähnliche Wörter)
+const NG_TIER=new Map();
+function ngTier(i){const t=nTitel(i);if(!NG_TIER.has(t))NG_TIER.set(t,newsTier(t)?.n||'');return NG_TIER.get(t)}
+const ngWorte=i=>new Set((nTitel(i).toLowerCase().match(/[a-zäöüéèàß]{4,}/g)||[]).filter(w=>!/^(zoo|nach|eine[mnrs]?|einen|beim|f[üu]r|nachwuchs|geboren|tierpark|wildpark|jetzt|sind|wird|werden|zwei|drei|erste[mnrs]?|baby|babys)$/.test(w)));
+function ngGleich(a,b){
+  if(a.pid!==b.pid)return false;
+  if(Math.abs((a.datum||a.gef)-(b.datum||b.gef))>14*864e5)return false;
+  const ta=ngTier(a),tb=ngTier(b);if(ta&&tb)return ta===tb;
+  const wa=ngWorte(a),wb=ngWorte(b);if(!wa.size||!wb.size)return false;
+  let g=0;wa.forEach(w=>{if(wb.has(w))g++});return g/Math.min(wa.size,wb.size)>=0.6;
+}
+function newsGruppieren(l){
+  const aus=[],proPark=new Map();
+  l.forEach(i=>{const da=(proPark.get(i.pid)||[]).find(k=>k.kat===i.kat&&ngGleich(k,i));
+    if(da){da.mehr.push(i);return}
+    const k={...i,mehr:[]};aus.push(k);if(!proPark.has(i.pid))proPark.set(i.pid,[]);proPark.get(i.pid).push(k)});
+  return aus;
+}
+// Weitere Berichte unter einer Meldung (Links), und die kleine Zahl «📰 3 Berichte»
+function mehrAnz(i){return i.mehr?.length?`<span class="nanz" role="button" tabindex="0" aria-expanded="false">📰 ${i.mehr.length+1} Berichte <i>▾</i></span>`:''}
+function mehrLinks(i){if(!i.mehr?.length)return '';
+  return `<div class="nmehr" hidden><div class="k">Auch berichtet</div>${i.mehr.slice(0,6).map(m=>`<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>${esc([m.quelle,nTitel(m)].filter(Boolean).join(': '))}</b><span>${esc(newsWann(m))} ›</span></a>`).join('')}</div>`}
+// Antippen von «📰 3 Berichte»: weitere Berichte auf- und zuklappen (öffnet nicht den Artikel)
+document.addEventListener('click',e=>{const b=e.target.closest?.('.nanz');if(!b)return;
+  e.preventDefault();e.stopPropagation();const m=b.closest('.ngr')?.querySelector('.nmehr');if(!m)return;
+  m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));b.classList.toggle('auf',!m.hidden)},true);
+const mitMehr=(i,html)=>i.mehr?.length?`<div class="ngr">${html}${mehrLinks(i)}</div>`:html;
 // Startseite: Karussell «Neu in der Umgebung»
 function newsStartHtml(){
   const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,5);
@@ -10279,7 +10319,7 @@ function babysStartHtml(){
   // 3.00: Fotokarten im neuen Look: Entfernung oben links, Datum unten im Bild, darunter Titel und Park
   const alle=newsSichtbar().filter(i=>i.kat==='baby').length;
   return `<div class="sek"><h2>🍼 Tierbabys</h2><a href="#babys">Alle ${alle} ›</a></div><p class="bsub">${pos?'Die nächsten zuerst · ':''}bis ${BABY_KM} km</p><div class="karus">${l.map(i=>{const x=finde(i.pid),km=babyKmTxt(i.pid);
-    return `<a class="nkarte bkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="bkb">${newsBild(i,true)}${km?`<span class="bkm">📍 ${esc(km)}</span>`:''}${i.gef>(newsDB.gesehen||0)?'<span class="bneu">neu</span>':''}<span class="bkw">${esc(newsWann(i))}${i.de?' · 🌐 '+esc((i.sp||'').toUpperCase()):''}</span></div>
+    return `<a class="nkarte bkarte" href="${esc(i.url)}" target="_blank" rel="noopener"><div class="bkb">${newsBild(i,true)}${km?`<span class="bkm">📍 ${esc(km)}</span>`:''}${i.gef>(newsDB.gesehen||0)?'<span class="bneu">neu</span>':i.mehr?.length?`<span class="bneu bber">📰 ${i.mehr.length+1}</span>`:''}<span class="bkw">${esc(newsWann(i))}${i.de?' · 🌐 '+esc((i.sp||'').toUpperCase()):''}</span></div>
       <div class="tx"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}</div></a>`}).join('')}</div>`;
 }
 // Eigene Seite «News» (baby=true: Seite «Tierbabys»)
@@ -10350,7 +10390,8 @@ function newsSeite(baby){
 // Park-Seite: News dieses Parks
 async function parkNews(id){
   const box=$('#parknews');if(!box)return;
-  const zeig=()=>{const l=newsDB.items.filter(i=>i.pid===id);if(!$('#parknews'))return;
+  const zeig=()=>{const l=newsGruppieren(newsDB.items.filter(i=>i.pid===id));   // 3.03: gleiche Meldungen zusammen
+if(!$('#parknews'))return;
     const v=[...l.filter(i=>i.kat!=='andere'),...l.filter(i=>i.kat==='andere')].slice(0,5);
     $('#parknews').innerHTML=`<div class="sek"><h2>📣 News</h2>${l.length>5?`<a href="#news" id="pnalle">Alle ${l.length} ›</a>`:''}</div>`+
       (v.length?`<div class="nliste">${v.map(i=>newsZeile(i,false)).join('')}</div><button class="btn alt" id="pnsuch" style="margin:10px 0">↻ News suchen</button>`:'');
@@ -10537,8 +10578,9 @@ function babyListe(l){
   return gr.map((g,j)=>g.length?`<div class="bgrp"><span>${BABY_GRP[j][1]}</span><span>${g.length}</span></div>`+g.map(babyZeile).join(''):'').join('');
 }
 function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
-  return `<a class="bzeile" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="bbi">${newsBild(i,true)}${km?`<span class="bkm2">${esc(km)}</span>`:''}</span>
-    <span class="bt"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}<small>${[newsWann(i),i.quelle].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}
+  const h=`<a class="bzeile" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="bbi">${newsBild(i,true)}${km?`<span class="bkm2">${esc(km)}</span>`:''}</span>
+    <span class="bt"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}<small>${[newsWann(i),i.quelle].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}${mehrAnz(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
+  return mitMehr(i,h)}
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
