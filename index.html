@@ -9320,7 +9320,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.05 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.06 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10263,6 +10263,7 @@ function newsAktualisieren(o={}){
     await Promise.all([arbeiter(),arbeiter(),arbeiter()]);
     if(!o.pid)newsDB.lauf=Date.now();newsSpar();
     await newsUebersetzen().catch(()=>0);   // 2.94: Fremdsprachiges auf Deutsch
+    await datumPruefen().catch(()=>0);   // 3.06: Datum im Bericht prüfen
     return {neu,ok,zahl:faellig.length};
   })();
   return newsLauf.finally(()=>{newsLauf=null});
@@ -10415,6 +10416,7 @@ function newsSeite(baby){
   if(!(baby?newsDB.blauf:newsDB.lauf)&&navigator.onLine&&!newsLauf&&!babyLauf)$('#nak').click();   // erster Besuch: gleich suchen
   // 2.94: ältere Meldungen, die noch nicht übersetzt sind, nachholen und die Seite neu zeigen
   else if(navigator.onLine&&!newsLauf&&!babyLauf&&newsDB.items.some(i=>!i.sp&&!i.uef))newsUebersetzen().then(n=>{if(n&&location.hash===hs)newsSeite(baby)});
+  else if(navigator.onLine&&!newsLauf&&!babyLauf&&!dpLauf&&Date.now()-dpZuletzt>120e3&&(dpZuletzt=Date.now()))datumPruefen().then(n=>{if(n&&location.hash===hs)newsSeite(baby)});   // 3.06
 }
 // Park-Seite: News dieses Parks
 async function parkNews(id){
@@ -10437,7 +10439,7 @@ function newsStart(){
   setTimeout(()=>{if(!navigator.onLine)return;
     const normal=einst.newsAuto!==false&&Date.now()-(newsDB.lauf||0)>=NEWS_ALTER;
     if(!normal&&Date.now()-(newsDB.blauf||0)<NEWS_ALTER){   // 2.94: keine Suche fällig, aber Übersetzungen nachholen
-      if(newsDB.items.some(i=>!i.sp&&!i.uef))newsUebersetzen().then(n=>{if(n&&!location.hash.slice(1))home()});return}
+      (newsDB.items.some(i=>!i.sp&&!i.uef)?newsUebersetzen():Promise.resolve(0)).then(n=>datumPruefen().then(m=>{if((n||m)&&!location.hash.slice(1))home()}));return}   // 3.06: auch Datum prüfen
     (normal?newsAktualisieren():babySuche()).then(e=>{if(e.neu&&!location.hash.slice(1))home();else if(location.hash==='#news')newsSeite(false);else if(location.hash==='#babys')newsSeite(true)})},6000);
 }
 
@@ -10531,6 +10533,7 @@ function babySuche(o={}){
     await Promise.all([arb2(),arb2()]);
     if(ok)newsDB.blauf=Date.now();newsSpar();
     await newsUebersetzen().catch(()=>0);   // 2.94
+    await datumPruefen().catch(()=>0);   // 3.06
     return {neu,ok};
   })();
   return babyLauf.finally(()=>{babyLauf=null});
@@ -10610,6 +10613,64 @@ function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
   const h=`<a class="bzeile" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="bbi">${newsBild(i,true)}${km?`<span class="bkm2">${esc(km)}</span>`:''}</span>
     <span class="bt"><b>${esc(nTitel(i))}</b>${x?`<span class="bpark"><i></i>${esc(x.name)}</span>`:''}<small>${[newsWann(i),i.quelle].filter(Boolean).map(esc).join(' · ')}</small>${ueZeile(i)}${mehrAnz(i)}</span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`;
   return mitMehr(i,h)}
+// ============================================================
+//   3.06: Datum im Bericht selbst nachprüfen
+//   Zeitungen und Google geben manchmal ein falsches Datum mit (z. B. Datum der Aufnahme in die Suche).
+//   Die App öffnet darum den Bericht (über Jina) und liest dort das Erscheinungsdatum:
+//   1. Meta-Angaben (article:published_time, datePublished …)  2. <time datetime>  3. «Publiziert am …» im Text.
+//   Schonend: höchstens 3 Berichte pro Durchgang, einer nach dem anderen. Ergebnis wird gespeichert (i.dp).
+// ============================================================
+const DP_MAX=3;
+const DP_WORT=/(publiziert|veröffentlicht|erschienen|erstellt|aktualisiert|publié|mis à jour|pubblicato|aggiornato|published|updated|datum|date)[^0-9a-z]{0,25}(?:am|le|il|on)?\s*/i;
+function artikelDatumAusHtml(h){
+  const doc=new DOMParser().parseFromString(h,'text/html');
+  // 1. Meta-Angaben
+  for(const sel of ['meta[property="article:published_time"]','meta[name="article:published_time"]','meta[itemprop="datePublished"]','meta[name="date"]','meta[name="pubdate"]','meta[name="publish-date"]','meta[name="publishdate"]','meta[name="DC.date.issued"]','meta[name="dcterms.date"]','meta[name="dc.date"]','meta[property="og:published_time"]']){
+    const v=doc.querySelector(sel)?.getAttribute('content');const t=v&&newsDatumLesen(v);if(t)return t}
+  // 2. JSON-LD (strukturierte Daten)
+  for(const sc of doc.querySelectorAll('script[type="application/ld+json"]')){const m=sc.textContent.match(/"datePublished"\s*:\s*"([^"]+)"/);const t=m&&newsDatumLesen(m[1]);if(t)return t}
+  // 3. <time datetime> im Artikel
+  const tm=doc.querySelector('article time[datetime],main time[datetime],time[datetime]');const t3=tm&&newsDatumLesen(tm.getAttribute('datetime'));if(t3)return t3;
+  // 4. Text «Publiziert am 05.12.2026» (nur am Anfang des Textes)
+  const tx=(doc.querySelector('article,main')||doc.body)?.textContent.replace(/\s+/g,' ').slice(0,3000)||'';
+  const m=tx.match(new RegExp(DP_WORT.source+'(.{6,30})','i'));return m?newsDatumLesen(m[2]):null;
+}
+function artikelDatumAusText(t){   // Jina-Textausgabe: Zeile «Published Time: …»
+  const m=t.match(/^Published Time:\s*(.+)$/m);if(m){const d=newsDatumLesen(m[1].trim());if(d)return d}
+  const k=t.indexOf('Markdown Content:');const tx=t.slice(k>=0?k:0,(k>=0?k:0)+3000);
+  const m2=tx.match(new RegExp(DP_WORT.source+'(.{6,30})','i'));return m2?newsDatumLesen(m2[2]):null;
+}
+async function artikelDatum(url){
+  const hol=async(opt)=>{try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);
+    const r=await fetch('https://r.jina.ai/'+url,{...opt,signal:ab.signal});clearTimeout(tm);return r.ok?await r.text():null}catch(e){return null}};
+  const h=await hol({headers:{'X-Return-Format':'html'}});
+  if(h){const t=artikelDatumAusHtml(h);if(t)return {t}}
+  const tx=await hol({});
+  if(tx){const t=artikelDatumAusText(tx);if(t)return {t}}
+  return h||tx?{t:null}:null;   // null = nicht erreichbar (später nochmals)
+}
+// Welche Meldungen zuerst prüfen? Die auf der Startseite, dann neue Tierbabys und News
+let dpLauf=null,dpZuletzt=0;   // dpZuletzt: Seite löst höchstens alle 2 Minuten eine Prüfung aus
+function datumPruefen(){
+  if(dpLauf)return dpLauf;
+  if(!navigator.onLine)return Promise.resolve(0);
+  dpLauf=(async()=>{
+    const offen=newsSichtbar().filter(i=>i.kat!=='andere'&&!i.dp&&!(i.dpf&&Date.now()-i.dpf<2*864e5)&&/^https?:/.test(i.url||''))
+      .sort((a,b)=>(newsDatOk(a)-newsDatOk(b))||(startFrisch(b)-startFrisch(a))||(b.kat==='baby')-(a.kat==='baby')||(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)).slice(0,DP_MAX);
+    let n=0;
+    for(const k of offen){const i=newsDB.items.find(x=>x.id===k.id);if(!i)continue;
+      const r=await artikelDatum(i.url);
+      if(!r){i.dpf=Date.now();continue}
+      i.dp=Date.now();delete i.dpf;
+      // Datum aus dem Bericht gilt, wenn es mehr als 1 Tag abweicht oder bisher keines da war
+      if(r.t&&(!newsDatOk(i)||Math.abs(r.t-i.datum)>864e5)){i.datum=r.t;i.dart=1;n++}
+      else if(r.t)i.dart=1;
+    }
+    newsSpar();return n;
+  })();
+  return dpLauf.finally(()=>{dpLauf=null});
+}
+
 // Box unten auf der Seite «Tierbabys»
 function babyBox(){
   const l=babyParks(),la=[...new Set(l.map(x=>x.land).filter(Boolean))].sort().join(', ');
