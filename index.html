@@ -830,6 +830,20 @@ textarea.sql{width:100%;min-height:180px;font:12px/1.35 ui-monospace,Menlo,monos
 .psprung::-webkit-scrollbar{display:none}
 .psprung button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;min-height:38px}
 .psprung button.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* 2.98: Links der Zoo-Website als Knöpfe */
+.plink{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:700px){.plink{grid-template-columns:repeat(3,1fr)}}
+.plink a{position:relative;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 8px;min-height:58px;text-decoration:none;color:var(--ink);transition:transform .1s,border-color .15s}
+.plink a:active{transform:scale(.97)}
+.plink a:hover{border-color:var(--lf)}
+.plink a .ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--lf) 16%,#fff)}
+.plink a .tx{min-width:0}
+.plink a b{display:block;font-size:14.5px;line-height:1.15}
+.plink a small{display:block;color:var(--mute);font-size:11.5px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plink a .pf{position:absolute;top:5px;right:8px;color:var(--mute);font-size:11px}
+.zlfeld{display:block;margin:0 0 10px}
+.zlfeld span{display:block;font-weight:800;margin-bottom:4px}
+.zlfeld input[type=url]{width:100%;box-sizing:border-box}
 .psek{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 10px;scroll-margin-top:calc(var(--kt,64px) + 62px)}
 .psek>h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .psek>h3 a,.psek>h3 button{font-size:14px;font-weight:800;color:var(--green);text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
@@ -2378,6 +2392,102 @@ function parkTierKacheln(namen){
   return `<div class="ptier">${namen.slice(0,12).map(n=>{const t=lexFinde(n);return `<div ${t?`data-go="lex-${esc(encodeURIComponent(tkey(t.n)))}"`:''}><div class="pb">${tierBild(n,t?.g)}</div>${esc(n)}</div>`}).join('')}</div>`;
 }
 
+// ===== 2.98: Wichtige Links der Zoo-Website als Knöpfe (Tierlexikon, Jungtiere, Zooplan, Anlagen, Fütterungen, Tickets) =====
+// Reihenfolge der Quellen: eigene Eingabe → recherchierte Liste (parklinks.json) → beim Online-Abgleich gefunden
+const ZL_ARTEN=[
+  ['lex','📚','Tierlexikon','Alle Tiere A–Z','#2f7fa6'],
+  ['jung','🍼','Jungtiere','Tierbabys','#c9502c'],
+  ['plan','🗺️','Zooplan','Plan des Parks','#3f8a4b'],
+  ['geh','🏞️','Anlagen','Gehege, Häuser','#8a6d1f'],
+  ['fuet','🥕','Fütterungen','Zeiten im Park','#e09a00'],
+  ['tick','🎟️','Tickets','Online kaufen','#1f5f4a']];
+// Erkennung von Links auf der Startseite (Linktext und Adresse). Minus = sicher nicht gemeint.
+const ZL_REGELN={
+  lex:[/tierlexikon|tier-lexikon|lexikon|tiere von a|tiere a-z|a bis z|a–z|tierübersicht|tieruebersicht|alle tiere|unsere tiere|unsere-tiere|unsere bewohner|tierbestand|our animals|nos animaux|les animaux|tous nos animaux|gli animali|i nostri animali|tutti gli animali/,/^\s*(tiere|animaux|animali|animals)\s*$/],
+  jung:[/jungtier|tierbab|tierkinder|nachwuchs|geburten|naissances|bébés|cuccioli|nascite/],
+  plan:[/zooplan|parkplan|tierparkplan|wildparkplan|lageplan|orientierungsplan|übersichtsplan|uebersichtsplan|plan du parc|plan du zoo|mappa del parco|mappa|parkkarte/],
+  geh:[/gehege|anlagen|tierhäuser|tierhaeuser|themenwelt|erlebniswelt|lebensräume|lebensraeume|les espaces|enclos|aree del parco/],
+  fuet:[/fütterung|fuetterung|futterung|schaufütter|kommentierte|tierpfleger-?gespr|nourrissage|repas des animaux|pasti degli animali/],
+  tick:[/online-?tickets?|ticketshop|tickets? kaufen|tickets?\s*$|eintrittskarten|onlineshop|billetterie|biglietteria|biglietti/]};
+const ZL_NEIN=/patenschaft|paten|spende|sponsor|gutschein|jahreskarte|kindergeburtstag|geburtstag|anniversaire|compleanno|datenschutz|impressum|jobs?|stellen|newsletter|presse|shop\/product|merch/;
+let PL=null,plLaedt=null;
+// recherchierte Links aller Verzeichnis-Parks (einmal laden)
+function plLaden(){
+  if(PL)return Promise.resolve(PL);
+  plLaedt??=fetch('parklinks.json').then(r=>r.ok?r.json():null).catch(()=>null).then(d=>PL=d||{p:{}});
+  return plLaedt;
+}
+// Verzeichnis-Nummer (vzId) des Parks, falls vorhanden
+function zlVzId(pid){try{if(!VZ)return null;const si=vzStandort(pid);return si==null?null:String(VZ.s[si][0])}catch(e){return null}}
+// Links aus einer Startseite herauslesen (wird beim Online-Abgleich aufgerufen)
+function zlAusHtml(h,url){
+  const r={};let doc,host;try{doc=new DOMParser().parseFromString(h,'text/html');host=new URL(url).host.replace(/^www\./,'')}catch(e){return r}
+  const punkte={};
+  doc.querySelectorAll('a[href]').forEach(a=>{let u;try{u=new URL(a.getAttribute('href'),url)}catch(e){return}
+    if(!/^https?:$/.test(u.protocol)||/\.(jpe?g|png|webp|gif|mp4|zip)$/i.test(u.pathname))return;
+    const eigen=u.host.replace(/^www\./,'')===host||u.host.endsWith('.'+host);
+    u.hash='';
+    const txt=(a.textContent||'').replace(/\s+/g,' ').trim().toLowerCase(),pfad=decodeURIComponent(u.pathname).toLowerCase().replace(/[-_]/g,' ');
+    if(ZL_NEIN.test(txt+' '+pfad))return;
+    for(const [k,re] of Object.entries(ZL_REGELN)){
+      if(k!=='tick'&&!eigen)continue;   // nur Tickets dürfen auf einen fremden Shop zeigen
+      let p=0;re.forEach(x=>{if(x.test(txt))p+=3;else if(x.test(pfad))p+=2});
+      if(!p)continue;
+      p-=0.2*u.pathname.split('/').filter(Boolean).length;   // kurze Adressen bevorzugen
+      if(!punkte[k]||p>punkte[k][0])punkte[k]=[p,u.href]}});
+  for(const k in punkte)r[k]=punkte[k][1];
+  return r;
+}
+function zlMerken(pid,h,url){
+  const r=zlAusHtml(h,url);if(!Object.keys(r).length)return;
+  const g=LS.get('zlinkGef',{});g[pid]={...r,t:Date.now()};LS.set('zlinkGef',g);
+}
+// Alle Links eines Parks zusammenstellen: {k:{u, q:'eigen'|'liste'|'gefunden', app:true wenn Datei in der App}}
+function zlinks(pid){
+  const out={},eig=bew[pid]?.links||{},vz=zlVzId(pid),li=(vz&&PL?.p?.[vz])||{},gef=LS.get('zlinkGef',{})[pid]||{};
+  ZL_ARTEN.forEach(([k])=>{
+    if(eig[k]==='-')return;                       // selbst ausgeblendet
+    if(eig[k])out[k]={u:eig[k],q:'eigen'};
+    else if(li[k])out[k]={u:li[k],q:'liste'};
+    else if(gef[k])out[k]={u:gef[k],q:'gefunden'}});
+  // Zooplan: liegt er als Datei in der App (Thread «Eigene Web-Adresse», parkdoku.json), diese zuerst
+  try{const pd=typeof PD!=='undefined'&&PD?.p?(PD.p[typeof eaVz==='function'?eaVz(pid):vz]?.plan||[])[0]:null;
+    if(pd&&!eig.plan){if(pd.f)out.plan={u:pd.f,q:'app',app:true};else if(pd.q&&!out.plan)out.plan={u:pd.q,q:'liste'}}}catch(e){}
+  return out;
+}
+const zlHost=u=>{try{return new URL(u,location.href).host.replace(/^www\./,'')}catch(e){return ''}};
+// Abschnitt auf der Park-Seite füllen (oder ausblenden, wenn nichts bekannt ist)
+function zlFuellen(pid){
+  const sek=$('#ps-links');if(!sek)return;
+  const l=zlinks(pid),ks=ZL_ARTEN.filter(([k])=>l[k]);
+  const knopf=$('#psprung [data-sp=links]');
+  if(!ks.length){sek.hidden=true;if(knopf)knopf.hidden=true;return}
+  sek.hidden=false;if(knopf)knopf.hidden=false;
+  const hosts=[...new Set(ks.filter(([k])=>!l[k].app&&k!=='tick').map(([k])=>zlHost(l[k].u)))].filter(Boolean);
+  $('#zlgrid').innerHTML=ks.map(([k,ic,t,s,f])=>`<a href="${esc(l[k].u)}" target="_blank" rel="noopener" style="--lf:${f}" data-zl="${k}">
+      <span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${l[k].app?'In der App':esc(s)}</small></span><span class="pf">${l[k].app?'›':'↗'}</span></a>`).join('');
+  $('#zlfuss').textContent=hosts.length?'Öffnet die Seite auf '+hosts.slice(0,2).join(' und ')+'.':'';
+  // Zooplan als Bild in der App: in der Plan-Ansicht mit Zoom öffnen statt in einem neuen Fenster
+  const pk=$('#zlgrid [data-zl=plan]');
+  if(pk&&l.plan.app&&!/\.pdf$/i.test(l.plan.u)&&typeof eaPlanAnsicht==='function')pk.onclick=e=>{e.preventDefault();eaPlanAnsicht(l.plan.u,'pd:'+l.plan.u,'Zooplan')};
+}
+// Links selbst eintragen, ändern oder ausblenden
+function zlBearbeiten(pid){
+  const l=zlinks(pid),eig=bew[pid]?.links||{};
+  const d=dialog(`<h3 style="margin-top:0">🔗 Links zur Zoo-Website</h3>
+    <p class="muted" style="margin-top:0">Adresse einfügen (z. B. aus dem Browser kopiert). Leer lassen = automatisch. Häkchen weg = Knopf ausblenden.</p>
+    ${ZL_ARTEN.map(([k,ic,t])=>`<label class="zlfeld"><span><input type="checkbox" data-zlan="${k}" ${eig[k]==='-'?'':'checked'}> ${ic} ${t}</span>
+      <input type="url" inputmode="url" data-zlu="${k}" placeholder="${esc(l[k]&&!l[k].app&&eig[k]!=='-'?l[k].u:'https://…')}" value="${esc(eig[k]&&eig[k]!=='-'?eig[k]:'')}"></label>`).join('')}
+    <div class="row"><button class="btn" id="zlok">Speichern</button><button class="btn alt" id="zlab">Abbrechen</button></div>`);
+  d.querySelector('#zlab').onclick=()=>d.remove();
+  d.querySelector('#zlok').onclick=()=>{
+    const neu={};
+    ZL_ARTEN.forEach(([k])=>{let u=d.querySelector(`[data-zlu=${k}]`).value.trim();const an=d.querySelector(`[data-zlan=${k}]`).checked;
+      if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
+      if(!an)neu[k]='-';else if(u)neu[k]=u});
+    merke(pid);B(pid).links=neu;spar();d.remove();zlFuellen(pid);toast('Links gespeichert')};
+}
+
 async function park(id){
   const x=finde(id);if(!x){location.hash='';return}
   seite('park',x.name);verlaufMerken('gesehen',id); // 2.28: für «Zuletzt angesehen»
@@ -2409,7 +2519,7 @@ async function park(id){
       <div data-sprung="preise">${pk?`<b class="${pk.w.length>8?'kl':''}">${esc(pk.w)}</b><small>${esc(pk.t)}</small>`:'<b>–</b><small>Eintritt</small>'}</div>
       <div data-go="zt-${esc(id)}"><b id="pbarten">${nT||'–'}</b><small>Arten</small></div>
     </div>
-    <nav class="psprung" id="psprung">${[['zeiten','Zeiten'],['preise','Preise'],['essen','Essen'],['tiere','Tiere'],['anfahrt','Anfahrt'],['ueber','Über'],['meins','Meins']].map(([k,t])=>`<button data-sp="${k}">${t}</button>`).join('')}</nav>
+    <nav class="psprung" id="psprung">${[['zeiten','Zeiten'],['preise','Preise'],['links','Links'],['essen','Essen'],['tiere','Tiere'],['anfahrt','Anfahrt'],['ueber','Über'],['meins','Meins']].map(([k,t])=>`<button data-sp="${k}">${t}</button>`).join('')}</nav>
     ${linkWartetBox(id)}
     <div id="abglbox"></div>
     <section class="psek" id="ps-zeiten"><h3><span>🕒 Öffnungszeiten</span> ${zeitText&&b?.zeitenWeb?.quelle?`<a href="${esc(b.zeitenWeb.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
@@ -2417,6 +2527,8 @@ async function park(id){
         :`<p class="leer">Noch keine Öffnungszeiten.</p><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button>`}</section>
     <section class="psek" id="ps-preise"><h3><span>🎟️ Eintritt</span> ${pr?.quelle?`<a href="${esc(pr.quelle)}" target="_blank" rel="noopener">Quelle ↗</a>`:''}</h3>
       ${pr?ptab(pr):`<p class="leer">Noch keine Preise.</p><div class="row" style="margin:0"><button class="btn alt" data-go="abgl-${esc(id)}">✨ Online suchen</button><button class="btn alt" data-go="info-${esc(id)}" data-itab="zp">✏️ Selbst eintragen</button></div>`}</section>
+    <section class="psek" id="ps-links" hidden><h3><span>🔗 Direkt zur Zoo-Website</span> <button id="zlbe">Bearbeiten</button></h3>
+      <div class="plink" id="zlgrid"></div><p class="klein" id="zlfuss" style="margin:8px 0 0"></p></section>
     <section class="psek" id="ps-essen"><h3><span>🍽️ Essen, Parkplan, Programm</span> <a href="#info-${esc(id)}" data-itab="dok">Alle ›</a></h3>${parkDokKacheln(id)}</section>
     <section class="psek" id="ps-tiere"><h3><span>🐾 Tiere im Park</span> <a href="#zt-${esc(id)}" id="ptalle">${nT?'Alle '+nT+' ›':'Liste ›'}</a></h3>
       <div id="ptkach">${nT?parkTierKacheln(zooTiere(id)):'<p class="leer">Noch keine Tierliste.</p>'}</div></section>
@@ -2433,6 +2545,7 @@ async function park(id){
       ${zl('⭐',g!=null?'Bewertung ändern':'Jetzt bewerten',g!=null?de1(g)+' ★':'',`data-go="bewerten-${esc(id)}"`)}
       ${zl('📄','Wertungsblatt (PDF)','Drucken, teilen',`data-blatt="${esc(id)}"`)}
       ${zl('ℹ️','Park-Infos','Bilder, Dokumente, Karte',`data-go="info-${esc(id)}"`)}
+      ${zl('🔗','Links zur Zoo-Website','Lexikon, Plan …','id="zlbe2"')}
       ${zl('✏️','Angaben bearbeiten','','id="pedit"')}</section>
     ${x.quelle==='eigen'?'':`<p class="muted" style="font-size:13px">${x.quelle==='vz'?'Parkdaten aus dem Tierverzeichnis (zootierliste.de).':'Parkdaten von OpenStreetMap.'}${pr?.vz?' Preise recherchiert, ohne Gewähr.':''}</p>`}`;
   // Titelbild: eigenes Foto sofort, sonst bekannte Bilder aus dem Netz (oder Platzhalter, bis gesucht ist)
@@ -2442,6 +2555,9 @@ async function park(id){
     if(wn!==-1)phbLaden(x)}
   $('#phcam').onclick=()=>phbMenue(x,b?.titel);
   $('#pedit').onclick=()=>angabenDialog(id);
+  $('#zlbe').onclick=()=>zlBearbeiten(id);$('#zlbe2').onclick=()=>zlBearbeiten(id);
+  $('#psprung [data-sp=links]').hidden=true;zlFuellen(id);
+  Promise.all([vzLaden(),plLaden(),typeof pdLaden==='function'?pdLaden().catch(()=>null):null]).then(()=>zlFuellen(id));
   $('#fb').onclick=()=>{merke(id);favs=f?favs.filter(i=>i!==id):[...favs,id];spar();park(id)};
   $('#wb').onclick=()=>{merke(id);wunsch=w?wunsch.filter(i=>i!==id):[...wunsch,id];spar();park(id)};
   $$('#view [data-href]').forEach(k=>k.onclick=()=>{const u=k.dataset.href;if(u.startsWith('tel:'))location.href=u;else window.open(u,'_blank','noopener')});
@@ -9257,7 +9373,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 2.97 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 2.98 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -9854,7 +9970,7 @@ async function abglSuchen(pid,o={}){
   if(web&&!/^https?:/i.test(web))web='https://'+web;
   let start=null;
   if(web){sch('Website wird gelesen …');start=await seiteLadenC(web);
-    if(start){r.seiten.push(web);webBildMerken(pid,start,web)}
+    if(start){r.seiten.push(web);webBildMerken(pid,start,web);try{zlMerken(pid,start,web)}catch(e){}}
     else r.hinweise.push('Die Website konnte nicht gelesen werden. Im Büro- oder Schulnetz ist das oft gesperrt, dann mit dem Handy (Mobilfunk) versuchen.'+(seiteFehler.length?' (Technik: '+seiteFehler.join(' · ')+')':''))}
   else r.hinweise.push('Keine Website bekannt. Trage sie unter «Angaben korrigieren» ein, dann findet die App auch Preise und Öffnungszeiten.');
 
