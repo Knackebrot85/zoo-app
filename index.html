@@ -1802,7 +1802,7 @@ function home(){
 }
 // News auf der Startseite als ruhige Liste (nur wenn es welche gibt)
 function newsStartListe(){
-  const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,3);if(!l.length)return '';
+  const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby'&&startFrisch(i)).slice(0,3);if(!l.length)return '';   // 3.04
   return `<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div><div class="hnews">${l.map(i=>{const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=finde(i.pid);
     return `<a href="${esc(i.url)}" target="_blank" rel="noopener"><span class="e" style="background:${k.f}">${k.ic}</span><span class="tx"><b>${esc(nTitel(i))}</b><small>${esc([x?.name,newsWann(i)].filter(Boolean).join(' · '))}</small></span>${i.gef>(newsDB.gesehen||0)?'<span class="nneu">neu</span>':''}</a>`}).join('')}</div>`;
 }
@@ -9320,7 +9320,7 @@ function einstellungen(ber){
     <section data-eb="info" ${ber==="info"?"":"hidden"}>
     <div class="row" style="margin-top:4px"><button class="btn alt" data-go="hilfe">Hilfe öffnen</button></div>
     <label>Info</label>
-    <p class="muted" style="margin-top:4px">Version 3.03 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
+    <p class="muted" style="margin-top:4px">Version 3.04 · Kartendaten © OpenStreetMap-Mitwirkende · Wetter: Open-Meteo · Symbolbilder: OpenMoji (CC BY-SA 4.0) · Tierfotos: Wikipedia</p>    </section>
 `;
   $$('.bwk').forEach(b=>b.onclick=()=>{const l=b.nextElementSibling,auf=l.hidden;$$('.bwl').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});
     l.hidden=!auf;b.setAttribute('aria-expanded',String(auf));if(auf)l.querySelector('.on')?.scrollIntoView({block:'nearest'})});
@@ -10125,7 +10125,7 @@ function newsKat(t){for(const [k,r] of NEWS_WORT)if(r.test(t))return k;return 'a
 let newsDB=Object.assign({items:[],stand:{},web:{},lauf:0,gesehen:0},LS.get('news',{}));
 function newsSpar(){
   const g=Date.now()-NEWS_TAGE*864e5;
-  newsDB.items=newsDB.items.filter(i=>(i.datum||i.gef)>g).sort((a,b)=>(b.datum||b.gef)-(a.datum||a.gef)).slice(0,500);
+  newsDB.items=newsDB.items.filter(i=>(i.datum||i.gef)>g).sort((a,b)=>(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)||b.gef-a.gef).slice(0,500);   // 3.04: ohne Datum nach hinten
   LS.set('news',newsDB);
 }
 // Welche Parks? Umkreis (einst.newsKm, Standard 50 km) + Favoriten + Wunschliste
@@ -10139,7 +10139,8 @@ function newsParks(){
 function entDec(s){const t=document.createElement('textarea');t.innerHTML=s;return t.value}
 // Datum aus Text lesen: «11.12.2026» oder «11. Dezember 2026»
 const NEWS_MON=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
-function newsDatumLesen(s){
+function newsDatumLesen(s){const t=newsDatumLesen0(s);return t&&t<=Date.now()+864e5&&t>946684800000?t:null}   // 3.04: kein Datum in der Zukunft
+function newsDatumLesen0(s){
   let m=s.match(/(?<!\d)(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b/);if(m)return new Date(+m[3],m[2]-1,+m[1]).getTime();
   m=s.toLowerCase().match(/(?<!\d)(\d{1,2})\.\s?(januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)\s(20\d\d)\b/);
   if(m)return new Date(+m[3],NEWS_MON.indexOf(m[2]),+m[1]).getTime();
@@ -10169,7 +10170,7 @@ function rssLesen(t){
     // Google hängt die Quelle an den Titel: «Titel - Zeitung»
     if(quelle&&titel.endsWith(' - '+quelle))titel=titel.slice(0,-(quelle.length+3));
     else{const k=titel.lastIndexOf(' - ');if(!quelle&&k>20){quelle=titel.slice(k+3);titel=titel.slice(0,k)}}
-    const d=Date.parse(g('pubDate')||g('published')||g('updated'));
+    let d=Date.parse(g('pubDate')||g('published')||g('updated'));if(d>Date.now()+864e5||d<946684800000)d=NaN;   // 3.04: unmögliches Datum = unbekannt
     aus.push({titel,url:entDec(url),quelle,datum:isNaN(d)?null:d});
   }
   // Reserve: Text-Ausgabe mit Markdown-Links [Titel](https://news.google.com/…)
@@ -10249,8 +10250,17 @@ function newsAktualisieren(o={}){
   return newsLauf.finally(()=>{newsLauf=null});
 }
 // Anzeige-Helfer
-function newsWann(i){const t=i.datum||i.gef,d=Math.floor((Date.now()-t)/864e5);
-  return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(t).toLocaleDateString('de-CH')}
+// 3.04: Nur das echte Datum der Meldung zeigen (nicht das Datum, an dem die App sie gefunden hat).
+//   Gezählt wird in Kalendertagen (gestern = am Vortag, egal welche Uhrzeit).
+function newsWann(i){if(!newsDatOk(i))return 'Datum unbekannt';
+  const tag=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+  const d=tag(Date.now())-tag(i.datum);
+  return d<=0?'heute':d===1?'gestern':d<7?`vor ${d} Tagen`:new Date(i.datum).toLocaleDateString('de-CH',{day:'numeric',month:'numeric',year:'numeric'})}
+// Ist das Datum plausibel? (vorhanden, nicht in der Zukunft, nicht vor dem Jahr 2000)
+function newsDatOk(i){return !!i.datum&&i.datum<=Date.now()+864e5&&i.datum>946684800000}
+// Startseite: nur Meldungen mit sicherem Datum, höchstens 4 Monate alt
+const START_TAGE=122;
+function startFrisch(i){return newsDatOk(i)&&Date.now()-i.datum<=START_TAGE*864e5}
 function newsZeile(i,mitPark){
   const k=NEWS_KAT[i.kat]||NEWS_KAT.andere,x=mitPark?finde(i.pid):null;
   return mitMehr(i,`<a class="nz" href="${esc(i.url)}" target="_blank" rel="noopener"><span class="nk" style="background:${k.f}">${newsBild(i)}</span>
@@ -10259,7 +10269,8 @@ function newsZeile(i,mitPark){
 // Gleiche Meldung bei mehreren Parks nur einmal zeigen
 function newsSichtbar(){const pm=new Set(newsParks().map(x=>x.id)),bm=babyMenge(),ges=new Set();
   // 2.92: Tierbabys immer aus allen Parks bis 500 km (bm), die übrigen News nur aus dem eingestellten Umkreis
-  return newsGruppieren(newsDB.items.filter(i=>{if(!pm.has(i.pid)&&!(i.kat==='baby'&&(!bm.size||bm.has(i.pid))))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true}))}
+  // 3.04: neueste mit sicherem Datum zuerst, ohne Datum am Schluss
+  return newsGruppieren([...newsDB.items].sort((a,b)=>(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)||b.gef-a.gef).filter(i=>{if(!pm.has(i.pid)&&!(i.kat==='baby'&&(!bm.size||bm.has(i.pid))))return false;const k=i.titel.toLowerCase().replace(/[^a-z0-9äöü]+/g,'');if(ges.has(k))return false;ges.add(k);return true}))}
 // 3.03: Gleiche Meldung aus verschiedenen Zeitungen nur einmal zeigen, die anderen Berichte als Links darunter (i.mehr)
 //   Gleich = gleicher Park und höchstens 14 Tage auseinander und (gleiches Tier im Titel oder sehr ähnliche Wörter)
 const NG_TIER=new Map();
@@ -10267,7 +10278,7 @@ function ngTier(i){const t=nTitel(i);if(!NG_TIER.has(t))NG_TIER.set(t,newsTier(t
 const ngWorte=i=>new Set((nTitel(i).toLowerCase().match(/[a-zäöüéèàß]{4,}/g)||[]).filter(w=>!/^(zoo|nach|eine[mnrs]?|einen|beim|f[üu]r|nachwuchs|geboren|tierpark|wildpark|jetzt|sind|wird|werden|zwei|drei|erste[mnrs]?|baby|babys)$/.test(w)));
 function ngGleich(a,b){
   if(a.pid!==b.pid)return false;
-  if(Math.abs((a.datum||a.gef)-(b.datum||b.gef))>14*864e5)return false;
+  if(newsDatOk(a)&&newsDatOk(b)&&Math.abs(a.datum-b.datum)>14*864e5)return false;
   const ta=ngTier(a),tb=ngTier(b);if(ta&&tb)return ta===tb;
   const wa=ngWorte(a),wb=ngWorte(b);if(!wa.size||!wb.size)return false;
   let g=0;wa.forEach(w=>{if(wb.has(w))g++});return g/Math.min(wa.size,wb.size)>=0.6;
@@ -10290,7 +10301,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('.nanz');if(!b)
 const mitMehr=(i,html)=>i.mehr?.length?`<div class="ngr">${html}${mehrLinks(i)}</div>`:html;
 // Startseite: Karussell «Neu in der Umgebung»
 function newsStartHtml(){
-  const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby').slice(0,5);
+  const l=newsSichtbar().filter(i=>i.kat!=='andere'&&i.kat!=='baby'&&startFrisch(i)).slice(0,5);   // 3.04: höchstens 4 Monate alt
   const kopf=`<div class="sek"><h2>Neu in der Umgebung</h2><a href="#news">Alle News ›</a></div>`;
   if(!l.length)return kopf+`<div class="leer">${newsDB.lauf?'Zurzeit keine News zu neuen Tieren, Umbauten oder Events.':'Hier erscheinen News aus den Parks: neue Tiere, Umbauten und Events.'}<button class="btn alt" data-go="news">News ansehen</button></div>`;
   return kopf+`<div class="karus">${l.map(i=>{const k=NEWS_KAT[i.kat],x=finde(i.pid);
@@ -10315,7 +10326,7 @@ function newsBild(i,gross){const t=newsTier(nTitel(i))||(i.de?newsTier(i.titel):
   return u?`<img src="${u}" alt="">`:(gross?'🍼':(NEWS_KAT[i.kat]||NEWS_KAT.andere).ic)}
 // Startseite: Tierbabys als Highlight (nur wenn es welche gibt)
 function babysStartHtml(){
-  const l=babySort(newsSichtbar().filter(i=>i.kat==='baby')).slice(0,8);if(!l.length)return '';
+  const l=babySort(newsSichtbar().filter(i=>i.kat==='baby'&&startFrisch(i))).slice(0,8);if(!l.length)return '';   // 3.04: höchstens 4 Monate alt
   // 3.00: Fotokarten im neuen Look: Entfernung oben links, Datum unten im Bild, darunter Titel und Park
   const alle=newsSichtbar().filter(i=>i.kat==='baby').length;
   return `<div class="sek"><h2>🍼 Tierbabys</h2><a href="#babys">Alle ${alle} ›</a></div><p class="bsub">${pos?'Die nächsten zuerst · ':''}bis ${BABY_KM} km</p><div class="karus">${l.map(i=>{const x=finde(i.pid),km=babyKmTxt(i.pid);
