@@ -10446,7 +10446,8 @@ function rssLesen(t){
     if(quelle&&titel.endsWith(' - '+quelle))titel=titel.slice(0,-(quelle.length+3));
     else{const k=titel.lastIndexOf(' - ');if(!quelle&&k>20){quelle=titel.slice(k+3);titel=titel.slice(0,k)}}
     let d=newsDatumLesen(g('pubDate')||g('published')||g('updated')||g('dc:date'))??NaN;   // 3.05: Schweizer Regel, unmögliches Datum = unbekannt
-    aus.push({titel,url:entDec(url),quelle,datum:isNaN(d)?null:d});
+    const sq=s.match(/<source[^>]*url="([^"]+)"/i);   // 3.12: Website der Zeitung (für die Suche nach dem echten Bericht)
+    aus.push({titel,url:entDec(url),quelle,qd:sq?hostVon(entDec(sq[1])):'',datum:isNaN(d)?null:d});
   }
   // Reserve: Text-Ausgabe mit Markdown-Links [Titel](https://news.google.com/…)
   if(!aus.length)for(const m of t.matchAll(/\[([^\]]{20,200})\]\((https?:\/\/news\.google\.com\/[^)\s]+)\)/g))aus.push({titel:m[1].trim(),url:m[2],quelle:'',datum:null});
@@ -10488,11 +10489,12 @@ async function newsWebsite(x){
 function newsRein(pid,liste){
   const da=new Set(newsDB.items.map(i=>i.id)),g=Date.now()-NEWS_TAGE*864e5;let neu=0;
   liste.forEach(i=>{
-    const id=pid+'|'+i.titel.toLowerCase().replace(/[^a-z0-9äöüéèà]+/g,'').slice(0,70);if(da.has(id))return;
+    const id=pid+'|'+i.titel.toLowerCase().replace(/[^a-z0-9äöüéèà]+/g,'').slice(0,70);
+    if(da.has(id)){const a=i.qd&&newsDB.items.find(x=>x.id===id);if(a&&!a.qd)a.qd=i.qd;return}   // 3.12: Zeitungs-Website nachtragen
     if(i.datum&&i.datum<g)return;
     const kat=newsKat(i.titel);
     if(i.web&&kat==='andere')return;   // Überschriften der Website nur, wenn sie klar zu einer Kategorie passen
-    newsDB.items.push({id,pid,titel:i.titel,url:i.url,quelle:i.quelle||'',datum:i.datum||null,gef:Date.now(),kat});da.add(id);neu++;
+    newsDB.items.push({id,pid,titel:i.titel,url:i.url,quelle:i.quelle||'',qd:i.qd||'',datum:i.datum||null,gef:Date.now(),kat});da.add(id);neu++;
   });
   return neu;
 }
@@ -10879,7 +10881,8 @@ function babyZeile(i){const x=finde(i.pid),km=babyKmTxt(i.pid);
 //   Schonend: höchstens 3 Berichte pro Durchgang, einer nach dem anderen. Ergebnis wird gespeichert (i.dp).
 // ============================================================
 const DP_MAX=3;
-const DP_WORT=/(publiziert|veröffentlicht|erschienen|erstellt|aktualisiert|publié|mis à jour|pubblicato|aggiornato|published|updated|datum|date)[^0-9a-z]{0,25}(?:am|le|il|on)?\s*/i;
+const DP_WORT=/(publiziert|veröffentlicht|erschienen|publié|pubblicato|published)[^0-9a-z]{0,25}(?:am|le|il|on)?\s*/i;
+const DP_VER=2;   // 3.12: neue Prüfung – alle Meldungen werden einmal neu geprüft
 function artikelDatumAusHtml(h){
   const doc=new DOMParser().parseFromString(h,'text/html');
   // 1. Meta-Angaben
@@ -10898,12 +10901,32 @@ function artikelDatumAusText(t){   // Jina-Textausgabe: Zeile «Published Time: 
   const k=t.indexOf('Markdown Content:');const tx=t.slice(k>=0?k:0,(k>=0?k:0)+3000);
   const m2=tx.match(new RegExp(DP_WORT.source+'(.{6,30})','i'));return m2?newsDatumLesen(m2[2]):null;
 }
-async function artikelDatum(url){
-  const hol=async(opt)=>{try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);
-    const r=await fetch('https://r.jina.ai/'+url,{...opt,signal:ab.signal});clearTimeout(tm);return r.ok?await r.text():null}catch(e){return null}};
-  const h=await hol({headers:{'X-Return-Format':'html'}});
+function hostVon(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch(e){return ''}}
+const DP_SUCH_NICHT=/(^|\.)(google\.[a-z.]+|duckduckgo\.com|bing\.com|jina\.ai|youtube\.com|facebook\.com|instagram\.com|x\.com|twitter\.com|wikipedia\.org|msn\.com|yahoo\.com|microsoft\.com|w3\.org|schema\.org)$/;
+async function jinaHol(url,opt={}){try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),20000);
+  const r=await fetch('https://r.jina.ai/'+url,{...opt,signal:ab.signal});clearTimeout(tm);return r.ok?await r.text():null}catch(e){return null}}
+// Google-News-Links führen nicht direkt zum Bericht: Titel bei DuckDuckGo/Bing suchen und den Link der Zeitung nehmen
+async function echterLink(i){
+  if(i.echt)return i.echt;
+  const t=i.titel.replace(/["«»]/g,' ').replace(/\s+/g,' ').trim().slice(0,110);
+  const q=(i.qd?'site:'+i.qd+' ':'')+'"'+t+'"';
+  for(const such of ['https://html.duckduckgo.com/html/?q=','https://www.bing.com/search?q=']){
+    const h=await jinaHol(such+encodeURIComponent(q));if(!h)continue;
+    const links=[...h.matchAll(/uddg=([^&"'\s)]+)/g)].map(m=>{try{return decodeURIComponent(m[1])}catch(e){return ''}})
+      .concat([...h.matchAll(/https?:\/\/[^\s"'<>)\]]+/g)].map(m=>m[0]));
+    for(const l of links){const ho=hostVon(l);if(!ho||DP_SUCH_NICHT.test(ho))continue;
+      if(i.qd&&!(ho===i.qd||ho.endsWith('.'+i.qd)))continue;
+      if(!/^https?:\/\/[^/]+\/[^?#]{8,}/.test(l))continue;   // nur echte Artikel-Seiten, keine Startseite
+      i.echt=l;return l}
+  }
+  return null;
+}
+async function artikelDatum(i){
+  let url=i.url;
+  if(/(^|\.)news\.google\./.test(hostVon(url))){url=await echterLink(i);if(!url)return {t:null}}
+  const h=await jinaHol(url,{headers:{'X-Return-Format':'html'}});
   if(h){const t=artikelDatumAusHtml(h);if(t)return {t}}
-  const tx=await hol({});
+  const tx=await jinaHol(url);
   if(tx){const t=artikelDatumAusText(tx);if(t)return {t}}
   return h||tx?{t:null}:null;   // null = nicht erreichbar (später nochmals)
 }
@@ -10913,16 +10936,15 @@ function datumPruefen(){
   if(dpLauf)return dpLauf;
   if(!navigator.onLine)return Promise.resolve(0);
   dpLauf=(async()=>{
-    const offen=newsSichtbar().filter(i=>i.kat!=='andere'&&!i.dp&&!(i.dpf&&Date.now()-i.dpf<2*864e5)&&/^https?:/.test(i.url||''))
+    const offen=newsSichtbar().filter(i=>i.kat!=='andere'&&i.dpv!==DP_VER&&!(i.dpf&&Date.now()-i.dpf<2*864e5)&&/^https?:/.test(i.url||''))
       .sort((a,b)=>(newsDatOk(a)-newsDatOk(b))||(startFrisch(b)-startFrisch(a))||(b.kat==='baby')-(a.kat==='baby')||(newsDatOk(b)?b.datum:0)-(newsDatOk(a)?a.datum:0)).slice(0,DP_MAX);
     let n=0;
     for(const k of offen){const i=newsDB.items.find(x=>x.id===k.id);if(!i)continue;
-      const r=await artikelDatum(i.url);
+      const r=await artikelDatum(i);
       if(!r){i.dpf=Date.now();continue}
-      i.dp=Date.now();delete i.dpf;
+      i.dp=Date.now();i.dpv=DP_VER;delete i.dpf;
       // Datum aus dem Bericht gilt, wenn es mehr als 1 Tag abweicht oder bisher keines da war
-      if(r.t&&(!newsDatOk(i)||Math.abs(r.t-i.datum)>864e5)){i.datum=r.t;i.dart=1;n++}
-      else if(r.t)i.dart=1;
+      if(r.t&&r.t<=Date.now()+864e5){if(i.datum!==r.t)n++;i.datum=r.t;i.dart=1}
     }
     newsSpar();return n;
   })();
